@@ -10,6 +10,7 @@ import type {
   SeatingPosition,
 } from '../engine/types';
 import { AssetIcon } from './AssetIcon';
+import { EnvironmentStage } from './EnvironmentStage';
 import { FunnyScene } from './FunnyScene';
 import styles from './RecessHustleView.module.css';
 
@@ -73,6 +74,11 @@ export function RecessHustleView({
 
   return (
     <div className={styles.wrap}>
+      <EnvironmentStage
+        environment="recess_yard"
+        playerMood={outcome ? (outcome.busted ? 'busted' : 'happy') : 'sneaky'}
+      />
+
       <div className="card">
         <div className={styles.header}>
           <AssetIcon id="hustle_recess" size="lg" />

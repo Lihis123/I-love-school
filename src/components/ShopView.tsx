@@ -9,6 +9,7 @@ import {
 import { translate } from '../engine/i18n';
 import type { Language, RunState, ShopItemId } from '../engine/types';
 import { AssetIcon } from './AssetIcon';
+import { EnvironmentStage } from './EnvironmentStage';
 import { FunnyScene } from './FunnyScene';
 import styles from './ShopView.module.css';
 
@@ -39,6 +40,11 @@ export function ShopView({ run, language, onBuy, onNextGrade }: ShopViewProps) {
 
   return (
     <div className={styles.wrap}>
+      <EnvironmentStage
+        environment="kiosk_shop"
+        playerMood={feedback?.confiscated ? 'busted' : 'happy'}
+      />
+
       <div className="card">
         <div className={styles.header}>
           <AssetIcon id="shop_cart" size="lg" />

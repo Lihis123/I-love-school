@@ -6,7 +6,8 @@ import {
   getToggleableGearForSubject,
   isGearActiveForSubject,
 } from '../engine/economy';
-import { getSubjectAssetId } from '../engine/grading';
+import { getSeasonFromRun, getSubjectEnvironment } from '../engine/environments';
+import { getSchoolPhase, getSubjectAssetId } from '../engine/grading';
 import { translate } from '../engine/i18n';
 import type {
   ConsumableItemId,
@@ -17,6 +18,7 @@ import type {
   SubjectId,
 } from '../engine/types';
 import { AssetIcon } from './AssetIcon';
+import { EnvironmentStage } from './EnvironmentStage';
 import { FunnyScene } from './FunnyScene';
 import styles from './PreMiniGameView.module.css';
 
@@ -69,6 +71,15 @@ export function PreMiniGameView({
 
   return (
     <div className={styles.wrap}>
+      <EnvironmentStage
+        environment={getSubjectEnvironment(subject)}
+        schoolPhase={getSchoolPhase(run.grade)}
+        season={getSeasonFromRun(run)}
+        seating={run.gradeState.seating ?? 'middle'}
+        mutator={mutator}
+        playerMood={run.pendingCrash ? 'tired' : run.activeBoostNext ? 'boosted' : 'focus'}
+      />
+
       <div className={`card ${styles.subjectCard}`}>
         <AssetIcon id={getSubjectAssetId(subject, run.grade)} size="lg" />
         <div className={styles.subjectText}>

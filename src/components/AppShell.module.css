@@ -20,6 +20,45 @@
   padding-bottom: env(safe-area-inset-bottom);
   box-shadow: var(--shadow-md);
   position: relative;
+  transition: background-color 0.35s ease;
+}
+
+.outer[data-environment="classroom_desk"] .frame,
+.outer[data-environment="art_science_room"] .frame {
+  background-color: #F4FAF5;
+}
+
+.outer[data-environment="woodshop_workshop"] .frame {
+  background-color: #FDF3E1;
+}
+
+.outer[data-environment="gym_track"] .frame {
+  background-color: #EFF6FF;
+}
+
+.outer[data-environment="music_bio_lab"] .frame {
+  background-color: #F5F3FF;
+}
+
+.outer[data-environment="computer_lab"] .frame {
+  background-color: #E2E8F0;
+}
+
+.outer[data-environment="recess_yard"] .frame {
+  background-color: #F0F9FF;
+}
+
+.outer[data-environment="cafeteria"] .frame,
+.outer[data-environment="kiosk_shop"] .frame {
+  background-color: #FFFBEB;
+}
+
+.outer[data-environment="summer_classroom"] .frame {
+  background-color: #FEF3C7;
+}
+
+.outer[data-environment="auditorium_ceremony"] .frame {
+  background-color: #FFF1F2;
 }
 
 .main {

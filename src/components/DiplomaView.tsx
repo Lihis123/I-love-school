@@ -14,6 +14,7 @@ import { formatDecimal, translate } from '../engine/i18n';
 import type { GradeValue, Language, RunState, SubjectId } from '../engine/types';
 import { AssetIcon } from './AssetIcon';
 import { ConfettiBurst } from './ConfettiBurst';
+import { EnvironmentStage } from './EnvironmentStage';
 import styles from './DiplomaView.module.css';
 
 interface DiplomaViewProps {
@@ -84,6 +85,7 @@ export function DiplomaView({
 
   return (
     <div className={styles.wrap}>
+      <EnvironmentStage environment="auditorium_ceremony" playerMood="happy" />
       <div
         className={`card ${run.grade >= 7 ? styles.cardFormal : ''}`}
         style={{ position: 'relative', overflow: 'hidden' }}

@@ -4,6 +4,7 @@ import { translate } from '../engine/i18n';
 import type { GradeLevel, Language, SubjectId } from '../engine/types';
 import { MiniGameHost } from '../minigames/MiniGameHost';
 import { AssetIcon } from './AssetIcon';
+import { EnvironmentStage } from './EnvironmentStage';
 import { FunnyScene } from './FunnyScene';
 import styles from './SummerSchoolView.module.css';
 
@@ -46,6 +47,7 @@ export function SummerSchoolView({
   if (mode === 'held_back') {
     return (
       <div className={styles.wrap}>
+        <EnvironmentStage environment="summer_classroom" playerMood="stressed" />
         <div className={`card ${styles.cardBox}`}>
           <FunnyScene scene="grade_fail" size="lg" />
           <h2>{translate(language, 'ui.heldBackTitle')}</h2>
@@ -88,6 +90,7 @@ export function SummerSchoolView({
 
   return (
     <div className={styles.wrap}>
+      <EnvironmentStage environment="summer_classroom" playerMood="tired" />
       <div className={`card ${styles.cardBox}`}>
         <AssetIcon id="summer_school" size="xl" />
         <h2>{translate(language, 'ui.summerSchoolTitle')}</h2>

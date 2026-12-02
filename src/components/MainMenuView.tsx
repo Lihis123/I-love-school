@@ -3,6 +3,7 @@ import { ALL_ENDINGS } from '../engine/endingMatcher';
 import { translate } from '../engine/i18n';
 import type { Language } from '../engine/types';
 import { AssetIcon } from './AssetIcon';
+import { EnvironmentStage } from './EnvironmentStage';
 import styles from './MainMenuView.module.css';
 
 interface MainMenuViewProps {
@@ -39,7 +40,7 @@ export function MainMenuView({
   return (
     <div className={styles.menu}>
       <div className={`card ${styles.hero}`}>
-        <AssetIcon id="app_logo" size="xl" />
+        <EnvironmentStage environment="school_exterior" playerMood="happy" />
         <h1 className={styles.title}>{translate(language, 'ui.appTitle')}</h1>
         <p className={styles.subtitle}>{translate(language, 'ui.appSubtitle')}</p>
       </div>

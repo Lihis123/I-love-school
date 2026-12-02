@@ -1,8 +1,10 @@
 import { soundFx } from '../engine/audio';
+import { getEventEnvironment } from '../engine/environments';
 import { translate } from '../engine/i18n';
 import { getEventById } from '../engine/schedule';
 import type { EventOutcomeSummary, Language } from '../engine/types';
 import { AssetIcon } from './AssetIcon';
+import { EnvironmentStage } from './EnvironmentStage';
 import styles from './EventModal.module.css';
 
 interface EventModalProps {
@@ -72,6 +74,10 @@ export function EventModal({
 
   return (
     <div className={styles.wrap}>
+      <EnvironmentStage
+        environment={getEventEnvironment(evt.assetId)}
+        playerMood={outcome ? (tone === 'neg' ? 'stressed' : 'happy') : 'focus'}
+      />
       <div className="card">
         <div className={styles.header}>
           <AssetIcon id={evt.assetId} size="lg" />

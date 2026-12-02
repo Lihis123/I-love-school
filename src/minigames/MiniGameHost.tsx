@@ -1,13 +1,21 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AssetIcon } from '../components/AssetIcon';
+import { EnvironmentStage } from '../components/EnvironmentStage';
 import { FunnyScene } from '../components/FunnyScene';
 import { soundFx } from '../engine/audio';
-import { clamp, getSubjectAssetId, scoreToGrade } from '../engine/grading';
+import {
+  getSubjectEnvironment,
+  type PlayerMood,
+  type SeasonId,
+  type TeacherState,
+} from '../engine/environments';
+import { clamp, getSchoolPhase, getSubjectAssetId, scoreToGrade } from '../engine/grading';
 import { translate } from '../engine/i18n';
 import type {
   GradeLevel,
   Language,
   LessonMutatorId,
+  SeatingPosition,
   ShopItemDefinition,
   ShopItemId,
   SubjectId,
@@ -25,6 +33,8 @@ interface MiniGameHostProps {
   grade: GradeLevel;
   language: Language;
   mutator?: LessonMutatorId;
+  seating?: SeatingPosition;
+  season?: SeasonId;
   isSummerSchool?: boolean;
   externalPaused?: boolean;
   onTogglePause?: () => void;
@@ -46,6 +56,8 @@ export function MiniGameHost({
   grade,
   language,
   mutator,
+  seating = 'middle',
+  season = 'autumn',
   isSummerSchool = false,
   externalPaused,
   onTogglePause,
@@ -267,6 +279,23 @@ export function MiniGameHost({
           ? styles.arenaShield
           : '';
 
+  const envId = isSummerSchool ? 'summer_classroom' : getSubjectEnvironment(subject);
+  const schoolPhase = getSchoolPhase(grade);
+  const playerMood: PlayerMood = caughtCheatingThisLesson
+    ? 'busted'
+    : modifiers.sugarCrashActive
+      ? 'tired'
+      : isEnergyBoost
+        ? 'boosted'
+        : 'focus';
+  const teacherState: TeacherState = caughtCheatingThisLesson
+    ? 'angry'
+    : !isSummerSchool && availableActionItems.length > 0 && !usedCheatHere
+      ? teacherLooking
+        ? 'watching'
+        : 'writing'
+      : 'none';
+
   return (
     <div className={`${styles.host} no-select`}>
       <div className={styles.topBar}>
@@ -363,6 +392,18 @@ export function MiniGameHost({
           modifiers.sugarCrashActive ? styles.arenaCrashed : ''
         } ${arenaFeedbackClass}`}
       >
+        <EnvironmentStage
+          environment={envId}
+          schoolPhase={schoolPhase}
+          season={season}
+          seating={seating}
+          mutator={mutator}
+          playerMood={playerMood}
+          actionPulse={actionFeedback}
+          teacherState={teacherState}
+          compact
+          className={styles.envStrip}
+        />
         {actionFeedback && !paused && (
           <div
             className={`${styles.feedbackBadge} ${

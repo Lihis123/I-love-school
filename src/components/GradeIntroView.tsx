@@ -9,6 +9,7 @@ import { getSchoolPhase } from '../engine/grading';
 import { translate } from '../engine/i18n';
 import type { ConsumableItemId, Language, RunState, SeatingPosition } from '../engine/types';
 import { AssetIcon } from './AssetIcon';
+import { EnvironmentStage } from './EnvironmentStage';
 import styles from './GradeIntroView.module.css';
 
 interface GradeIntroViewProps {
@@ -34,6 +35,8 @@ export function GradeIntroView({
 
   return (
     <div className={styles.wrap}>
+      <EnvironmentStage environment="hallway_lockers" schoolPhase={phase} />
+
       <div className={`card ${styles.banner}`}>
         <AssetIcon id={`phase_${phase}`} size="lg" />
         <div className={styles.bannerText}>

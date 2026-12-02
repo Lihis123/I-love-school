@@ -80,6 +80,10 @@
   min-height: 320px;
 }
 
+.envStrip {
+  margin-bottom: 10px;
+}
+
 .gameLayer {
   flex: 1;
   display: flex;

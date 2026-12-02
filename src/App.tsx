@@ -23,6 +23,7 @@ import {
 } from './engine/economy';
 import { buildRunSummary } from './engine/endingMatcher';
 import { createNewRun, gameReducer, type GameAction } from './engine/gameState';
+import { resolveEnvironment } from './engine/environments';
 import { getSchoolPhase } from './engine/grading';
 import { translate } from './engine/i18n';
 import {
@@ -390,6 +391,7 @@ export function App() {
 
   const schoolPhase =
     screen === 'play' && run ? getSchoolPhase(run.grade) : 'alakoulu';
+  const envCtx = resolveEnvironment(screen, run);
 
   const renderPlayContent = (activeRun: RunState) => {
     const step = activeRun.gradeState.steps[activeRun.gradeState.currentStepIndex];
@@ -434,6 +436,8 @@ export function App() {
             grade={activeRun.grade}
             language={meta.language}
             mutator={step.mutator}
+            seating={activeRun.gradeState.seating ?? 'middle'}
+            season={envCtx.season}
             externalPaused={effectivePaused}
             onTogglePause={() => setIsPaused((p) => !p)}
             modifiers={modifiers}
@@ -623,6 +627,7 @@ export function App() {
   return (
     <AppShell
       schoolPhase={schoolPhase}
+      environmentId={envCtx.id}
       header={
         screen === 'play' && run ? (
           <TopHud

@@ -7,10 +7,14 @@ import type { MiniGameProps } from './types';
 
 type SlotKind = 'empty' | 'nail' | 'hazard';
 
-function getCraftsConfig(grade: GradeLevel) {
-  if (grade <= 4) return { targetHits: 10, spawnMs: 950, hazardChance: 0.2 };
-  if (grade === 5) return { targetHits: 12, spawnMs: 780, hazardChance: 0.28 };
-  return { targetHits: 14, spawnMs: 650, hazardChance: 0.35 };
+export function getCraftsConfig(grade: GradeLevel) {
+  if (grade <= 4) return { targetHits: 10, spawnMs: 1450, hazardChance: 0.2 };
+  if (grade === 5) return { targetHits: 12, spawnMs: 1250, hazardChance: 0.28 };
+  return { targetHits: 14, spawnMs: 1050, hazardChance: 0.35 };
+}
+
+export function getEffectiveCraftsDwellMs(baseMs: number, timeMultiplier: number): number {
+  return Math.max(850, Math.round(baseMs * timeMultiplier));
 }
 
 export function CraftsHammerGame({
@@ -25,7 +29,7 @@ export function CraftsHammerGame({
   onComplete,
 }: MiniGameProps) {
   const cfg = getCraftsConfig(grade);
-  const spawnIntervalMs = Math.round(cfg.spawnMs * modifiers.timeMultiplier);
+  const spawnIntervalMs = getEffectiveCraftsDwellMs(cfg.spawnMs, modifiers.timeMultiplier);
 
   const [slots, setSlots] = useState<SlotKind[]>(() => {
     const init: SlotKind[] = Array(9).fill('empty');
@@ -33,16 +37,23 @@ export function CraftsHammerGame({
     return init;
   });
   const [hits, setHits] = useState(0);
+  const [roundId, setRoundId] = useState(0);
   const [slotFlash, setSlotFlash] = useState<{ idx: number; kind: 'ok' | 'err' } | null>(null);
 
+  const slotsRef = useRef<SlotKind[]>(slots);
   const hitsRef = useRef(0);
   const mistakesRef = useRef(0);
   const prevCheatRef = useRef(cheatSignal);
   const flashTimerRef = useRef<number | null>(null);
+  const spawnTimerRef = useRef<number | null>(null);
+  const graceRef = useRef<{ idx: number; until: number } | null>(null);
+
+  slotsRef.current = slots;
 
   useEffect(() => {
     return () => {
       if (flashTimerRef.current !== null) window.clearTimeout(flashTimerRef.current);
+      if (spawnTimerRef.current !== null) window.clearTimeout(spawnTimerRef.current);
     };
   }, []);
 
@@ -59,23 +70,61 @@ export function CraftsHammerGame({
     [cfg.targetHits, onScoreChange, onComplete]
   );
 
-  const spawnRound = useCallback(() => {
-    const next: SlotKind[] = Array(9).fill('empty');
-    const nailIdx = Math.floor(Math.random() * 9);
-    next[nailIdx] = 'nail';
-    if (Math.random() < cfg.hazardChance) {
-      let hazardIdx = Math.floor(Math.random() * 9);
-      if (hazardIdx === nailIdx) hazardIdx = (nailIdx + 1) % 9;
-      next[hazardIdx] = 'hazard';
-    }
-    setSlots(next);
-  }, [cfg.hazardChance]);
+  const spawnRound = useCallback(
+    (fromExpiry = false) => {
+      const prevNailIdx = slotsRef.current.indexOf('nail');
+      const next: SlotKind[] = Array(9).fill('empty');
 
+      const candidates = Array.from({ length: 9 }, (_, i) => i).filter(
+        (i) => i !== prevNailIdx
+      );
+      const nailIdx = candidates[Math.floor(Math.random() * candidates.length)] ?? 0;
+      next[nailIdx] = 'nail';
+
+      if (Math.random() < cfg.hazardChance) {
+        const hazardPool = Array.from({ length: 9 }, (_, i) => i).filter(
+          (i) => i !== nailIdx && !(fromExpiry && i === prevNailIdx)
+        );
+        if (hazardPool.length > 0) {
+          const hazardIdx = hazardPool[Math.floor(Math.random() * hazardPool.length)];
+          next[hazardIdx] = 'hazard';
+        }
+      }
+
+      if (fromExpiry && prevNailIdx !== -1) {
+        graceRef.current = { idx: prevNailIdx, until: Date.now() + 180 };
+      } else {
+        graceRef.current = null;
+      }
+
+      slotsRef.current = next;
+      setSlots(next);
+      setRoundId((r) => r + 1);
+    },
+    [cfg.hazardChance]
+  );
+
+  // Resettable timeout per spawn: every nail stays put for 100% of spawnIntervalMs
   useEffect(() => {
-    if (paused) return;
-    const timer = window.setInterval(spawnRound, spawnIntervalMs);
-    return () => window.clearInterval(timer);
-  }, [paused, spawnIntervalMs, spawnRound]);
+    if (paused) {
+      if (spawnTimerRef.current !== null) {
+        window.clearTimeout(spawnTimerRef.current);
+        spawnTimerRef.current = null;
+      }
+      return;
+    }
+    spawnTimerRef.current = window.setTimeout(() => {
+      spawnTimerRef.current = null;
+      spawnRound(true);
+    }, spawnIntervalMs);
+
+    return () => {
+      if (spawnTimerRef.current !== null) {
+        window.clearTimeout(spawnTimerRef.current);
+        spawnTimerRef.current = null;
+      }
+    };
+  }, [paused, roundId, spawnIntervalMs, spawnRound]);
 
   useEffect(() => {
     if (cheatSignal > prevCheatRef.current) {
@@ -86,13 +135,13 @@ export function CraftsHammerGame({
       hitsRef.current = nextHits;
       setHits(nextHits);
       updateScore(nextHits, mistakesRef.current);
-      spawnRound();
+      spawnRound(false);
     }
   }, [cheatSignal, updateScore, spawnRound, onActionFeedback]);
 
   const handleTap = (idx: number) => {
     if (paused) return;
-    const kind = slots[idx];
+    const kind = slotsRef.current[idx];
     if (kind === 'nail') {
       soundFx.correct();
       onActionFeedback?.('ok');
@@ -101,11 +150,21 @@ export function CraftsHammerGame({
       hitsRef.current = nextHits;
       setHits(nextHits);
       updateScore(nextHits, mistakesRef.current);
-      spawnRound();
+      spawnRound(false);
+    } else if (
+      kind === 'empty' &&
+      graceRef.current &&
+      graceRef.current.idx === idx &&
+      Date.now() <= graceRef.current.until
+    ) {
+      // Brief grace window if the nail just moved milliseconds before the tap landed
+      graceRef.current = null;
+      soundFx.tap();
+      return;
     } else if (kind === 'hazard' || kind === 'empty') {
       if (modifiers.mistakeShields > 0 && kind === 'hazard') {
         onConsumeShield();
-        spawnRound();
+        spawnRound(false);
       } else {
         soundFx.wrong();
         onActionFeedback?.('err');
@@ -152,7 +211,15 @@ export function CraftsHammerGame({
               }`}
               onClick={() => handleTap(idx)}
             >
-              {kind === 'nail' ? '🔩' : kind === 'hazard' ? '🖐️' : '🪵'}
+              <span>{kind === 'nail' ? '🔩' : kind === 'hazard' ? '🖐️' : '🪵'}</span>
+              {kind === 'nail' && !paused && (
+                <span
+                  key={roundId}
+                  className={styles.lifeBar}
+                  style={{ animationDuration: `${spawnIntervalMs}ms` }}
+                  aria-hidden="true"
+                />
+              )}
             </button>
           );
         })}
