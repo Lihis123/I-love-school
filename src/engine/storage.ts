@@ -1,3 +1,4 @@
+import { gameReducer } from './gameState';
 import { DEFAULT_LANGUAGE, isSupportedLanguage } from './i18n';
 import type { MetaState, RunState } from './types';
 
@@ -62,7 +63,16 @@ export function loadRunState(): RunState | null {
     ) {
       return null;
     }
-    return parsed as RunState;
+    let run = parsed as RunState;
+    if (run.phase === 'EVENT_OUTCOME') {
+      run = gameReducer(run, { type: 'CONTINUE_AFTER_EVENT' });
+    } else if (
+      run.phase === 'RECESS_OUTCOME' &&
+      !run.gradeState.lastHustleOutcome?.canDoubleDown
+    ) {
+      run = gameReducer(run, { type: 'CONTINUE_AFTER_RECESS' });
+    }
+    return run;
   } catch {
     return null;
   }
