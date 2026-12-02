@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { AppShell } from './components/AppShell';
-import { AssetIcon } from './components/AssetIcon';
 import { CollectionView } from './components/CollectionView';
-import { ConfettiBurst } from './components/ConfettiBurst';
 import { DiplomaView } from './components/DiplomaView';
 import { EndingView } from './components/EndingView';
 import { EventModal } from './components/EventModal';
 import { GradeIntroView } from './components/GradeIntroView';
 import { MainMenuView } from './components/MainMenuView';
+import { MiniGameResultView } from './components/MiniGameResultView';
 import { PreMiniGameView } from './components/PreMiniGameView';
 import { RecessHustleView } from './components/RecessHustleView';
 import { SettingsModal } from './components/SettingsModal';
@@ -18,15 +17,21 @@ import { WilmaToast } from './components/WilmaToast';
 import { setSoundEnabled, soundFx } from './engine/audio';
 import {
   computeMiniGameModifiers,
-  getInGameSkipConsumables,
+  getInGameActionConsumables,
 } from './engine/economy';
 import { buildRunSummary } from './engine/endingMatcher';
 import { createNewRun, gameReducer, type GameAction } from './engine/gameState';
-import { getSchoolPhase, getSubjectAssetId } from './engine/grading';
+import { getSchoolPhase } from './engine/grading';
 import { translate } from './engine/i18n';
 import {
+  clearAllDeviceData,
+  createDefaultMetaState,
+  exportDeviceSaveCode,
+  hydrateFromBackupIfNeeded,
+  importDeviceSaveCode,
   loadMetaState,
   loadRunState,
+  requestPersistentStorage,
   saveMetaState,
   saveRunState,
 } from './engine/storage';
@@ -54,11 +59,39 @@ export function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const [wilmaToast, setWilmaToast] = useState<{ id: number; message: string } | null>(null);
-  const recordedEndingRef = useRef(false);
   const lastWilmaKeyRef = useRef('');
   const lastHustleSoundKeyRef = useRef('');
+  const latestMetaRef = useRef(meta);
+  const latestRunRef = useRef(run);
+
+  latestMetaRef.current = meta;
+  latestRunRef.current = run;
 
   const effectivePaused = isPaused || settingsOpen;
+
+  useEffect(() => {
+    void requestPersistentStorage();
+    void hydrateFromBackupIfNeeded().then(({ meta: bMeta, run: bRun }) => {
+      if (bMeta) setMeta(bMeta);
+      if (bRun) setRun(bRun);
+    });
+  }, []);
+
+  useEffect(() => {
+    const flush = () => {
+      saveMetaState(latestMetaRef.current);
+      saveRunState(latestRunRef.current);
+    };
+    const onVisChange = () => {
+      if (document.visibilityState === 'hidden') flush();
+    };
+    window.addEventListener('pagehide', flush);
+    document.addEventListener('visibilitychange', onVisChange);
+    return () => {
+      window.removeEventListener('pagehide', flush);
+      document.removeEventListener('visibilitychange', onVisChange);
+    };
+  }, []);
 
   useEffect(() => {
     setSoundEnabled(meta.soundEnabled);
@@ -66,13 +99,7 @@ export function App() {
   }, [meta]);
 
   useEffect(() => {
-    if (!run) {
-      saveRunState(null);
-      return;
-    }
-    const safeRun =
-      run.phase === 'MINIGAME' ? { ...run, phase: 'PRE_MINIGAME' as const } : run;
-    saveRunState(safeRun);
+    saveRunState(run);
   }, [run]);
 
   useEffect(() => {
@@ -124,7 +151,7 @@ export function App() {
     }
   }, [run, screen, meta.language]);
 
-  // Auto-advance MINIGAME_RESULT after a brief celebration so flow stays fluid
+  // Auto-advance MINIGAME_RESULT after a clear feedback pause
   useEffect(() => {
     if (!run || screen !== 'play' || run.phase !== 'MINIGAME_RESULT' || effectivePaused) {
       return;
@@ -132,8 +159,8 @@ export function App() {
     const res = run.gradeState.lastMiniGameResult;
     const delayMs =
       res?.wasCaughtCheating || res?.gearCaughtItemId || res?.mutatorBonusCredits || res?.comebackTeacherRep
-        ? 2300
-        : 1700;
+        ? 2700
+        : 2200;
     const timer = window.setTimeout(() => {
       setRun((prev) =>
         prev && prev.phase === 'MINIGAME_RESULT'
@@ -149,12 +176,14 @@ export function App() {
       run &&
       run.phase === 'ENDING_REVEAL' &&
       run.finalEndingId &&
-      !recordedEndingRef.current
+      !run.endingRecorded
     ) {
-      recordedEndingRef.current = true;
       soundFx.fanfare();
       const summary = buildRunSummary(run);
       const endingId = run.finalEndingId;
+      setRun((prev) =>
+        prev ? gameReducer(prev, { type: 'MARK_ENDING_RECORDED' }) : prev
+      );
       setMeta((prev) => {
         const existing = prev.unlockedEndings[endingId];
         return {
@@ -176,16 +205,21 @@ export function App() {
   }, [run]);
 
   const dispatch = (action: GameAction) => {
-    setRun((prev) => (prev ? gameReducer(prev, action) : prev));
+    setRun((prev) => {
+      if (!prev) return prev;
+      const next = gameReducer(prev, action);
+      saveRunState(next);
+      return next;
+    });
   };
 
   const startNewRun = () => {
-    recordedEndingRef.current = false;
     lastWilmaKeyRef.current = '';
     lastHustleSoundKeyRef.current = '';
     setIsPaused(false);
     soundFx.bell();
     const fresh = createNewRun();
+    saveRunState(fresh);
     setRun(fresh);
     setScreen('play');
   };
@@ -232,7 +266,7 @@ export function App() {
         if (!step || step.type !== 'minigame') return null;
         const subject = step.subject;
         const modifiers = computeMiniGameModifiers(activeRun, subject, step.mutator);
-        const skipItems = getInGameSkipConsumables(activeRun.consumables);
+        const actionItems = getInGameActionConsumables(activeRun.consumables);
 
         return (
           <MiniGameHost
@@ -243,11 +277,13 @@ export function App() {
             externalPaused={effectivePaused}
             onTogglePause={() => setIsPaused((p) => !p)}
             modifiers={modifiers}
-            cheatSheetsOwned={skipItems.length}
+            cheatSheetsOwned={actionItems.length}
+            actionItems={actionItems}
             cheatSuccessCount={activeRun.gradeState.cheatSuccessCount}
+            extraTimeSecondsAdded={activeRun.gradeState.extraTimeSecondsAdded ?? 0}
             caughtCheatingThisLesson={activeRun.gradeState.caughtCheatingThisLesson}
-            onUseCheatSheet={(teacherLooking) =>
-              dispatch({ type: 'USE_IN_GAME_ACTION_ITEM', teacherLooking })
+            onUseCheatSheet={(teacherLooking, itemId) =>
+              dispatch({ type: 'USE_IN_GAME_ACTION_ITEM', itemId, teacherLooking })
             }
             onClassroomInterrupt={(choice) =>
               dispatch({ type: 'APPLY_CLASSROOM_INTERRUPT', choice })
@@ -262,97 +298,13 @@ export function App() {
       case 'MINIGAME_RESULT': {
         const res = activeRun.gradeState.lastMiniGameResult;
         if (!res) return null;
-        const isHigh = res.grade >= 9;
-        const isFail = res.grade <= 4 || res.wasCaughtCheating;
         return (
-          <div
-            style={{ display: 'flex', flexDirection: 'column', gap: 14, cursor: 'pointer' }}
-            onClick={() => dispatch({ type: 'CONTINUE_AFTER_MINIGAME' })}
-          >
-            <div
-              className={`card ${isFail ? 'shake-x' : ''}`}
-              style={{
-                position: 'relative',
-                overflow: 'hidden',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                textAlign: 'center',
-                gap: 10,
-                padding: 20,
-              }}
-            >
-              {isHigh && !res.wasCaughtCheating && <ConfettiBurst />}
-              <AssetIcon id={getSubjectAssetId(res.subject, activeRun.grade)} size="lg" />
-              <h2 style={{ margin: 0 }}>{translate(meta.language, 'ui.lessonComplete')}</h2>
-              <p style={{ margin: 0, color: 'var(--text-secondary)' }}>
-                {translate(meta.language, 'ui.scoreLabel', { score: res.rawScore })}
-              </p>
-              <div
-                className="stamp-slam"
-                style={{
-                  fontSize: '1.6rem',
-                  fontWeight: 900,
-                  padding: '6px 18px',
-                  borderRadius: 12,
-                  border: `3px solid ${
-                    res.grade <= 4
-                      ? 'var(--accent-danger)'
-                      : res.grade >= 8
-                        ? 'var(--accent-success)'
-                        : 'var(--accent-primary)'
-                  }`,
-                  color:
-                    res.grade <= 4
-                      ? 'var(--accent-danger)'
-                      : res.grade >= 8
-                        ? 'var(--accent-success)'
-                        : 'var(--accent-primary)',
-                  background:
-                    res.grade <= 4
-                      ? 'var(--accent-danger-bg)'
-                      : res.grade >= 8
-                        ? 'var(--accent-success-bg)'
-                        : 'var(--bg-subtle)',
-                }}
-              >
-                {translate(meta.language, 'ui.gradeEarned', { grade: res.grade })}
-              </div>
-              {res.gearCaughtItemId && (
-                <p style={{ margin: 0, color: 'var(--accent-danger)', fontWeight: 700 }}>
-                  {translate(meta.language, 'ui.gearCaughtAlert', {
-                    item: translate(meta.language, `items.${res.gearCaughtItemId}.name`),
-                  })}
-                </p>
-              )}
-              {res.wasCaughtCheating && (
-                <p style={{ margin: 0, color: 'var(--accent-danger)', fontWeight: 700 }}>
-                  {translate(meta.language, 'ui.caughtCheatingAlert')}
-                </p>
-              )}
-              {res.mutatorBonusCredits && (
-                <p style={{ margin: 0, color: 'var(--accent-success)', fontWeight: 700 }}>
-                  {translate(meta.language, 'ui.mutatorBonusAlert', {
-                    credits: res.mutatorBonusCredits,
-                  })}
-                </p>
-              )}
-              {res.mutatorBonusTeacherRep && (
-                <p style={{ margin: 0, color: 'var(--accent-success)', fontWeight: 700 }}>
-                  {translate(meta.language, 'ui.deltaTeacher', {
-                    delta: `+${res.mutatorBonusTeacherRep}`,
-                  })}
-                </p>
-              )}
-              {res.comebackTeacherRep && (
-                <p style={{ margin: 0, color: 'var(--accent-success)', fontWeight: 700 }}>
-                  {translate(meta.language, 'ui.comebackAlert', {
-                    delta: res.comebackTeacherRep,
-                  })}
-                </p>
-              )}
-            </div>
-          </div>
+          <MiniGameResultView
+            result={res}
+            grade={activeRun.grade}
+            language={meta.language}
+            onContinue={() => dispatch({ type: 'CONTINUE_AFTER_MINIGAME' })}
+          />
         );
       }
 
@@ -487,6 +439,7 @@ export function App() {
             credits={run.credits}
             teacherRep={run.teacherRep}
             classRep={run.classRep}
+            behaviorDelta={run.gradeState.behaviorDelta}
             language={meta.language}
             steps={run.gradeState.steps}
             currentStepIndex={run.gradeState.currentStepIndex}
@@ -581,6 +534,22 @@ export function App() {
           }
           onResetRun={() => {
             setRun(null);
+            setIsPaused(false);
+            setSettingsOpen(false);
+            setScreen('menu');
+          }}
+          onExportSave={() => exportDeviceSaveCode(meta, run)}
+          onImportSave={(code) => {
+            const imported = importDeviceSaveCode(code);
+            if (!imported) return false;
+            if (imported.meta) setMeta(imported.meta);
+            if (imported.run) setRun(imported.run);
+            return true;
+          }}
+          onClearAllData={() => {
+            clearAllDeviceData();
+            setRun(null);
+            setMeta(createDefaultMetaState());
             setIsPaused(false);
             setSettingsOpen(false);
             setScreen('menu');

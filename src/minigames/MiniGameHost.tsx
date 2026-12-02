@@ -3,10 +3,21 @@ import { AssetIcon } from '../components/AssetIcon';
 import { soundFx } from '../engine/audio';
 import { clamp, getSubjectAssetId, scoreToGrade } from '../engine/grading';
 import { translate } from '../engine/i18n';
-import type { GradeLevel, Language, LessonMutatorId, SubjectId } from '../engine/types';
+import type {
+  GradeLevel,
+  Language,
+  LessonMutatorId,
+  ShopItemDefinition,
+  ShopItemId,
+  SubjectId,
+} from '../engine/types';
 import styles from './MiniGameHost.module.css';
 import { MINIGAME_REGISTRY } from './registry';
-import { getBaseDurationSeconds, type MiniGameModifiers } from './types';
+import {
+  getBaseDurationSeconds,
+  type ActionFeedbackKind,
+  type MiniGameModifiers,
+} from './types';
 
 interface MiniGameHostProps {
   subject: SubjectId;
@@ -18,9 +29,11 @@ interface MiniGameHostProps {
   onTogglePause?: () => void;
   modifiers: MiniGameModifiers;
   cheatSheetsOwned: number;
+  actionItems?: ShopItemDefinition[];
   cheatSuccessCount: number;
+  extraTimeSecondsAdded?: number;
   caughtCheatingThisLesson: boolean;
-  onUseCheatSheet: (teacherLooking?: boolean) => void;
+  onUseCheatSheet: (teacherLooking?: boolean, itemId?: ShopItemId) => void;
   onClassroomInterrupt?: (choice: 'peek' | 'ignore') => void;
   onComplete: (score: number) => void;
 }
@@ -37,13 +50,15 @@ export function MiniGameHost({
   onTogglePause,
   modifiers,
   cheatSheetsOwned,
+  actionItems,
   cheatSuccessCount,
+  extraTimeSecondsAdded = 0,
   caughtCheatingThisLesson,
   onUseCheatSheet,
   onClassroomInterrupt,
   onComplete,
 }: MiniGameHostProps) {
-  const baseSeconds = getBaseDurationSeconds(subject, isSummerSchool);
+  const baseSeconds = getBaseDurationSeconds(subject, isSummerSchool, grade);
   const totalMs = Math.round(baseSeconds * modifiers.timeMultiplier * 1000);
 
   const [remainingMs, setRemainingMs] = useState(totalMs);
@@ -56,6 +71,7 @@ export function MiniGameHost({
   const [teacherLooking, setTeacherLooking] = useState(false);
   const [interrupt, setInterrupt] = useState<'note' | 'announcement' | null>(null);
   const [rushBonus, setRushBonus] = useState(0);
+  const [actionFeedback, setActionFeedback] = useState<ActionFeedbackKind | null>(null);
 
   const remainingMsRef = useRef(totalMs);
   const latestScoreRef = useRef(0);
@@ -65,12 +81,66 @@ export function MiniGameHost({
   const interruptFiredRef = useRef(false);
   const rushBonusRef = useRef(0);
   const teacherLookingRef = useRef(false);
+  const feedbackTimerRef = useRef<number | null>(null);
+  const prevExtraTimeRef = useRef(extraTimeSecondsAdded);
+
+  const availableActionItems: ShopItemDefinition[] = actionItems
+    ? actionItems
+    : cheatSheetsOwned > 0
+      ? [
+          {
+            id: 'item_cheat_sheet',
+            type: 'consumable',
+            cost: 16,
+            assetId: 'item_cheat_sheet',
+            inGameAction: {
+              type: 'skip_question',
+              baseCatchChance: 0.22,
+              lowRepThreshold: 30,
+              lowRepCatchChance: 0.38,
+              caughtTeacherRepDelta: -25,
+            },
+          },
+        ]
+      : [];
+
+  const primaryActionItem = availableActionItems[0];
+
+  const triggerActionFeedback = useCallback((kind: ActionFeedbackKind) => {
+    setActionFeedback(kind);
+    if (feedbackTimerRef.current !== null) {
+      window.clearTimeout(feedbackTimerRef.current);
+    }
+    feedbackTimerRef.current = window.setTimeout(() => {
+      setActionFeedback(null);
+      feedbackTimerRef.current = null;
+    }, 380);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (feedbackTimerRef.current !== null) {
+        window.clearTimeout(feedbackTimerRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (extraTimeSecondsAdded > prevExtraTimeRef.current) {
+      const diffSec = extraTimeSecondsAdded - prevExtraTimeRef.current;
+      prevExtraTimeRef.current = extraTimeSecondsAdded;
+      const next = Math.min(totalMs, remainingMsRef.current + diffSec * 1000);
+      remainingMsRef.current = next;
+      setRemainingMs(next);
+      soundFx.correct();
+      triggerActionFeedback('ok');
+    }
+  }, [extraTimeSecondsAdded, totalMs, triggerActionFeedback]);
 
   const finishWithScore = useCallback(
     (score: number) => {
       if (completedRef.current) return;
       completedRef.current = true;
-      soundFx.bell();
       onComplete(clamp(score + rushBonusRef.current, 0, 100));
     },
     [onComplete]
@@ -99,9 +169,9 @@ export function MiniGameHost({
       if (
         !isSummerSchool &&
         !interruptFiredRef.current &&
-        totalMs > 12000 &&
+        totalMs > 10000 &&
         next <= totalMs * 0.55 &&
-        next > 4500
+        next > 4000
       ) {
         interruptFiredRef.current = true;
         const kind = (grade + Math.floor(next)) % 2 === 0 ? 'note' : 'announcement';
@@ -131,9 +201,9 @@ export function MiniGameHost({
     return () => window.clearTimeout(t);
   }, [interrupt, paused]);
 
-  // Teacher Gaze Patrol cycle when cheat sheets are available (preserved across pause/resume)
+  // Teacher Gaze Patrol cycle when in-game action items are available
   useEffect(() => {
-    if (paused || isSummerSchool || cheatSheetsOwned <= 0 || usedCheatHere) return;
+    if (paused || isSummerSchool || availableActionItems.length === 0 || usedCheatHere) return;
     let timerId = 0;
     const cycle = () => {
       teacherLookingRef.current = !teacherLookingRef.current;
@@ -142,12 +212,12 @@ export function MiniGameHost({
     };
     timerId = window.setTimeout(cycle, teacherLookingRef.current ? 1800 : 2800);
     return () => window.clearTimeout(timerId);
-  }, [paused, isSummerSchool, cheatSheetsOwned, usedCheatHere]);
+  }, [paused, isSummerSchool, availableActionItems.length, usedCheatHere]);
 
   const handleCheatClick = () => {
-    if (usedCheatHere || cheatSheetsOwned <= 0 || isSummerSchool || paused) return;
+    if (usedCheatHere || !primaryActionItem || isSummerSchool || paused) return;
     setUsedCheatHere(true);
-    onUseCheatSheet(teacherLookingRef.current);
+    onUseCheatSheet(teacherLookingRef.current, primaryActionItem.id);
   };
 
   const secondsLeft = Math.ceil(remainingMs / 1000);
@@ -159,7 +229,8 @@ export function MiniGameHost({
   const handleConsumeShield = useCallback(() => {
     soundFx.shieldBreak();
     setShieldsLeft((s) => Math.max(0, s - 1));
-  }, []);
+    triggerActionFeedback('shield');
+  }, [triggerActionFeedback]);
 
   const handleScoreChange = useCallback((score: number) => {
     latestScoreRef.current = score;
@@ -186,6 +257,15 @@ export function MiniGameHost({
       ? translate(language, `items.${modifiers.boostActiveItemId}.name`)
       : '';
 
+  const arenaFeedbackClass =
+    actionFeedback === 'ok' || actionFeedback === 'perfect'
+      ? styles.arenaOk
+      : actionFeedback === 'err'
+        ? `${styles.arenaErr} shake-x`
+        : actionFeedback === 'shield'
+          ? styles.arenaShield
+          : '';
+
   return (
     <div className={`${styles.host} no-select`}>
       <div className={styles.topBar}>
@@ -194,7 +274,7 @@ export function MiniGameHost({
           <span>{translate(language, `subjects.${subject}.name`)}</span>
         </div>
         <div className={styles.topRight}>
-          {!isSummerSchool && cheatSheetsOwned > 0 && !usedCheatHere && (
+          {!isSummerSchool && availableActionItems.length > 0 && !usedCheatHere && (
             <span
               className={`${styles.gazePill} ${
                 teacherLooking ? styles.gazeDanger : styles.gazeSafe
@@ -218,20 +298,32 @@ export function MiniGameHost({
       </div>
 
       <div className={styles.thermometer} aria-label={translate(language, 'ui.gradeThermometer')}>
-        {GRADE_STEPS.map((g) => (
-          <span
-            key={g}
-            className={`${styles.thermoStep} ${
-              g === liveGrade
-                ? styles.thermoCurrent
-                : g < liveGrade
-                  ? styles.thermoPassed
+        {GRADE_STEPS.map((g) => {
+          const isCurrent = g === liveGrade;
+          const tierClass = isCurrent
+            ? g <= 4
+              ? styles.thermoFail
+              : g <= 6
+                ? styles.thermoWarn
+                : g >= 9
+                  ? styles.thermoAce
                   : ''
-            }`}
-          >
-            {g}
-          </span>
-        ))}
+            : '';
+          return (
+            <span
+              key={g}
+              className={`${styles.thermoStep} ${
+                isCurrent
+                  ? `${styles.thermoCurrent} ${tierClass}`
+                  : g < liveGrade
+                    ? styles.thermoPassed
+                    : ''
+              }`}
+            >
+              {g}
+            </span>
+          );
+        })}
       </div>
 
       <div className={styles.pills}>
@@ -265,8 +357,29 @@ export function MiniGameHost({
       <div
         className={`card ${styles.arena} ${isEnergyBoost ? styles.arenaBoosted : ''} ${
           modifiers.sugarCrashActive ? styles.arenaCrashed : ''
-        }`}
+        } ${arenaFeedbackClass}`}
       >
+        {actionFeedback && !paused && (
+          <div
+            className={`${styles.feedbackBadge} ${
+              actionFeedback === 'ok' || actionFeedback === 'perfect'
+                ? styles.feedbackBadgeOk
+                : actionFeedback === 'err'
+                  ? styles.feedbackBadgeErr
+                  : styles.feedbackBadgeShield
+            }`}
+            aria-hidden="true"
+          >
+            {actionFeedback === 'perfect'
+              ? `★ ${translate(language, 'ui.perfectHit')}`
+              : actionFeedback === 'ok'
+                ? '✓'
+                : actionFeedback === 'shield'
+                  ? '🛡️'
+                  : '✗'}
+          </div>
+        )}
+
         {interrupt && !paused && (
           <div className={`${styles.interruptBanner} pop-in`}>
             {interrupt === 'note' ? (
@@ -325,13 +438,14 @@ export function MiniGameHost({
             modifiers={{ ...modifiers, mistakeShields: shieldsLeft }}
             cheatSignal={cheatSuccessCount}
             onConsumeShield={handleConsumeShield}
+            onActionFeedback={triggerActionFeedback}
             onScoreChange={handleScoreChange}
             onComplete={handleGameComplete}
           />
         </div>
       </div>
 
-      {(!onTogglePause || (!isSummerSchool && cheatSheetsOwned > 0 && !usedCheatHere)) && (
+      {(!onTogglePause || (!isSummerSchool && primaryActionItem && !usedCheatHere)) && (
         <div className={styles.footerActions}>
           {!onTogglePause && (
             <button
@@ -343,14 +457,14 @@ export function MiniGameHost({
             </button>
           )}
 
-          {!isSummerSchool && cheatSheetsOwned > 0 && !usedCheatHere && (
+          {!isSummerSchool && primaryActionItem && !usedCheatHere && (
             <button
               type="button"
               className={`${styles.cheatBtn} ${teacherLooking ? styles.cheatRisky : ''}`}
               disabled={paused}
               onClick={handleCheatClick}
             >
-              {translate(language, 'ui.cheatSheetButton')}{' '}
+              {translate(language, `items.${primaryActionItem.id}.name`)}{' '}
               {teacherLooking ? '👀' : '🧑‍🏫✏️'}
             </button>
           )}

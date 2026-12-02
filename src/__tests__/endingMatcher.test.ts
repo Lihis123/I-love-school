@@ -11,14 +11,25 @@ function baseSummary(overrides: Partial<RunSummaryForEnding> = {}): RunSummaryFo
   return {
     finalGPA: 7.0,
     avgSubjectGrades: {
-      math: 7.0,
-      language: 7.0,
-      pe: 7.0,
-      memory: 7.0,
-      homeEcChem: 7.0,
+      math_early: 7.0,
+      language_early: 7.0,
+      memory_early: 7.0,
+      pe_mid: 7.0,
+      english_mid: 7.0,
+      crafts_mid: 7.0,
+      bio_music_late: 7.0,
+      algebra_late: 7.0,
+      it_late: 7.0,
     },
-    bestSubject: 'math',
-    worstSubject: 'pe',
+    avgCategoryGrades: {
+      stem: 7.0,
+      verbal: 7.0,
+      action: 7.0,
+      practical: 7.0,
+    },
+    bestSubject: 'math_early',
+    worstSubject: 'pe_mid',
+    bestCategory: 'stem',
     finalTeacherRep: 50,
     finalClassRep: 50,
     avgBehavior: 7.5,
@@ -27,6 +38,8 @@ function baseSummary(overrides: Partial<RunSummaryForEnding> = {}): RunSummaryFo
     energyDrinksConsumed: 0,
     timesRepeated: 0,
     totalCreditsEarned: 150,
+    hustlesSucceeded: 0,
+    hustleCreditsEarned: 0,
     favoriteItem: 'item_calculator',
     ...overrides,
   };
@@ -38,8 +51,8 @@ describe('endingMatcher', () => {
       [
         'ending_skatepark_legend',
         baseSummary({
-          avgSubjectGrades: { math: 4.5, language: 6, pe: 9.2, memory: 6, homeEcChem: 6 },
-          bestSubject: 'pe',
+          avgCategoryGrades: { stem: 4.5, verbal: 6, action: 9.2, practical: 6 },
+          bestCategory: 'action',
           finalClassRep: 85,
           finalTeacherRep: 20,
         }),
@@ -60,8 +73,10 @@ describe('endingMatcher', () => {
       [
         'ending_crypto_hustler',
         baseSummary({
-          totalCreditsEarned: 360,
-          avgSubjectGrades: { math: 7.0, language: 7, pe: 7, memory: 7, homeEcChem: 7 },
+          hustlesSucceeded: 5,
+          hustleCreditsEarned: 90,
+          totalCreditsEarned: 270,
+          avgCategoryGrades: { stem: 7.0, verbal: 7, action: 7, practical: 7 },
           finalClassRep: 80,
         }),
       ],
@@ -69,43 +84,46 @@ describe('endingMatcher', () => {
         'ending_nuclear_physicist',
         baseSummary({
           finalGPA: 8.0,
-          avgSubjectGrades: { math: 9.0, language: 7, pe: 7, memory: 7, homeEcChem: 7 },
-          bestSubject: 'math',
+          avgCategoryGrades: { stem: 9.0, verbal: 7, action: 7, practical: 7 },
+          bestCategory: 'stem',
         }),
       ],
       [
         'ending_grammar_pedant',
         baseSummary({
-          avgSubjectGrades: { math: 7, language: 9.0, pe: 7, memory: 7, homeEcChem: 7 },
-          bestSubject: 'language',
+          avgCategoryGrades: { stem: 7, verbal: 9.0, action: 7, practical: 7 },
+          bestCategory: 'verbal',
         }),
       ],
       [
         'ending_pro_athlete',
         baseSummary({
-          avgSubjectGrades: { math: 7, language: 7, pe: 9.0, memory: 7, homeEcChem: 7 },
-          bestSubject: 'pe',
+          avgSubjectGrades: { pe_mid: 9.0, math_early: 7, language_early: 7 },
+          avgCategoryGrades: { stem: 7, verbal: 7, action: 9.0, practical: 7 },
+          bestCategory: 'action',
         }),
       ],
       [
         'ending_abstract_artist',
         baseSummary({
-          avgSubjectGrades: { math: 7, language: 7, pe: 7, memory: 9.0, homeEcChem: 7 },
-          bestSubject: 'memory',
+          avgSubjectGrades: { memory_early: 9.0, bio_music_late: 7.2 },
+          avgCategoryGrades: { stem: 7, verbal: 7, action: 7, practical: 8.1 },
+          bestCategory: 'practical',
         }),
       ],
       [
         'ending_chaos_chef',
         baseSummary({
-          avgSubjectGrades: { math: 7, language: 7, pe: 7, memory: 7, homeEcChem: 9.0 },
-          bestSubject: 'homeEcChem',
+          avgSubjectGrades: { memory_early: 8.2, bio_music_late: 9.0 },
+          avgCategoryGrades: { stem: 7, verbal: 7, action: 7, practical: 8.7 },
+          bestCategory: 'practical',
         }),
       ],
       [
         'ending_industrial_chemist',
         baseSummary({
-          avgSubjectGrades: { math: 8.2, language: 7, pe: 7, memory: 7, homeEcChem: 8.1 },
-          bestSubject: 'math',
+          avgCategoryGrades: { stem: 8.2, verbal: 7, action: 7, practical: 8.1 },
+          bestCategory: 'stem',
           finalGPA: 7.2,
           finalClassRep: 40,
         }),
@@ -116,7 +134,7 @@ describe('endingMatcher', () => {
           finalGPA: 8.9,
           finalTeacherRep: 70,
           finalClassRep: 60,
-          avgSubjectGrades: { math: 8.2, language: 8.2, pe: 8.2, memory: 8.2, homeEcChem: 8.2 },
+          avgCategoryGrades: { stem: 8.2, verbal: 8.2, action: 8.2, practical: 8.2 },
         }),
       ],
       [
@@ -155,8 +173,31 @@ describe('endingMatcher', () => {
     }
   });
 
+  it('does not assign ending_crypto_hustler to a normal non-hustling student even with high Class Rep and Credits', () => {
+    const nonHustler = baseSummary({
+      finalGPA: 8.2,
+      finalClassRep: 85,
+      finalTeacherRep: 68,
+      totalCreditsEarned: 280,
+      hustlesSucceeded: 0,
+      hustleCreditsEarned: 0,
+    });
+    expect(matchEnding(nonHustler).id).not.toBe('ending_crypto_hustler');
+  });
+
   it('maps 10,000 randomized stat profiles without failing', () => {
-    const subs: SubjectId[] = ['math', 'language', 'pe', 'memory', 'homeEcChem'];
+    const subs: SubjectId[] = [
+      'math_early',
+      'language_early',
+      'memory_early',
+      'pe_mid',
+      'english_mid',
+      'crafts_mid',
+      'bio_music_late',
+      'algebra_late',
+      'it_late',
+    ];
+    const cats = ['stem', 'verbal', 'action', 'practical'] as const;
     for (let i = 0; i < 10000; i++) {
       const randGPA = 4 + ((i * 73) % 600) / 100;
       const best = subs[i % subs.length];
@@ -166,6 +207,7 @@ describe('endingMatcher', () => {
           finalGPA: randGPA,
           bestSubject: best,
           worstSubject: worst,
+          bestCategory: cats[i % cats.length],
           finalTeacherRep: (i * 17) % 101,
           finalClassRep: (i * 31) % 101,
           avgBehavior: 4 + ((i * 11) % 60) / 10,
@@ -173,7 +215,9 @@ describe('endingMatcher', () => {
           energyDrinksConsumed: i % 6,
           cheatSheetsUsed: i % 5,
           timesCaughtCheating: i % 3,
-          totalCreditsEarned: (i * 23) % 500,
+          totalCreditsEarned: (i * 23) % 400,
+          hustlesSucceeded: i % 7,
+          hustleCreditsEarned: (i * 13) % 120,
         })
       );
       expect(result.id).toBeTruthy();

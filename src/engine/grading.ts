@@ -3,12 +3,19 @@ import type {
   GradeLevel,
   GradeValue,
   SchoolPhase,
+  SubjectCategory,
   SubjectDefinition,
   SubjectId,
 } from './types';
 
 export const SUBJECT_DEFINITIONS = subjectsData as SubjectDefinition[];
 export const ALL_SUBJECT_IDS: SubjectId[] = SUBJECT_DEFINITIONS.map((s) => s.id);
+export const ALL_SUBJECT_CATEGORIES: SubjectCategory[] = [
+  'stem',
+  'verbal',
+  'action',
+  'practical',
+];
 
 export function clamp(val: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, val));
@@ -26,8 +33,14 @@ export function getSubjectDefinition(subject: SubjectId): SubjectDefinition {
   return found;
 }
 
+export function getSubjectCategory(subject: SubjectId): SubjectCategory {
+  return getSubjectDefinition(subject).category;
+}
+
 export function getActiveSubjects(grade: GradeLevel): SubjectId[] {
-  return SUBJECT_DEFINITIONS.filter((s) => grade >= s.unlockGrade).map((s) => s.id);
+  return SUBJECT_DEFINITIONS.filter(
+    (s) => grade >= s.minGrade && grade <= s.maxGrade
+  ).map((s) => s.id);
 }
 
 export function getSubjectTier(grade: GradeLevel): 1 | 2 | 3 {
@@ -87,7 +100,7 @@ export function shouldTriggerSummerSchool(
   gpa: number
 ): boolean {
   const failed = getFailedSubjects(subjectGrades, subjects);
-  if (failed.length >= 3) return true;
+  if (failed.length >= 2) return true;
   if (behaviorGrade === 4 && gpa < 5.0 && failed.length >= 1) return true;
   return false;
 }

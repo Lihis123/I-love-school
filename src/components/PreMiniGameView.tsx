@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { soundFx } from '../engine/audio';
 import {
-  getEffectiveGearCatchChance,
   getPreGameBoostConsumables,
   getSubjectMomentum,
   getToggleableGearForSubject,
@@ -130,11 +129,6 @@ export function PreMiniGameView({
         const isRisky = run.grade <= maxRiskGrade;
         const isOn = isGearActiveForSubject(item.id, mod, run.grade, run.gearToggles);
         const itemName = translate(language, `items.${item.id}.name`);
-        const effectiveCatch = getEffectiveGearCatchChance(
-          mod.catchChance ?? 0,
-          run.gradeState.seating,
-          mutator
-        );
 
         return (
           <div key={item.id} className={`card ${styles.optionBox}`}>
@@ -158,7 +152,6 @@ export function PreMiniGameView({
               {isRisky
                 ? translate(language, 'ui.gearRiskWarning', {
                     maxGrade: maxRiskGrade,
-                    chance: Math.round(effectiveCatch * 100),
                   })
                 : translate(language, 'ui.gearSafeNote')}
             </p>

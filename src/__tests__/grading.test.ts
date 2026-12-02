@@ -28,15 +28,13 @@ describe('grading engine', () => {
     expect(scoreToGrade(120)).toBe(10);
   });
 
-  it('unlocks Home Ec / Chemistry at Grade 7', () => {
-    expect(getActiveSubjects(6)).toEqual(['math', 'language', 'pe', 'memory']);
-    expect(getActiveSubjects(7)).toEqual([
-      'math',
-      'language',
-      'pe',
-      'memory',
-      'homeEcChem',
-    ]);
+  it('assigns exactly 3 distinct subjects per grade band (1-3, 4-6, 7-9)', () => {
+    expect(getActiveSubjects(1)).toEqual(['math_early', 'language_early', 'memory_early']);
+    expect(getActiveSubjects(3)).toEqual(['math_early', 'language_early', 'memory_early']);
+    expect(getActiveSubjects(4)).toEqual(['pe_mid', 'english_mid', 'crafts_mid']);
+    expect(getActiveSubjects(6)).toEqual(['pe_mid', 'english_mid', 'crafts_mid']);
+    expect(getActiveSubjects(7)).toEqual(['bio_music_late', 'algebra_late', 'it_late']);
+    expect(getActiveSubjects(9)).toEqual(['bio_music_late', 'algebra_late', 'it_late']);
   });
 
   it('calculates Behavior grade with clamping and forces 4 if caught cheating', () => {
@@ -46,32 +44,32 @@ describe('grading engine', () => {
     expect(calculateBehaviorGrade(100, 5, true)).toBe(4);
   });
 
-  it('triggers Summer School on 3+ fours or Behavior=4 with GPA < 5.0', () => {
+  it('triggers Summer School on 2+ fours or Behavior=4 with GPA < 5.0', () => {
     const subs = getActiveSubjects(5);
     expect(
       shouldTriggerSummerSchool(
-        { math: 4, language: 4, pe: 4, memory: 8 },
+        { pe_mid: 4, english_mid: 4, crafts_mid: 8 },
         subs,
         8,
-        5.0
+        5.33
       )
     ).toBe(true);
 
     expect(
       shouldTriggerSummerSchool(
-        { math: 4, language: 4, pe: 7, memory: 8 },
+        { pe_mid: 4, english_mid: 7, crafts_mid: 8 },
         subs,
         8,
-        5.75
+        6.33
       )
     ).toBe(false);
 
     expect(
       shouldTriggerSummerSchool(
-        { math: 4, language: 5, pe: 5, memory: 5 },
+        { pe_mid: 4, english_mid: 5, crafts_mid: 5 },
         subs,
         4,
-        4.75
+        4.67
       )
     ).toBe(true);
   });
@@ -79,10 +77,10 @@ describe('grading engine', () => {
   it('bumps failed 4s to 5s and recalculates GPA', () => {
     const subs = getActiveSubjects(4);
     const bumped = bumpFailedGradesToFive(
-      { math: 4, language: 4, pe: 7, memory: 9 },
+      { pe_mid: 4, english_mid: 7, crafts_mid: 7 },
       subs
     );
-    expect(bumped).toEqual({ math: 5, language: 5, pe: 7, memory: 9 });
-    expect(calculateGPA(bumped, subs)).toBe(6.5);
+    expect(bumped).toEqual({ pe_mid: 5, english_mid: 7, crafts_mid: 7 });
+    expect(calculateGPA(bumped, subs)).toBe(6.33);
   });
 });

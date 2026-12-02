@@ -1,11 +1,14 @@
 import {
   calculateDiplomaAllowance,
+  computeMiniGameModifiers,
   getEffectiveGearCatchChance,
+  getGearModifiersForSubject,
   getHustleById,
-  getInGameSkipConsumables,
+  getInGameActionConsumables,
   getMaxConsumables,
   getSeatingDefinition,
   getShopItem,
+  getShopRotation,
   getSubjectMomentum,
   isGearActiveForSubject,
   isInstantConsumable,
@@ -22,6 +25,7 @@ import {
   clamp,
   getActiveSubjects,
   getFailedSubjects,
+  getSubjectCategory,
   scoreToGrade,
   shouldTriggerSummerSchool,
 } from './grading';
@@ -67,6 +71,7 @@ function createGradeState(
     caughtCheating: false,
     caughtCheatingThisLesson: false,
     cheatSuccessCount: 0,
+    extraTimeSecondsAdded: 0,
   };
 }
 
@@ -78,11 +83,11 @@ export function createNewRun(seed = Date.now()): RunState {
     .map((s) => s.eventId);
 
   return {
-    version: 1,
+    version: 2,
     rngSeed: nextSeed,
     grade: 1,
     phase: 'GRADE_INTRO',
-    credits: 10,
+    credits: 5,
     totalCreditsEarned: 0,
     teacherRep: 50,
     classRep: 50,
@@ -100,6 +105,8 @@ export function createNewRun(seed = Date.now()): RunState {
       timesCaughtCheating: 0,
       cheatSheetsUsed: 0,
       energyDrinksConsumed: 0,
+      hustlesSucceeded: 0,
+      hustleCreditsEarned: 0,
       unlockedTags: [],
     },
   };
@@ -125,7 +132,8 @@ export type GameAction =
   | { type: 'ACKNOWLEDGE_HELD_BACK' }
   | { type: 'BUY_SHOP_ITEM'; itemId: ShopItemId }
   | { type: 'ADVANCE_TO_NEXT_GRADE' }
-  | { type: 'CONTINUE_TO_ENDING_REVEAL' };
+  | { type: 'CONTINUE_TO_ENDING_REVEAL' }
+  | { type: 'MARK_ENDING_RECORDED' };
 
 function applyConsumableUse(
   state: RunState,
@@ -182,6 +190,8 @@ function applyConsumableUse(
       }
     : state.activeBoostNext;
 
+  const nextCrash = effect.clearsCrash ? null : state.pendingCrash;
+
   return {
     ...state,
     rngSeed: nextSeed,
@@ -191,6 +201,7 @@ function applyConsumableUse(
     consumables: nextConsumables,
     itemUseCounts: nextCounts,
     activeBoostNext: nextBoost,
+    pendingCrash: nextCrash,
     gradeState: {
       ...state.gradeState,
       consumablesUsedThisGrade: (state.gradeState.consumablesUsedThisGrade ?? 0) + 1,
@@ -219,6 +230,14 @@ function evaluateYearlyDare(state: RunState, gpa: number): boolean {
   if (condition.subjectMinGrade) {
     const val = state.gradeState.subjectGrades[condition.subjectMinGrade.subject] ?? 4;
     if (val < condition.subjectMinGrade.minGrade) return false;
+  }
+  if (condition.categoryMinGrade) {
+    const matching = Object.entries(state.gradeState.subjectGrades)
+      .filter(([sub]) => getSubjectCategory(sub as SubjectId) === condition.categoryMinGrade!.category)
+      .map(([, val]) => val ?? 4);
+    if (matching.length === 0 || Math.max(...matching) < condition.categoryMinGrade.minGrade) {
+      return false;
+    }
   }
   if (condition.maxConsumablesUsed !== undefined) {
     if ((state.gradeState.consumablesUsedThisGrade ?? 0) > condition.maxConsumablesUsed) {
@@ -252,7 +271,6 @@ function advanceFromStep(state: RunState, nextIndex: number): RunState {
         gradeState: { ...state.gradeState, currentStepIndex: nextIndex },
       };
     }
-    // Universal recess step: every build visits recess
     return {
       ...state,
       phase: 'RECESS_HUSTLE',
@@ -260,7 +278,6 @@ function advanceFromStep(state: RunState, nextIndex: number): RunState {
     };
   }
 
-  // End of grade: calculate diploma
   const activeSubjects = getActiveSubjects(state.grade);
   const gpa = calculateGPA(state.gradeState.subjectGrades, activeSubjects);
   const behaviorGrade = calculateBehaviorGrade(
@@ -314,7 +331,6 @@ function finalizePassingGrade(state: RunState, mercyPassed: boolean): RunState {
   );
   const allowance = calculateDiplomaAllowance(gpa, state.teacherRep);
 
-  // Apply data-driven Yearly Dare rewards once on grade completion
   const dareCompleted = evaluateYearlyDare(state, gpa);
   const dareReward =
     dareCompleted && state.gradeState.dareId
@@ -335,9 +351,18 @@ function finalizePassingGrade(state: RunState, mercyPassed: boolean): RunState {
   };
 
   const nextPhase = state.grade === 9 ? 'GRADUATION_DIPLOMA' : 'SHOP';
+  let nextSeed = state.rngSeed;
+  let shopOffers = state.gradeState.shopOffers;
+
+  if (nextPhase === 'SHOP') {
+    const rot = getShopRotation(state.ownedGear, state.rngSeed, state.grade);
+    shopOffers = rot.offers;
+    nextSeed = rot.nextSeed;
+  }
 
   return {
     ...state,
+    rngSeed: nextSeed,
     phase: nextPhase,
     credits: state.credits + allowance + dareCredits,
     totalCreditsEarned: state.totalCreditsEarned + allowance + dareCredits,
@@ -348,6 +373,7 @@ function finalizePassingGrade(state: RunState, mercyPassed: boolean): RunState {
       dareCompleted,
       subjectGrades: finalGrades,
       mercyPassed,
+      shopOffers,
       lastAllowanceEarned: allowance,
       lastShopFeedback: undefined,
     },
@@ -435,31 +461,34 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
 
       for (const gearId of state.ownedGear) {
         const item = SHOP_ITEMS.find((i) => i.id === gearId);
-        const mod = item?.passive?.subjectModifiers?.[step.subject];
-        if (!item || !mod) continue;
-
-        const isRiskyGrade =
-          mod.toggleableUntilGrade !== undefined &&
-          state.grade <= mod.toggleableUntilGrade;
-        const isActive = isGearActiveForSubject(
-          gearId,
-          mod,
-          state.grade,
-          state.gearToggles
-        );
-
-        if (isRiskyGrade && isActive && mod.catchChance && mod.catchChance > 0) {
-          const effectiveChance = getEffectiveGearCatchChance(
-            mod.catchChance,
-            state.gradeState.seating,
-            step.mutator
+        if (!item) continue;
+        const mods = getGearModifiersForSubject(item, step.subject);
+        for (const mod of mods) {
+          const isRiskyGrade =
+            mod.toggleableUntilGrade !== undefined &&
+            state.grade <= mod.toggleableUntilGrade;
+          const isActive = isGearActiveForSubject(
+            gearId,
+            mod,
+            state.grade,
+            state.gearToggles
           );
-          const roll = rollProbability(effectiveChance, nextSeed);
-          nextSeed = roll.nextSeed;
-          if (roll.hit) {
-            gearCaughtThisLesson = gearId;
-            teacherRep = clamp(teacherRep + (mod.catchTeacherRepDelta ?? 0), 0, 100);
-            behaviorDelta += mod.catchBehaviorDelta ?? 0;
+
+          if (isRiskyGrade && isActive && mod.catchChance && mod.catchChance > 0) {
+            const effectiveChance = getEffectiveGearCatchChance(
+              mod.catchChance,
+              state.gradeState.seating,
+              step.mutator,
+              state.ownedGear
+            );
+            const roll = rollProbability(effectiveChance, nextSeed);
+            nextSeed = roll.nextSeed;
+            if (roll.hit) {
+              gearCaughtThisLesson = gearId;
+              teacherRep = clamp(teacherRep + (mod.catchTeacherRepDelta ?? 0), 0, 100);
+              behaviorDelta += mod.catchBehaviorDelta ?? 0;
+              break;
+            }
           }
         }
       }
@@ -473,13 +502,14 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
           ...state.gradeState,
           behaviorDelta,
           caughtCheatingThisLesson: false,
+          extraTimeSecondsAdded: 0,
           gearCaughtThisLesson,
         },
       };
     }
 
     case 'USE_IN_GAME_ACTION_ITEM': {
-      const available = getInGameSkipConsumables(state.consumables);
+      const available = getInGameActionConsumables(state.consumables);
       const targetDef = action.itemId
         ? available.find((d) => d.id === action.itemId)
         : available[0];
@@ -499,12 +529,15 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
         state.rngSeed,
         state.gradeState.seating ?? 'middle',
         mutator,
-        action.teacherLooking
+        action.teacherLooking,
+        state.ownedGear
       );
       const nextCounts = {
         ...state.itemUseCounts,
         [targetDef.id]: (state.itemUseCounts[targetDef.id] ?? 0) + 1,
       };
+
+      const isSkip = targetDef.inGameAction.type === 'skip_question';
 
       if (roll.caught) {
         return {
@@ -524,13 +557,26 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
           },
           history: {
             ...state.history,
-            cheatSheetsUsed: state.history.cheatSheetsUsed + 1,
+            cheatSheetsUsed: state.history.cheatSheetsUsed + (isSkip ? 1 : 0),
             timesCaughtCheating: state.history.timesCaughtCheating + 1,
           },
         };
       }
 
-      // Uncaught -> increment cheatSuccessCount so MiniGameHost awards skip credit
+      if (targetDef.inGameAction.type === 'add_time') {
+        const extra = targetDef.inGameAction.extraSeconds ?? 4;
+        return {
+          ...state,
+          rngSeed: roll.nextSeed,
+          consumables: nextConsumables,
+          itemUseCounts: nextCounts,
+          gradeState: {
+            ...state.gradeState,
+            extraTimeSecondsAdded: (state.gradeState.extraTimeSecondsAdded ?? 0) + extra,
+          },
+        };
+      }
+
       return {
         ...state,
         rngSeed: roll.nextSeed,
@@ -562,11 +608,13 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
     }
 
     case 'COMPLETE_MINIGAME': {
-      const clampedScore = clamp(Math.round(action.score), 0, 100);
-      const gradeVal = scoreToGrade(clampedScore);
       const step = state.gradeState.steps[state.gradeState.currentStepIndex];
       const mutator = step?.type === 'minigame' ? step.mutator : undefined;
       const mutDef = mutator ? getMutatorById(mutator) : undefined;
+      const mods = computeMiniGameModifiers(state, action.subject, mutator);
+      const bonus = action.score > 0 ? mods.scoreBonus : 0;
+      const clampedScore = clamp(Math.round(action.score + bonus), 0, 100);
+      const gradeVal = scoreToGrade(clampedScore);
 
       let mutatorBonusCredits = 0;
       let mutatorBonusTeacherRep = 0;
@@ -581,7 +629,6 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
         comebackTeacherRep = 8;
       }
 
-      // Active boost now triggers its crash penalty on the next mini-game (only if crash < 1)
       const nextPendingCrash =
         state.activeBoostNext &&
         (state.activeBoostNext.crashTimeMultiplier < 1 ||
@@ -707,14 +754,14 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
         : state.activeBoostNext;
 
       const succeededHustle = def.baseCredits > 0 && !outcome.busted;
+      const earnedCredits = Math.max(0, outcome.creditsDelta);
 
       const updated: RunState = {
         ...state,
         rngSeed: nextSeed,
         phase: 'RECESS_OUTCOME',
         credits: Math.max(0, state.credits + outcome.creditsDelta),
-        totalCreditsEarned:
-          state.totalCreditsEarned + Math.max(0, outcome.creditsDelta),
+        totalCreditsEarned: state.totalCreditsEarned + earnedCredits,
         teacherRep: clamp(state.teacherRep + outcome.teacherRepDelta, 0, 100),
         classRep: clamp(state.classRep + outcome.classRepDelta, 0, 100),
         activeBoostNext: nextBoost,
@@ -724,6 +771,14 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
           hustledThisGrade: state.gradeState.hustledThisGrade || succeededHustle,
           behaviorDelta: state.gradeState.behaviorDelta + outcome.behaviorDelta,
           lastHustleOutcome: outcome,
+        },
+        history: {
+          ...state.history,
+          hustlesSucceeded:
+            (state.history.hustlesSucceeded ?? 0) + (succeededHustle ? 1 : 0),
+          hustleCreditsEarned:
+            (state.history.hustleCreditsEarned ?? 0) +
+            (def.baseCredits > 0 ? earnedCredits : 0),
         },
       };
 
@@ -738,7 +793,7 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
       if (!prev || !prev.canDoubleDown || prev.doubledDown) return state;
       const def = getHustleById(prev.hustleId);
       const roll = nextRandom(state.rngSeed);
-      const busted = roll.value < Math.min(0.75, def.riskChance + 0.12);
+      const busted = roll.value < Math.min(0.8, def.riskChance + 0.18);
 
       if (busted) {
         const lostCredits = -prev.creditsDelta;
@@ -762,11 +817,19 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
               doubledDown: true,
             },
           },
+          history: {
+            ...state.history,
+            hustlesSucceeded: Math.max(0, (state.history.hustlesSucceeded ?? 1) - 1),
+            hustleCreditsEarned: Math.max(
+              0,
+              (state.history.hustleCreditsEarned ?? 0) + lostCredits
+            ),
+          },
         };
         return advanceFromStep(updated, state.gradeState.currentStepIndex + 1);
       }
 
-      const bonusCredits = prev.creditsDelta;
+      const bonusCredits = Math.round(prev.creditsDelta * 0.75);
       const updated: RunState = {
         ...state,
         rngSeed: roll.nextSeed,
@@ -781,6 +844,11 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
             canDoubleDown: false,
             doubledDown: true,
           },
+        },
+        history: {
+          ...state.history,
+          hustleCreditsEarned:
+            (state.history.hustleCreditsEarned ?? 0) + bonusCredits,
         },
       };
       return advanceFromStep(updated, state.gradeState.currentStepIndex + 1);
@@ -838,8 +906,8 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
       return {
         ...state,
         phase: 'HELD_BACK',
-        credits: state.credits + 10,
-        totalCreditsEarned: state.totalCreditsEarned + 10,
+        credits: state.credits + 5,
+        totalCreditsEarned: state.totalCreditsEarned + 5,
         history: {
           ...state.history,
           repeatedGrades: [...state.history.repeatedGrades, state.grade],
@@ -854,6 +922,18 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
     case 'BUY_SHOP_ITEM': {
       const def = getShopItem(action.itemId);
       if (state.credits < def.cost) return state;
+
+      // Enforce single-stock purchase when shopOffers is active
+      let nextOffers = state.gradeState.shopOffers;
+      if (nextOffers) {
+        const slotIdx = nextOffers.findIndex(
+          (o) => o.itemId === def.id && !o.sold
+        );
+        if (slotIdx === -1) return state;
+        nextOffers = nextOffers.map((o, idx) =>
+          idx === slotIdx ? { ...o, sold: true } : o
+        );
+      }
 
       if (def.type === 'gear') {
         if (state.ownedGear.includes(def.id)) return state;
@@ -873,6 +953,7 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
           },
           gradeState: {
             ...state.gradeState,
+            shopOffers: nextOffers,
             behaviorDelta: state.gradeState.behaviorDelta + behaviorDelta,
             lastShopFeedback: {
               itemId: def.id,
@@ -885,7 +966,15 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
       }
 
       if (isInstantConsumable(def.id)) {
-        return applyConsumableUse(state, def, null, def.cost);
+        const used = applyConsumableUse(state, def, null, def.cost);
+        if (used === state) return state;
+        return {
+          ...used,
+          gradeState: {
+            ...used.gradeState,
+            shopOffers: nextOffers,
+          },
+        };
       }
 
       const maxSlots = getMaxConsumables(state.ownedGear);
@@ -897,6 +986,7 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
         consumables: [...state.consumables, def.id],
         gradeState: {
           ...state.gradeState,
+          shopOffers: nextOffers,
           lastShopFeedback: {
             itemId: def.id,
             confiscated: false,
@@ -919,6 +1009,13 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
         ...state,
         phase: 'ENDING_REVEAL',
         finalEndingId: ending.id,
+      };
+    }
+
+    case 'MARK_ENDING_RECORDED': {
+      return {
+        ...state,
+        endingRecorded: true,
       };
     }
 

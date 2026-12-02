@@ -15,13 +15,14 @@ describe('MiniGameHost pause preservation', () => {
     const onComplete = vi.fn();
     render(
       createElement(MiniGameHost, {
-        subject: 'language',
+        subject: 'language_early',
         grade: 1,
         language: 'en',
         modifiers: {
           timeMultiplier: 1,
           zoneMultiplier: 1,
           mistakeShields: 0,
+          scoreBonus: 0,
           sugarCrashActive: false,
         },
         cheatSheetsOwned: 1,
@@ -34,15 +35,12 @@ describe('MiniGameHost pause preservation', () => {
 
     expect(screen.getByText('Wave 1/7')).toBeTruthy();
 
-    // Answer first card -> Wave 2/7
     fireEvent.click(screen.getByRole('button', { name: 'Correct' }));
     expect(screen.getByText('Wave 2/7')).toBeTruthy();
 
-    // Pause -> paused modal visible, mini-game hidden but mounted
     fireEvent.click(screen.getByRole('button', { name: 'Pause' }));
     expect(screen.getByText('Class Paused')).toBeTruthy();
 
-    // Resume -> still on Wave 2/7 (NOT reset to Wave 1/7!)
     fireEvent.click(screen.getAllByRole('button', { name: 'Resume' })[0]);
     expect(screen.getByText('Wave 2/7')).toBeTruthy();
   });
@@ -55,7 +53,7 @@ describe('MiniGameHost pause preservation', () => {
     const { rerender } = render(
       createElement(PreMiniGameView, {
         run,
-        subject: 'math',
+        subject: 'math_early',
         language: 'en',
         paused: true,
         onToggleGear: vi.fn(),
@@ -73,7 +71,7 @@ describe('MiniGameHost pause preservation', () => {
     rerender(
       createElement(PreMiniGameView, {
         run,
-        subject: 'math',
+        subject: 'math_early',
         language: 'en',
         paused: false,
         onToggleGear: vi.fn(),

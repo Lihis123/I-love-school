@@ -18,6 +18,7 @@ export function LanguageGame({
   modifiers,
   cheatSignal,
   onConsumeShield,
+  onActionFeedback,
   onScoreChange,
   onComplete,
 }: MiniGameProps) {
@@ -47,7 +48,7 @@ export function LanguageGame({
       setFlash(null);
       setStamp(null);
       flashTimerRef.current = null;
-    }, 240);
+    }, 320);
   }, []);
 
   useEffect(() => {
@@ -81,9 +82,10 @@ export function LanguageGame({
       prevCheatRef.current = cheatSignal;
       soundFx.correct();
       triggerFlash('ok');
+      onActionFeedback?.('ok');
       advance(true);
     }
-  }, [cheatSignal, advance, triggerFlash]);
+  }, [cheatSignal, advance, triggerFlash, onActionFeedback]);
 
   const handleChoice = (claimedCorrect: boolean) => {
     const isHit = claimedCorrect === currentCard.isCorrect;
@@ -92,6 +94,7 @@ export function LanguageGame({
       if (nextCombo >= 2) soundFx.streak(nextCombo);
       else soundFx.correct();
       triggerFlash('ok');
+      onActionFeedback?.('ok');
       advance(true);
     } else if (modifiers.mistakeShields > 0) {
       onConsumeShield();
@@ -101,6 +104,7 @@ export function LanguageGame({
     } else {
       soundFx.wrong();
       triggerFlash('err');
+      onActionFeedback?.('err');
       advance(false);
     }
   };

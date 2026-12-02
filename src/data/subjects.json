@@ -1,52 +1,110 @@
 [
   {
-    "id": "math",
-    "unlockGrade": 1,
-    "baseDurationSeconds": 24,
+    "id": "math_early",
+    "category": "stem",
+    "minGrade": 1,
+    "maxGrade": 3,
+    "baseDurationSeconds": 18,
     "tierAssets": {
       "1": "subject_math_t1",
-      "2": "subject_math_t2",
+      "2": "subject_math_t1",
+      "3": "subject_math_t1"
+    }
+  },
+  {
+    "id": "language_early",
+    "category": "verbal",
+    "minGrade": 1,
+    "maxGrade": 3,
+    "baseDurationSeconds": 16,
+    "tierAssets": {
+      "1": "subject_language_t1",
+      "2": "subject_language_t1",
+      "3": "subject_language_t1"
+    }
+  },
+  {
+    "id": "memory_early",
+    "category": "practical",
+    "minGrade": 1,
+    "maxGrade": 3,
+    "baseDurationSeconds": 20,
+    "tierAssets": {
+      "1": "subject_memory_t1",
+      "2": "subject_memory_t1",
+      "3": "subject_memory_t1"
+    }
+  },
+  {
+    "id": "pe_mid",
+    "category": "action",
+    "minGrade": 4,
+    "maxGrade": 6,
+    "baseDurationSeconds": 15,
+    "tierAssets": {
+      "1": "subject_pe_t2",
+      "2": "subject_pe_t2",
+      "3": "subject_pe_t2"
+    }
+  },
+  {
+    "id": "english_mid",
+    "category": "verbal",
+    "minGrade": 4,
+    "maxGrade": 6,
+    "baseDurationSeconds": 17,
+    "tierAssets": {
+      "1": "subject_english_t2",
+      "2": "subject_english_t2",
+      "3": "subject_english_t2"
+    }
+  },
+  {
+    "id": "crafts_mid",
+    "category": "practical",
+    "minGrade": 4,
+    "maxGrade": 6,
+    "baseDurationSeconds": 16,
+    "tierAssets": {
+      "1": "subject_crafts_t2",
+      "2": "subject_crafts_t2",
+      "3": "subject_crafts_t2"
+    }
+  },
+  {
+    "id": "bio_music_late",
+    "category": "practical",
+    "minGrade": 7,
+    "maxGrade": 9,
+    "baseDurationSeconds": 18,
+    "tierAssets": {
+      "1": "subject_bio_music_t3",
+      "2": "subject_bio_music_t3",
+      "3": "subject_bio_music_t3"
+    }
+  },
+  {
+    "id": "algebra_late",
+    "category": "stem",
+    "minGrade": 7,
+    "maxGrade": 9,
+    "baseDurationSeconds": 17,
+    "tierAssets": {
+      "1": "subject_math_t3",
+      "2": "subject_math_t3",
       "3": "subject_math_t3"
     }
   },
   {
-    "id": "language",
-    "unlockGrade": 1,
-    "baseDurationSeconds": 22,
+    "id": "it_late",
+    "category": "action",
+    "minGrade": 7,
+    "maxGrade": 9,
+    "baseDurationSeconds": 16,
     "tierAssets": {
-      "1": "subject_language_t1",
-      "2": "subject_language_t2",
-      "3": "subject_language_t3"
-    }
-  },
-  {
-    "id": "pe",
-    "unlockGrade": 1,
-    "baseDurationSeconds": 20,
-    "tierAssets": {
-      "1": "subject_pe_t1",
-      "2": "subject_pe_t2",
-      "3": "subject_pe_t3"
-    }
-  },
-  {
-    "id": "memory",
-    "unlockGrade": 1,
-    "baseDurationSeconds": 25,
-    "tierAssets": {
-      "1": "subject_memory_t1",
-      "2": "subject_memory_t2",
-      "3": "subject_memory_t3"
-    }
-  },
-  {
-    "id": "homeEcChem",
-    "unlockGrade": 7,
-    "baseDurationSeconds": 24,
-    "tierAssets": {
-      "1": "subject_homeEcChem_t3",
-      "2": "subject_homeEcChem_t3",
-      "3": "subject_homeEcChem_t3"
+      "1": "subject_it_t3",
+      "2": "subject_it_t3",
+      "3": "subject_it_t3"
     }
   }
 ]

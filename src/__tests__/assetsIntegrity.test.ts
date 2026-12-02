@@ -6,8 +6,8 @@ import assetsData from '../data/assets.json';
 import endingsData from '../data/endings.json';
 import eventsData from '../data/events.json';
 import shopItemsData from '../data/shopItems.json';
-import { getSubjectAssetId } from '../engine/grading';
-import type { GradeLevel, SubjectId } from '../engine/types';
+import { getActiveSubjects, getSubjectAssetId } from '../engine/grading';
+import type { GradeLevel } from '../engine/types';
 
 describe('assets integrity', () => {
   const manifest = assetsData as Record<string, { type: string; value: string; bg: string }>;
@@ -22,11 +22,9 @@ describe('assets integrity', () => {
     for (const ending of endingsData) {
       expect(manifest[ending.assetId]).toBeDefined();
     }
-    const grades: GradeLevel[] = [1, 4, 7];
-    const subjects: SubjectId[] = ['math', 'language', 'pe', 'memory', 'homeEcChem'];
+    const grades: GradeLevel[] = [1, 2, 3, 4, 5, 6, 7, 8, 9];
     for (const g of grades) {
-      for (const s of subjects) {
-        if (s === 'homeEcChem' && g < 7) continue;
+      for (const s of getActiveSubjects(g)) {
         expect(manifest[getSubjectAssetId(s, g)]).toBeDefined();
       }
     }

@@ -1,5 +1,9 @@
 import endingsData from '../data/endings.json';
-import { ALL_SUBJECT_IDS } from './grading';
+import {
+  ALL_SUBJECT_CATEGORIES,
+  ALL_SUBJECT_IDS,
+  getSubjectCategory,
+} from './grading';
 import { formatDecimal, translate } from './i18n';
 import type {
   EndingCondition,
@@ -8,20 +12,23 @@ import type {
   RunState,
   RunSummaryForEnding,
   ShopItemId,
+  SubjectCategory,
   SubjectId,
 } from './types';
 
 export const ALL_ENDINGS = endingsData as EndingDefinition[];
 
-const ALL_SUBJECTS = ALL_SUBJECT_IDS;
-
 export function buildRunSummary(run: RunState): RunSummaryForEnding {
-  const subjectTotals: Record<SubjectId, { sum: number; count: number }> = {
-    math: { sum: 0, count: 0 },
-    language: { sum: 0, count: 0 },
-    pe: { sum: 0, count: 0 },
-    memory: { sum: 0, count: 0 },
-    homeEcChem: { sum: 0, count: 0 },
+  const subjectTotals: Partial<Record<SubjectId, { sum: number; count: number }>> = {};
+  for (const sub of ALL_SUBJECT_IDS) {
+    subjectTotals[sub] = { sum: 0, count: 0 };
+  }
+
+  const categoryTotals: Record<SubjectCategory, { sum: number; count: number }> = {
+    stem: { sum: 0, count: 0 },
+    verbal: { sum: 0, count: 0 },
+    action: { sum: 0, count: 0 },
+    practical: { sum: 0, count: 0 },
   };
 
   let allGradesSum = 0;
@@ -30,31 +37,52 @@ export function buildRunSummary(run: RunState): RunSummaryForEnding {
 
   for (const record of run.history.gradeRecords) {
     behaviorSum += record.behaviorGrade;
-    for (const sub of ALL_SUBJECTS) {
+    for (const sub of ALL_SUBJECT_IDS) {
       const val = record.subjectGrades[sub];
       if (typeof val === 'number') {
-        subjectTotals[sub].sum += val;
-        subjectTotals[sub].count += 1;
+        const st = subjectTotals[sub]!;
+        st.sum += val;
+        st.count += 1;
+
+        const cat = getSubjectCategory(sub);
+        categoryTotals[cat].sum += val;
+        categoryTotals[cat].count += 1;
+
         allGradesSum += val;
         allGradesCount += 1;
       }
     }
   }
 
-  const avgSubjectGrades = {} as Record<SubjectId, number>;
-  for (const sub of ALL_SUBJECTS) {
-    const { sum, count } = subjectTotals[sub];
-    avgSubjectGrades[sub] = count > 0 ? Number((sum / count).toFixed(2)) : 4.0;
+  const avgSubjectGrades: Partial<Record<SubjectId, number>> = {};
+  let bestSubject: SubjectId = ALL_SUBJECT_IDS[0];
+  let worstSubject: SubjectId = ALL_SUBJECT_IDS[0];
+  let bestSubVal = -1;
+  let worstSubVal = 11;
+
+  for (const sub of ALL_SUBJECT_IDS) {
+    const st = subjectTotals[sub]!;
+    if (st.count > 0) {
+      const avg = Number((st.sum / st.count).toFixed(2));
+      avgSubjectGrades[sub] = avg;
+      if (avg > bestSubVal) {
+        bestSubVal = avg;
+        bestSubject = sub;
+      }
+      if (avg < worstSubVal) {
+        worstSubVal = avg;
+        worstSubject = sub;
+      }
+    }
   }
 
-  let bestSubject: SubjectId = 'math';
-  let worstSubject: SubjectId = 'math';
-  for (const sub of ALL_SUBJECTS) {
-    if (avgSubjectGrades[sub] > avgSubjectGrades[bestSubject]) {
-      bestSubject = sub;
-    }
-    if (avgSubjectGrades[sub] < avgSubjectGrades[worstSubject]) {
-      worstSubject = sub;
+  const avgCategoryGrades = {} as Record<SubjectCategory, number>;
+  let bestCategory: SubjectCategory = 'stem';
+  for (const cat of ALL_SUBJECT_CATEGORIES) {
+    const { sum, count } = categoryTotals[cat];
+    avgCategoryGrades[cat] = count > 0 ? Number((sum / count).toFixed(2)) : 4.0;
+    if (avgCategoryGrades[cat] > avgCategoryGrades[bestCategory]) {
+      bestCategory = cat;
     }
   }
 
@@ -77,8 +105,10 @@ export function buildRunSummary(run: RunState): RunSummaryForEnding {
   return {
     finalGPA,
     avgSubjectGrades,
+    avgCategoryGrades,
     bestSubject,
     worstSubject,
+    bestCategory,
     finalTeacherRep: run.teacherRep,
     finalClassRep: run.classRep,
     avgBehavior,
@@ -87,6 +117,8 @@ export function buildRunSummary(run: RunState): RunSummaryForEnding {
     energyDrinksConsumed: run.history.energyDrinksConsumed,
     timesRepeated: run.history.repeatedGrades.length,
     totalCreditsEarned: run.totalCreditsEarned,
+    hustlesSucceeded: run.history.hustlesSucceeded ?? 0,
+    hustleCreditsEarned: run.history.hustleCreditsEarned ?? 0,
     favoriteItem,
   };
 }
@@ -108,18 +140,37 @@ export function matchesEndingCondition(
   if (cond.minCheatSheetsUsed !== undefined && summary.cheatSheetsUsed < cond.minCheatSheetsUsed) return false;
   if (cond.exactCaughtCheating !== undefined && summary.timesCaughtCheating !== cond.exactCaughtCheating) return false;
   if (cond.minTotalCredits !== undefined && summary.totalCreditsEarned < cond.minTotalCredits) return false;
+  if (cond.minHustlesSucceeded !== undefined && summary.hustlesSucceeded < cond.minHustlesSucceeded) return false;
+  if (cond.minHustleCredits !== undefined && summary.hustleCreditsEarned < cond.minHustleCredits) return false;
   if (cond.bestSubject !== undefined && summary.bestSubject !== cond.bestSubject) return false;
+  if (cond.bestCategory !== undefined && summary.bestCategory !== cond.bestCategory) return false;
 
   if (cond.subjectMinAvg) {
     for (const [sub, minVal] of Object.entries(cond.subjectMinAvg)) {
-      if (minVal !== undefined && summary.avgSubjectGrades[sub as SubjectId] < minVal) {
+      const actual = summary.avgSubjectGrades[sub as SubjectId] ?? 4.0;
+      if (minVal !== undefined && actual < minVal) {
         return false;
       }
     }
   }
   if (cond.subjectMaxAvg) {
     for (const [sub, maxVal] of Object.entries(cond.subjectMaxAvg)) {
-      if (maxVal !== undefined && summary.avgSubjectGrades[sub as SubjectId] > maxVal) {
+      const actual = summary.avgSubjectGrades[sub as SubjectId] ?? 4.0;
+      if (maxVal !== undefined && actual > maxVal) {
+        return false;
+      }
+    }
+  }
+  if (cond.categoryMinAvg) {
+    for (const [cat, minVal] of Object.entries(cond.categoryMinAvg)) {
+      if (minVal !== undefined && summary.avgCategoryGrades[cat as SubjectCategory] < minVal) {
+        return false;
+      }
+    }
+  }
+  if (cond.categoryMaxAvg) {
+    for (const [cat, maxVal] of Object.entries(cond.categoryMaxAvg)) {
+      if (maxVal !== undefined && summary.avgCategoryGrades[cat as SubjectCategory] > maxVal) {
         return false;
       }
     }

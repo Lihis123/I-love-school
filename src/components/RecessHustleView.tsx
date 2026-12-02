@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { soundFx } from '../engine/audio';
-import { getEffectiveHustleMultiplier, HUSTLES } from '../engine/economy';
+import { HUSTLES } from '../engine/economy';
 import { translate } from '../engine/i18n';
 import type {
   GearItemId,
@@ -23,22 +23,14 @@ interface RecessHustleViewProps {
   onContinue: () => void;
 }
 
-function formatDelta(val: number): string {
-  return val > 0 ? `+${val}` : `${val}`;
-}
-
 export function RecessHustleView({
   classRep,
-  ownedGear,
-  seating = 'middle',
   language,
   outcome,
   onSelectHustle,
   onDoubleDown,
   onContinue,
 }: RecessHustleViewProps) {
-  const mult = getEffectiveHustleMultiplier(ownedGear, seating);
-  const bonusPct = Math.round((mult - 1) * 100);
   const [rolling, setRolling] = useState(false);
   const timerRef = useRef<number | null>(null);
   const lastOutcomeKeyRef = useRef('');
@@ -88,11 +80,6 @@ export function RecessHustleView({
           </div>
         </div>
         <p className={styles.sub}>{translate(language, 'ui.recessSubtitle')}</p>
-        {bonusPct > 0 && (
-          <p className={styles.bonus}>
-            {translate(language, 'ui.recessBackpackBonus', { pct: bonusPct })}
-          </p>
-        )}
       </div>
 
       {rolling ? (
@@ -108,7 +95,6 @@ export function RecessHustleView({
         <div className={styles.list}>
           {HUSTLES.map((hustle) => {
             const unlocked = classRep >= hustle.minClassRep;
-            const scaledCredits = Math.round(hustle.baseCredits * mult);
 
             return (
               <button
@@ -123,12 +109,8 @@ export function RecessHustleView({
                 </span>
                 <span className={styles.hustleDesc}>
                   {unlocked
-                    ? translate(language, `hustles.${hustle.id}.desc`, {
-                        credits: scaledCredits,
-                      })
-                    : translate(language, `hustles.${hustle.id}.lockedDesc`, {
-                        minRep: hustle.minClassRep,
-                      })}
+                    ? translate(language, `hustles.${hustle.id}.desc`)
+                    : translate(language, `hustles.${hustle.id}.lockedDesc`)}
                 </span>
               </button>
             );
@@ -147,59 +129,6 @@ export function RecessHustleView({
                 : translate(language, 'ui.recessSuccess')}
           </p>
 
-          <div className={styles.pillRow}>
-            {outcome.creditsDelta !== 0 && (
-              <span className={`${styles.pill} ${styles.pillPos}`}>
-                {translate(language, 'ui.deltaCredits', {
-                  delta: formatDelta(outcome.creditsDelta),
-                })}
-              </span>
-            )}
-            {outcome.teacherRepDelta !== 0 && (
-              <span
-                className={`${styles.pill} ${
-                  outcome.teacherRepDelta > 0 ? styles.pillPos : styles.pillNeg
-                }`}
-              >
-                {translate(language, 'ui.deltaTeacher', {
-                  delta: formatDelta(outcome.teacherRepDelta),
-                })}
-              </span>
-            )}
-            {outcome.classRepDelta !== 0 && (
-              <span
-                className={`${styles.pill} ${
-                  outcome.classRepDelta > 0 ? styles.pillPos : styles.pillNeg
-                }`}
-              >
-                {translate(language, 'ui.deltaClass', {
-                  delta: formatDelta(outcome.classRepDelta),
-                })}
-              </span>
-            )}
-            {outcome.behaviorDelta !== 0 && (
-              <span
-                className={`${styles.pill} ${
-                  outcome.behaviorDelta > 0 ? styles.pillPos : styles.pillNeg
-                }`}
-              >
-                {translate(language, 'ui.deltaBehavior', {
-                  delta: formatDelta(outcome.behaviorDelta),
-                })}
-              </span>
-            )}
-            {outcome.grantsStudyBoost && (
-              <span className={`${styles.pill} ${styles.pillPos}`}>
-                {translate(language, 'ui.recessStudyArmed')}
-              </span>
-            )}
-            {outcome.clearsCrash && (
-              <span className={`${styles.pill} ${styles.pillPos}`}>
-                {translate(language, 'ui.recessFreshAir')}
-              </span>
-            )}
-          </div>
-
           {outcome.canDoubleDown && (
             <button
               type="button"
@@ -209,9 +138,7 @@ export function RecessHustleView({
                 onDoubleDown();
               }}
             >
-              {translate(language, 'ui.recessDoubleDown', {
-                credits: outcome.creditsDelta * 2,
-              })}
+              {translate(language, 'ui.recessDoubleDown')}
             </button>
           )}
 

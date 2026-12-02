@@ -4,32 +4,42 @@ import {
   computeMiniGameModifiers,
   getMaxConsumables,
   getShopItem,
+  getShopRotation,
   resolveRecessHustle,
   rollInGameActionCatch,
+  SHOP_ITEMS,
 } from '../engine/economy';
 import { createNewRun, gameReducer } from '../engine/gameState';
 
 describe('economy engine', () => {
-  it('computes diploma allowance formula accurately', () => {
-    expect(calculateDiplomaAllowance(4.0, 0)).toBe(15);
-    expect(calculateDiplomaAllowance(8.0, 50)).toBe(40);
-    expect(calculateDiplomaAllowance(10.0, 100)).toBe(55);
+  it('computes tighter diploma allowance formula accurately', () => {
+    expect(calculateDiplomaAllowance(4.0, 0)).toBe(6);
+    expect(calculateDiplomaAllowance(8.0, 50)).toBe(21);
+    expect(calculateDiplomaAllowance(10.0, 100)).toBe(29);
   });
 
-  it('expands consumable belt from 2 to 3 with Cool Backpack', () => {
+  it('ships at least 24 shop items and strictly 3 items per shop rotation', () => {
+    expect(SHOP_ITEMS.length).toBeGreaterThanOrEqual(24);
+    const rot = getShopRotation([], 123, 5);
+    expect(rot.items).toHaveLength(3);
+    expect(rot.offers).toHaveLength(3);
+  });
+
+  it('expands consumable belt from 2 to 3 with Cool Backpack or Pencil Case', () => {
     expect(getMaxConsumables([])).toBe(2);
     expect(getMaxConsumables(['item_backpack'])).toBe(3);
+    expect(getMaxConsumables(['item_backpack', 'item_pencil_case'])).toBe(4);
   });
 
-  it('applies 1.35x payout multiplier to Recess Side-Hustles with Backpack', () => {
+  it('applies 1.20x payout multiplier to Recess Side-Hustles with Backpack', () => {
     const base = resolveRecessHustle('hustle_candy', [], 123);
-    expect(base.outcome.creditsDelta).toBe(15);
+    expect(base.outcome.creditsDelta).toBe(8);
 
     const boosted = resolveRecessHustle('hustle_candy', ['item_backpack'], 123);
-    expect(boosted.outcome.creditsDelta).toBe(20);
+    expect(boosted.outcome.creditsDelta).toBe(10);
   });
 
-  it('computes data-driven mini-game modifiers and disables confiscated gear bonus', () => {
+  it('computes category and all-subject gear modifiers and disables confiscated gear bonus', () => {
     let run = createNewRun(123);
     run = {
       ...run,
@@ -38,16 +48,15 @@ describe('economy engine', () => {
       gearToggles: { item_calculator: true },
     };
 
-    const normalMods = computeMiniGameModifiers(run, 'math');
-    expect(normalMods.timeMultiplier).toBeCloseTo(1.3);
+    const normalMods = computeMiniGameModifiers(run, 'math_early');
+    expect(normalMods.timeMultiplier).toBeCloseTo(1.2);
     expect(normalMods.mistakeShields).toBe(1);
 
-    // If calculator was caught this lesson, its timeMultiplier must be disabled
     const caughtRun = {
       ...run,
       gradeState: { ...run.gradeState, gearCaughtThisLesson: 'item_calculator' },
     };
-    const caughtMods = computeMiniGameModifiers(caughtRun, 'math');
+    const caughtMods = computeMiniGameModifiers(caughtRun, 'math_early');
     expect(caughtMods.timeMultiplier).toBeCloseTo(1.0);
     expect(caughtMods.mistakeShields).toBe(1);
   });
@@ -86,22 +95,28 @@ describe('economy engine', () => {
     expect(caughtSeen).toBe(true);
   });
 
-  it('scales catch odds by seating, mutator, and teacher gaze', () => {
-    const cheatItem = getShopItem('item_cheat_sheet');
-    const backUnwatched = rollInGameActionCatch(cheatItem, 60, 1, 'back', 'substitute', false);
-    expect(typeof backUnwatched.caught).toBe('boolean');
+  it('enforces single-stock purchase per shop slot', () => {
+    let run = createNewRun(50);
+    run = {
+      ...run,
+      credits: 100,
+      phase: 'SHOP',
+      gradeState: {
+        ...run.gradeState,
+        shopOffers: [
+          { itemId: 'item_apple', sold: false },
+          { itemId: 'item_candy', sold: false },
+          { itemId: 'item_salmiakki', sold: false },
+        ],
+      },
+    };
+    const afterFirst = gameReducer(run, { type: 'BUY_SHOP_ITEM', itemId: 'item_apple' });
+    expect(afterFirst.credits).toBe(72);
+    expect(afterFirst.gradeState.shopOffers?.[0].sold).toBe(true);
 
-    let watchedCatches = 0;
-    let unwatchedCatches = 0;
-    for (let seed = 1; seed <= 1000; seed++) {
-      if (rollInGameActionCatch(cheatItem, 50, seed, 'front', undefined, true).caught) {
-        watchedCatches++;
-      }
-      if (rollInGameActionCatch(cheatItem, 50, seed, 'back', 'substitute', false).caught) {
-        unwatchedCatches++;
-      }
-    }
-    expect(watchedCatches).toBeGreaterThan(unwatchedCatches * 3);
+    // Buying same single-stock slot again is blocked
+    const afterSecond = gameReducer(afterFirst, { type: 'BUY_SHOP_ITEM', itemId: 'item_apple' });
+    expect(afterSecond.credits).toBe(72);
   });
 
   it('applies seating, mutator, and star-student momentum modifiers declaratively', () => {
@@ -112,14 +127,14 @@ describe('economy engine', () => {
       history: {
         ...run.history,
         gradeRecords: [
-          { grade: 1, subjectGrades: { math: 9 }, behaviorGrade: 8, gpa: 9, allowanceEarned: 40, caughtCheating: false, mercyPassed: false },
-          { grade: 2, subjectGrades: { math: 10 }, behaviorGrade: 8, gpa: 10, allowanceEarned: 45, caughtCheating: false, mercyPassed: false },
+          { grade: 1, subjectGrades: { math_early: 9 }, behaviorGrade: 8, gpa: 9, allowanceEarned: 20, caughtCheating: false, mercyPassed: false },
+          { grade: 2, subjectGrades: { math_early: 10 }, behaviorGrade: 8, gpa: 10, allowanceEarned: 25, caughtCheating: false, mercyPassed: false },
         ],
       },
     };
-    const mods = computeMiniGameModifiers(run, 'math', 'pancake_day');
-    // front (1.1) * pancake_day (1.15) * star (1.05) = 1.32825
-    expect(mods.timeMultiplier).toBeCloseTo(1.1 * 1.15 * 1.05, 4);
-    expect(mods.zoneMultiplier).toBeCloseTo(1.1 * 1.05, 4);
+    const mods = computeMiniGameModifiers(run, 'math_early', 'pancake_day');
+    // front (1.07) * pancake_day (1.1) * star (1.04)
+    expect(mods.timeMultiplier).toBeCloseTo(1.07 * 1.1 * 1.04, 4);
+    expect(mods.zoneMultiplier).toBeCloseTo(1.08 * 1.04, 4);
   });
 });

@@ -7,13 +7,13 @@ import styles from './PeGame.module.css';
 import type { MiniGameProps } from './types';
 
 function getPeConfig(grade: GradeLevel) {
-  if (grade <= 3) {
-    return { reps: 6, baseWidth: 32, speed: 0.72, fakeOut: false };
+  if (grade <= 4) {
+    return { reps: 6, baseWidth: 24, speed: 0.92, fakeOut: false };
   }
-  if (grade <= 6) {
-    return { reps: 7, baseWidth: 22, speed: 1.0, fakeOut: false };
+  if (grade === 5) {
+    return { reps: 7, baseWidth: 20, speed: 1.08, fakeOut: false };
   }
-  return { reps: 8, baseWidth: 14, speed: 1.25, fakeOut: true };
+  return { reps: 8, baseWidth: 16, speed: 1.24, fakeOut: true };
 }
 
 function randomZoneStart(width: number): number {
@@ -28,6 +28,7 @@ export function PeGame({
   paused,
   modifiers,
   cheatSignal,
+  onActionFeedback,
   onScoreChange,
   onComplete,
 }: MiniGameProps) {
@@ -93,6 +94,7 @@ export function PeGame({
       setRep(nextRep);
       setHits(nextHits);
       setFeedback(isHit ? (isPerfect ? 'perfect' : 'ok') : 'err');
+      onActionFeedback?.(isHit ? (isPerfect ? 'perfect' : 'ok') : 'err');
       if (spotPos !== undefined) {
         setHitSpot({ pos: spotPos, ok: isHit });
       }
@@ -103,7 +105,7 @@ export function PeGame({
         setFeedback(null);
         setHitSpot(null);
         feedbackTimerRef.current = null;
-      }, 280);
+      }, 360);
 
       const score = Math.round((nextHits / cfg.reps) * 100);
       onScoreChange(score);
@@ -114,7 +116,7 @@ export function PeGame({
       }
       setZoneStart(randomZoneStart(zoneWidth));
     },
-    [rep, hits, cfg.reps, zoneWidth, onScoreChange, onComplete]
+    [rep, hits, cfg.reps, zoneWidth, onScoreChange, onComplete, onActionFeedback]
   );
 
   useEffect(() => {

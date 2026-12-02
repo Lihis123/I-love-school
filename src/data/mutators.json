@@ -2,7 +2,7 @@
   {
     "id": "substitute",
     "minGrade": 1,
-    "timeMultiplier": 1.2,
+    "timeMultiplier": 1.15,
     "zoneMultiplier": 1.0,
     "catchMultiplier": 0.5
   },
@@ -13,13 +13,13 @@
     "zoneMultiplier": 1.0,
     "catchMultiplier": 1.0,
     "bonusMinGrade": 8,
-    "bonusCredits": 10
+    "bonusCredits": 6
   },
   {
     "id": "pancake_day",
     "minGrade": 1,
-    "timeMultiplier": 1.15,
-    "zoneMultiplier": 1.1,
+    "timeMultiplier": 1.1,
+    "zoneMultiplier": 1.08,
     "catchMultiplier": 1.0
   },
   {
@@ -29,7 +29,7 @@
     "zoneMultiplier": 1.0,
     "catchMultiplier": 1.0,
     "bonusMinGrade": 8,
-    "bonusCredits": 12,
+    "bonusCredits": 8,
     "bonusTeacherRep": 5
   }
 ]

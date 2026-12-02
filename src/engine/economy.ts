@@ -2,8 +2,8 @@ import hustlesData from '../data/hustles.json';
 import seatingData from '../data/seating.json';
 import shopItemsData from '../data/shopItems.json';
 import type { MiniGameModifiers } from '../minigames/types';
-import { clamp } from './grading';
-import { nextRandom, shuffleWithSeed } from './prng';
+import { clamp, getSubjectCategory } from './grading';
+import { nextRandom } from './prng';
 import { getMutatorById } from './schedule';
 import type {
   GearItemId,
@@ -18,6 +18,7 @@ import type {
   SeatingPosition,
   ShopItemDefinition,
   ShopItemId,
+  ShopOfferSlot,
   SubjectGearModifier,
   SubjectId,
   SubjectMomentum,
@@ -28,6 +29,7 @@ export const HUSTLES = hustlesData as HustleDefinition[];
 export const SEATING_OPTIONS = seatingData as SeatingDefinition[];
 
 export const BASE_CONSUMABLE_SLOTS = 2;
+export const SHOP_SLOTS_COUNT = 3;
 
 const FALLBACK_SEATING: SeatingDefinition = {
   id: 'middle',
@@ -84,6 +86,28 @@ export function getHustleMultiplier(ownedGear: GearItemId[]): number {
   return mult;
 }
 
+export function getHustleRiskMultiplier(ownedGear: GearItemId[]): number {
+  let mult = 1.0;
+  for (const gearId of ownedGear) {
+    const def = SHOP_ITEMS.find((i) => i.id === gearId);
+    if (def?.passive?.hustleRiskMultiplier) {
+      mult *= def.passive.hustleRiskMultiplier;
+    }
+  }
+  return mult;
+}
+
+export function getGlobalCatchMultiplier(ownedGear: GearItemId[]): number {
+  let mult = 1.0;
+  for (const gearId of ownedGear) {
+    const def = SHOP_ITEMS.find((i) => i.id === gearId);
+    if (def?.passive?.catchMultiplier) {
+      mult *= def.passive.catchMultiplier;
+    }
+  }
+  return mult;
+}
+
 export function getEffectiveHustleMultiplier(
   ownedGear: GearItemId[],
   seating?: SeatingPosition
@@ -92,28 +116,77 @@ export function getEffectiveHustleMultiplier(
 }
 
 export function calculateDiplomaAllowance(gpa: number, teacherRep: number): number {
-  const teacherRepBonus = Math.round(clamp(teacherRep, 0, 100) / 10);
-  return 15 + Math.round((gpa - 4) * 5) + teacherRepBonus;
+  const teacherRepBonus = Math.round(clamp(teacherRep, 0, 100) / 20);
+  return 6 + Math.round((gpa - 4) * 3) + teacherRepBonus;
+}
+
+function pickWeightedItems(
+  pool: ShopItemDefinition[],
+  count: number,
+  seed: number
+): { picked: ShopItemDefinition[]; nextSeed: number } {
+  const remaining = [...pool];
+  const picked: ShopItemDefinition[] = [];
+  let currentSeed = seed;
+
+  while (picked.length < count && remaining.length > 0) {
+    const totalWeight = remaining.reduce((sum, item) => sum + (item.shopWeight ?? 1), 0);
+    const roll = nextRandom(currentSeed);
+    currentSeed = roll.nextSeed;
+    let cursor = roll.value * totalWeight;
+    let chosenIdx = 0;
+    for (let i = 0; i < remaining.length; i++) {
+      cursor -= remaining[i].shopWeight ?? 1;
+      if (cursor <= 0) {
+        chosenIdx = i;
+        break;
+      }
+    }
+    picked.push(remaining[chosenIdx]);
+    remaining.splice(chosenIdx, 1);
+  }
+
+  return { picked, nextSeed: currentSeed };
 }
 
 export function getShopRotation(
   ownedGear: GearItemId[],
-  seed: number
-): { items: ShopItemDefinition[]; nextSeed: number } {
-  const availableGear = SHOP_ITEMS.filter(
-    (item) => item.type === 'gear' && !ownedGear.includes(item.id)
-  );
-  const consumables = SHOP_ITEMS.filter((item) => item.type === 'consumable');
+  seed: number,
+  grade: GradeLevel = 1
+): { items: ShopItemDefinition[]; offers: ShopOfferSlot[]; nextSeed: number } {
+  const isGradeEligible = (item: ShopItemDefinition) =>
+    (item.minGrade === undefined || grade >= item.minGrade) &&
+    (item.maxGrade === undefined || grade <= item.maxGrade);
 
-  const shuffledGear = shuffleWithSeed(availableGear, seed);
-  const selectedGear = shuffledGear.items.slice(0, 3);
-  const neededConsumables = Math.min(consumables.length, 6 - selectedGear.length);
-  const shuffledConsumables = shuffleWithSeed(consumables, shuffledGear.nextSeed);
-  const selectedConsumables = shuffledConsumables.items.slice(0, neededConsumables);
+  const availableGear = SHOP_ITEMS.filter(
+    (item) => item.type === 'gear' && !ownedGear.includes(item.id) && isGradeEligible(item)
+  );
+  const consumables = SHOP_ITEMS.filter(
+    (item) => item.type === 'consumable' && isGradeEligible(item)
+  );
+
+  // Strictly 3 items per shop visit: prefer 1-2 gear + 1-2 consumables
+  const gearTarget = availableGear.length > 0 ? (seed % 2 === 0 ? 2 : 1) : 0;
+  const gearPick = pickWeightedItems(availableGear, Math.min(gearTarget, SHOP_SLOTS_COUNT), seed);
+  const neededConsumables = SHOP_SLOTS_COUNT - gearPick.picked.length;
+  const consPick = pickWeightedItems(consumables, neededConsumables, gearPick.nextSeed);
+
+  let combined = [...gearPick.picked, ...consPick.picked];
+  let nextSeed = consPick.nextSeed;
+
+  // Backfill if consumables pool was smaller than needed
+  if (combined.length < SHOP_SLOTS_COUNT) {
+    const usedIds = new Set(combined.map((i) => i.id));
+    const extraGear = availableGear.filter((i) => !usedIds.has(i.id));
+    const backfill = pickWeightedItems(extraGear, SHOP_SLOTS_COUNT - combined.length, nextSeed);
+    combined = [...combined, ...backfill.picked];
+    nextSeed = backfill.nextSeed;
+  }
 
   return {
-    items: [...selectedGear, ...selectedConsumables],
-    nextSeed: shuffledConsumables.nextSeed,
+    items: combined,
+    offers: combined.map((i) => ({ itemId: i.id, sold: false })),
+    nextSeed,
   };
 }
 
@@ -125,13 +198,14 @@ export function resolveRecessHustle(
 ): { outcome: HustleOutcomeSummary; nextSeed: number } {
   const def = getHustleById(hustleId);
   const mult = getEffectiveHustleMultiplier(ownedGear, seating);
+  const riskMult = getHustleRiskMultiplier(ownedGear);
 
   let nextSeed = seed;
   let busted = false;
   if (def.riskChance > 0) {
     const roll = nextRandom(seed);
     nextSeed = roll.nextSeed;
-    busted = roll.value < def.riskChance;
+    busted = roll.value < clamp(def.riskChance * riskMult, 0.03, 0.9);
   }
 
   return {
@@ -162,10 +236,32 @@ export function getPreGameBoostConsumables(ownedConsumables: ShopItemId[]): Shop
     .filter((def): def is ShopItemDefinition => Boolean(def?.onUse?.nextMiniGameBoost));
 }
 
-export function getInGameSkipConsumables(ownedConsumables: ShopItemId[]): ShopItemDefinition[] {
+export function getInGameActionConsumables(ownedConsumables: ShopItemId[]): ShopItemDefinition[] {
   return ownedConsumables
     .map((id) => SHOP_ITEMS.find((i) => i.id === id))
-    .filter((def): def is ShopItemDefinition => def?.inGameAction?.type === 'skip_question');
+    .filter((def): def is ShopItemDefinition => Boolean(def?.inGameAction));
+}
+
+export function getInGameSkipConsumables(ownedConsumables: ShopItemId[]): ShopItemDefinition[] {
+  return getInGameActionConsumables(ownedConsumables).filter(
+    (def) => def.inGameAction?.type === 'skip_question'
+  );
+}
+
+export function getGearModifiersForSubject(
+  item: ShopItemDefinition,
+  subject: SubjectId
+): SubjectGearModifier[] {
+  const passive = item.passive;
+  if (!passive) return [];
+  const mods: SubjectGearModifier[] = [];
+  if (passive.allSubjects) mods.push(passive.allSubjects);
+  const category = getSubjectCategory(subject);
+  const catMod = passive.categoryModifiers?.[category];
+  if (catMod) mods.push(catMod);
+  const subMod = passive.subjectModifiers?.[subject];
+  if (subMod) mods.push(subMod);
+  return mods;
 }
 
 export function getToggleableGearForSubject(
@@ -175,9 +271,13 @@ export function getToggleableGearForSubject(
   const result: Array<{ item: ShopItemDefinition; mod: SubjectGearModifier }> = [];
   for (const gearId of ownedGear) {
     const item = SHOP_ITEMS.find((i) => i.id === gearId);
-    const mod = item?.passive?.subjectModifiers?.[subject];
-    if (item && mod && mod.toggleableUntilGrade !== undefined) {
-      result.push({ item, mod });
+    if (!item) continue;
+    const mods = getGearModifiersForSubject(item, subject);
+    for (const mod of mods) {
+      if (mod.toggleableUntilGrade !== undefined) {
+        result.push({ item, mod });
+        break;
+      }
     }
   }
   return result;
@@ -199,9 +299,20 @@ export function getSubjectMomentum(
   history: RunHistory,
   subject: SubjectId
 ): SubjectMomentum {
-  const grades = history.gradeRecords
-    .map((r) => r.subjectGrades[subject])
-    .filter((g): g is NonNullable<typeof g> => g !== undefined);
+  const category = getSubjectCategory(subject);
+  const grades: number[] = [];
+  for (const record of history.gradeRecords) {
+    const direct = record.subjectGrades[subject];
+    if (direct !== undefined) {
+      grades.push(direct);
+      continue;
+    }
+    for (const [subKey, val] of Object.entries(record.subjectGrades)) {
+      if (val !== undefined && getSubjectCategory(subKey as SubjectId) === category) {
+        grades.push(val);
+      }
+    }
+  }
   if (grades.length < 2) return null;
   const lastTwo = grades.slice(-2);
   if (lastTwo.every((g) => g >= 9)) return 'star';
@@ -216,12 +327,14 @@ export function getSeatingCatchMultiplier(seating?: SeatingPosition): number {
 export function getEffectiveGearCatchChance(
   baseChance: number,
   seating?: SeatingPosition,
-  mutator?: LessonMutatorId
+  mutator?: LessonMutatorId,
+  ownedGear: GearItemId[] = []
 ): number {
   if (baseChance <= 0) return 0;
   const seatingMult = getSeatingDefinition(seating).catchMultiplier;
   const mutatorMult = mutator ? (getMutatorById(mutator)?.catchMultiplier ?? 1.0) : 1.0;
-  return clamp(baseChance * seatingMult * mutatorMult, 0.03, 0.85);
+  const gearMult = getGlobalCatchMultiplier(ownedGear);
+  return clamp(baseChance * seatingMult * mutatorMult * gearMult, 0.03, 0.85);
 }
 
 export function computeMiniGameModifiers(
@@ -232,27 +345,29 @@ export function computeMiniGameModifiers(
   let timeMultiplier = 1.0;
   let zoneMultiplier = 1.0;
   let mistakeShields = 0;
+  let scoreBonus = 0;
 
   for (const gearId of run.ownedGear) {
-    // If this gear was confiscated at the start of this lesson, its bonus is disabled
     if (run.gradeState.gearCaughtThisLesson === gearId) continue;
 
     const item = SHOP_ITEMS.find((i) => i.id === gearId);
-    const mod = item?.passive?.subjectModifiers?.[subject];
-    if (!mod) continue;
-
-    if (!isGearActiveForSubject(gearId, mod, run.grade, run.gearToggles)) {
-      continue;
+    if (!item) continue;
+    const mods = getGearModifiersForSubject(item, subject);
+    for (const mod of mods) {
+      if (!isGearActiveForSubject(gearId, mod, run.grade, run.gearToggles)) {
+        continue;
+      }
+      if (mod.timeMultiplier) timeMultiplier *= mod.timeMultiplier;
+      if (mod.zoneMultiplier) zoneMultiplier *= mod.zoneMultiplier;
+      if (mod.mistakeShields) mistakeShields += mod.mistakeShields;
+      if (mod.scoreBonus) scoreBonus += mod.scoreBonus;
     }
-
-    if (mod.timeMultiplier) timeMultiplier *= mod.timeMultiplier;
-    if (mod.zoneMultiplier) zoneMultiplier *= mod.zoneMultiplier;
-    if (mod.mistakeShields) mistakeShields += mod.mistakeShields;
   }
 
   if (run.activeBoostNext) {
     timeMultiplier *= run.activeBoostNext.timeMultiplier;
     zoneMultiplier *= run.activeBoostNext.zoneMultiplier;
+    mistakeShields += run.activeBoostNext.mistakeShields ?? 0;
   }
 
   if (run.pendingCrash) {
@@ -260,27 +375,25 @@ export function computeMiniGameModifiers(
     zoneMultiplier *= run.pendingCrash.zoneMultiplier;
   }
 
-  // Data-driven seating modifier
   timeMultiplier *= getSeatingDefinition(run.gradeState.seating).timeMultiplier;
 
-  // Data-driven lesson mutator modifier
   const mutDef = mutator ? getMutatorById(mutator) : undefined;
   if (mutDef) {
     timeMultiplier *= mutDef.timeMultiplier;
     zoneMultiplier *= mutDef.zoneMultiplier;
   }
 
-  // Subject momentum perk
   const momentum = getSubjectMomentum(run.history, subject);
   if (momentum === 'star') {
-    timeMultiplier *= 1.05;
-    zoneMultiplier *= 1.05;
+    timeMultiplier *= 1.04;
+    zoneMultiplier *= 1.04;
   }
 
   return {
     timeMultiplier,
     zoneMultiplier,
     mistakeShields,
+    scoreBonus,
     boostActiveItemId: run.activeBoostNext?.itemId,
     boostLabelKey:
       run.activeBoostNext?.labelKey ??
@@ -295,7 +408,8 @@ export function getEffectiveCheatCatchChance(
   teacherRep: number,
   seating?: SeatingPosition,
   mutator?: LessonMutatorId,
-  teacherLooking?: boolean
+  teacherLooking?: boolean,
+  ownedGear: GearItemId[] = []
 ): number {
   const cfg = item.inGameAction;
   if (!cfg) return 0;
@@ -304,6 +418,7 @@ export function getEffectiveCheatCatchChance(
   odds *= getSeatingDefinition(seating).catchMultiplier;
   const mutDef = mutator ? getMutatorById(mutator) : undefined;
   if (mutDef) odds *= mutDef.catchMultiplier;
+  odds *= getGlobalCatchMultiplier(ownedGear);
   if (teacherLooking === false) odds *= 0.45;
   else if (teacherLooking === true) odds *= 1.8;
   return clamp(odds, 0.04, 0.85);
@@ -315,7 +430,8 @@ export function rollInGameActionCatch(
   seed: number,
   seating?: SeatingPosition,
   mutator?: LessonMutatorId,
-  teacherLooking?: boolean
+  teacherLooking?: boolean,
+  ownedGear: GearItemId[] = []
 ): { caught: boolean; nextSeed: number } {
   const cfg = item.inGameAction;
   if (!cfg) return { caught: false, nextSeed: seed };
@@ -324,7 +440,8 @@ export function rollInGameActionCatch(
     teacherRep,
     seating,
     mutator,
-    teacherLooking
+    teacherLooking,
+    ownedGear
   );
   const roll = nextRandom(seed);
   return {

@@ -21,7 +21,7 @@
     "gradeLabel": "Grade {{grade}}",
     "alakoulu": "Primary School",
     "ylakoulu": "Middle School",
-    "ylakouluUnlocked": "Welcome to Middle School! New subject Home Ec / Chemistry unlocked.",
+    "ylakouluUnlocked": "Welcome to Middle School! New subjects unlocked: Biology & Music, Physics & Algebra, IT & Logic.",
     "credits": "Credits",
     "teacherRep": "Teacher Rep",
     "classRep": "Class Rep",
@@ -35,29 +35,34 @@
     "startLesson": "Start Class",
     "nextLesson": "Next Class",
     "gearToggleLabel": "Use Gear: {{item}}",
-    "gearRiskWarning": "Warning: {{chance}}% catch risk in Grades 1–{{maxGrade}}!",
-    "gearSafeNote": "Legal from this grade onward (no risk).",
+    "gearRiskWarning": "Risky to use in Grades 1–{{maxGrade}}!",
+    "gearSafeNote": "Allowed from this grade onward.",
     "activateBoost": "Use {{item}} for next class",
     "boostArmed": "{{item}} armed for this class!",
-    "sugarCrashWarning": "Sugar Crash active (-15% time/zone)",
-    "mistakeShieldActive": "Mistake Shield ×1 (Study Guide)",
-    "cheatSheetButton": "Cheat (-1 Cheat Sheet)",
+    "sugarCrashWarning": "Sugar Crash active",
+    "mistakeShieldActive": "Mistake Shield active",
+    "cheatSheetButton": "Cheat",
     "pause": "Pause",
     "resume": "Resume",
     "pausedTitle": "Class Paused",
     "pausedHint": "Timer and prompts are hidden while paused.",
     "lessonComplete": "Class Complete!",
+    "lessonResultAce": "Aced It!",
+    "lessonResultPass": "Passed Well!",
+    "lessonResultBarely": "Barely Passed",
+    "lessonResultFail": "Failed!",
+    "passMarkLabel": "Pass mark (Grade 5)",
     "scoreLabel": "Score: {{score}} / 100",
     "gradeEarned": "Grade: {{grade}}",
-    "caughtCheatingAlert": "Caught cheating! Teacher Rep -25 and Behavior drops to 4.",
+    "caughtCheatingAlert": "Caught cheating! Behavior drops to 4.",
     "gearCaughtAlert": "Teacher confiscated your gear ({{item}}) for this class!",
     "recessTitle": "Recess Side-Hustle",
-    "recessSubtitle": "Your Class Rep is high enough to run an underground recess business.",
-    "recessBackpackBonus": "Gear Bonus: +{{pct}}% payouts!",
+    "recessSubtitle": "Time to decide what to do during recess.",
+    "recessBackpackBonus": "Gear bonus active!",
     "recessBusted": "BUSTED! A teacher noticed your recess hustle.",
     "recessSuccess": "Recess hustle went off without a hitch!",
     "shopItemBought": "Purchased: {{item}}",
-    "shopItemConfiscated": "Teacher confiscated {{item}}! ({{delta}} Teacher Rep)",
+    "shopItemConfiscated": "Teacher confiscated {{item}}!",
     "diplomaTitle": "Report Card — Grade {{grade}}",
     "graduationDiplomaTitle": "Final Graduation Diploma",
     "teacherRemarkLabel": "Teacher's Remark",
@@ -66,15 +71,16 @@
     "goToShop": "Visit School Shop",
     "revealCareer": "Reveal Your Future Career!",
     "summerSchoolTitle": "Summer School Makeup!",
-    "summerSchoolDesc": "Too many failing grades or low Behavior. Pass a 15-second makeup challenge ({{subject}}) to advance!",
-    "startMakeupTest": "Start Makeup Test (15s)",
+    "summerSchoolDesc": "Too many failing grades or low Behavior. Pass a 12-second makeup challenge ({{subject}}) to advance!",
+    "startMakeupTest": "Start Makeup Test (12s)",
     "heldBackTitle": "Held Back!",
-    "heldBackDesc": "The makeup test didn't go as planned. You'll repeat Grade {{grade}}, with +10 bonus Credits to help out.",
+    "heldBackDesc": "The makeup test didn't go as planned. You'll repeat Grade {{grade}}, with a small bonus to help out.",
     "repeatGradeBtn": "Repeat Grade {{grade}}",
     "shopTitle": "School Shop",
-    "shopSubtitle": "Gear up for the next school year.",
+    "shopSubtitle": "3 items in stock — choose wisely.",
     "buy": "Buy ({{cost}})",
     "owned": "Owned",
+    "soldOut": "Sold Out",
     "beltFull": "Belt Full",
     "notEnoughCredits": "Not Enough Credits",
     "nextGradeBtn": "Advance to Grade {{grade}}",
@@ -92,6 +98,15 @@
     "on": "On",
     "off": "Off",
     "resetCurrentRun": "Abandon Current Run",
+    "deviceSaveNote": "Everything is saved automatically on this device.",
+    "exportSaveBtn": "Copy Save Backup Code",
+    "importSavePlaceholder": "Paste backup code...",
+    "importSaveBtn": "Load",
+    "saveCopied": "Backup code copied!",
+    "saveExportFallback": "Backup code placed in box — copy it from there.",
+    "saveImported": "Save restored!",
+    "saveImportInvalid": "Invalid backup code.",
+    "clearAllDeviceData": "Erase All Device Data",
     "timeLeft": "Time",
     "comboLabel": "Streak ×{{combo}}",
     "waveLabel": "Wave {{current}}/{{total}}",
@@ -99,8 +114,8 @@
     "repeatPattern": "Repeat the pattern!",
     "decoyWarning": "Ignore the red decoy!",
     "tapInZone": "Tap inside the green zone!",
-    "sortKitchen": "Kitchen / Food",
-    "sortLab": "Chem / Lab",
+    "sortBio": "Biology",
+    "sortMusic": "Music",
     "correctBtn": "Correct",
     "wrongBtn": "Wrong",
     "deltaTeacher": "Teacher {{delta}}",
@@ -124,26 +139,26 @@
     "yearlyDareTitle": "Yearly Dare",
     "seatingTitle": "Seating Chart",
     "seating": {
-      "front": { "name": "Front Row", "desc": "+10% time, +3 Teacher, 2× catch risk" },
-      "middle": { "name": "Middle Row", "desc": "Balanced classic seat" },
-      "back": { "name": "Back Row", "desc": "½ catch risk, +20% recess payout" }
+      "front": { "name": "Front Row", "desc": "Right under the teacher's nose." },
+      "middle": { "name": "Middle Row", "desc": "Blend into the middle." },
+      "back": { "name": "Back Row", "desc": "Out of sight by the radiator." }
     },
     "momentum": {
-      "star": "⭐ Star Student! (+5% time & zone in this subject)",
-      "target": "🎯 On Thin Ice: scoring ≥ 7 grants +8 Teacher Rep!"
+      "star": "⭐ Star Student in this subject!",
+      "target": "🎯 On Thin Ice — time to prove yourself!"
     },
     "teacherWatching": "Teacher is watching!",
     "teacherWriting": "Teacher's back is turned",
     "gradeThermometer": "Live grade",
     "interruptNote": "A classmate slides you a secret note!",
-    "interruptPeek": "Peek (+4 Class)",
-    "interruptIgnore": "Focus (+2 Teacher)",
-    "interruptAnnouncement": "Principal announcement: +5 bonus points this lesson!",
+    "interruptPeek": "Peek",
+    "interruptIgnore": "Focus",
+    "interruptAnnouncement": "Principal announcement: bonus points this lesson!",
     "bonusQuestion": "Double Points!",
     "nextItemLabel": "Next:",
     "recessDoubleSuccess": "DOUBLE PAYOUT! Pulled it off clean!",
-    "recessDoubleDown": "One more buyer! Double down ({{credits}})?",
-    "recessStudyArmed": "Cramming boost (+15%) armed for next lesson!",
+    "recessDoubleDown": "One more buyer! Double down?",
+    "recessStudyArmed": "Cramming boost armed for next lesson!",
     "recessFreshAir": "Fresh air cleared your sugar crash!",
     "mutatorBonusAlert": "Lesson twist bonus: +{{credits}} Credits!",
     "comebackAlert": "Great comeback! Teacher Rep +{{delta}}",
@@ -154,27 +169,27 @@
     "recessCashOut": "Cash out & continue"
   },
   "dares": {
-    "dare_pe_star": "Score at least 9 in PE (+20 Credits)",
-    "dare_no_consumables": "Finish the grade without using consumables (+10 Teacher)",
-    "dare_hustler": "Pull off a recess side-hustle (+10 Class)",
-    "dare_high_gpa": "Finish with GPA ≥ 8.0 (+15 Credits, +5 Class)"
+    "dare_practical_star": "Score at least 9 in a practical subject",
+    "dare_no_consumables": "Finish the grade without using consumables",
+    "dare_hustler": "Pull off a recess side-hustle",
+    "dare_high_gpa": "Finish the grade with GPA ≥ 8.0"
   },
   "mutators": {
     "substitute": {
       "title": "😎 Substitute Teacher!",
-      "desc": "+20% timer and halved catch risk."
+      "desc": "More relaxed pace and distracted supervision."
     },
     "pop_quiz": {
       "title": "⚡ Pop Quiz!",
-      "desc": "-15% timer, but scoring ≥ 8 pays +10 Credits."
+      "desc": "Tighter clock — high grades pay off."
     },
     "pancake_day": {
       "title": "🥞 Spinach Pancake Day!",
-      "desc": "School-wide good mood: +15% time & +10% target zone."
+      "desc": "School-wide good mood boosts focus."
     },
     "exam_week": {
       "title": "📚 Exam Week!",
-      "desc": "-15% timer, but scoring ≥ 8 pays +12 Credits & +5 Teacher."
+      "desc": "Strict timer — acing it pays off."
     }
   },
   "rumors": {
@@ -191,94 +206,182 @@
   "hustles": {
     "hustle_candy": {
       "title": "Sell Candy at Recess",
-      "desc": "+{{credits}} Credits, -5 Teacher Rep (safe)",
-      "lockedDesc": "Requires Class Rep ≥ {{minRep}}"
+      "desc": "Hawk sweets quietly behind the bike racks.",
+      "lockedDesc": "Requires higher Class Rep"
     },
     "hustle_homework": {
       "title": "Sell Homework Answers",
-      "desc": "+{{credits}} Credits, +5 Class Rep, 25% risk (-15 Teacher Rep)",
-      "lockedDesc": "Requires Class Rep ≥ {{minRep}}"
+      "desc": "Slip answer sheets to desperate classmates.",
+      "lockedDesc": "Requires higher Class Rep"
     },
     "hustle_stickers": {
       "title": "Run Underground Sticker Trade",
-      "desc": "+{{credits}} Credits, +10 Class Rep, 30% risk (-1 Behavior)",
-      "lockedDesc": "Requires Class Rep ≥ {{minRep}}"
+      "desc": "High-stakes rare sticker trading in the stairwell.",
+      "lockedDesc": "Requires very high Class Rep"
     },
     "recess_study": {
       "title": "Cram for Next Lesson",
-      "desc": "+15% boost for next lesson, +3 Teacher, -4 Class",
+      "desc": "Review notes on the bench before the bell.",
       "lockedDesc": ""
     },
     "recess_hangout": {
       "title": "Hang Out in the Yard",
-      "desc": "+7 Class Rep and clears any sugar crash",
+      "desc": "Get fresh air and chat with friends.",
       "lockedDesc": ""
     },
     "recess_chat_teacher": {
       "title": "Chat with Yard Monitor",
-      "desc": "+8 Teacher Rep, +1 Behavior, -5 Class",
+      "desc": "Make small talk with the teacher on duty.",
       "lockedDesc": ""
     },
     "hustle_skip": {
       "title": "Enjoy Normal Recess",
-      "desc": "No risk, no payout.",
+      "desc": "Keep things simple and relaxed.",
       "lockedDesc": ""
     }
   },
   "subjects": {
-    "math": {
-      "name": "Mathematics",
+    "math_early": {
+      "name": "Arithmetic",
       "hint": "Solve equations quickly and accurately!"
     },
-    "language": {
-      "name": "Language",
+    "language_early": {
+      "name": "Reading & Spelling",
       "hint": "Spot whether each word is spelled right or wrong!"
     },
-    "pe": {
+    "memory_early": {
+      "name": "Art & Nature",
+      "hint": "Memorize and repeat the tile sequence in order!"
+    },
+    "pe_mid": {
       "name": "Physical Education",
       "hint": "Tap at the exact moment the marker hits the target zone!"
     },
-    "memory": {
-      "name": "Science & Art",
-      "hint": "Memorize and repeat the tile sequence in order!"
+    "english_mid": {
+      "name": "English Vocabulary",
+      "hint": "Match each word to its translation!"
     },
-    "homeEcChem": {
-      "name": "Home Ec & Chemistry",
-      "hint": "Sort incoming kitchen and lab items into the right bin!"
+    "crafts_mid": {
+      "name": "Woodshop & Crafts",
+      "hint": "Hammer the nails and avoid hitting hands!"
+    },
+    "bio_music_late": {
+      "name": "Biology & Music",
+      "hint": "Sort nature items to Biology and instruments to Music!"
+    },
+    "algebra_late": {
+      "name": "Physics & Algebra",
+      "hint": "Pick the missing operator to complete the equation!"
+    },
+    "it_late": {
+      "name": "IT & Logic",
+      "hint": "Tap the one glitched icon that doesn't match!"
     }
   },
   "items": {
     "item_calculator": {
       "name": "Calculator",
-      "desc": "Slows Math timer by 30%. Risk: 25% catch chance in Grades 1–4."
+      "desc": "Helps in STEM lessons. Risky to use in Grades 1–4."
     },
     "item_sneakers": {
       "name": "Hype Sneakers",
-      "desc": "Permanently widens PE target zone by 15%. +15 Class Rep on purchase."
+      "desc": "Sharpens your reflexes in action classes."
     },
     "item_study_guide": {
       "name": "Study Guide",
-      "desc": "Grants 1 mistake shield per Math and Language round. -5 Class Rep on purchase."
+      "desc": "Forgives a mistake in STEM and verbal lessons."
     },
     "item_backpack": {
       "name": "Cool Backpack",
-      "desc": "Increases Recess Side-Hustle payouts by 35% and adds 1 consumable belt slot."
+      "desc": "Extra belt space and better recess deals."
+    },
+    "item_headphones": {
+      "name": "Wireless Headphones",
+      "desc": "Helps you focus in every class, though teachers hate them in Grades 1–6."
+    },
+    "item_fountain_pen": {
+      "name": "Fountain Pen",
+      "desc": "Boosts speed and polish in verbal lessons."
+    },
+    "item_sketchbook": {
+      "name": "Dot Sketchbook",
+      "desc": "Boosts speed and polish in practical lessons."
+    },
+    "item_stopwatch": {
+      "name": "Coach's Stopwatch",
+      "desc": "Steadies timing in action classes."
+    },
+    "item_hoodie": {
+      "name": "Oversized Hoodie",
+      "desc": "Makes it harder for teachers to spot sneaky moves."
+    },
+    "item_pencil_case": {
+      "name": "Double Pencil Case",
+      "desc": "Adds an extra consumable slot to your belt."
+    },
+    "item_lucky_eraser": {
+      "name": "Lucky Eraser",
+      "desc": "Forgives one slip-up in every subject."
+    },
+    "item_tidy_notebook": {
+      "name": "Tidy Notebook",
+      "desc": "Neat margins earn a small score bump in every class."
+    },
+    "item_walkie_talkie": {
+      "name": "Walkie-Talkie",
+      "desc": "Lookout gear that lowers recess bust risk."
     },
     "item_energy_drink": {
       "name": "Energy Drink",
-      "desc": "+25% timer/window for next class, followed by -15% sugar crash on the one after and -1 Behavior."
+      "desc": "Big burst for next class, followed by a crash."
     },
     "item_cheat_sheet": {
       "name": "Cheat Sheet",
-      "desc": "Skip 1 hard question/wave in class. Risk: 20% catch chance (35% if Teacher Rep < 30) → Behavior 4."
+      "desc": "Skip a tough question mid-class—don't get caught!"
     },
     "item_apple": {
       "name": "Teacher's Apple",
-      "desc": "Instant effect: +15 Teacher Rep, -10 Class Rep."
+      "desc": "Instant gift to win over the teacher."
     },
     "item_candy": {
       "name": "Bag of Candy",
-      "desc": "Instant effect: +15 Class Rep. 20% chance teacher confiscates it (-5 Teacher Rep)."
+      "desc": "Share with classmates—just hope the teacher doesn't see."
+    },
+    "item_salmiakki": {
+      "name": "Salmiakki Pack",
+      "desc": "Mild, steady focus boost for the next class."
+    },
+    "item_chewing_gum": {
+      "name": "Mint Chewing Gum",
+      "desc": "Helps focus next class, though teachers might spot you chewing."
+    },
+    "item_milk_carton": {
+      "name": "School Milk Carton",
+      "desc": "Clears sugar crashes and gives a gentle focus lift."
+    },
+    "item_correction_tape": {
+      "name": "Correction Tape",
+      "desc": "Protects against extra mistakes in the next class."
+    },
+    "item_bathroom_pass": {
+      "name": "Bathroom Pass",
+      "desc": "Buys a few extra seconds mid-lesson—watch the teacher's gaze."
+    },
+    "item_cram_notes": {
+      "name": "Cram Flashcards",
+      "desc": "Solid speed boost for the next class."
+    },
+    "item_chocolate_bar": {
+      "name": "Chocolate Bar",
+      "desc": "Sweet boost for timing & focus, with a mild crash after."
+    },
+    "item_crib_eraser": {
+      "name": "Marked Eraser",
+      "desc": "Stealthier way to skip a tough question in class."
+    },
+    "item_coffee_thermos": {
+      "name": "Coffee Thermos",
+      "desc": "Heavy Yläkoulu caffeine surge, with a heavy crash after."
     }
   },
   "remarks": {

@@ -17,6 +17,7 @@ interface TopHudProps {
   credits: number;
   teacherRep: number;
   classRep: number;
+  behaviorDelta?: number;
   language: Language;
   steps?: GradeStep[];
   currentStepIndex?: number;
@@ -33,6 +34,7 @@ interface StatDeltaState {
   credits: number | null;
   teacher: number | null;
   classRep: number | null;
+  behavior: number | null;
 }
 
 export function TopHud({
@@ -40,6 +42,7 @@ export function TopHud({
   credits,
   teacherRep,
   classRep,
+  behaviorDelta = 0,
   language,
   steps,
   currentStepIndex = 0,
@@ -53,34 +56,39 @@ export function TopHud({
 }: TopHudProps) {
   const phase = getSchoolPhase(grade);
 
-  const prevRef = useRef({ credits, teacherRep, classRep });
+  const prevRef = useRef({ credits, teacherRep, classRep, behaviorDelta, grade });
   const timerRef = useRef<number | null>(null);
   const [deltas, setDeltas] = useState<StatDeltaState>({
     credits: null,
     teacher: null,
     classRep: null,
+    behavior: null,
   });
 
   useEffect(() => {
     const prev = prevRef.current;
+    // Reset behavior baseline when advancing to a new grade
+    const effectivePrevBehavior = prev.grade === grade ? prev.behaviorDelta : 0;
     const dCredits = credits - prev.credits;
     const dTeacher = teacherRep - prev.teacherRep;
     const dClass = classRep - prev.classRep;
-    prevRef.current = { credits, teacherRep, classRep };
+    const dBehavior = behaviorDelta - effectivePrevBehavior;
+    prevRef.current = { credits, teacherRep, classRep, behaviorDelta, grade };
 
-    if (dCredits !== 0 || dTeacher !== 0 || dClass !== 0) {
+    if (dCredits !== 0 || dTeacher !== 0 || dClass !== 0 || dBehavior !== 0) {
       setDeltas({
         credits: dCredits !== 0 ? dCredits : null,
         teacher: dTeacher !== 0 ? dTeacher : null,
         classRep: dClass !== 0 ? dClass : null,
+        behavior: dBehavior !== 0 ? dBehavior : null,
       });
       if (timerRef.current !== null) window.clearTimeout(timerRef.current);
       timerRef.current = window.setTimeout(() => {
-        setDeltas({ credits: null, teacher: null, classRep: null });
+        setDeltas({ credits: null, teacher: null, classRep: null, behavior: null });
         timerRef.current = null;
-      }, 1350);
+      }, 1700);
     }
-  }, [credits, teacherRep, classRep]);
+  }, [credits, teacherRep, classRep, behaviorDelta, grade]);
 
   useEffect(() => {
     return () => {
@@ -123,6 +131,24 @@ export function TopHud({
           <span className={styles.moodPill} aria-hidden="true">
             {moodEmoji}
           </span>
+          {deltas.behavior !== null && (
+            <span
+              className={`${styles.phasePill}`}
+              style={{
+                background:
+                  deltas.behavior > 0
+                    ? 'var(--accent-success-bg)'
+                    : 'var(--accent-danger-bg)',
+                color:
+                  deltas.behavior > 0
+                    ? 'var(--accent-success)'
+                    : 'var(--accent-danger)',
+                fontWeight: 900,
+              }}
+            >
+              📋 {deltas.behavior > 0 ? `+${deltas.behavior}` : deltas.behavior}
+            </span>
+          )}
         </div>
         <div className={styles.actions}>
           {onTogglePause && (

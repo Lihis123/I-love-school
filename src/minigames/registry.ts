@@ -1,16 +1,24 @@
 import type { ComponentType } from 'react';
 import type { SubjectId } from '../engine/types';
-import { HomeEcChemGame } from './HomeEcChemGame';
+import { BioMusicSortGame } from './BioMusicSortGame';
+import { CraftsHammerGame } from './CraftsHammerGame';
 import { LanguageGame } from './LanguageGame';
 import { MathGame } from './MathGame';
 import { MemoryGame } from './MemoryGame';
+import { OddOneOutGame } from './OddOneOutGame';
+import { OperatorBlitzGame } from './OperatorBlitzGame';
 import { PeGame } from './PeGame';
 import type { MiniGameProps } from './types';
+import { VocabMatchGame } from './VocabMatchGame';
 
 export const MINIGAME_REGISTRY: Record<SubjectId, ComponentType<MiniGameProps>> = {
-  math: MathGame,
-  language: LanguageGame,
-  pe: PeGame,
-  memory: MemoryGame,
-  homeEcChem: HomeEcChemGame,
+  math_early: MathGame,
+  language_early: LanguageGame,
+  memory_early: MemoryGame,
+  pe_mid: PeGame,
+  english_mid: VocabMatchGame,
+  crafts_mid: CraftsHammerGame,
+  bio_music_late: BioMusicSortGame,
+  algebra_late: OperatorBlitzGame,
+  it_late: OddOneOutGame,
 };

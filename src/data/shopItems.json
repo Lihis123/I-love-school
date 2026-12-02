@@ -2,12 +2,12 @@
   {
     "id": "item_calculator",
     "type": "gear",
-    "cost": 30,
+    "cost": 26,
     "assetId": "item_calculator",
     "passive": {
-      "subjectModifiers": {
-        "math": {
-          "timeMultiplier": 1.3,
+      "categoryModifiers": {
+        "stem": {
+          "timeMultiplier": 1.2,
           "toggleableUntilGrade": 4,
           "catchChance": 0.25,
           "catchTeacherRepDelta": -15,
@@ -19,15 +19,16 @@
   {
     "id": "item_sneakers",
     "type": "gear",
-    "cost": 35,
+    "cost": 28,
     "assetId": "item_sneakers",
     "onPurchase": {
-      "classRepDelta": 15
+      "classRepDelta": 5
     },
     "passive": {
-      "subjectModifiers": {
-        "pe": {
-          "zoneMultiplier": 1.15
+      "categoryModifiers": {
+        "action": {
+          "zoneMultiplier": 1.15,
+          "timeMultiplier": 1.08
         }
       }
     }
@@ -35,39 +36,156 @@
   {
     "id": "item_study_guide",
     "type": "gear",
-    "cost": 40,
+    "cost": 32,
     "assetId": "item_study_guide",
     "onPurchase": {
       "classRepDelta": -5
     },
     "passive": {
-      "subjectModifiers": {
-        "math": { "mistakeShields": 1 },
-        "language": { "mistakeShields": 1 }
+      "categoryModifiers": {
+        "stem": { "mistakeShields": 1 },
+        "verbal": { "mistakeShields": 1 }
       }
     }
   },
   {
     "id": "item_backpack",
     "type": "gear",
-    "cost": 35,
+    "cost": 30,
     "assetId": "item_backpack",
     "passive": {
       "extraConsumableSlots": 1,
-      "hustlePayoutMultiplier": 1.35
+      "hustlePayoutMultiplier": 1.2
+    }
+  },
+  {
+    "id": "item_headphones",
+    "type": "gear",
+    "cost": 28,
+    "assetId": "item_headphones",
+    "minGrade": 2,
+    "passive": {
+      "allSubjects": {
+        "timeMultiplier": 1.07,
+        "toggleableUntilGrade": 6,
+        "catchChance": 0.22,
+        "catchTeacherRepDelta": -10,
+        "catchBehaviorDelta": -1
+      }
+    }
+  },
+  {
+    "id": "item_fountain_pen",
+    "type": "gear",
+    "cost": 24,
+    "assetId": "item_fountain_pen",
+    "passive": {
+      "categoryModifiers": {
+        "verbal": {
+          "timeMultiplier": 1.12,
+          "scoreBonus": 4
+        }
+      }
+    }
+  },
+  {
+    "id": "item_sketchbook",
+    "type": "gear",
+    "cost": 24,
+    "assetId": "item_sketchbook",
+    "passive": {
+      "categoryModifiers": {
+        "practical": {
+          "timeMultiplier": 1.12,
+          "scoreBonus": 4
+        }
+      }
+    }
+  },
+  {
+    "id": "item_stopwatch",
+    "type": "gear",
+    "cost": 26,
+    "assetId": "item_stopwatch",
+    "minGrade": 3,
+    "passive": {
+      "categoryModifiers": {
+        "action": {
+          "timeMultiplier": 1.1,
+          "zoneMultiplier": 1.1
+        }
+      }
+    }
+  },
+  {
+    "id": "item_hoodie",
+    "type": "gear",
+    "cost": 25,
+    "assetId": "item_hoodie",
+    "minGrade": 3,
+    "onPurchase": {
+      "teacherRepDelta": -5,
+      "classRepDelta": 5
+    },
+    "passive": {
+      "catchMultiplier": 0.7
+    }
+  },
+  {
+    "id": "item_pencil_case",
+    "type": "gear",
+    "cost": 20,
+    "assetId": "item_pencil_case",
+    "passive": {
+      "extraConsumableSlots": 1
+    }
+  },
+  {
+    "id": "item_lucky_eraser",
+    "type": "gear",
+    "cost": 30,
+    "assetId": "item_lucky_eraser",
+    "passive": {
+      "allSubjects": {
+        "mistakeShields": 1
+      }
+    }
+  },
+  {
+    "id": "item_tidy_notebook",
+    "type": "gear",
+    "cost": 28,
+    "assetId": "item_tidy_notebook",
+    "onPurchase": {
+      "classRepDelta": -5
+    },
+    "passive": {
+      "allSubjects": {
+        "scoreBonus": 4
+      }
+    }
+  },
+  {
+    "id": "item_walkie_talkie",
+    "type": "gear",
+    "cost": 26,
+    "assetId": "item_walkie_talkie",
+    "minGrade": 4,
+    "passive": {
+      "hustleRiskMultiplier": 0.65
     }
   },
   {
     "id": "item_energy_drink",
     "type": "consumable",
-    "cost": 15,
+    "cost": 14,
     "assetId": "item_energy_drink",
     "onUse": {
       "behaviorDelta": -1,
       "tracksStat": "energyDrinksConsumed",
       "nextMiniGameBoost": {
-        "timeMultiplier": 1.25,
-        "zoneMultiplier": 1.25,
+        "timeMultiplier": 1.2,
+        "zoneMultiplier": 1.2,
         "crashTimeMultiplier": 0.85,
         "crashZoneMultiplier": 0.85,
         "visualStyle": "energy"
@@ -77,37 +195,175 @@
   {
     "id": "item_cheat_sheet",
     "type": "consumable",
-    "cost": 20,
+    "cost": 16,
     "assetId": "item_cheat_sheet",
     "inGameAction": {
       "type": "skip_question",
-      "baseCatchChance": 0.2,
+      "baseCatchChance": 0.22,
       "lowRepThreshold": 30,
-      "lowRepCatchChance": 0.35,
+      "lowRepCatchChance": 0.38,
       "caughtTeacherRepDelta": -25
     }
   },
   {
     "id": "item_apple",
     "type": "consumable",
-    "cost": 15,
+    "cost": 28,
     "assetId": "item_apple",
+    "shopWeight": 0.5,
     "instantUse": true,
     "onUse": {
-      "teacherRepDelta": 15,
-      "classRepDelta": -10
+      "teacherRepDelta": 6,
+      "classRepDelta": -8
     }
   },
   {
     "id": "item_candy",
     "type": "consumable",
-    "cost": 15,
+    "cost": 28,
     "assetId": "item_candy",
+    "shopWeight": 0.5,
     "instantUse": true,
     "onUse": {
-      "classRepDelta": 15,
-      "confiscationChance": 0.2,
-      "confiscationTeacherRepDelta": -5
+      "classRepDelta": 6,
+      "confiscationChance": 0.3,
+      "confiscationTeacherRepDelta": -8
+    }
+  },
+  {
+    "id": "item_salmiakki",
+    "type": "consumable",
+    "cost": 10,
+    "assetId": "item_salmiakki",
+    "onUse": {
+      "nextMiniGameBoost": {
+        "timeMultiplier": 1.12,
+        "zoneMultiplier": 1.0,
+        "crashTimeMultiplier": 1.0,
+        "crashZoneMultiplier": 1.0
+      }
+    }
+  },
+  {
+    "id": "item_chewing_gum",
+    "type": "consumable",
+    "cost": 11,
+    "assetId": "item_chewing_gum",
+    "onUse": {
+      "confiscationChance": 0.25,
+      "confiscationTeacherRepDelta": -5,
+      "nextMiniGameBoost": {
+        "timeMultiplier": 1.1,
+        "zoneMultiplier": 1.1,
+        "crashTimeMultiplier": 1.0,
+        "crashZoneMultiplier": 1.0
+      }
+    }
+  },
+  {
+    "id": "item_milk_carton",
+    "type": "consumable",
+    "cost": 10,
+    "assetId": "item_milk_carton",
+    "onUse": {
+      "teacherRepDelta": 2,
+      "clearsCrash": true,
+      "nextMiniGameBoost": {
+        "timeMultiplier": 1.08,
+        "zoneMultiplier": 1.0,
+        "crashTimeMultiplier": 1.0,
+        "crashZoneMultiplier": 1.0
+      }
+    }
+  },
+  {
+    "id": "item_correction_tape",
+    "type": "consumable",
+    "cost": 12,
+    "assetId": "item_correction_tape",
+    "onUse": {
+      "nextMiniGameBoost": {
+        "timeMultiplier": 1.0,
+        "zoneMultiplier": 1.0,
+        "crashTimeMultiplier": 1.0,
+        "crashZoneMultiplier": 1.0,
+        "mistakeShields": 2
+      }
+    }
+  },
+  {
+    "id": "item_bathroom_pass",
+    "type": "consumable",
+    "cost": 13,
+    "assetId": "item_bathroom_pass",
+    "inGameAction": {
+      "type": "add_time",
+      "extraSeconds": 4,
+      "baseCatchChance": 0.1,
+      "lowRepThreshold": 25,
+      "lowRepCatchChance": 0.2,
+      "caughtTeacherRepDelta": -12
+    }
+  },
+  {
+    "id": "item_cram_notes",
+    "type": "consumable",
+    "cost": 11,
+    "assetId": "item_cram_notes",
+    "onUse": {
+      "classRepDelta": -3,
+      "nextMiniGameBoost": {
+        "timeMultiplier": 1.16,
+        "zoneMultiplier": 1.0,
+        "crashTimeMultiplier": 1.0,
+        "crashZoneMultiplier": 1.0
+      }
+    }
+  },
+  {
+    "id": "item_chocolate_bar",
+    "type": "consumable",
+    "cost": 12,
+    "assetId": "item_chocolate_bar",
+    "onUse": {
+      "nextMiniGameBoost": {
+        "timeMultiplier": 1.05,
+        "zoneMultiplier": 1.18,
+        "crashTimeMultiplier": 0.92,
+        "crashZoneMultiplier": 0.92
+      }
+    }
+  },
+  {
+    "id": "item_crib_eraser",
+    "type": "consumable",
+    "cost": 20,
+    "assetId": "item_crib_eraser",
+    "minGrade": 4,
+    "inGameAction": {
+      "type": "skip_question",
+      "baseCatchChance": 0.1,
+      "lowRepThreshold": 25,
+      "lowRepCatchChance": 0.22,
+      "caughtTeacherRepDelta": -20
+    }
+  },
+  {
+    "id": "item_coffee_thermos",
+    "type": "consumable",
+    "cost": 16,
+    "assetId": "item_coffee_thermos",
+    "minGrade": 7,
+    "onUse": {
+      "behaviorDelta": -1,
+      "tracksStat": "energyDrinksConsumed",
+      "nextMiniGameBoost": {
+        "timeMultiplier": 1.25,
+        "zoneMultiplier": 1.25,
+        "crashTimeMultiplier": 0.8,
+        "crashZoneMultiplier": 0.8,
+        "visualStyle": "energy"
+      }
     }
   }
 ]

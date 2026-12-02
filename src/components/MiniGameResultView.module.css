@@ -1,0 +1,86 @@
+.card {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+  padding: 20px;
+}
+
+.banner {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  font-size: 1.15rem;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.bannerAce {
+  background: var(--accent-success-bg);
+  color: var(--accent-success);
+  border: 2px solid var(--accent-success);
+}
+
+.bannerPass {
+  background: var(--accent-success-bg);
+  color: var(--accent-success);
+  border: 2px solid var(--accent-success);
+}
+
+.bannerBarely {
+  background: var(--accent-warning-bg);
+  color: var(--accent-warning);
+  border: 2px solid var(--accent-warning);
+}
+
+.bannerFail {
+  background: var(--accent-danger-bg);
+  color: var(--accent-danger);
+  border: 2px solid var(--accent-danger);
+}
+
+.scoreWrap {
+  width: 100%;
+  max-width: 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.scoreTrack {
+  position: relative;
+  height: 12px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-subtle);
+  overflow: visible;
+  border: 1px solid var(--border-color);
+}
+
+.scoreFill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  transition: width 0.3s ease;
+}
+
+.passMarker {
+  position: absolute;
+  left: 25%;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  background: var(--text-primary);
+  opacity: 0.6;
+}
+
+.gradeStamp {
+  font-size: 1.6rem;
+  font-weight: 900;
+  padding: 6px 18px;
+  border-radius: 12px;
+}

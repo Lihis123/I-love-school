@@ -8,13 +8,13 @@ import styles from './MemoryGame.module.css';
 import type { MiniGameProps } from './types';
 
 function getMemoryConfig(grade: GradeLevel) {
-  if (grade <= 3) {
-    return { gridSize: 4, waveLengths: [3, 3, 4], flashMs: 550, hasDecoy: false };
+  if (grade === 1) {
+    return { gridSize: 4, waveLengths: [3, 3, 4], flashMs: 460, hasDecoy: false };
   }
-  if (grade <= 6) {
-    return { gridSize: 9, waveLengths: [4, 4, 5], flashMs: 420, hasDecoy: false };
+  if (grade === 2) {
+    return { gridSize: 4, waveLengths: [3, 4, 4], flashMs: 380, hasDecoy: false };
   }
-  return { gridSize: 9, waveLengths: [5, 6, 7], flashMs: 330, hasDecoy: true };
+  return { gridSize: 9, waveLengths: [4, 4, 5], flashMs: 340, hasDecoy: false };
 }
 
 function makeSequence(gridSize: number, len: number): number[] {
@@ -30,6 +30,7 @@ export function MemoryGame({
   language,
   paused,
   cheatSignal,
+  onActionFeedback,
   onScoreChange,
   onComplete,
 }: MiniGameProps) {
@@ -150,9 +151,10 @@ export function MemoryGame({
     if (cheatSignal > prevCheatRef.current) {
       prevCheatRef.current = cheatSignal;
       soundFx.correct();
+      onActionFeedback?.('ok');
       finishWave(true);
     }
-  }, [cheatSignal, finishWave]);
+  }, [cheatSignal, finishWave, onActionFeedback]);
 
   const handleTileTap = (idx: number) => {
     if (mode !== 'input' || missRevealTile !== null) return;
@@ -163,11 +165,12 @@ export function MemoryGame({
       hitTimerRef.current = window.setTimeout(() => {
         setHitTile(null);
         hitTimerRef.current = null;
-      }, 150);
+      }, 160);
 
       const nextStep = inputStep + 1;
       if (nextStep >= sequence.length) {
         soundFx.correct();
+        onActionFeedback?.('ok');
         finishWave(true);
       } else {
         setInputStep(nextStep);
@@ -179,13 +182,14 @@ export function MemoryGame({
       }
     } else {
       soundFx.wrong();
+      onActionFeedback?.('err');
       setMissRevealTile(sequence[inputStep]);
       if (missTimerRef.current !== null) window.clearTimeout(missTimerRef.current);
       missTimerRef.current = window.setTimeout(() => {
         missTimerRef.current = null;
         setMissRevealTile(null);
         finishWave(false);
-      }, 360);
+      }, 420);
     }
   };
 

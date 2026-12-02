@@ -20,7 +20,7 @@ interface SummerSchoolViewProps {
 export function SummerSchoolView({
   mode,
   grade,
-  subject = 'math',
+  subject = 'math_early',
   language,
   paused = false,
   onTogglePause,
@@ -70,6 +70,7 @@ export function SummerSchoolView({
           timeMultiplier: 1,
           zoneMultiplier: 1,
           mistakeShields: 0,
+          scoreBonus: 0,
           sugarCrashActive: false,
         }}
         cheatSheetsOwned={0}

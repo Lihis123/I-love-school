@@ -12,9 +12,9 @@ interface MathQuestion {
 }
 
 function getTargetCount(grade: GradeLevel): number {
-  if (grade <= 2) return 6;
-  if (grade <= 6) return 8;
-  return 10;
+  if (grade === 1) return 7;
+  if (grade === 2) return 8;
+  return 9;
 }
 
 function randInt(min: number, max: number): number {
@@ -109,6 +109,7 @@ export function MathGame({
   modifiers,
   cheatSignal,
   onConsumeShield,
+  onActionFeedback,
   onScoreChange,
   onComplete,
 }: MiniGameProps) {
@@ -131,7 +132,7 @@ export function MathGame({
       setFlash(null);
       setShieldPop(false);
       flashTimerRef.current = null;
-    }, 240);
+    }, 320);
   }, []);
 
   useEffect(() => {
@@ -174,9 +175,10 @@ export function MathGame({
       prevCheatRef.current = cheatSignal;
       soundFx.correct();
       triggerFlash('ok');
+      onActionFeedback?.('ok');
       advance(true, isBonusWave ? 2 : 1);
     }
-  }, [cheatSignal, advance, triggerFlash, isBonusWave]);
+  }, [cheatSignal, advance, triggerFlash, isBonusWave, onActionFeedback]);
 
   const handlePick = (opt: number) => {
     if (opt === question.answer) {
@@ -184,6 +186,7 @@ export function MathGame({
       if (nextCombo >= 2) soundFx.streak(nextCombo);
       else soundFx.correct();
       triggerFlash('ok');
+      onActionFeedback?.('ok');
       advance(true, isBonusWave ? 2 : 1);
     } else if (modifiers.mistakeShields > 0) {
       onConsumeShield();
@@ -193,6 +196,7 @@ export function MathGame({
     } else {
       soundFx.wrong();
       triggerFlash('err');
+      onActionFeedback?.('err');
       advance(false);
     }
   };

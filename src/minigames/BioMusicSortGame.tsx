@@ -3,58 +3,59 @@ import { AssetIcon } from '../components/AssetIcon';
 import { soundFx } from '../engine/audio';
 import { translate } from '../engine/i18n';
 import type { GradeLevel } from '../engine/types';
-import styles from './HomeEcChemGame.module.css';
+import styles from './BioMusicSortGame.module.css';
 import type { MiniGameProps } from './types';
 
 interface SortItem {
   assetId: string;
-  bin: 'kitchen' | 'lab';
+  bin: 'bio' | 'music';
 }
 
-const KITCHEN_ITEMS: SortItem[] = [
-  { assetId: 'chem_kitchen_0', bin: 'kitchen' },
-  { assetId: 'chem_kitchen_1', bin: 'kitchen' },
-  { assetId: 'chem_kitchen_2', bin: 'kitchen' },
-  { assetId: 'chem_kitchen_3', bin: 'kitchen' },
-  { assetId: 'chem_kitchen_4', bin: 'kitchen' },
-  { assetId: 'chem_kitchen_5', bin: 'kitchen' },
+const BIO_ITEMS: SortItem[] = [
+  { assetId: 'sort_bio_0', bin: 'bio' },
+  { assetId: 'sort_bio_1', bin: 'bio' },
+  { assetId: 'sort_bio_2', bin: 'bio' },
+  { assetId: 'sort_bio_3', bin: 'bio' },
+  { assetId: 'sort_bio_4', bin: 'bio' },
+  { assetId: 'sort_bio_5', bin: 'bio' },
 ];
 
-const LAB_ITEMS: SortItem[] = [
-  { assetId: 'chem_lab_0', bin: 'lab' },
-  { assetId: 'chem_lab_1', bin: 'lab' },
-  { assetId: 'chem_lab_2', bin: 'lab' },
-  { assetId: 'chem_lab_3', bin: 'lab' },
-  { assetId: 'chem_lab_4', bin: 'lab' },
-  { assetId: 'chem_lab_5', bin: 'lab' },
+const MUSIC_ITEMS: SortItem[] = [
+  { assetId: 'sort_music_0', bin: 'music' },
+  { assetId: 'sort_music_1', bin: 'music' },
+  { assetId: 'sort_music_2', bin: 'music' },
+  { assetId: 'sort_music_3', bin: 'music' },
+  { assetId: 'sort_music_4', bin: 'music' },
+  { assetId: 'sort_music_5', bin: 'music' },
 ];
 
-function getChemConfig(grade: GradeLevel) {
-  if (grade <= 7) return { totalItems: 12, itemMs: 2200 };
-  if (grade === 8) return { totalItems: 15, itemMs: 1700 };
-  return { totalItems: 18, itemMs: 1350 };
+function getSortConfig(grade: GradeLevel) {
+  if (grade <= 7) return { totalItems: 15, itemMs: 1450 };
+  if (grade === 8) return { totalItems: 18, itemMs: 1150 };
+  return { totalItems: 20, itemMs: 900 };
 }
 
 function nextRandomItem(): SortItem {
-  const pool = Math.random() < 0.5 ? KITCHEN_ITEMS : LAB_ITEMS;
+  const pool = Math.random() < 0.5 ? BIO_ITEMS : MUSIC_ITEMS;
   return pool[Math.floor(Math.random() * pool.length)];
 }
 
-export function HomeEcChemGame({
+export function BioMusicSortGame({
   grade,
   language,
   paused,
   modifiers,
   cheatSignal,
+  onConsumeShield,
+  onActionFeedback,
   onScoreChange,
   onComplete,
 }: MiniGameProps) {
-  const cfg = getChemConfig(grade);
+  const cfg = getSortConfig(grade);
   const effectiveItemMs = Math.round(cfg.itemMs * modifiers.timeMultiplier);
 
   const [item, setItem] = useState<SortItem>(() => nextRandomItem());
   const [nextItem, setNextItem] = useState<SortItem>(() => nextRandomItem());
-  const [mysteryHidden, setMysteryHidden] = useState(false);
   const [chaosEmoji, setChaosEmoji] = useState<string | null>(null);
   const [count, setCount] = useState(0);
   const [correct, setCorrect] = useState(0);
@@ -67,7 +68,6 @@ export function HomeEcChemGame({
   const touchStartX = useRef<number | null>(null);
   const prevCheatRef = useRef(cheatSignal);
   const flashTimerRef = useRef<number | null>(null);
-  const mysteryTimerRef = useRef<number | null>(null);
 
   const triggerFlash = useCallback((kind: 'ok' | 'err', chaos?: string) => {
     setFlash(kind);
@@ -85,28 +85,8 @@ export function HomeEcChemGame({
   useEffect(() => {
     return () => {
       if (flashTimerRef.current !== null) window.clearTimeout(flashTimerRef.current);
-      if (mysteryTimerRef.current !== null) window.clearTimeout(mysteryTimerRef.current);
     };
   }, []);
-
-  const scheduleMysteryIfNeeded = useCallback(
-    (nextCountVal: number) => {
-      if (mysteryTimerRef.current !== null) {
-        window.clearTimeout(mysteryTimerRef.current);
-        mysteryTimerRef.current = null;
-      }
-      if (grade >= 8 && nextCountVal > 0 && nextCountVal % 4 === 0) {
-        setMysteryHidden(true);
-        mysteryTimerRef.current = window.setTimeout(() => {
-          setMysteryHidden(false);
-          mysteryTimerRef.current = null;
-        }, 360);
-      } else {
-        setMysteryHidden(false);
-      }
-    },
-    [grade]
-  );
 
   const advance = useCallback(
     (wasCorrect: boolean) => {
@@ -130,7 +110,6 @@ export function HomeEcChemGame({
 
       setItem(nextItem);
       setNextItem(nextRandomItem());
-      scheduleMysteryIfNeeded(nextCount);
       itemMsRef.current = effectiveItemMs;
       setItemMsLeft(effectiveItemMs);
     },
@@ -143,7 +122,6 @@ export function HomeEcChemGame({
       onScoreChange,
       onComplete,
       nextItem,
-      scheduleMysteryIfNeeded,
     ]
   );
 
@@ -159,38 +137,47 @@ export function HomeEcChemGame({
         itemMsRef.current = effectiveItemMs;
         setItemMsLeft(effectiveItemMs);
         soundFx.wrong();
-        triggerFlash('err', '💥');
+        triggerFlash('err', '⏱️');
+        onActionFeedback?.('err');
         advance(false);
       } else {
         itemMsRef.current = next;
         setItemMsLeft(next);
       }
-    }, 60);
+    }, 50);
 
     return () => window.clearInterval(timer);
-  }, [paused, advance, effectiveItemMs, triggerFlash]);
+  }, [paused, advance, effectiveItemMs, triggerFlash, onActionFeedback]);
 
   useEffect(() => {
     if (cheatSignal > prevCheatRef.current) {
       prevCheatRef.current = cheatSignal;
       soundFx.correct();
       triggerFlash('ok');
+      onActionFeedback?.('ok');
       advance(true);
     }
-  }, [cheatSignal, advance, triggerFlash]);
+  }, [cheatSignal, advance, triggerFlash, onActionFeedback]);
 
-  const handleSort = (bin: 'kitchen' | 'lab') => {
+  const handleSort = (bin: 'bio' | 'music') => {
     const isHit = bin === item.bin;
     if (isHit) {
       const nextCombo = combo + 1;
       if (nextCombo >= 2) soundFx.streak(nextCombo);
       else soundFx.correct();
       triggerFlash('ok');
+      onActionFeedback?.('ok');
+      advance(true);
+    } else if (modifiers.mistakeShields > 0) {
+      onConsumeShield();
+      triggerFlash('ok');
+      advance(true);
     } else {
       soundFx.wrong();
-      triggerFlash('err', bin === 'kitchen' ? '💥' : '🔥');
+      triggerFlash('err', '✗');
+      onActionFeedback?.('err');
+      advance(false);
     }
-    advance(isHit);
   };
 
   const itemPct = Math.max(0, Math.min(100, (itemMsLeft / effectiveItemMs) * 100));
@@ -243,14 +230,12 @@ export function HomeEcChemGame({
           const dx = endX - touchStartX.current;
           touchStartX.current = null;
           setDragX(0);
-          if (dx < -40) handleSort('kitchen');
-          else if (dx > 40) handleSort('lab');
+          if (dx < -40) handleSort('bio');
+          else if (dx > 40) handleSort('music');
         }}
       >
         {chaosEmoji ? (
           <div className={styles.chaosPop}>{chaosEmoji}</div>
-        ) : mysteryHidden ? (
-          <div className={styles.chaosPop}>❓</div>
         ) : (
           <div key={count} className={styles.itemPop}>
             <AssetIcon id={item.assetId} size="xl" />
@@ -264,19 +249,19 @@ export function HomeEcChemGame({
       <div className={styles.binRow}>
         <button
           type="button"
-          className={styles.kitchenBtn}
-          onClick={() => handleSort('kitchen')}
+          className={styles.bioBtn}
+          onClick={() => handleSort('bio')}
         >
-          <AssetIcon id="chem_kitchen_0" size="sm" />
-          <span>{translate(language, 'ui.sortKitchen')}</span>
+          <AssetIcon id="sort_bio_0" size="sm" />
+          <span>{translate(language, 'ui.sortBio')}</span>
         </button>
         <button
           type="button"
-          className={styles.labBtn}
-          onClick={() => handleSort('lab')}
+          className={styles.musicBtn}
+          onClick={() => handleSort('music')}
         >
-          <AssetIcon id="chem_lab_0" size="sm" />
-          <span>{translate(language, 'ui.sortLab')}</span>
+          <AssetIcon id="sort_music_0" size="sm" />
+          <span>{translate(language, 'ui.sortMusic')}</span>
         </button>
       </div>
     </div>

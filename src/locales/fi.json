@@ -21,7 +21,7 @@
     "gradeLabel": "{{grade}}. luokka",
     "alakoulu": "Alakoulu",
     "ylakoulu": "Yläkoulu",
-    "ylakouluUnlocked": "Tervetuloa yläkouluun! Uusi oppiaine Kotitalous / Kemia avattu.",
+    "ylakouluUnlocked": "Tervetuloa yläkouluun! Uudet oppiaineet: Biologia & Musiikki, Fysiikka & Algebra, ATK & Logiikka.",
     "credits": "Viikkoraha",
     "teacherRep": "Opettajan suosio",
     "classRep": "Luokan suosio",
@@ -35,29 +35,34 @@
     "startLesson": "Aloita tunti",
     "nextLesson": "Seuraava tunti",
     "gearToggleLabel": "Käytä varustetta: {{item}}",
-    "gearRiskWarning": "Varoitus: 1.–{{maxGrade}}. luokalla {{chance}} % riski jäädä kiinni!",
-    "gearSafeNote": "Laillinen tästä luokasta eteenpäin (ei riskiä).",
+    "gearRiskWarning": "Riskialtis käyttää 1.–{{maxGrade}}. luokalla!",
+    "gearSafeNote": "Sallittu tästä luokasta eteenpäin.",
     "activateBoost": "Käytä {{item}} seuraavalle tunnille",
     "boostArmed": "{{item}} aktivoitu tälle tunnille!",
-    "sugarCrashWarning": "Sokerilasku aktiivinen (-15 % aikaa/aluetta)",
-    "mistakeShieldActive": "Virhesuoja ×1 (Valmennuskirja)",
-    "cheatSheetButton": "Lunttaa (-1 lunttilappu)",
+    "sugarCrashWarning": "Sokerilasku aktiivinen",
+    "mistakeShieldActive": "Virhesuoja aktiivinen",
+    "cheatSheetButton": "Lunttaa",
     "pause": "Tauko",
     "resume": "Jatka",
     "pausedTitle": "Tunti tauolla",
     "pausedHint": "Kello ja tehtävät on piilotettu tauon ajaksi.",
     "lessonComplete": "Tunti ohi!",
+    "lessonResultAce": "Huippusuoritus!",
+    "lessonResultPass": "Hyvin meni!",
+    "lessonResultBarely": "Rimaa hipoen läpi",
+    "lessonResultFail": "Hylätty!",
+    "passMarkLabel": "Läpipääsyraja (5)",
     "scoreLabel": "Pisteet: {{score}} / 100",
     "gradeEarned": "Arvosana: {{grade}}",
-    "caughtCheatingAlert": "Jäit kiinni lunttaamisesta! Opettajan suosio -25 ja käytös laskee 4:ään.",
+    "caughtCheatingAlert": "Jäit kiinni lunttaamisesta! Käytös laskee 4:ään.",
     "gearCaughtAlert": "Opettaja takavarikoi varusteen ({{item}}) tältä tunnilta!",
     "recessTitle": "Välituntibisnes",
-    "recessSubtitle": "Luokan suosio on tarpeeksi korkea pimeään välituntikauppaan.",
-    "recessBackpackBonus": "Varusteetu: +{{pct}} % tuotot!",
+    "recessSubtitle": "Mitä teet välitunnilla?",
+    "recessBackpackBonus": "Varuste-etu aktiivinen!",
     "recessBusted": "KÄRY! Opettaja huomasi välituntibisneksen.",
     "recessSuccess": "Välituntibisnes sujui ilman ongelmia!",
     "shopItemBought": "Ostit: {{item}}",
-    "shopItemConfiscated": "Opettaja takavarikoi: {{item}}! ({{delta}} opettajan suosio)",
+    "shopItemConfiscated": "Opettaja takavarikoi: {{item}}!",
     "diplomaTitle": "Lukuvuositodistus — {{grade}}. lk",
     "graduationDiplomaTitle": "Peruskoulun päättötodistus",
     "teacherRemarkLabel": "Opettajan huomautus",
@@ -66,15 +71,16 @@
     "goToShop": "Siirry koulukauppaan",
     "revealCareer": "Paljasta tulevaisuuden urasi!",
     "summerSchoolTitle": "Kesäkoulu — Ehdot!",
-    "summerSchoolDesc": "Todistuksessa on liikaa nelosia tai heikko käytös. Läpäise 15 sekunnin pikakoe ({{subject}}) päästäksesi luokalta!",
-    "startMakeupTest": "Aloita ehtokoe (15 s)",
+    "summerSchoolDesc": "Todistuksessa on liikaa nelosia tai heikko käytös. Läpäise 12 sekunnin pikakoe ({{subject}}) päästäksesi luokalta!",
+    "startMakeupTest": "Aloita ehtokoe (12 s)",
     "heldBackTitle": "Jäit luokalle!",
-    "heldBackDesc": "Ehtokoe meni penkin alle. Kertaat {{grade}}. luokan, mutta sait +10 lohdutus-Viikkorahaa ja kokemusta.",
+    "heldBackDesc": "Ehtokoe meni penkin alle. Kertaat {{grade}}. luokan, mutta sait pienen lohdutuspalkkion ja kokemusta.",
     "repeatGradeBtn": "Aloita {{grade}}. luokka uudelleen",
     "shopTitle": "Koulukauppa",
-    "shopSubtitle": "Varustaudu seuraavaan lukuvuoteen.",
+    "shopSubtitle": "3 tuotetta myynnissä — valitse tarkkaan.",
     "buy": "Osta ({{cost}})",
     "owned": "Omistettu",
+    "soldOut": "Loppuunmyyty",
     "beltFull": "Reppu täynnä",
     "notEnoughCredits": "Ei tarpeeksi rahaa",
     "nextGradeBtn": "Siirry {{grade}}. luokalle",
@@ -92,6 +98,15 @@
     "on": "Päällä",
     "off": "Pois",
     "resetCurrentRun": "Nollaa kesken oleva peli",
+    "deviceSaveNote": "Kaikki tallentuu automaattisesti tälle laitteelle.",
+    "exportSaveBtn": "Kopioi varmuuskopio",
+    "importSavePlaceholder": "Liitä varmuuskopio...",
+    "importSaveBtn": "Lataa",
+    "saveCopied": "Varmuuskopio kopioitu!",
+    "saveExportFallback": "Koodi asetettu kenttään — kopioi se siitä.",
+    "saveImported": "Tallennus palautettu!",
+    "saveImportInvalid": "Virheellinen koodi.",
+    "clearAllDeviceData": "Tyhjennä kaikki laitteen tiedot",
     "timeLeft": "Aika",
     "comboLabel": "Putki ×{{combo}}",
     "waveLabel": "Kierros {{current}}/{{total}}",
@@ -99,8 +114,8 @@
     "repeatPattern": "Toista järjestys!",
     "decoyWarning": "Varo punaista harhautusta!",
     "tapInZone": "Napauta vihreällä alueella!",
-    "sortKitchen": "Keittiö / Ruoka",
-    "sortLab": "Kemia / Labra",
+    "sortBio": "Biologia",
+    "sortMusic": "Musiikki",
     "correctBtn": "Oikein",
     "wrongBtn": "Väärin",
     "deltaTeacher": "Opettaja {{delta}}",
@@ -124,26 +139,26 @@
     "yearlyDareTitle": "Lukuvuoden haaste",
     "seatingTitle": "Istumajärjestys",
     "seating": {
-      "front": { "name": "Eturivi", "desc": "+10 % aikaa, +3 Ope, 2× käryriski" },
-      "middle": { "name": "Keskirivi", "desc": "Tasapainoinen peruspaikka" },
-      "back": { "name": "Takarivi", "desc": "½ käryriski, +20 % välituntituotto" }
+      "front": { "name": "Eturivi", "desc": "Suoraan opettajan nenän alla." },
+      "middle": { "name": "Keskirivi", "desc": "Turvallisesti keskellä luokkaa." },
+      "back": { "name": "Takarivi", "desc": "Katseilta piilossa patterin vieressä." }
     },
     "momentum": {
-      "star": "⭐ Tähtioppilas! (+5 % aikaa & aluetta tässä aineessa)",
-      "target": "🎯 Opettajan silmätikku: arvosana ≥ 7 tuo +8 Opettajan suosiota!"
+      "star": "⭐ Tähtioppilas tässä aineessa!",
+      "target": "🎯 Opettajan silmätikku — nyt on näytön paikka!"
     },
     "teacherWatching": "Opettaja katsoo luokkaa!",
     "teacherWriting": "Opettajan selkä on käännetty",
     "gradeThermometer": "Nykyinen arvosana",
     "interruptNote": "Kaveri ojentaa salaisen lapun!",
-    "interruptPeek": "Kurkista (+4 Luokka)",
-    "interruptIgnore": "Keskity (+2 Ope)",
-    "interruptAnnouncement": "Rehtorin kuulutus: +5 bonuspistettä tunnille!",
+    "interruptPeek": "Kurkista",
+    "interruptIgnore": "Keskity",
+    "interruptAnnouncement": "Rehtorin kuulutus: bonuspisteitä tunnille!",
     "bonusQuestion": "Tuplapisteet!",
     "nextItemLabel": "Seuraava:",
     "recessDoubleSuccess": "TUPLAPOTTI! Kaupat onnistuivat ilman käryä!",
-    "recessDoubleDown": "Vielä yksi ostaja! Tuplaa ({{credits}})?",
-    "recessStudyArmed": "Pänttäysbuusti (+15 %) aktivoitu seuraavalle tunnille!",
+    "recessDoubleDown": "Vielä yksi ostaja! Otatko riskin ja tuplaat?",
+    "recessStudyArmed": "Pänttäysbuusti aktivoitu seuraavalle tunnille!",
     "recessFreshAir": "Raitis ilma poisti sokerilaskun!",
     "mutatorBonusAlert": "Tunnin yllätysbonus: +{{credits}} Viikkorahaa!",
     "comebackAlert": "Hieno nousu! Opettajan suosio +{{delta}}",
@@ -154,27 +169,27 @@
     "recessCashOut": "Pidä rahat & jatka"
   },
   "dares": {
-    "dare_pe_star": "Hanki Liikunnasta vähintään 9 (+20 Viikkorahaa)",
-    "dare_no_consumables": "Selviä lukuvuodesta käyttämättä kulutustavaroita (+10 Ope)",
-    "dare_hustler": "Tee onnistunut välituntikauppa (+10 Luokka)",
-    "dare_high_gpa": "Saavuta vähintään 8,0 keskiarvo (+15 Viikkorahaa, +5 Luokka)"
+    "dare_practical_star": "Hanki vähintään 9 taito- tai luontoaineesta",
+    "dare_no_consumables": "Selviä lukuvuodesta käyttämättä kulutustavaroita",
+    "dare_hustler": "Tee onnistunut välituntikauppa",
+    "dare_high_gpa": "Saavuta vähintään 8,0 keskiarvo"
   },
   "mutators": {
     "substitute": {
       "title": "😎 Sijainen tunnilla!",
-      "desc": "+20 % aikaa ja puolittunut kiinnijäämisriski."
+      "desc": "Rennompi tahti ja hajamielinen valvonta."
     },
     "pop_quiz": {
       "title": "⚡ Pistokoe!",
-      "desc": "-15 % aikaa, mutta arvosana ≥ 8 tuo +10 Viikkorahaa."
+      "desc": "Tiukempi kello — hyvä arvosana palkitaan."
     },
     "pancake_day": {
       "title": "🥞 Pinaattilettupäivä!",
-      "desc": "Koko koulun hyvä fiilis: +15 % aikaa ja +10 % osuma-aluetta."
+      "desc": "Koko koulun hyvä fiilis auttaa keskittymään."
     },
     "exam_week": {
       "title": "📚 Koeviikko!",
-      "desc": "-15 % aikaa, mutta arvosana ≥ 8 tuo +12 Viikkorahaa & +5 Ope."
+      "desc": "Tiukka aika — huippuarvosana palkitaan."
     }
   },
   "rumors": {
@@ -191,94 +206,182 @@
   "hustles": {
     "hustle_candy": {
       "title": "Myy karkkia välitunnilla",
-      "desc": "+{{credits}} Viikkorahaa, -5 Opettajan suosio (varma)",
-      "lockedDesc": "Vaatii Luokan suosion ≥ {{minRep}}"
+      "desc": "Kauppaa karkkeja hiljaa pyörätelineiden takana.",
+      "lockedDesc": "Vaatii parempaa luokan suosiota"
     },
     "hustle_homework": {
       "title": "Myy kotiläksyjen vastauksia",
-      "desc": "+{{credits}} Viikkorahaa, +5 Luokan suosio, 25 % riski (-15 Opettajan suosio)",
-      "lockedDesc": "Vaatii Luokan suosion ≥ {{minRep}}"
+      "desc": "Sujauta vastaukset epätoivoisille kavereille.",
+      "lockedDesc": "Vaatii parempaa luokan suosiota"
     },
     "hustle_stickers": {
       "title": "Pyöritä salaista tarrapörssiä",
-      "desc": "+{{credits}} Viikkorahaa, +10 Luokan suosio, 30 % riski (-1 Käyttäytyminen)",
-      "lockedDesc": "Vaatii Luokan suosion ≥ {{minRep}}"
+      "desc": "Korkean panoksen harvinaisten tarrojen kauppaa.",
+      "lockedDesc": "Vaatii erittäin korkeaa luokan suosiota"
     },
     "recess_study": {
       "title": "Pänttää seuraavaan tuntiin",
-      "desc": "+15 % buusti seuraavalle tunnille, +3 Ope, -4 Luokka",
+      "desc": "Kertaa muistiinpanoja penkillä ennen kelloa.",
       "lockedDesc": ""
     },
     "recess_hangout": {
       "title": "Hengaile pihalla kavereiden kanssa",
-      "desc": "+7 Luokan suosio ja poistaa sokerilaskun",
+      "desc": "Haukkaa raitista ilmaa ja juttele pihalla.",
       "lockedDesc": ""
     },
     "recess_chat_teacher": {
       "title": "Juttele välituntivalvojalle",
-      "desc": "+8 Opettajan suosio, +1 Käytös, -5 Luokka",
+      "desc": "Vaihda kuulumiset valvovan opettajan kanssa.",
       "lockedDesc": ""
     },
     "hustle_skip": {
       "title": "Pidä tavallinen välitunti",
-      "desc": "Ei riskejä, ei tuloja.",
+      "desc": "Ota rennosti ilman kommervenkkejä.",
       "lockedDesc": ""
     }
   },
   "subjects": {
-    "math": {
-      "name": "Matematiikka",
+    "math_early": {
+      "name": "Laskento",
       "hint": "Ratkaise laskut nopeasti ja tarkasti!"
     },
-    "language": {
-      "name": "Äidinkieli",
+    "language_early": {
+      "name": "Lukeminen & Oikeinkirjoitus",
       "hint": "Tunnista oikein ja väärin kirjoitetut sanat!"
     },
-    "pe": {
+    "memory_early": {
+      "name": "Kuvis & Luonto",
+      "hint": "Muista ruutujen syttymisjärjestys!"
+    },
+    "pe_mid": {
       "name": "Liikunta",
       "hint": "Napauta oikealla hetkellä tavoitealueen sisällä!"
     },
-    "memory": {
-      "name": "Ympäristöoppi & Kuvis",
-      "hint": "Muista ruutujen syttymisjärjestys!"
+    "english_mid": {
+      "name": "Englannin sanasto",
+      "hint": "Valitse oikea käännös sanalle!"
     },
-    "homeEcChem": {
-      "name": "Kotitalous & Kemia",
-      "hint": "Lajittele keittiö- ja labratarvikkeet oikeaan koriin!"
+    "crafts_mid": {
+      "name": "Käsityöt",
+      "hint": "Naulaa naulat lautaan ja varo sormia!"
+    },
+    "bio_music_late": {
+      "name": "Biologia & Musiikki",
+      "hint": "Lajittele luonto Biologiaan ja soittimet Musiikkiin!"
+    },
+    "algebra_late": {
+      "name": "Fysiikka & Algebra",
+      "hint": "Valitse puuttuva laskumerkki yhtälöön!"
+    },
+    "it_late": {
+      "name": "ATK & Logiikka",
+      "hint": "Napauta joukosta erottuvaa bugia!"
     }
   },
   "items": {
     "item_calculator": {
       "name": "Laskin",
-      "desc": "Hidastaa matematiikan kelloa 30 %. Riski: 1.–4. luokalla 25 % kiinnijäämisriski."
+      "desc": "Auttaa matemaattisissa aineissa. Riskialtis 1.–4. luokalla."
     },
     "item_sneakers": {
       "name": "Merkkilenkkarit",
-      "desc": "Leventää liikunnan osuma-aluetta 15 % pysyvästi. Ostaessa +15 Luokan suosio."
+      "desc": "Parantaa tarkkuutta ja reaktiota toimintatunneilla."
     },
     "item_study_guide": {
       "name": "Valmennuskirja",
-      "desc": "1 virhesuoja per tunti matematiikassa ja äidinkielessä. Ostaessa -5 Luokan suosio."
+      "desc": "Antaa anteeksi virheen matemaattisissa ja kieliaineissa."
     },
     "item_backpack": {
       "name": "Katu-uskottava reppu",
-      "desc": "Välituntibisneksen tuotot +35 % ja +1 lisäpaikka repun kulutustavaroille."
+      "desc": "Lisää tilaa repussa ja tuottoisampia välituntikauppoja."
+    },
+    "item_headphones": {
+      "name": "Langattomat kuulokkeet",
+      "desc": "Auttaa keskittymään joka tunnilla, mutta kielletty 1.–6. luokalla."
+    },
+    "item_fountain_pen": {
+      "name": "Täytekynä",
+      "desc": "Tuo sujuvuutta ja pisteitä kieliaineisiin."
+    },
+    "item_sketchbook": {
+      "name": "Luonnoslehtiö",
+      "desc": "Tuo varmuutta ja pisteitä taito- ja luontoaineisiin."
+    },
+    "item_stopwatch": {
+      "name": "Sekuntikello",
+      "desc": "Vakauttaa ajoitusta toimintatunneilla."
+    },
+    "item_hoodie": {
+      "name": "Ylisuuri huppari",
+      "desc": "Vaikeuttaa opettajia huomaamasta vilunkipeliä."
+    },
+    "item_pencil_case": {
+      "name": "Tuplapenaali",
+      "desc": "Lisää yhden kulutustavarapaikan reppuun."
+    },
+    "item_lucky_eraser": {
+      "name": "Onnenkumi",
+      "desc": "Antaa anteeksi yhden mokan joka oppiaineessa."
+    },
+    "item_tidy_notebook": {
+      "name": "Siisti vihko",
+      "desc": "Siisti käsiala tuo pienen pistelisän joka tunnilla."
+    },
+    "item_walkie_talkie": {
+      "name": "Radiopuhelin",
+      "desc": "Vahtivaruste, joka pienentää käryriskiä välitunneilla."
     },
     "item_energy_drink": {
       "name": "ES-Energiajuoma",
-      "desc": "+25 % aikaa/aluetta seuraavaan tuntiin, mutta aiheuttaa sokerilaskun (-15 %) sitä seuraavaan ja -1 käytökseen."
+      "desc": "Iso buusti seuraavaan tuntiin, mutta aiheuttaa sokerilaskun."
     },
     "item_cheat_sheet": {
       "name": "Lunttilappu",
-      "desc": "Ohita 1 vaikea kysymys/kierros tunnilla. Riski: 20 % (35 % jos opettajan suosio < 30) → käytös 4."
+      "desc": "Ohita vaikea kysymys tunnilla — älä jää kiinni!"
     },
     "item_apple": {
       "name": "Omena opettajalle",
-      "desc": "Välitön vaikutus: +15 Opettajan suosio, -10 Luokan suosio."
+      "desc": "Välitön lahja opettajan suosion nostoon."
     },
     "item_candy": {
       "name": "Karkkipussi",
-      "desc": "Välitön vaikutus: +15 Luokan suosio. 20 % riski että opettaja takavarikoi (-5 Opettajan suosio)."
+      "desc": "Jaa luokalle — toivottavasti opettaja ei huomaa."
+    },
+    "item_salmiakki": {
+      "name": "Salmiakkipussi",
+      "desc": "Tasainen ja turvallinen keskittymisbuusti tunnille."
+    },
+    "item_chewing_gum": {
+      "name": "Minttupurukumi",
+      "desc": "Auttaa keskittymään, mutta opettaja saattaa huomata."
+    },
+    "item_milk_carton": {
+      "name": "Koulumaitotölkki",
+      "desc": "Poistaa sokerilaskun ja virkistää hieman."
+    },
+    "item_correction_tape": {
+      "name": "Korjausnauha",
+      "desc": "Suojaa lisävirheiltä seuraavalla tunnilla."
+    },
+    "item_bathroom_pass": {
+      "name": "Vessalupa",
+      "desc": "Tuo muutaman lisäsekunnin kesken tunnin — varo katsetta."
+    },
+    "item_cram_notes": {
+      "name": "Pänttäyskortit",
+      "desc": "Hyvä aikalisä seuraavalle tunnille."
+    },
+    "item_chocolate_bar": {
+      "name": "Suklaapatukka",
+      "desc": "Makea buusti seuraavaan tuntiin ja lievä lasku perään."
+    },
+    "item_crib_eraser": {
+      "name": "Tuhruinen pyyhekumi",
+      "desc": "Huomaamattomampi tapa ohittaa vaikea kysymys."
+    },
+    "item_coffee_thermos": {
+      "name": "Kahvitermos",
+      "desc": "Yläkoulun vahva kofeiinipiikki ja kova lasku perään."
     }
   },
   "remarks": {

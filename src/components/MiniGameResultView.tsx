@@ -1,0 +1,135 @@
+import { useEffect } from 'react';
+import { soundFx } from '../engine/audio';
+import { getSubjectAssetId } from '../engine/grading';
+import { translate } from '../engine/i18n';
+import type { GradeLevel, Language, LastMiniGameResult } from '../engine/types';
+import { AssetIcon } from './AssetIcon';
+import { ConfettiBurst } from './ConfettiBurst';
+import styles from './MiniGameResultView.module.css';
+
+interface MiniGameResultViewProps {
+  result: LastMiniGameResult;
+  grade: GradeLevel;
+  language: Language;
+  onContinue: () => void;
+}
+
+export function MiniGameResultView({
+  result,
+  grade,
+  language,
+  onContinue,
+}: MiniGameResultViewProps) {
+  const isFail = result.grade <= 4 || result.wasCaughtCheating;
+  const isAce = !isFail && result.grade >= 9;
+  const isBarely = !isFail && result.grade <= 6;
+
+  useEffect(() => {
+    if (isFail) soundFx.lessonFail();
+    else if (isAce) soundFx.lessonAce();
+    else soundFx.lessonPass();
+  }, [isFail, isAce]);
+
+  const bannerClass = isFail
+    ? styles.bannerFail
+    : isAce
+      ? styles.bannerAce
+      : isBarely
+        ? styles.bannerBarely
+        : styles.bannerPass;
+
+  const bannerKey = isFail
+    ? 'ui.lessonResultFail'
+    : isAce
+      ? 'ui.lessonResultAce'
+      : isBarely
+        ? 'ui.lessonResultBarely'
+        : 'ui.lessonResultPass';
+
+  const bannerIcon = isFail ? '❌' : isAce ? '🏆' : isBarely ? '⚠️' : '✅';
+
+  const fillColor = isFail
+    ? 'var(--accent-danger)'
+    : isBarely
+      ? '#d97706'
+      : 'var(--accent-success)';
+
+  return (
+    <div
+      style={{ display: 'flex', flexDirection: 'column', gap: 14, cursor: 'pointer' }}
+      onClick={onContinue}
+    >
+      <div className={`card ${styles.card} ${isFail ? 'shake-x' : ''}`}>
+        {isAce && <ConfettiBurst />}
+        <div className={`${styles.banner} ${bannerClass}`}>
+          <span aria-hidden="true">{bannerIcon}</span>
+          <span>{translate(language, bannerKey)}</span>
+        </div>
+
+        <AssetIcon id={getSubjectAssetId(result.subject, grade)} size="lg" />
+
+        <div className={styles.scoreWrap}>
+          <p style={{ margin: 0, color: 'var(--text-secondary)', fontWeight: 700 }}>
+            {translate(language, 'ui.scoreLabel', { score: result.rawScore })}
+          </p>
+          <div className={styles.scoreTrack}>
+            <div
+              className={styles.scoreFill}
+              style={{ width: `${result.rawScore}%`, background: fillColor }}
+            />
+            <div className={styles.passMarker} title={translate(language, 'ui.passMarkLabel')} />
+          </div>
+        </div>
+
+        <div
+          className={`stamp-slam ${styles.gradeStamp}`}
+          style={{
+            border: `3px solid ${fillColor}`,
+            color: fillColor,
+            background: isFail
+              ? 'var(--accent-danger-bg)'
+              : isBarely
+                ? 'var(--accent-warning-bg)'
+                : 'var(--accent-success-bg)',
+          }}
+        >
+          {translate(language, 'ui.gradeEarned', { grade: result.grade })}
+        </div>
+
+        {result.gearCaughtItemId && (
+          <p style={{ margin: 0, color: 'var(--accent-danger)', fontWeight: 700 }}>
+            {translate(language, 'ui.gearCaughtAlert', {
+              item: translate(language, `items.${result.gearCaughtItemId}.name`),
+            })}
+          </p>
+        )}
+        {result.wasCaughtCheating && (
+          <p style={{ margin: 0, color: 'var(--accent-danger)', fontWeight: 700 }}>
+            {translate(language, 'ui.caughtCheatingAlert')}
+          </p>
+        )}
+        {result.mutatorBonusCredits && (
+          <p style={{ margin: 0, color: 'var(--accent-success)', fontWeight: 700 }}>
+            {translate(language, 'ui.mutatorBonusAlert', {
+              credits: result.mutatorBonusCredits,
+            })}
+          </p>
+        )}
+        {result.mutatorBonusTeacherRep && (
+          <p style={{ margin: 0, color: 'var(--accent-success)', fontWeight: 700 }}>
+            {translate(language, 'ui.deltaTeacher', {
+              delta: `+${result.mutatorBonusTeacherRep}`,
+            })}
+          </p>
+        )}
+        {result.comebackTeacherRep && (
+          <p style={{ margin: 0, color: 'var(--accent-success)', fontWeight: 700 }}>
+            {translate(language, 'ui.comebackAlert', {
+              delta: result.comebackTeacherRep,
+            })}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}

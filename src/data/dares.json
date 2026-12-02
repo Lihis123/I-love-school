@@ -1,11 +1,11 @@
 [
   {
-    "id": "dare_pe_star",
+    "id": "dare_practical_star",
     "condition": {
-      "subjectMinGrade": { "subject": "pe", "minGrade": 9 }
+      "categoryMinGrade": { "category": "practical", "minGrade": 9 }
     },
     "reward": {
-      "credits": 20
+      "credits": 12
     }
   },
   {
@@ -23,7 +23,7 @@
       "requireHustle": true
     },
     "reward": {
-      "classRep": 10
+      "classRep": 8
     }
   },
   {
@@ -32,7 +32,7 @@
       "minGpa": 8.0
     },
     "reward": {
-      "credits": 15,
+      "credits": 10,
       "classRep": 5
     }
   }

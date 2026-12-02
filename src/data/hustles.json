@@ -2,34 +2,34 @@
   {
     "id": "hustle_candy",
     "minClassRep": 55,
-    "baseCredits": 15,
+    "baseCredits": 8,
     "teacherRepDelta": -5,
     "classRepDelta": 0,
     "behaviorDelta": 0,
-    "riskChance": 0,
-    "riskTeacherRepDelta": 0,
+    "riskChance": 0.10,
+    "riskTeacherRepDelta": -6,
     "riskBehaviorDelta": 0
   },
   {
     "id": "hustle_homework",
     "minClassRep": 55,
-    "baseCredits": 25,
+    "baseCredits": 14,
     "teacherRepDelta": 0,
-    "classRepDelta": 5,
+    "classRepDelta": 4,
     "behaviorDelta": 0,
-    "riskChance": 0.25,
+    "riskChance": 0.30,
     "riskTeacherRepDelta": -15,
     "riskBehaviorDelta": 0
   },
   {
     "id": "hustle_stickers",
     "minClassRep": 75,
-    "baseCredits": 35,
+    "baseCredits": 20,
     "teacherRepDelta": 0,
-    "classRepDelta": 10,
+    "classRepDelta": 8,
     "behaviorDelta": 0,
-    "riskChance": 0.30,
-    "riskTeacherRepDelta": 0,
+    "riskChance": 0.35,
+    "riskTeacherRepDelta": -5,
     "riskBehaviorDelta": -1
   },
   {
@@ -43,8 +43,8 @@
     "riskTeacherRepDelta": 0,
     "riskBehaviorDelta": 0,
     "nextMiniGameBoost": {
-      "timeMultiplier": 1.15,
-      "zoneMultiplier": 1.15,
+      "timeMultiplier": 1.12,
+      "zoneMultiplier": 1.12,
       "crashTimeMultiplier": 1.0,
       "crashZoneMultiplier": 1.0
     }

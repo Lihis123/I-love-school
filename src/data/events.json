@@ -279,8 +279,8 @@
     "maxGrade": 9,
     "assetId": "event_food",
     "choices": [
-      { "teacherRepDelta": 10, "classRepDelta": -6, "behaviorDelta": 1, "creditsDelta": 15 },
-      { "teacherRepDelta": -8, "classRepDelta": 12, "behaviorDelta": 0, "creditsDelta": 20 }
+      { "teacherRepDelta": 10, "classRepDelta": -6, "behaviorDelta": 1, "creditsDelta": 8 },
+      { "teacherRepDelta": -8, "classRepDelta": 12, "behaviorDelta": 0, "creditsDelta": 12 }
     ]
   },
   {
@@ -319,7 +319,7 @@
     "maxGrade": 9,
     "assetId": "event_food",
     "choices": [
-      { "teacherRepDelta": -8, "classRepDelta": 14, "behaviorDelta": 0, "creditsDelta": 18 },
+      { "teacherRepDelta": -8, "classRepDelta": 14, "behaviorDelta": 0, "creditsDelta": 10 },
       { "teacherRepDelta": 10, "classRepDelta": -10, "behaviorDelta": 1, "creditsDelta": 0 }
     ]
   },
@@ -349,8 +349,8 @@
     "maxGrade": 9,
     "assetId": "event_classroom",
     "choices": [
-      { "teacherRepDelta": 10, "classRepDelta": -6, "behaviorDelta": 1, "creditsDelta": 5 },
-      { "teacherRepDelta": -6, "classRepDelta": 10, "behaviorDelta": 0, "creditsDelta": 10 }
+      { "teacherRepDelta": 10, "classRepDelta": -6, "behaviorDelta": 1, "creditsDelta": 4 },
+      { "teacherRepDelta": -6, "classRepDelta": 10, "behaviorDelta": 0, "creditsDelta": 6 }
     ]
   },
   {
@@ -390,7 +390,7 @@
     "assetId": "event_classroom",
     "repeatBonusWeight": 5,
     "choices": [
-      { "teacherRepDelta": 10, "classRepDelta": 10, "behaviorDelta": 1, "creditsDelta": 10 },
+      { "teacherRepDelta": 10, "classRepDelta": 10, "behaviorDelta": 1, "creditsDelta": 6 },
       { "teacherRepDelta": -10, "classRepDelta": 14, "behaviorDelta": -1, "creditsDelta": 0 }
     ]
   },
@@ -401,8 +401,8 @@
     "assetId": "event_food",
     "repeatBonusWeight": 5,
     "choices": [
-      { "teacherRepDelta": 8, "classRepDelta": 6, "behaviorDelta": 0, "creditsDelta": 15 },
-      { "teacherRepDelta": -8, "classRepDelta": 12, "behaviorDelta": -1, "creditsDelta": 5 }
+      { "teacherRepDelta": 8, "classRepDelta": 6, "behaviorDelta": 0, "creditsDelta": 8 },
+      { "teacherRepDelta": -8, "classRepDelta": 12, "behaviorDelta": -1, "creditsDelta": 4 }
     ]
   },
   {
@@ -413,7 +413,7 @@
     "requiresTag": "sticker_baron",
     "choices": [
       { "teacherRepDelta": 10, "classRepDelta": -12, "behaviorDelta": 1, "creditsDelta": -5 },
-      { "teacherRepDelta": -10, "classRepDelta": 14, "behaviorDelta": -1, "creditsDelta": 15 }
+      { "teacherRepDelta": -10, "classRepDelta": 14, "behaviorDelta": -1, "creditsDelta": 9 }
     ]
   },
   {

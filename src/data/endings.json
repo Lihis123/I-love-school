@@ -4,8 +4,8 @@
     "tier": "secret",
     "assetId": "ending_skatepark_legend",
     "condition": {
-      "subjectMinAvg": { "pe": 8.5 },
-      "subjectMaxAvg": { "math": 5.49 },
+      "categoryMinAvg": { "action": 8.5 },
+      "categoryMaxAvg": { "stem": 5.49 },
       "minClassRep": 80,
       "maxTeacherRep": 24
     }
@@ -52,8 +52,10 @@
     "tier": "secret",
     "assetId": "ending_crypto_hustler",
     "condition": {
-      "minTotalCredits": 350,
-      "subjectMinAvg": { "math": 6.5 },
+      "minHustlesSucceeded": 4,
+      "minHustleCredits": 75,
+      "minTotalCredits": 250,
+      "categoryMinAvg": { "stem": 6.5 },
       "minClassRep": 75
     }
   },
@@ -62,8 +64,8 @@
     "tier": "specialist",
     "assetId": "ending_nuclear_physicist",
     "condition": {
-      "subjectMinAvg": { "math": 8.5 },
-      "bestSubject": "math",
+      "categoryMinAvg": { "stem": 8.5 },
+      "bestCategory": "stem",
       "minFinalGPA": 7.5
     }
   },
@@ -72,8 +74,8 @@
     "tier": "specialist",
     "assetId": "ending_grammar_pedant",
     "condition": {
-      "subjectMinAvg": { "language": 8.5 },
-      "bestSubject": "language"
+      "categoryMinAvg": { "verbal": 8.5 },
+      "bestCategory": "verbal"
     }
   },
   {
@@ -81,8 +83,8 @@
     "tier": "specialist",
     "assetId": "ending_pro_athlete",
     "condition": {
-      "subjectMinAvg": { "pe": 8.5 },
-      "bestSubject": "pe"
+      "subjectMinAvg": { "pe_mid": 8.5 },
+      "bestCategory": "action"
     }
   },
   {
@@ -90,8 +92,8 @@
     "tier": "specialist",
     "assetId": "ending_abstract_artist",
     "condition": {
-      "subjectMinAvg": { "memory": 8.5 },
-      "bestSubject": "memory"
+      "subjectMinAvg": { "memory_early": 8.5 },
+      "bestCategory": "practical"
     }
   },
   {
@@ -99,8 +101,8 @@
     "tier": "specialist",
     "assetId": "ending_chaos_chef",
     "condition": {
-      "subjectMinAvg": { "homeEcChem": 8.5 },
-      "bestSubject": "homeEcChem"
+      "categoryMinAvg": { "practical": 8.5 },
+      "bestCategory": "practical"
     }
   },
   {
@@ -108,7 +110,7 @@
     "tier": "specialist",
     "assetId": "ending_industrial_chemist",
     "condition": {
-      "subjectMinAvg": { "homeEcChem": 8.0, "math": 8.0 },
+      "categoryMinAvg": { "practical": 8.0, "stem": 8.0 },
       "maxClassRep": 54
     }
   },

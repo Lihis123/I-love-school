@@ -123,4 +123,19 @@ export const soundFx = {
     playTone(392, 0.08, 'triangle', 0.05, 0);
     playTone(311.13, 0.12, 'triangle', 0.05, 0.06);
   },
+  lessonAce(): void {
+    playTone(523.25, 0.09, 'triangle', 0.08, 0);
+    playTone(659.25, 0.09, 'triangle', 0.08, 0.08);
+    playTone(783.99, 0.09, 'triangle', 0.08, 0.16);
+    playTone(1046.5, 0.28, 'triangle', 0.09, 0.24);
+  },
+  lessonPass(): void {
+    playTone(587.33, 0.1, 'sine', 0.075, 0);
+    playTone(880, 0.2, 'sine', 0.08, 0.09);
+  },
+  lessonFail(): void {
+    playTone(233.08, 0.16, 'sawtooth', 0.07, 0);
+    playTone(174.61, 0.28, 'sawtooth', 0.075, 0.14);
+    pulseVibrate([40, 30, 50]);
+  },
 };
