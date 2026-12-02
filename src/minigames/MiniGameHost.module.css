@@ -1,0 +1,103 @@
+.host {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+}
+
+.topBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.subjectTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  font-size: 1rem;
+}
+
+.timerPill {
+  font-family: var(--font-mono);
+  font-weight: 800;
+  font-size: 1rem;
+  padding: 6px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-subtle);
+}
+
+.timerUrgent {
+  background: var(--accent-danger-bg);
+  color: var(--accent-danger);
+}
+
+.progressTrack {
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-subtle);
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  background: var(--accent-primary);
+  transition: width 0.1s linear;
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pill {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-success-bg);
+  color: var(--accent-success);
+}
+
+.pillWarn {
+  background: var(--accent-warning-bg);
+  color: var(--accent-warning);
+}
+
+.pillDanger {
+  background: var(--accent-danger-bg);
+  color: var(--accent-danger);
+}
+
+.arena {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  min-height: 320px;
+}
+
+.pausedCard {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 12px;
+}
+
+.footerActions {
+  display: flex;
+  gap: 10px;
+}
+
+.cheatBtn {
+  flex: 1;
+  background: var(--accent-warning-bg);
+  color: var(--accent-warning);
+  border-color: var(--accent-warning);
+}

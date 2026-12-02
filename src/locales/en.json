@@ -1,0 +1,730 @@
+{
+  "meta": {
+    "code": "en",
+    "name": "English"
+  },
+  "ui": {
+    "appTitle": "I Love School",
+    "appSubtitle": "Comprehensive School Survival Sim (Grades 1–9)",
+    "startNewGame": "Start Grade 1",
+    "continueGame": "Continue School (Grade {{grade}})",
+    "collection": "Career Book",
+    "collectionProgress": "Career Book ({{unlocked}} / {{total}})",
+    "settings": "Settings",
+    "close": "Close",
+    "backToMenu": "Main Menu",
+    "continue": "Continue",
+    "confirmReset": "Start a brand new run? Your current school progress will be overwritten.",
+    "yesReset": "Yes, Start Over",
+    "cancel": "Cancel",
+    "gradeLabel": "Grade {{grade}}",
+    "alakoulu": "Primary School",
+    "ylakoulu": "Middle School",
+    "ylakouluUnlocked": "Welcome to Middle School! New subject Home Ec / Chemistry unlocked.",
+    "credits": "Credits",
+    "teacherRep": "Teacher Rep",
+    "classRep": "Class Rep",
+    "behavior": "Behavior",
+    "gpa": "GPA",
+    "ownedGear": "Owned Gear",
+    "noGearYet": "No permanent gear owned yet.",
+    "consumableBelt": "Backpack Belt ({{count}}/{{max}})",
+    "noConsumables": "Belt is empty.",
+    "beginSchoolYear": "Start School Year",
+    "startLesson": "Start Class",
+    "nextLesson": "Next Class",
+    "calculatorToggle": "Use Calculator in Class",
+    "calculatorRiskWarning": "Warning: 25% catch risk in Grades 1–4!",
+    "calculatorSafeNote": "Legal in Grades 5–9 (no risk).",
+    "activateEnergyDrink": "Drink Energy Drink (+25% time/zone, -1 Behavior)",
+    "energyDrinkArmed": "Energy Drink armed for this class!",
+    "sugarCrashWarning": "Sugar Crash active (-15% time/zone)",
+    "mistakeShieldActive": "Mistake Shield ×1 (Study Guide)",
+    "cheatSheetButton": "Cheat (-1 Cheat Sheet)",
+    "pause": "Pause",
+    "resume": "Resume",
+    "pausedTitle": "Class Paused",
+    "pausedHint": "Timer and prompts are hidden while paused.",
+    "lessonComplete": "Class Complete!",
+    "scoreLabel": "Score: {{score}} / 100",
+    "gradeEarned": "Grade: {{grade}}",
+    "caughtCheatingAlert": "Caught cheating! Teacher Rep -25 and Behavior drops to 4.",
+    "calculatorCaughtAlert": "Teacher confiscated your calculator! Teacher Rep -15, Behavior -1.",
+    "recessTitle": "Recess Side-Hustle",
+    "recessSubtitle": "Your Class Rep is high enough to run an underground recess business.",
+    "recessBackpackBonus": "Cool Backpack: +35% payouts!",
+    "hustleCandy": "Sell Candy at Recess",
+    "hustleCandyDesc": "+{{credits}} Credits, -5 Teacher Rep (safe)",
+    "hustleHomework": "Sell Homework Answers",
+    "hustleHomeworkDesc": "+{{credits}} Credits, +5 Class Rep, 25% risk (-15 Teacher Rep)",
+    "hustleStickers": "Run Underground Sticker Trade",
+    "hustleStickersDesc": "+{{credits}} Credits, +10 Class Rep, 30% risk (-1 Behavior)",
+    "hustleStickersLocked": "Requires Class Rep ≥ 75",
+    "hustleSkip": "Enjoy Normal Recess",
+    "hustleSkipDesc": "No risk, no payout.",
+    "diplomaTitle": "Report Card — Grade {{grade}}",
+    "graduationDiplomaTitle": "Final Graduation Diploma",
+    "teacherRemarkLabel": "Teacher's Remark",
+    "allowanceEarned": "Diploma Allowance: +{{credits}} Credits",
+    "goToSummerSchool": "Go to Summer School ({{subject}})",
+    "goToShop": "Visit School Shop",
+    "revealCareer": "Reveal Your Future Career!",
+    "summerSchoolTitle": "Summer School Makeup!",
+    "summerSchoolDesc": "Too many failing grades or low Behavior. Pass a 15-second makeup challenge ({{subject}}) to advance!",
+    "startMakeupTest": "Start Makeup Test (15s)",
+    "heldBackTitle": "Held Back!",
+    "heldBackDesc": "The makeup test didn't go as planned. You'll repeat Grade {{grade}}, with +10 bonus Credits to help out.",
+    "repeatGradeBtn": "Repeat Grade {{grade}}",
+    "shopTitle": "School Shop",
+    "shopSubtitle": "Gear up for the next school year.",
+    "buy": "Buy ({{cost}})",
+    "owned": "Owned",
+    "beltFull": "Belt Full",
+    "notEnoughCredits": "Not Enough Credits",
+    "nextGradeBtn": "Advance to Grade {{grade}}",
+    "endingTitle": "You Graduated!",
+    "yourCareer": "Your Future Career",
+    "shareResult": "Copy Result Card",
+    "copiedResult": "Copied to clipboard!",
+    "playAgain": "Start New School Run",
+    "lockedEndingHint": "Hint: {{hint}}",
+    "bestGpaLabel": "Best GPA: {{gpa}}",
+    "unlockedOn": "Unlocked: {{date}}",
+    "runsCompleted": "Runs Completed: {{count}}",
+    "languageLabel": "Language / Kieli",
+    "soundLabel": "Sound Effects",
+    "on": "On",
+    "off": "Off",
+    "resetCurrentRun": "Abandon Current Run",
+    "timeLeft": "Time",
+    "comboLabel": "Streak ×{{combo}}",
+    "waveLabel": "Wave {{current}}/{{total}}",
+    "watchPattern": "Watch the pattern...",
+    "repeatPattern": "Repeat the pattern!",
+    "decoyWarning": "Ignore the red decoy!",
+    "tapInZone": "Tap inside the green zone!",
+    "sortKitchen": "Kitchen / Food",
+    "sortLab": "Chem / Lab",
+    "correctBtn": "Correct",
+    "wrongBtn": "Wrong",
+    "deltaTeacher": "Teacher {{delta}}",
+    "deltaClass": "Class {{delta}}",
+    "deltaBehavior": "Behavior {{delta}}",
+    "deltaCredits": "Credits {{delta}}"
+  },
+  "subjects": {
+    "math": {
+      "name": "Mathematics",
+      "hint": "Solve equations quickly and accurately!"
+    },
+    "language": {
+      "name": "Language",
+      "hint": "Spot whether each word is spelled right or wrong!"
+    },
+    "pe": {
+      "name": "Physical Education",
+      "hint": "Tap at the exact moment the marker hits the target zone!"
+    },
+    "memory": {
+      "name": "Science & Art",
+      "hint": "Memorize and repeat the tile sequence in order!"
+    },
+    "homeEcChem": {
+      "name": "Home Ec & Chemistry",
+      "hint": "Sort incoming kitchen and lab items into the right bin!"
+    }
+  },
+  "items": {
+    "item_calculator": {
+      "name": "Calculator",
+      "desc": "Slows Math timer by 30%. Risk: 25% catch chance in Grades 1–4."
+    },
+    "item_sneakers": {
+      "name": "Hype Sneakers",
+      "desc": "Permanently widens PE target zone by 15%. +15 Class Rep on purchase."
+    },
+    "item_study_guide": {
+      "name": "Study Guide",
+      "desc": "Grants 1 mistake shield per Math and Language round. -5 Class Rep on purchase."
+    },
+    "item_backpack": {
+      "name": "Cool Backpack",
+      "desc": "Increases Recess Side-Hustle payouts by 35% and adds 1 consumable belt slot."
+    },
+    "item_energy_drink": {
+      "name": "Energy Drink",
+      "desc": "+25% timer/window for next class, followed by -15% sugar crash on the one after and -1 Behavior."
+    },
+    "item_cheat_sheet": {
+      "name": "Cheat Sheet",
+      "desc": "Skip 1 hard question/wave in class. Risk: 20% catch chance (35% if Teacher Rep < 30) → Behavior 4."
+    },
+    "item_apple": {
+      "name": "Teacher's Apple",
+      "desc": "Instant effect: +15 Teacher Rep, -10 Class Rep."
+    },
+    "item_candy": {
+      "name": "Bag of Candy",
+      "desc": "Instant effect: +15 Class Rep. 20% chance teacher confiscates it (-5 Teacher Rep)."
+    }
+  },
+  "remarks": {
+    "caughtCheating": "Cheating was detected during an exam. Behavior is set to 4 and a formal note has been sent home.",
+    "mercyPass": "After a second attempt, the faculty granted a mercy pass. Please try harder next year.",
+    "early": {
+      "low": "Needs extra practice with reading and counting, keep at it!",
+      "mid": "Cheerful student who occasionally remembers to follow instructions.",
+      "high": "Great work! Your sticker notebook is filling up nicely.",
+      "top": "Model attitude and curiosity! A wonderful school year!"
+    },
+    "upper": {
+      "low": "Focus tends to drift toward recess plans.",
+      "mid": "Solid effort overall, even if homework sometimes stays at home.",
+      "high": "Dependable and conscientious work all year.",
+      "top": "Outstanding performance across every subject!"
+    },
+    "ylakoulu": {
+      "low": "Frequent distractions and hallway antics show clearly in the grades.",
+      "mid": "Passed with minimum viable effort. Capable of much more.",
+      "high": "Mature focus in demanding middle school subjects.",
+      "top": "Top of the class. High school admission is practically guaranteed."
+    }
+  },
+  "events": {
+    "evt_t1_indoor_shoes": {
+      "title": "Indoor Shoe Inspection!",
+      "desc": "The hallway monitor stops you and your friends: nobody is wearing indoor slippers.",
+      "choices": [
+        "Fetch your slippers obediently from your locker",
+        "Sneak along the wall into the classroom",
+        "Slide across the hallway in socks"
+      ]
+    },
+    "evt_t1_spinach_pancakes": {
+      "title": "Spinach Pancake Day",
+      "desc": "The cafeteria is serving the most hyped meal of the year. A friend tries to cut the line.",
+      "choices": [
+        "Wait politely at the back of the line",
+        "Let them cut in and grab extra for yourself",
+        "Trade your lingonberry jam for two bonus pancakes"
+      ]
+    },
+    "evt_t1_sticker_trade": {
+      "title": "Sticker Scandal",
+      "desc": "Sticker trading was banned during class, but someone offers a rare holographic dragon.",
+      "choices": [
+        "Report the illicit trade to the teacher",
+        "Swap quietly under the desk"
+      ]
+    },
+    "evt_t1_snow_hill": {
+      "title": "King of the Snow Hill",
+      "desc": "Recess snowballs are flying fast near the icy playground mound.",
+      "choices": [
+        "Launch a massive snowball at the older kids",
+        "Stay on flat ground and build a peaceful snowman"
+      ]
+    },
+    "evt_t1_lost_mitten": {
+      "title": "The Lone Mitten",
+      "desc": "You find a muddy waterproof mitten in the yard just before the bell rings.",
+      "choices": [
+        "Drop it into the lost-and-found box",
+        "Sell it to a friend as a joke for a chocolate coin"
+      ]
+    },
+    "evt_t1_recorder_concert": {
+      "title": "Recorder Concert",
+      "desc": "Music class is practicing a folk tune. Your deskmate dares you to blow as hard as possible.",
+      "choices": [
+        "Play softly in time with the teacher",
+        "Unleash an ear-splitting solo during the quiet part"
+      ]
+    },
+    "evt_t1_crayon_hoard": {
+      "title": "Crayon Shortage",
+      "desc": "The art room runs out of gold crayons mid-assignment.",
+      "choices": [
+        "Share your crayons with the whole table",
+        "Hoard every metallic color in your pencil case"
+      ]
+    },
+    "evt_t1_milk_carton": {
+      "title": "Milk Carton Pop",
+      "desc": "An empty milk carton sits temptingly next to the cafeteria trash bin.",
+      "choices": [
+        "Fold it neatly for recycling",
+        "STOMP! The whole cafeteria jumps"
+      ]
+    },
+    "evt_t1_line_leader": {
+      "title": "Line Leader Duty",
+      "desc": "The teacher needs a volunteer to lead the class line to the gym.",
+      "choices": [
+        "Volunteer immediately at the front",
+        "Slip to the back row to whisper with friends"
+      ]
+    },
+    "evt_t1_frog_in_jar": {
+      "title": "Frog in a Jam Jar",
+      "desc": "A classmate brought a frog from the pond to morning assembly.",
+      "choices": [
+        "Help hide the jar in the back desk",
+        "Tell the teacher before it escapes"
+      ]
+    },
+    "evt_t1_chalk_dust": {
+      "title": "Chalkboard Eraser Duty",
+      "desc": "The chalkboard erasers need to be dusted outside during recess.",
+      "choices": [
+        "Dust them properly and return on time",
+        "Draw a giant chalk smiley on the brick wall"
+      ]
+    },
+    "evt_t1_tooth_fairy_brag": {
+      "title": "Loose Baby Tooth",
+      "desc": "Your tooth pops out right in the middle of reading time.",
+      "choices": [
+        "Show it off dramatically to the entire class",
+        "Wrap it in tissue and keep reading"
+      ]
+    },
+    "evt_t2_forgotten_homework": {
+      "title": "Forgotten Homework",
+      "desc": "The teacher completely forgot to collect yesterday's math homework!",
+      "choices": [
+        "Remind the teacher about the homework",
+        "Stay completely silent",
+        "Crack a loud joke to change the subject"
+      ]
+    },
+    "evt_t2_dodgeball_captain": {
+      "title": "Dodgeball Captain",
+      "desc": "You're picked as team captain. Balanced teams or ruthless power-draft?",
+      "choices": [
+        "Draft fair, balanced teams",
+        "Pick the hardest throwers and promise total victory"
+      ]
+    },
+    "evt_t2_woodshop_mishap": {
+      "title": "Woodshop Glue Crisis",
+      "desc": "Your friend's birdhouse is falling apart in craft class.",
+      "choices": [
+        "Help sand and glue it back together",
+        "Carve yourself a wooden sword from scrap planks"
+      ]
+    },
+    "evt_t2_class_trip_bus": {
+      "title": "Field Trip Back Row",
+      "desc": "The bus ride to the museum is long, and a sing-along erupts in the back.",
+      "choices": [
+        "Join the back-row chaos",
+        "Sit quietly up front behind the teacher"
+      ]
+    },
+    "evt_t2_substitute_teacher": {
+      "title": "Substitute Teacher!",
+      "desc": "A clueless substitute walks in with no seating chart.",
+      "choices": [
+        "Everyone swaps seats and names",
+        "Tell the substitute everyone's real name",
+        "Stay in your seat and sell seating tips"
+      ]
+    },
+    "evt_t2_snowbank_hockey": {
+      "title": "Recess Street Hockey",
+      "desc": "The tennis ball flies into the forbidden parking lot during a tense match.",
+      "choices": [
+        "Hop the snowbank to rescue the ball",
+        "End the match by the rules"
+      ]
+    },
+    "evt_t2_disco_dj": {
+      "title": "School Disco DJ",
+      "desc": "Student council needs a DJ for Friday's soda disco.",
+      "choices": [
+        "Spin class favorites and charge for shoutouts",
+        "Stick strictly to the approved playlist"
+      ]
+    },
+    "evt_t2_bicycle_helmet": {
+      "title": "Helmet Check",
+      "desc": "The principal is watching the bike racks this morning.",
+      "choices": [
+        "Wear your helmet proudly",
+        "Walk your bike past without one to look cool"
+      ]
+    },
+    "evt_t2_library_whisper": {
+      "title": "Bookmobile Giggles",
+      "desc": "You and a friend can't stop laughing inside the quiet library bus.",
+      "choices": [
+        "Quiet down and check out an encyclopedia",
+        "Read the next joke even louder"
+      ]
+    },
+    "evt_t2_kiosk_queue": {
+      "title": "Bake Sale Hustle",
+      "desc": "Only one tray of brownies remains at the class fundraiser.",
+      "choices": [
+        "Buy extra slices and resell them later",
+        "Help clean up the tables afterward"
+      ]
+    },
+    "evt_t2_textile_glitter": {
+      "title": "Glitter Explosion",
+      "desc": "Silver glitter covers the entire textile room floor.",
+      "choices": [
+        "Sprinkle glitter in your friends' hair",
+        "Grab the broom before the teacher returns"
+      ]
+    },
+    "evt_t2_pen_clicker": {
+      "title": "Ballpoint Symphony",
+      "desc": "The entire back row clicks their pens in unison during a quiz.",
+      "choices": [
+        "Conduct the clicking orchestra",
+        "Focus on the quiz and shush them"
+      ]
+    },
+    "evt_t3_wilma_alert": {
+      "title": "Incoming Parent Alert",
+      "desc": "The teacher opens the digital gradebook in front of the class over tardiness.",
+      "choices": [
+        "Apologize politely and promise to be on time",
+        "Drop a sarcastic remark about the app"
+      ]
+    },
+    "evt_t3_cooper_shortcut": {
+      "title": "12-Minute Cooper Test",
+      "desc": "Nobody is looking at the far bend of the running track.",
+      "choices": [
+        "Run every single meter honestly",
+        "Cut the corner slightly and sprint the finish"
+      ]
+    },
+    "evt_t3_moped_corner": {
+      "title": "Moped Corner Temptation",
+      "desc": "During recess, friends sneak off school grounds to the corner kiosk.",
+      "choices": [
+        "Hop the fence with the crew",
+        "Stay in the yard to review notes"
+      ]
+    },
+    "evt_t3_tet_placement": {
+      "title": "Work Experience Week",
+      "desc": "Time to pick your one-week job shadowing placement.",
+      "choices": [
+        "Stock shelves diligently at the local grocery",
+        "Help out at a friend's gaming café"
+      ]
+    },
+    "evt_t3_bunsen_dare": {
+      "title": "Bunsen Burner Dare",
+      "desc": "A friend dares you to drop sugar into the lab burner to color the flame.",
+      "choices": [
+        "Do it secretly — impressive caramel smoke!",
+        "Refuse and follow lab safety rules"
+      ]
+    },
+    "evt_t3_spring_speech": {
+      "title": "Graduation Speech",
+      "desc": "Ninth graders are asked to give a short thank-you speech.",
+      "choices": [
+        "Deliver a heartfelt, polished speech",
+        "Sneak inside jokes about the teachers into it"
+      ]
+    },
+    "evt_t3_group_project": {
+      "title": "Group Project Freeloaders",
+      "desc": "Nobody else made slides, and the presentation starts in five minutes.",
+      "choices": [
+        "Present it solo and mention who did the work",
+        "Improvise a chaotic comedy show together"
+      ]
+    },
+    "evt_t3_energy_tax": {
+      "title": "Locker Room Stash",
+      "desc": "Energy drinks are banned at school, yet you have extra cans in your bag.",
+      "choices": [
+        "Sell them in the locker room at double price",
+        "Leave them at home"
+      ]
+    },
+    "evt_t3_phone_box": {
+      "title": "Phone Parking Box",
+      "desc": "All phones must go into the plastic bin on the teacher's desk.",
+      "choices": [
+        "Drop your real phone in obediently",
+        "Drop in an old decoy phone instead"
+      ]
+    },
+    "evt_t3_home_ec_salt": {
+      "title": "Salt & Sugar Switch",
+      "desc": "Someone swapped the salt and sugar jars in Home Economics.",
+      "choices": [
+        "Laugh quietly as the next group tastes salty cake",
+        "Warn the class before anyone bakes with it"
+      ]
+    },
+    "evt_t3_study_counselor": {
+      "title": "Guidance Counselor Chat",
+      "desc": "The counselor asks about your plans after 9th grade.",
+      "choices": [
+        "Present a detailed high-school and career roadmap",
+        "Claim you're going pro as a meme curator"
+      ]
+    },
+    "evt_t3_locker_sticker": {
+      "title": "Locker Makeover",
+      "desc": "Your metal locker door looks way too sterile.",
+      "choices": [
+        "Plaster it with band stickers and clippings",
+        "Keep it spotless and locked"
+      ]
+    },
+    "evt_univ_fire_drill": {
+      "title": "Surprise Fire Drill",
+      "desc": "The alarm blares mid-lesson and everyone files outside.",
+      "choices": [
+        "Stand neatly in line without a jacket",
+        "Declare it the greatest recess in history"
+      ]
+    },
+    "evt_univ_photo_day": {
+      "title": "School Photo Day",
+      "desc": "The photographer asks for a natural, polite smile.",
+      "choices": [
+        "Smile cleanly for the yearbook",
+        "Pull the weirdest face possible last second"
+      ]
+    },
+    "evt_univ_repeat_veteran": {
+      "title": "Classroom Veteran",
+      "desc": "Having been in this grade before, you already know every quiz.",
+      "choices": [
+        "Tutor newer classmates and set an example",
+        "Tell legendary stories from last year in the back row"
+      ]
+    },
+    "evt_univ_repeat_locker": {
+      "title": "Old Desk Stash",
+      "desc": "You find forgotten coins taped under your old desk from last year.",
+      "choices": [
+        "Turn half in to lost-and-found and keep the rest",
+        "Treat your friends at the kiosk"
+      ]
+    }
+  },
+  "endingsShared": {
+    "defaultFavoriteItem": "cafeteria spinach pancakes"
+  },
+  "endings": {
+    "ending_skatepark_legend": {
+      "title": "Local Skatepark Legend",
+      "hint": "Ace PE and win over the class, while ignoring Math and teachers.",
+      "story": "You finished school with a {{finalGPA}} GPA, spending far more hours on wheels than in textbooks. {{bestSubject}} was your undisputed strength, while {{worstSubject}} stayed in the background.\n\nEven though {{favoriteItem}} followed you through the years, the entire town now knows you from viral trick clips and your reign at the local skatepark."
+    },
+    "ending_energy_reviewer": {
+      "title": "Viral Energy Drink Reviewer",
+      "hint": "Consume at least 4 Energy Drinks and keep Behavior below 6.0.",
+      "story": "You downed {{energyDrinksConsumed}} Energy Drinks during school, leaving both your pulse and Behavior score visibly shaken. A {{finalGPA}} GPA was just enough to cross the finish line.\n\nToday, millions watch your high-speed reviews of limited-edition cans — with {{favoriteItem}} displayed proudly on your studio shelf."
+    },
+    "ending_con_artist": {
+      "title": "Professional Con Artist / Lobbyist",
+      "hint": "Use at least 3 Cheat Sheets without ever getting caught, with Class Rep ≥ 70.",
+      "story": "You graduated with a {{finalGPA}} GPA and {{timesCaughtCheating}} cheating busts on your record, despite keeping secret notes up your sleeve all along.\n\nSky-high popularity and {{bestSubject}} instincts launched you straight into high-stakes lobbying, where {{favoriteItem}} remains your lucky charm."
+    },
+    "ending_eternal_student": {
+      "title": "Eternal Student / 9th Grade Veteran",
+      "hint": "Repeat at least two grades on your way to graduation.",
+      "story": "Your school journey took the scenic route with {{timesRepeated}} repeated grades, wrapping up with a {{finalGPA}} GPA.\n\nYou knew every hallway shortcut better than the janitor, fueled by {{favoriteItem}}. Now you mentor younger students on surviving school in style."
+    },
+    "ending_principal": {
+      "title": "Teacher's Pet Turned School Principal",
+      "hint": "Teacher Rep ≥ 90, final GPA ≥ 8.5, and Class Rep below 30.",
+      "story": "You weren't the life of the recess yard, but the faculty lounge sang your praises. A {{finalGPA}} GPA and stellar {{bestSubject}} grades opened every administrative door.\n\nYears later, you returned to the very same building as principal — banning the exact hallway antics you once reported."
+    },
+    "ending_crypto_hustler": {
+      "title": "Recess Crypto Bro / Startup Hustler",
+      "hint": "Earn at least 350 Credits, Math ≥ 6.5, and Class Rep ≥ 75.",
+      "story": "Even in primary school, you understood supply and demand better than most adults. A {{finalGPA}} GPA and sharp {{bestSubject}} skills propelled you straight into startup culture.\n\nYour seed round was practically funded by recess trades, and {{favoriteItem}} is now your company logo."
+    },
+    "ending_nuclear_physicist": {
+      "title": "Nuclear Physicist",
+      "hint": "Math average ≥ 8.5 and your highest subject.",
+      "story": "While others doodled in margins, you solved equations in your head. {{bestSubject}} carried your {{finalGPA}} GPA to new heights.\n\nEven though {{worstSubject}} bored you, you now direct the nation's largest research reactor — with {{favoriteItem}} still sitting on your desk."
+    },
+    "ending_grammar_pedant": {
+      "title": "Bestselling Grammar Pedant",
+      "hint": "Language average ≥ 8.5 and your highest subject.",
+      "story": "Misplaced hyphens gave you chills as early as third grade. {{bestSubject}} lifted your final GPA to {{finalGPA}}.\n\nNow your bestselling novels top the charts, and you still carry a red pen to fix café chalkboards alongside your trusty {{favoriteItem}}."
+    },
+    "ending_pro_athlete": {
+      "title": "Olympic Benchwarmer / Pro Athlete",
+      "hint": "PE average ≥ 8.5 and your highest subject.",
+      "story": "The Cooper test was just your warm-up. {{bestSubject}} anchored your {{finalGPA}} GPA from start to finish.\n\nEven if {{worstSubject}} took a back seat to training, you made the national roster and soak up every moment with {{favoriteItem}} in your gym bag."
+    },
+    "ending_abstract_artist": {
+      "title": "Abstract Artist Nobody Understands",
+      "hint": "Science & Art average ≥ 8.5 and your highest subject.",
+      "story": "Your art class creations still baffle curators today. {{bestSubject}} earned top marks and brought your GPA to {{finalGPA}}.\n\nGalleries now pay top dollar for your installations featuring {{favoriteItem}} as a metaphor for modern youth."
+    },
+    "ending_chaos_chef": {
+      "title": "Michelin-Starred Chaos Chef",
+      "hint": "Home Ec & Chemistry average ≥ 8.5 and your highest subject.",
+      "story": "Middle school Home Ec and Chemistry sparked legendary recipes and a few minor smoke alarms. {{bestSubject}} crowned your {{finalGPA}} GPA.\n\nYour restaurant is booked months in advance, even as {{favoriteItem}} still causes occasional chaos in the kitchen."
+    },
+    "ending_industrial_chemist": {
+      "title": "Eccentric Industrial Chemist",
+      "hint": "Home Ec/Chem ≥ 8.0 and Math ≥ 8.0, with Class Rep below 55.",
+      "story": "You didn't need a crowded lunch table when formulas and reactions spoke your language. A {{finalGPA}} GPA led straight into the lab.\n\nYou invented the ultimate stain remover, capable of erasing even your {{worstSubject}} memories."
+    },
+    "ending_overworked_ceo": {
+      "title": "Overworked CEO",
+      "hint": "High GPA (≥ 8.8) and strong Teacher Rep (≥ 65).",
+      "story": "You treated comprehensive school like a corporate KPI: {{finalGPA}} GPA, glowing teacher praise, and zero wasted motion.\n\nNow you run a public company on 70-hour weeks with a calendar tighter than a school timetable — thank goodness for {{favoriteItem}}."
+    },
+    "ending_municipal_politician": {
+      "title": "Silver-Tongued Municipal Politician",
+      "hint": "Balanced GPA (≥ 7.5), high Class Rep (≥ 70), and Teacher Rep (≥ 60).",
+      "story": "You knew how to negotiate with both the faculty lounge and the back row. A {{finalGPA}} GPA plus sharp social instincts proved unbeatable.\n\nNow you sit on the city council, fiercely debating school cafeteria pancake budgets."
+    },
+    "ending_reality_tv": {
+      "title": "Professional Reality TV Contestant",
+      "hint": "Class Rep ≥ 75 with final GPA below 7.5.",
+      "story": "Grades ({{finalGPA}}) were never your top priority, but commanding everyone's attention came naturally.\n\nYou landed straight on prime-time reality TV, where {{favoriteItem}} and your {{worstSubject}} anecdotes break streaming records."
+    },
+    "ending_garage_rocker": {
+      "title": "Garage Punk Legend",
+      "hint": "Low Teacher Rep (< 35) and low Behavior (≤ 6.5).",
+      "story": "Detention slips were badges of honor and the back row was home. A {{finalGPA}} GPA was just enough to burst through the school doors.\n\nYour band's hit tracks still roast {{worstSubject}}, with {{favoriteItem}} riding shotgun in the tour van."
+    },
+    "ending_cafe_owner": {
+      "title": "Beloved Local Café Owner",
+      "hint": "GPA ≥ 6.8 and Class Rep ≥ 55.",
+      "story": "Friendly, laid-back, and universally liked. Your {{finalGPA}} GPA and steady {{bestSubject}} skills led you to open your own neighborhood spot.\n\nYour corner café serves the best cinnamon buns in town, and old classmates drop by daily."
+    },
+    "ending_archive_curator": {
+      "title": "Quiet Archive & Library Curator",
+      "hint": "GPA ≥ 6.8 and Teacher Rep ≥ 55.",
+      "story": "You appreciated order, quiet focus, and neat margins. A {{finalGPA}} GPA and deep teacher trust made you the ideal archive curator.\n\nEven your old report cards are filed down to the millimeter."
+    },
+    "ending_municipal_worker": {
+      "title": "Chill Municipal Office Worker",
+      "hint": "Graduate with a GPA of at least 5.5.",
+      "story": "You cleared school with zero unnecessary panic. A {{finalGPA}} GPA and {{bestSubject}} know-how secured a cozy desk near the municipal coffee machine.\n\nBreaks happen on schedule, and {{favoriteItem}} remains your trusty sidekick."
+    },
+    "ending_lottery_winner": {
+      "title": "Surprise Lottery Winner",
+      "hint": "Barely survive school with a GPA below 5.5.",
+      "story": "The road was bumpy ({{finalGPA}} GPA, {{timesCaughtCheating}} cheating busts), but school grades don't decide everything.\n\nOne week after graduation, you bought a ticket at the corner kiosk — and hit the jackpot! {{favoriteItem}} now sits in a gold frame."
+    }
+  },
+  "minigames": {
+    "language": {
+      "tier1": [
+        { "word": "apple", "isCorrect": true },
+        { "word": "school", "isCorrect": true },
+        { "word": "pencil", "isCorrect": true },
+        { "word": "friend", "isCorrect": true },
+        { "word": "happy", "isCorrect": true },
+        { "word": "water", "isCorrect": true },
+        { "word": "house", "isCorrect": true },
+        { "word": "teacher", "isCorrect": true },
+        { "word": "window", "isCorrect": true },
+        { "word": "winter", "isCorrect": true },
+        { "word": "summer", "isCorrect": true },
+        { "word": "yellow", "isCorrect": true },
+        { "word": "kitten", "isCorrect": true },
+        { "word": "butter", "isCorrect": true },
+        { "word": "garden", "isCorrect": true },
+        { "word": "planet", "isCorrect": true },
+        { "word": "aple", "isCorrect": false },
+        { "word": "skool", "isCorrect": false },
+        { "word": "pensil", "isCorrect": false },
+        { "word": "frend", "isCorrect": false },
+        { "word": "hapy", "isCorrect": false },
+        { "word": "watre", "isCorrect": false },
+        { "word": "hous", "isCorrect": false },
+        { "word": "techer", "isCorrect": false },
+        { "word": "windo", "isCorrect": false },
+        { "word": "wintter", "isCorrect": false },
+        { "word": "sumer", "isCorrect": false },
+        { "word": "yelow", "isCorrect": false },
+        { "word": "kiten", "isCorrect": false },
+        { "word": "buter", "isCorrect": false },
+        { "word": "gardn", "isCorrect": false },
+        { "word": "plannet", "isCorrect": false }
+      ],
+      "tier2": [
+        { "word": "because", "isCorrect": true },
+        { "word": "library", "isCorrect": true },
+        { "word": "calendar", "isCorrect": true },
+        { "word": "bicycle", "isCorrect": true },
+        { "word": "different", "isCorrect": true },
+        { "word": "separate", "isCorrect": true },
+        { "word": "surprise", "isCorrect": true },
+        { "word": "tomorrow", "isCorrect": true },
+        { "word": "favorite", "isCorrect": true },
+        { "word": "backpack", "isCorrect": true },
+        { "word": "homework", "isCorrect": true },
+        { "word": "schedule", "isCorrect": true },
+        { "word": "sandwich", "isCorrect": true },
+        { "word": "mountain", "isCorrect": true },
+        { "word": "together", "isCorrect": true },
+        { "word": "question", "isCorrect": true },
+        { "word": "becuase", "isCorrect": false },
+        { "word": "libary", "isCorrect": false },
+        { "word": "calender", "isCorrect": false },
+        { "word": "bycicle", "isCorrect": false },
+        { "word": "diferent", "isCorrect": false },
+        { "word": "seperate", "isCorrect": false },
+        { "word": "suprise", "isCorrect": false },
+        { "word": "tommorow", "isCorrect": false },
+        { "word": "favorit", "isCorrect": false },
+        { "word": "bakpack", "isCorrect": false },
+        { "word": "home work", "isCorrect": false },
+        { "word": "shedule", "isCorrect": false },
+        { "word": "sandwitch", "isCorrect": false },
+        { "word": "mountian", "isCorrect": false },
+        { "word": "togehter", "isCorrect": false },
+        { "word": "queston", "isCorrect": false }
+      ],
+      "tier3": [
+        { "word": "definitely", "isCorrect": true },
+        { "word": "definately", "isCorrect": false },
+        { "word": "accommodate", "isCorrect": true },
+        { "word": "acommodate", "isCorrect": false },
+        { "word": "necessary", "isCorrect": true },
+        { "word": "neccessary", "isCorrect": false },
+        { "word": "embarrass", "isCorrect": true },
+        { "word": "embarass", "isCorrect": false },
+        { "word": "occurrence", "isCorrect": true },
+        { "word": "occurence", "isCorrect": false },
+        { "word": "privilege", "isCorrect": true },
+        { "word": "priviledge", "isCorrect": false },
+        { "word": "recommend", "isCorrect": true },
+        { "word": "reccommend", "isCorrect": false },
+        { "word": "rhythm", "isCorrect": true },
+        { "word": "rythm", "isCorrect": false },
+        { "word": "weird", "isCorrect": true },
+        { "word": "wierd", "isCorrect": false },
+        { "word": "restaurant", "isCorrect": true },
+        { "word": "restaraunt", "isCorrect": false },
+        { "word": "independent", "isCorrect": true },
+        { "word": "independant", "isCorrect": false },
+        { "word": "guarantee", "isCorrect": true },
+        { "word": "garantee", "isCorrect": false },
+        { "word": "maintenance", "isCorrect": true },
+        { "word": "maintainance", "isCorrect": false },
+        { "word": "conscience", "isCorrect": true },
+        { "word": "concience", "isCorrect": false },
+        { "word": "receive", "isCorrect": true },
+        { "word": "recieve", "isCorrect": false },
+        { "word": "government", "isCorrect": true },
+        { "word": "goverment", "isCorrect": false }
+      ]
+    }
+  }
+}

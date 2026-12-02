@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">
+  <rect width="180" height="180" fill="#FFF8EC"/>
+  <rect x="12" y="12" width="156" height="156" rx="28" fill="#FFE082" stroke="#D97706" stroke-width="6"/>
+  <text x="90" y="112" text-anchor="middle" font-size="84">🏫</text>
+</svg>

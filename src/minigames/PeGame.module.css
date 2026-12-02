@@ -1,0 +1,73 @@
+.wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.statusRow {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.trackArea {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+}
+
+.track {
+  position: relative;
+  height: 52px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-subtle);
+  border: 2px solid var(--border-strong);
+  overflow: hidden;
+}
+
+.targetZone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: rgba(21, 128, 61, 0.35);
+  border-left: 3px solid var(--accent-success);
+  border-right: 3px solid var(--accent-success);
+}
+
+.marker {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  width: 12px;
+  margin-left: -6px;
+  border-radius: 6px;
+  background: var(--accent-primary);
+  box-shadow: 0 0 0 2px #ffffff;
+}
+
+.feedback {
+  text-align: center;
+  font-weight: 800;
+  min-height: 24px;
+  font-size: 1.05rem;
+}
+
+.ok {
+  color: var(--accent-success);
+}
+
+.err {
+  color: var(--accent-danger);
+}
+
+.tapBtn {
+  min-height: 76px;
+  font-size: 1.3rem;
+  font-weight: 900;
+}

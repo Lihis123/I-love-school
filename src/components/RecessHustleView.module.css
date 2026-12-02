@@ -1,0 +1,57 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.header h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.sub {
+  margin: 8px 0 0;
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+}
+
+.bonus {
+  margin: 8px 0 0;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--accent-success);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hustleBtn {
+  text-align: left;
+  padding: 14px;
+  background: var(--bg-card);
+  border: 2px solid var(--border-strong);
+  color: var(--text-primary);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hustleTitle {
+  font-weight: 800;
+  font-size: 1rem;
+}
+
+.hustleDesc {
+  font-weight: 500;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}

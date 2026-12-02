@@ -1,0 +1,158 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { soundFx } from '../engine/audio';
+import { clamp } from '../engine/grading';
+import { translate } from '../engine/i18n';
+import type { GradeLevel } from '../engine/types';
+import styles from './PeGame.module.css';
+import type { MiniGameProps } from './types';
+
+function getPeConfig(grade: GradeLevel) {
+  if (grade <= 3) {
+    return { reps: 6, baseWidth: 32, speed: 0.72, fakeOut: false };
+  }
+  if (grade <= 6) {
+    return { reps: 7, baseWidth: 22, speed: 1.0, fakeOut: false };
+  }
+  return { reps: 8, baseWidth: 14, speed: 1.25, fakeOut: true };
+}
+
+function randomZoneStart(width: number): number {
+  const minStart = 12;
+  const maxStart = Math.max(minStart, 88 - width);
+  return minStart + Math.random() * (maxStart - minStart);
+}
+
+export function PeGame({
+  grade,
+  language,
+  paused,
+  modifiers,
+  cheatSignal,
+  onScoreChange,
+  onComplete,
+}: MiniGameProps) {
+  const cfg = getPeConfig(grade);
+  const zoneWidth = clamp(cfg.baseWidth * modifiers.zoneMultiplier, 8, 60);
+
+  const [rep, setRep] = useState(0);
+  const [hits, setHits] = useState(0);
+  const [zoneStart, setZoneStart] = useState(() => randomZoneStart(zoneWidth));
+  const [markerPos, setMarkerPos] = useState(10);
+  const [feedback, setFeedback] = useState<'ok' | 'err' | null>(null);
+
+  const posRef = useRef(10);
+  const dirRef = useRef(1);
+  const prevCheatRef = useRef(cheatSignal);
+
+  useEffect(() => {
+    if (paused) return;
+    let rafId = 0;
+    let last = performance.now();
+
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+
+      let speedFactor = 1.0;
+      if (cfg.fakeOut) {
+        const wave = Math.sin(now * 0.008);
+        speedFactor = wave > 0.75 ? 0.35 : wave < -0.5 ? 1.45 : 1.05;
+      }
+
+      let next = posRef.current + dirRef.current * cfg.speed * 100 * speedFactor * dt;
+      if (next >= 98) {
+        next = 98;
+        dirRef.current = -1;
+      } else if (next <= 2) {
+        next = 2;
+        dirRef.current = 1;
+      }
+      posRef.current = next;
+      setMarkerPos(next);
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [paused, cfg.speed, cfg.fakeOut]);
+
+  const recordRep = useCallback(
+    (isHit: boolean) => {
+      const nextRep = rep + 1;
+      const nextHits = hits + (isHit ? 1 : 0);
+      setRep(nextRep);
+      setHits(nextHits);
+      setFeedback(isHit ? 'ok' : 'err');
+      window.setTimeout(() => setFeedback(null), 260);
+
+      const score = Math.round((nextHits / cfg.reps) * 100);
+      onScoreChange(score);
+
+      if (nextRep >= cfg.reps) {
+        onComplete(score);
+        return;
+      }
+      setZoneStart(randomZoneStart(zoneWidth));
+    },
+    [rep, hits, cfg.reps, zoneWidth, onScoreChange, onComplete]
+  );
+
+  useEffect(() => {
+    if (cheatSignal > prevCheatRef.current) {
+      prevCheatRef.current = cheatSignal;
+      soundFx.correct();
+      recordRep(true);
+    }
+  }, [cheatSignal, recordRep]);
+
+  const handleTap = () => {
+    const pos = posRef.current;
+    const isHit = pos >= zoneStart && pos <= zoneStart + zoneWidth;
+    if (isHit) {
+      soundFx.correct();
+    } else {
+      soundFx.wrong();
+    }
+    recordRep(isHit);
+  };
+
+  return (
+    <div className={styles.wrap}>
+      <div className={styles.statusRow}>
+        <span>
+          {translate(language, 'ui.waveLabel', {
+            current: Math.min(cfg.reps, rep + 1),
+            total: cfg.reps,
+          })}
+        </span>
+        <span>{translate(language, 'ui.tapInZone')}</span>
+      </div>
+
+      <div className={styles.trackArea}>
+        <div className={styles.track}>
+          <div
+            className={styles.targetZone}
+            style={{ left: `${zoneStart}%`, width: `${zoneWidth}%` }}
+          />
+          <div className={styles.marker} style={{ left: `${markerPos}%` }} />
+        </div>
+
+        <div
+          className={`${styles.feedback} ${
+            feedback === 'ok' ? styles.ok : feedback === 'err' ? styles.err : ''
+          }`}
+        >
+          {feedback === 'ok'
+            ? translate(language, 'ui.correctBtn')
+            : feedback === 'err'
+              ? translate(language, 'ui.wrongBtn')
+              : ''}
+        </div>
+      </div>
+
+      <button type="button" className={`btn-primary ${styles.tapBtn}`} onClick={handleTap}>
+        {translate(language, 'ui.tapInZone')}
+      </button>
+    </div>
+  );
+}

@@ -1,0 +1,184 @@
+[
+  {
+    "id": "ending_skatepark_legend",
+    "tier": "secret",
+    "assetId": "ending_skatepark_legend",
+    "condition": {
+      "subjectMinAvg": { "pe": 8.5 },
+      "subjectMaxAvg": { "math": 5.49 },
+      "minClassRep": 80,
+      "maxTeacherRep": 24
+    }
+  },
+  {
+    "id": "ending_energy_reviewer",
+    "tier": "secret",
+    "assetId": "ending_energy_reviewer",
+    "condition": {
+      "minEnergyDrinks": 4,
+      "maxAvgBehavior": 5.99
+    }
+  },
+  {
+    "id": "ending_con_artist",
+    "tier": "secret",
+    "assetId": "ending_con_artist",
+    "condition": {
+      "exactCaughtCheating": 0,
+      "minCheatSheetsUsed": 3,
+      "minClassRep": 70
+    }
+  },
+  {
+    "id": "ending_eternal_student",
+    "tier": "secret",
+    "assetId": "ending_eternal_student",
+    "condition": {
+      "minTimesRepeated": 2
+    }
+  },
+  {
+    "id": "ending_principal",
+    "tier": "secret",
+    "assetId": "ending_principal",
+    "condition": {
+      "minTeacherRep": 90,
+      "maxClassRep": 29,
+      "minFinalGPA": 8.5
+    }
+  },
+  {
+    "id": "ending_crypto_hustler",
+    "tier": "secret",
+    "assetId": "ending_crypto_hustler",
+    "condition": {
+      "minTotalCredits": 350,
+      "subjectMinAvg": { "math": 6.5 },
+      "minClassRep": 75
+    }
+  },
+  {
+    "id": "ending_nuclear_physicist",
+    "tier": "specialist",
+    "assetId": "ending_nuclear_physicist",
+    "condition": {
+      "subjectMinAvg": { "math": 8.5 },
+      "bestSubject": "math",
+      "minFinalGPA": 7.5
+    }
+  },
+  {
+    "id": "ending_grammar_pedant",
+    "tier": "specialist",
+    "assetId": "ending_grammar_pedant",
+    "condition": {
+      "subjectMinAvg": { "language": 8.5 },
+      "bestSubject": "language"
+    }
+  },
+  {
+    "id": "ending_pro_athlete",
+    "tier": "specialist",
+    "assetId": "ending_pro_athlete",
+    "condition": {
+      "subjectMinAvg": { "pe": 8.5 },
+      "bestSubject": "pe"
+    }
+  },
+  {
+    "id": "ending_abstract_artist",
+    "tier": "specialist",
+    "assetId": "ending_abstract_artist",
+    "condition": {
+      "subjectMinAvg": { "memory": 8.5 },
+      "bestSubject": "memory"
+    }
+  },
+  {
+    "id": "ending_chaos_chef",
+    "tier": "specialist",
+    "assetId": "ending_chaos_chef",
+    "condition": {
+      "subjectMinAvg": { "homeEcChem": 8.5 },
+      "bestSubject": "homeEcChem"
+    }
+  },
+  {
+    "id": "ending_industrial_chemist",
+    "tier": "specialist",
+    "assetId": "ending_industrial_chemist",
+    "condition": {
+      "subjectMinAvg": { "homeEcChem": 8.0, "math": 8.0 },
+      "maxClassRep": 54
+    }
+  },
+  {
+    "id": "ending_overworked_ceo",
+    "tier": "archetype",
+    "assetId": "ending_overworked_ceo",
+    "condition": {
+      "minFinalGPA": 8.8,
+      "minTeacherRep": 65
+    }
+  },
+  {
+    "id": "ending_municipal_politician",
+    "tier": "archetype",
+    "assetId": "ending_municipal_politician",
+    "condition": {
+      "minFinalGPA": 7.5,
+      "minClassRep": 70,
+      "minTeacherRep": 60
+    }
+  },
+  {
+    "id": "ending_reality_tv",
+    "tier": "archetype",
+    "assetId": "ending_reality_tv",
+    "condition": {
+      "minClassRep": 75,
+      "maxFinalGPA": 7.49
+    }
+  },
+  {
+    "id": "ending_garage_rocker",
+    "tier": "archetype",
+    "assetId": "ending_garage_rocker",
+    "condition": {
+      "maxTeacherRep": 34,
+      "maxAvgBehavior": 6.5
+    }
+  },
+  {
+    "id": "ending_cafe_owner",
+    "tier": "archetype",
+    "assetId": "ending_cafe_owner",
+    "condition": {
+      "minFinalGPA": 6.8,
+      "minClassRep": 55
+    }
+  },
+  {
+    "id": "ending_archive_curator",
+    "tier": "archetype",
+    "assetId": "ending_archive_curator",
+    "condition": {
+      "minFinalGPA": 6.8,
+      "minTeacherRep": 55
+    }
+  },
+  {
+    "id": "ending_municipal_worker",
+    "tier": "archetype",
+    "assetId": "ending_municipal_worker",
+    "condition": {
+      "minFinalGPA": 5.5
+    }
+  },
+  {
+    "id": "ending_lottery_winner",
+    "tier": "archetype",
+    "assetId": "ending_lottery_winner",
+    "condition": {}
+  }
+]

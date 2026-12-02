@@ -1,0 +1,216 @@
+export type Language = 'fi' | 'en';
+
+export type GradeLevel = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
+
+export type GradeValue = 4 | 5 | 6 | 7 | 8 | 9 | 10;
+
+export type SchoolPhase = 'alakoulu' | 'ylakoulu';
+
+export type SubjectId = 'math' | 'language' | 'pe' | 'memory' | 'homeEcChem';
+
+export type GearItemId =
+  | 'item_calculator'
+  | 'item_sneakers'
+  | 'item_study_guide'
+  | 'item_backpack';
+
+export type ConsumableItemId =
+  | 'item_energy_drink'
+  | 'item_cheat_sheet'
+  | 'item_apple'
+  | 'item_candy';
+
+export type ShopItemId = GearItemId | ConsumableItemId;
+
+export type HustleId =
+  | 'hustle_candy'
+  | 'hustle_homework'
+  | 'hustle_stickers'
+  | 'hustle_skip';
+
+export type GamePhase =
+  | 'GRADE_INTRO'
+  | 'PRE_MINIGAME'
+  | 'MINIGAME'
+  | 'MINIGAME_RESULT'
+  | 'SCHOOL_EVENT'
+  | 'EVENT_OUTCOME'
+  | 'RECESS_HUSTLE'
+  | 'DIPLOMA'
+  | 'SUMMER_SCHOOL'
+  | 'HELD_BACK'
+  | 'SHOP'
+  | 'GRADUATION_DIPLOMA'
+  | 'ENDING_REVEAL';
+
+export type GradeStep =
+  | { type: 'minigame'; subject: SubjectId }
+  | { type: 'event'; eventId: string }
+  | { type: 'hustle' };
+
+export interface GradeRecord {
+  grade: GradeLevel;
+  subjectGrades: Partial<Record<SubjectId, GradeValue>>;
+  behaviorGrade: GradeValue;
+  gpa: number;
+  allowanceEarned: number;
+  caughtCheating: boolean;
+  mercyPassed: boolean;
+}
+
+export interface EventOutcomeSummary {
+  eventId: string;
+  choiceIndex: number;
+  teacherRepDelta: number;
+  classRepDelta: number;
+  behaviorDelta: number;
+  creditsDelta: number;
+}
+
+export interface HustleOutcomeSummary {
+  hustleId: HustleId;
+  creditsDelta: number;
+  teacherRepDelta: number;
+  classRepDelta: number;
+  behaviorDelta: number;
+  busted: boolean;
+}
+
+export interface LastMiniGameResult {
+  subject: SubjectId;
+  rawScore: number;
+  grade: GradeValue;
+  wasCaughtCheating: boolean;
+  calculatorCaught: boolean;
+}
+
+export interface CurrentGradeState {
+  steps: GradeStep[];
+  currentStepIndex: number;
+  subjectScores: Partial<Record<SubjectId, number>>;
+  subjectGrades: Partial<Record<SubjectId, GradeValue>>;
+  behaviorDelta: number;
+  caughtCheating: boolean;
+  cheatUsedThisGrade: boolean;
+  calculatorCaughtThisGrade: boolean;
+  summerSchoolSubject?: SubjectId;
+  mercyPassed?: boolean;
+  lastMiniGameResult?: LastMiniGameResult;
+  lastEventOutcome?: EventOutcomeSummary;
+  lastHustleOutcome?: HustleOutcomeSummary;
+  lastAllowanceEarned?: number;
+}
+
+export interface RunHistory {
+  gradeRecords: GradeRecord[];
+  seenEventIds: string[];
+  repeatedGrades: number[];
+  timesCaughtCheating: number;
+  cheatSheetsUsed: number;
+  energyDrinksConsumed: number;
+}
+
+export interface RunState {
+  version: 1;
+  rngSeed: number;
+  grade: GradeLevel;
+  phase: GamePhase;
+  credits: number;
+  totalCreditsEarned: number;
+  teacherRep: number;
+  classRep: number;
+  ownedGear: GearItemId[];
+  consumables: ConsumableItemId[];
+  calculatorEnabled: boolean;
+  itemUseCounts: Record<ShopItemId, number>;
+  energyDrinkActiveNext: boolean;
+  pendingSugarCrash: boolean;
+  gradeState: CurrentGradeState;
+  history: RunHistory;
+  finalEndingId?: string;
+}
+
+export interface UnlockedEndingEntry {
+  unlockedAt: string;
+  bestGPA: number;
+  timesUnlocked: number;
+}
+
+export interface MetaState {
+  version: 1;
+  language: Language;
+  soundEnabled: boolean;
+  totalRunsCompleted: number;
+  unlockedEndings: Record<string, UnlockedEndingEntry>;
+}
+
+export interface AssetEntry {
+  type: 'emoji' | 'image';
+  value: string;
+  bg: string;
+}
+
+export interface ShopItemDefinition {
+  id: ShopItemId;
+  type: 'gear' | 'consumable';
+  cost: number;
+  assetId: string;
+}
+
+export interface EventChoiceDefinition {
+  teacherRepDelta: number;
+  classRepDelta: number;
+  behaviorDelta: number;
+  creditsDelta: number;
+}
+
+export interface EventDefinition {
+  id: string;
+  minGrade: GradeLevel;
+  maxGrade: GradeLevel;
+  assetId: string;
+  repeatBonusWeight?: number;
+  choices: EventChoiceDefinition[];
+}
+
+export interface RunSummaryForEnding {
+  finalGPA: number;
+  avgSubjectGrades: Record<SubjectId, number>;
+  bestSubject: SubjectId;
+  worstSubject: SubjectId;
+  finalTeacherRep: number;
+  finalClassRep: number;
+  avgBehavior: number;
+  timesCaughtCheating: number;
+  cheatSheetsUsed: number;
+  energyDrinksConsumed: number;
+  timesRepeated: number;
+  totalCreditsEarned: number;
+  favoriteItem: ShopItemId | null;
+}
+
+export interface EndingCondition {
+  minFinalGPA?: number;
+  maxFinalGPA?: number;
+  minTeacherRep?: number;
+  maxTeacherRep?: number;
+  minClassRep?: number;
+  maxClassRep?: number;
+  minAvgBehavior?: number;
+  maxAvgBehavior?: number;
+  minTimesRepeated?: number;
+  minEnergyDrinks?: number;
+  minCheatSheetsUsed?: number;
+  exactCaughtCheating?: number;
+  minTotalCredits?: number;
+  bestSubject?: SubjectId;
+  subjectMinAvg?: Partial<Record<SubjectId, number>>;
+  subjectMaxAvg?: Partial<Record<SubjectId, number>>;
+}
+
+export interface EndingDefinition {
+  id: string;
+  tier: 'secret' | 'specialist' | 'archetype';
+  assetId: string;
+  condition: EndingCondition;
+}

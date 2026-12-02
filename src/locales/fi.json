@@ -1,0 +1,730 @@
+{
+  "meta": {
+    "code": "fi",
+    "name": "Suomi"
+  },
+  "ui": {
+    "appTitle": "I Love School",
+    "appSubtitle": "Peruskoulun selviytymispeli (1.–9. lk)",
+    "startNewGame": "Aloita 1. luokka",
+    "continueGame": "Jatka koulua ({{grade}}. lk)",
+    "collection": "Urakirja",
+    "collectionProgress": "Urakirja ({{unlocked}} / {{total}})",
+    "settings": "Asetukset",
+    "close": "Sulje",
+    "backToMenu": "Päävalikko",
+    "continue": "Jatka",
+    "confirmReset": "Haluatko varmasti aloittaa uuden pelin? Nykyinen lukuvuosi nollataan.",
+    "yesReset": "Kyllä, aloita alusta",
+    "cancel": "Peruuta",
+    "gradeLabel": "{{grade}}. luokka",
+    "alakoulu": "Alakoulu",
+    "ylakoulu": "Yläkoulu",
+    "ylakouluUnlocked": "Tervetuloa yläkouluun! Uusi oppiaine Kotitalous / Kemia avattu.",
+    "credits": "Viikkoraha",
+    "teacherRep": "Opettajan suosio",
+    "classRep": "Luokan suosio",
+    "behavior": "Käyttäytyminen",
+    "gpa": "Keskiarvo",
+    "ownedGear": "Omistetut varusteet",
+    "noGearYet": "Ei vielä pysyviä varusteita.",
+    "consumableBelt": "Repun kulutustavarat ({{count}}/{{max}})",
+    "noConsumables": "Reppu on tyhjä.",
+    "beginSchoolYear": "Aloita lukuvuosi",
+    "startLesson": "Aloita tunti",
+    "nextLesson": "Seuraava tunti",
+    "calculatorToggle": "Käytä laskinta tunnilla",
+    "calculatorRiskWarning": "Varoitus: 1.–4. luokalla 25 % riski jäädä kiinni!",
+    "calculatorSafeNote": "Laillinen yläluokilla (ei riskiä).",
+    "activateEnergyDrink": "Juo ES-Energiajuoma (+25 % aikaa/aluetta, -1 käytös)",
+    "energyDrinkArmed": "ES-Energiajuoma aktivoitu tälle tunnille!",
+    "sugarCrashWarning": "Sokerilasku aktiivinen (-15 % aikaa/aluetta)",
+    "mistakeShieldActive": "Virhesuoja ×1 (Valmennuskirja)",
+    "cheatSheetButton": "Lunttaa (-1 lunttilappu)",
+    "pause": "Tauko",
+    "resume": "Jatka",
+    "pausedTitle": "Tunti tauolla",
+    "pausedHint": "Kello ja tehtävät on piilotettu tauon ajaksi.",
+    "lessonComplete": "Tunti ohi!",
+    "scoreLabel": "Pisteet: {{score}} / 100",
+    "gradeEarned": "Arvosana: {{grade}}",
+    "caughtCheatingAlert": "Jäit kiinni lunttaamisesta! Opettajan suosio -25 ja käytös laskee 4:ään.",
+    "calculatorCaughtAlert": "Opettaja takavarikoi laskimen tunnilta! Opettajan suosio -15, käytös -1.",
+    "recessTitle": "Välituntibisnes",
+    "recessSubtitle": "Luokan suosio on tarpeeksi korkea pimeään välituntikauppaan.",
+    "recessBackpackBonus": "Katu-uskottava reppu: +35 % tuotot!",
+    "hustleCandy": "Myy karkkia välitunnilla",
+    "hustleCandyDesc": "+{{credits}} Viikkorahaa, -5 Opettajan suosio (varma)",
+    "hustleHomework": "Myy kotiläksyjen vastauksia",
+    "hustleHomeworkDesc": "+{{credits}} Viikkorahaa, +5 Luokan suosio, 25 % riski (-15 Opettajan suosio)",
+    "hustleStickers": "Pyöritä salaista tarrapörssiä",
+    "hustleStickersDesc": "+{{credits}} Viikkorahaa, +10 Luokan suosio, 30 % riski (-1 Käyttäytyminen)",
+    "hustleStickersLocked": "Vaatii Luokan suosion ≥ 75",
+    "hustleSkip": "Pidä tavallinen välitunti",
+    "hustleSkipDesc": "Ei riskejä, ei tuloja.",
+    "diplomaTitle": "Lukuvuositodistus — {{grade}}. lk",
+    "graduationDiplomaTitle": "Peruskoulun päättötodistus",
+    "teacherRemarkLabel": "Opettajan huomautus",
+    "allowanceEarned": "Todistuspalkkio: +{{credits}} Viikkorahaa",
+    "goToSummerSchool": "Siirry ehtoihin ({{subject}})",
+    "goToShop": "Siirry koulukauppaan",
+    "revealCareer": "Paljasta tulevaisuuden urasi!",
+    "summerSchoolTitle": "Kesäkoulu — Ehdot!",
+    "summerSchoolDesc": "Todistuksessa on liikaa nelosia tai heikko käytös. Läpäise 15 sekunnin pikakoe ({{subject}}) päästäksesi luokalta!",
+    "startMakeupTest": "Aloita ehtokoe (15 s)",
+    "heldBackTitle": "Jäit luokalle!",
+    "heldBackDesc": "Ehtokoe meni penkin alle. Kertaat {{grade}}. luokan, mutta sait +10 lohdutus-Viikkorahaa ja kokemusta.",
+    "repeatGradeBtn": "Aloita {{grade}}. luokka uudelleen",
+    "shopTitle": "Koulukauppa",
+    "shopSubtitle": "Varustaudu seuraavaan lukuvuoteen.",
+    "buy": "Osta ({{cost}})",
+    "owned": "Omistettu",
+    "beltFull": "Reppu täynnä",
+    "notEnoughCredits": "Ei tarpeeksi rahaa",
+    "nextGradeBtn": "Siirry {{grade}}. luokalle",
+    "endingTitle": "Valmistuit peruskoulusta!",
+    "yourCareer": "Tulevaisuuden urasi",
+    "shareResult": "Kopioi tuloskortti",
+    "copiedResult": "Kopioitu leikepöydälle!",
+    "playAgain": "Aloita uusi koulu-ura",
+    "lockedEndingHint": "Vihje: {{hint}}",
+    "bestGpaLabel": "Paras ka: {{gpa}}",
+    "unlockedOn": "Avattu: {{date}}",
+    "runsCompleted": "Läpäistyt koulut: {{count}}",
+    "languageLabel": "Kieli / Language",
+    "soundLabel": "Äänitehosteet",
+    "on": "Päällä",
+    "off": "Pois",
+    "resetCurrentRun": "Nollaa kesken oleva peli",
+    "timeLeft": "Aika",
+    "comboLabel": "Putki ×{{combo}}",
+    "waveLabel": "Kierros {{current}}/{{total}}",
+    "watchPattern": "Katso järjestys...",
+    "repeatPattern": "Toista järjestys!",
+    "decoyWarning": "Varo punaista harhautusta!",
+    "tapInZone": "Napauta vihreällä alueella!",
+    "sortKitchen": "Keittiö / Ruoka",
+    "sortLab": "Kemia / Labra",
+    "correctBtn": "Oikein",
+    "wrongBtn": "Väärin",
+    "deltaTeacher": "Opettaja {{delta}}",
+    "deltaClass": "Luokka {{delta}}",
+    "deltaBehavior": "Käytös {{delta}}",
+    "deltaCredits": "Raha {{delta}}"
+  },
+  "subjects": {
+    "math": {
+      "name": "Matematiikka",
+      "hint": "Ratkaise laskut nopeasti ja tarkasti!"
+    },
+    "language": {
+      "name": "Äidinkieli",
+      "hint": "Tunnista oikein ja väärin kirjoitetut sanat!"
+    },
+    "pe": {
+      "name": "Liikunta",
+      "hint": "Napauta oikealla hetkellä tavoitealueen sisällä!"
+    },
+    "memory": {
+      "name": "Ympäristöoppi & Kuvis",
+      "hint": "Muista ruutujen syttymisjärjestys!"
+    },
+    "homeEcChem": {
+      "name": "Kotitalous & Kemia",
+      "hint": "Lajittele keittiö- ja labratarvikkeet oikeaan koriin!"
+    }
+  },
+  "items": {
+    "item_calculator": {
+      "name": "Laskin",
+      "desc": "Hidastaa matematiikan kelloa 30 %. Riski: 1.–4. luokalla 25 % kiinnijäämisriski."
+    },
+    "item_sneakers": {
+      "name": "Merkkilenkkarit",
+      "desc": "Leventää liikunnan osuma-aluetta 15 % pysyvästi. Ostaessa +15 Luokan suosio."
+    },
+    "item_study_guide": {
+      "name": "Valmennuskirja",
+      "desc": "1 virhesuoja per tunti matematiikassa ja äidinkielessä. Ostaessa -5 Luokan suosio."
+    },
+    "item_backpack": {
+      "name": "Katu-uskottava reppu",
+      "desc": "Välituntibisneksen tuotot +35 % ja +1 lisäpaikka repun kulutustavaroille."
+    },
+    "item_energy_drink": {
+      "name": "ES-Energiajuoma",
+      "desc": "+25 % aikaa/aluetta seuraavaan tuntiin, mutta aiheuttaa sokerilaskun (-15 %) sitä seuraavaan ja -1 käytökseen."
+    },
+    "item_cheat_sheet": {
+      "name": "Lunttilappu",
+      "desc": "Ohita 1 vaikea kysymys/kierros tunnilla. Riski: 20 % (35 % jos opettajan suosio < 30) → käytös 4."
+    },
+    "item_apple": {
+      "name": "Omena opettajalle",
+      "desc": "Välitön vaikutus: +15 Opettajan suosio, -10 Luokan suosio."
+    },
+    "item_candy": {
+      "name": "Karkkipussi",
+      "desc": "Välitön vaikutus: +15 Luokan suosio. 20 % riski että opettaja takavarikoi (-5 Opettajan suosio)."
+    }
+  },
+  "remarks": {
+    "caughtCheating": "Lunttaus havaittiin kokeen aikana. Käytösarvosana on täten 4 ja huoltajalle on laitettu Wilma-viesti.",
+    "mercyPass": "Toisen yrittämän jälkeen opettajainhuone päätti myöntää armoviitosen. Tervetuloa seuraavalle luokalle!",
+    "early": {
+      "low": "Harjoitellaan vielä ahkerasti lukemista ja laskemista, kyllä se siitä!",
+      "mid": "Iloinen oppilas, joka muistaa toisinaan myös kuunnella ohjeet.",
+      "high": "Hienoa työtä! Tarravihko kiittää ahkeruudesta.",
+      "top": "Mallikelpoinen ekaluokkalaisen asenne! Loistava vuosi!"
+    },
+    "upper": {
+      "low": "Keskittyminen herpaantuu herkästi välituntijuttuihin.",
+      "mid": "Perusvarmaa tekemistä, vaikka läksyt unohtuvat välillä kotiin.",
+      "high": "Hyvä ja tunnollinen lukuvuosi ilman turhaa säätöä.",
+      "top": "Erinomainen suoritus kaikissa aineissa!"
+    },
+    "ylakoulu": {
+      "low": "Poissaolot ja välituntihäröily näkyvät suoraan todistuksessa.",
+      "mid": "Minimipanoksella läpi. Potentiaalia olisi enempäänkin.",
+      "high": "Kypsää työskentelyä yläkoulun haastavissa aineissa.",
+      "top": "Koulun kärkitasoa. Lukiopaikka on käytännössä varma."
+    }
+  },
+  "events": {
+    "evt_t1_indoor_shoes": {
+      "title": "Sisäkenkätarkastus!",
+      "desc": "Käytävävalvoja pysäyttää sinut ja kaverisi: kenelläkään ei ole sisäkenkiä jalassa.",
+      "choices": [
+        "Haet kiltisti tossut lokerosta",
+        "Hiivit seinän viertä luokkaan",
+        "Liukastelet sukilla käytävän päästä päähän"
+      ]
+    },
+    "evt_t1_spinach_pancakes": {
+      "title": "Pinaattilettupäivä",
+      "desc": "Ruokalassa on vuoden odotetuin herkku. Kaveri yrittää etuilla jonossa.",
+      "choices": [
+        "Menet jonon perälle sääntöjen mukaan",
+        "Päästät kaverin eteen ja otat itsekin ekstraa",
+        "Vaihdat puolukkahillon kahteen ylimääräiseen lettuun"
+      ]
+    },
+    "evt_t1_sticker_trade": {
+      "title": "Kiiltokuvakohu",
+      "desc": "Tarravihkojen vaihto kiellettiin tunnilla, mutta kaveri tarjoaa harvinaista lohikäärmetarraa.",
+      "choices": [
+        "Ilmiannat salakaupan opettajalle",
+        "Vaihdat salaa pulpetin alla"
+      ]
+    },
+    "evt_t1_snow_hill": {
+      "title": "Kukkulan kuningas",
+      "desc": "Välitunnilla lumikasa on liukas ja lumipallot lentelevät yli rajan.",
+      "choices": [
+        "Heität jättilumipallon kohti isompia",
+        "Jäät tasaiselle maalle rakentamaan lumiukkoa"
+      ]
+    },
+    "evt_t1_lost_mitten": {
+      "title": "Kadonnut rukkanen",
+      "desc": "Löydät pihalta yksinäisen kurarukkasen juuri ennen kellon soittoa.",
+      "choices": [
+        "Viet rukkasen löytötavaralaatikkoon",
+        "Myyt sen vitsillä kaverille suklaakolikosta"
+      ]
+    },
+    "evt_t1_recorder_concert": {
+      "title": "Nokkahuilukonsertti",
+      "desc": "Musiikintunnilla harjoitellaan Ukko-Nooaa. Kaveri yllyttää puhaltamaan täysiä.",
+      "choices": [
+        "Soitat nuotilleen opettajan tahdissa",
+        "Päästät korviahuumaavan soolon kesken hiljaisuuden"
+      ]
+    },
+    "evt_t1_crayon_hoard": {
+      "title": "Liitujen jako",
+      "desc": "Kuvisluokan uudet kultaliidut loppuvat kesken pöydän.",
+      "choices": [
+        "Jaat omat liitusi muille",
+        "Hamstraat kaikki harvinaiset värit omaan penaaliin"
+      ]
+    },
+    "evt_t1_milk_carton": {
+      "title": "Maitotölkkipamaus",
+      "desc": "Tyhjän maitotölkin päälle voi hypätä ruokalan roskiksen vieressä.",
+      "choices": [
+        "Taittelet tölkin siististi litistyslaatikkoon",
+        "PAM! Koko ruokala säikähtää"
+      ]
+    },
+    "evt_t1_line_leader": {
+      "title": "Jonon vetäjä",
+      "desc": "Opettaja etsii vapaaehtoista pitämään parijonoa kasassa matkalla liikuntasaliin.",
+      "choices": [
+        "Tarjoudut heti jonon keulille",
+        "Hiivit takariviin kuiskuttelemaan"
+      ]
+    },
+    "evt_t1_frog_in_jar": {
+      "title": "Sammakko hillopurkissa",
+      "desc": "Kaveri toi pihalammikolta sammakon aamunavaukseen.",
+      "choices": [
+        "Autat piilottamaan purkin takapulpettiin",
+        "Kerrot opettajalle ennen kuin se karkaa"
+      ]
+    },
+    "evt_t1_chalk_dust": {
+      "title": "Taulusienen pesu",
+      "desc": "Taulusienet pitää tampata pihalla välitunnin alussa.",
+      "choices": [
+        "Tamppaat ne tunnollisesti ja palaat ajoissa",
+        "Piirrät liidulla jättimäisen naaman seinään"
+      ]
+    },
+    "evt_t1_tooth_fairy_brag": {
+      "title": "Irronnut maitohammas",
+      "desc": "Hampaasi irtoaa kesken äidinkielen tunnin.",
+      "choices": [
+        "Esittelet hammasta dramaattisesti koko luokalle",
+        "Laitat sen paperiin ja jatkat lukemista"
+      ]
+    },
+    "evt_t2_forgotten_homework": {
+      "title": "Unohdetut läksyt",
+      "desc": "Opettaja unohti kokonaan kerätä eilisen matematiikan kotitehtävät!",
+      "choices": [
+        "Muistutat opettajaa läksyistä",
+        "Olet täysin hiljaa",
+        "Heität kovan vitsin aiheen vaihtamiseksi"
+      ]
+    },
+    "evt_t2_dodgeball_captain": {
+      "title": "Polttopallokapteeni",
+      "desc": "Sinut valitaan joukkueen kapteeniksi. Valitsetko parhaat heittäjät vai opettajan suositteleman tasajaon?",
+      "choices": [
+        "Teet reilun ja tasapuolisen jaon",
+        "Draftaat kovimmat kaverit ja lupaat murskavoiton"
+      ]
+    },
+    "evt_t2_woodshop_mishap": {
+      "title": "Käsityöluokan liimapullot",
+      "desc": "Puukäsityön tunnilla kaverin linnunpönttö uhkaa hajota.",
+      "choices": [
+        "Autat hiomaan ja liimaamaan sen kuntoon",
+        "Teet itsellesi puumiekan ylijäämälaudoista"
+      ]
+    },
+    "evt_t2_class_trip_bus": {
+      "title": "Luokkaretken takapenkki",
+      "desc": "Bussimatka museoon on pitkä. Takapenkillä alkaa laulukisa.",
+      "choices": [
+        "Liityt takapenkin mekkalaan",
+        "Istut edessä opettajan takana hiljaa"
+      ]
+    },
+    "evt_t2_substitute_teacher": {
+      "title": "Sijaisopettaja!",
+      "desc": "Luokkaan astuu kokematon sijainen, joka ei tiedä luokan oikeaa istumajärjestystä.",
+      "choices": [
+        "Vaihdatte kaikki paikkoja ja nimiä",
+        "Kerrot sijaiselle rehellisesti oikeat nimet",
+        "Pysyt omalla paikalla ja myyt vinkkejä muille"
+      ]
+    },
+    "evt_t2_snowbank_hockey": {
+      "title": "Välituntipipolätkä",
+      "desc": "Tennispallo lentää kielletylle parkkipaikalle keskellä kiihkeää ottelua.",
+      "choices": [
+        "Haet pallon riskillä ja jatkat peliä",
+        "Lopetat pelin sääntöjen mukaan"
+      ]
+    },
+    "evt_t2_disco_dj": {
+      "title": "Kouludiskon DJ",
+      "desc": "Oppilaskunta etsii DJ:tä perjantain limudiskoon.",
+      "choices": [
+        "Soitat luokan lempihittejä ja otat pienen maksun",
+        "Soitat vain koulun hyväksymältä soittolistalta"
+      ]
+    },
+    "evt_t2_bicycle_helmet": {
+      "title": "Pyöräilykypäräratsia",
+      "desc": "Rehtori tarkkailee pyöräparkkia aamulla.",
+      "choices": [
+        "Laitat kypärän päähän ja näytät esimerkkiä",
+        "Talutat pyörän ohi ilman kypärää coolisti"
+      ]
+    },
+    "evt_t2_library_whisper": {
+      "title": "Kirjastoauton vitsikirja",
+      "desc": "Kirjastoautossa naurattaa liikaa, ja kuljettaja katsoo taustapeilistä.",
+      "choices": [
+        "Hiljenet heti ja lainaat tietokirjan",
+        "Luet seuraavan vitsin vielä kovempaa"
+      ]
+    },
+    "evt_t2_kiosk_queue": {
+      "title": "Mokkapalamyynti",
+      "desc": "Luokan varainhankinnassa on viimeinen mokkapalapelti jäljellä.",
+      "choices": [
+        "Ostettuasi myyt palat eteenpäin pikkurahalla",
+        "Autat siivoamaan pöydät myynnin jälkeen"
+      ]
+    },
+    "evt_t2_textile_glitter": {
+      "title": "Kimallepurkki räjähti",
+      "desc": "Tekstiilityössä koko lattia peittyy hopeaglitteriin.",
+      "choices": [
+        "Heität glitteriä kavereiden hiuksiin",
+        "Haet imurin ennen opettajan paluuta"
+      ]
+    },
+    "evt_t2_pen_clicker": {
+      "title": "Kuulakärkikynäsinfonia",
+      "desc": "Koko takarivi naksuttaa kyniä samassa rytmissä kesken kokeen.",
+      "choices": [
+        "Johdat naksutusorkesteria",
+        "Keskityt kokeeseen ja näytät muille hiljenemismerkkiä"
+      ]
+    },
+    "evt_t3_wilma_alert": {
+      "title": "Wilma-viesti lähestyy",
+      "desc": "Opettaja avaa Wilman luokan edessä myöhästymisten takia.",
+      "choices": [
+        "Pahoittelet asiallisesti ja lupaat parantaa",
+        "Heität sarkastisen kommentin Wilma-järjestelmästä"
+      ]
+    },
+    "evt_t3_cooper_shortcut": {
+      "title": "Cooperin testi",
+      "desc": "Urheilukentän mutkassa kukaan ei näe, jos oikaisee muutaman metrin.",
+      "choices": [
+        "Juokset jokaisen metrin rehellisesti",
+        "Oikaiset hieman ja kiristät loppukirin"
+      ]
+    },
+    "evt_t3_moped_corner": {
+      "title": "Mopoparkin houkutus",
+      "desc": "Välitunnilla muut lähtevät koulualueen ulkopuolelle kioskille.",
+      "choices": [
+        "Lähdet porukan mukana aidan yli",
+        "Jäät pihalle kertaamaan koemuistiinpanoja"
+      ]
+    },
+    "evt_t3_tet_placement": {
+      "title": "TET-harjoittelupaikka",
+      "desc": "Pitää valita viikon työelämään tutustuminen.",
+      "choices": [
+        "Menet lähikaupan hyllyttäjäksi tunnollisesti",
+        "Menet kaverin tutun pelikahvilaan"
+      ]
+    },
+    "evt_t3_bunsen_dare": {
+      "title": "Kemian labran poltin",
+      "desc": "Kaveri haastaa laittamaan sokeria kaasupolttimeen liekin värjäämiseksi.",
+      "choices": [
+        "Testaat salaa — komea karamellisavu!",
+        "Estät tempun ja noudatat labraohjeita"
+      ]
+    },
+    "evt_t3_spring_speech": {
+      "title": "Kevätjuhlan juonto",
+      "desc": "Ysiluokkalaisten pitäisi pitää perinteinen kiitospuhe.",
+      "choices": [
+        "Pidät sydämellisen ja siistin puheen",
+        "Ujutat puheeseen sisäpiirivitsejä opettajista"
+      ]
+    },
+    "evt_t3_group_project": {
+      "title": "Ryhmätyön vapaamatkustajat",
+      "desc": "Kukaan muu ei tehnyt esitelmää, ja esitys alkaa viiden minuutin päästä.",
+      "choices": [
+        "Pidät koko esityksen itse ja mainitset työnjaon",
+        "Improvisoitte yhdessä sekavan show'n"
+      ]
+    },
+    "evt_t3_energy_tax": {
+      "title": "ES-tölkkikätkö",
+      "desc": "Koulussa on energiajuomakielto, mutta sinulla on repussa ylimääräisiä tölkkejä.",
+      "choices": [
+        "Myyt tölkit pukuhuoneessa tuplahintaan",
+        "Jätät tölkit suosiolla kotiin"
+      ]
+    },
+    "evt_t3_phone_box": {
+      "title": "Kännykkäparkki",
+      "desc": "Kaikki puhelimet pitää jättää opettajan pöydällä olevaan laatikkoon.",
+      "choices": [
+        "Laitat puhelimen kiltisti laatikkoon",
+        "Laitat vanhan varapuhelimen hämäykseksi"
+      ]
+    },
+    "evt_t3_home_ec_salt": {
+      "title": "Suola ja sokeri sekaisin",
+      "desc": "Kotitaloudessa joku vaihtoi sokeripurkin ja suolapurkin paikat.",
+      "choices": [
+        "Naurat mukana kun kaverit maistavat suolakakun",
+        "Varoitat tiimiä ennen uuniin laittoa"
+      ]
+    },
+    "evt_t3_study_counselor": {
+      "title": "Opo-keskustelu",
+      "desc": "Opinto-ohjaaja kysyy jatko-opintosuunnitelmia.",
+      "choices": [
+        "Esittelet tarkan lukio- ja urasuunnitelman",
+        "Sanot tähtääväsi ammattimaiseksi meemitehtailijaksi"
+      ]
+    },
+    "evt_t3_locker_sticker": {
+      "title": "Kaapin koristelu",
+      "desc": "Peltikaappisi ovi näyttää tylsältä.",
+      "choices": [
+        "Peität oven bänditarroilla ja lehtileikkeillä",
+        "Pidät kaapin siistinä ja lukossa"
+      ]
+    },
+    "evt_univ_fire_drill": {
+      "title": "Palohälytysharjoitus",
+      "desc": "Kesken tunnin alkaa sireeni soida ja kaikki marssivat pihalle.",
+      "choices": [
+        "Seisot jonossa mallikkaasti ilman takkia",
+        "Julistat hälytyksen maailman parhaaksi välitunniksi"
+      ]
+    },
+    "evt_univ_photo_day": {
+      "title": "Koulukuvauspäivä",
+      "desc": "Valokuvaaja käskee hymyillä luonnollisesti.",
+      "choices": [
+        "Hymyilet siististi koulun seinätaulua varten",
+        "Teet salaa mahdollisimman oudon ilmeen"
+      ]
+    },
+    "evt_univ_repeat_veteran": {
+      "title": "Luokan konkari",
+      "desc": "Koska olet jo kerran käynyt luokan läpi, tunnet kaikki kokeet etukäteen.",
+      "choices": [
+        "Autat uusia luokkakavereita ja näytät mallia",
+        "Kerrot takarivissä legendaarisia juttuja viime vuodesta"
+      ]
+    },
+    "evt_univ_repeat_locker": {
+      "title": "Vanha kaappikätkö",
+      "desc": "Löydät vanhasta pulpetistasi viime vuodelta jääneitä kolikoita.",
+      "choices": [
+        "Viet puolet löytötavaroihin ja pidät loput",
+        "Tarjoat kavereille kierroksen kioskilta"
+      ]
+    }
+  },
+  "endingsShared": {
+    "defaultFavoriteItem": "koulun pinaattiletut"
+  },
+  "endings": {
+    "ending_skatepark_legend": {
+      "title": "Paikallinen skeittiparkkilegenda",
+      "hint": "Huippuhyvä liikunnassa ja luokan suosikki, mutta matikka ei kiinnosta ja opettaja huokailee.",
+      "story": "Peruskoulu jäi taakse keskiarvolla {{finalGPA}}, ja suurin osa ajasta kului skeittilaudan päällä. {{bestSubject}} oli selkeä vahvuutesi, kun taas {{worstSubject}} jäi sivurooliin.\n\nVaikka {{favoriteItem}} kulki mukana lähes joka vuosi, koko kaupunki tuntee sinut nyt temppuvideoista ja paikallisen skeittiparkin kuninkuudesta."
+    },
+    "ending_energy_reviewer": {
+      "title": "Viraali energiajuoma-arvostelija",
+      "hint": "Kofeiinia suonissa (vähintään 4 tölkkiä) ja käytös alle kutosen.",
+      "story": "Joit kouluaikana yhteensä {{energyDrinksConsumed}} ES-energiajuomaa, mikä näkyi sekä sykkeessä että käytöksessä. Keskiarvo {{finalGPA}} riitti juuri ja juuri maaliin.\n\nNykyään miljoonat seuraavat videoitasi, joissa arvostelet uutuustölkkejä sekunnin sadasosan tarkkuudella — ja {{favoriteItem}} roikkuu yhä studiossa kunniapaikalla."
+    },
+    "ending_con_artist": {
+      "title": "Ammattilobbaaja & huijari",
+      "hint": "Käytä vähintään 3 lunttilappua jäämättä kertaakaan kiinni, luokan suosio ≥ 70.",
+      "story": "Selvisit peruskoulusta keskiarvolla {{finalGPA}} jäämättä kertaakaan kiinni lunttaamisesta ({{timesCaughtCheating}} käryä!), vaikka taskut olivat täynnä salaisia lappuja.\n\nLuokkakavereiden vankkumaton suosio ja {{bestSubject}}-osaaminen tekivät sinusta huippulobbaajan, jolle {{favoriteItem}} on vain nostalginen muisto."
+    },
+    "ending_eternal_student": {
+      "title": "Ikuinen ysiluokkalainen",
+      "hint": "Kertaa vähintään kaksi luokkaa koulumatkan varrella.",
+      "story": "Matkasi kesti hieman pidempään, sillä kertasit luokan {{timesRepeated}} kertaa. Lopulta päättötodistuksen keskiarvoksi kirjattiin {{finalGPA}}.\n\nTunsit koulun jokaisen nurkan vahtimestaria paremmin, ja {{favoriteItem}} piti sinut hengissä läpi pitkien lukuvuosien. Nykyään opetat nuoremmille, miten koulusta selvitään tyylillä."
+    },
+    "ending_principal": {
+      "title": "Opettajan lellikistä rehtoriksi",
+      "hint": "Opettajan suosio ≥ 90, keskiarvo ≥ 8,5, mutta luokan suosio alle 30.",
+      "story": "Et ehkä ollut välituntien suosituin tyyppi, mutta opettajainhuoneessa nimesi mainittiin aina ihaillen. Keskiarvo {{finalGPA}} ja huippuarvosanat aineessa {{bestSubject}} avasivat kaikki ovet.\n\nVuosia myöhemmin palasit samaan kouluun rehtoriksi — kieltämään juuri ne asiat, joista itse aikanaan huomautit."
+    },
+    "ending_crypto_hustler": {
+      "title": "Välituntien pöhinäyrittäjä",
+      "hint": "Tienaa vähintään 350 Viikkorahaa, hallitse matikka (≥ 6,5) ja luokan suosio ≥ 75.",
+      "story": "Jo ala-asteella ymmärsit kysynnän ja tarjonnan lait paremmin kuin useimmat aikuiset. Keskiarvo {{finalGPA}} ja vahva {{bestSubject}} siivittivät sinut suoraan startup-maailmaan.\n\nEnsimmäinen sijoittajakierros rahoitettiin käytännössä välituntituloilla, ja {{favoriteItem}} on yrityksesi virallinen maskotti."
+    },
+    "ending_nuclear_physicist": {
+      "title": "Ydinvoimalan pääfyysikko",
+      "hint": "Matematiikan keskiarvo vähintään 8,5 ja paras aineesi.",
+      "story": "Kun muut piirtelivät vihkoihin, sinä ratkoit yhtälöitä päässäsi. {{bestSubject}} oli ylivoimainen valttikorttisi ja keskiarvosi {{finalGPA}} herätti kunnioitusta.\n\nVaikka {{worstSubject}} ei aina napannut, johdat nyt maan suurinta tutkimusreaktoria — ja pöydälläsi on edelleen {{favoriteItem}}."
+    },
+    "ending_grammar_pedant": {
+      "title": "Menestyvä pilkunviilaaja & kirjailija",
+      "hint": "Äidinkielen keskiarvo vähintään 8,5 ja paras aineesi.",
+      "story": "Yhdyssanavirheet aiheuttivat sinulle kylmiä väreitä jo kolmannella luokalla. {{bestSubject}} nosti keskiarvosi lukemaan {{finalGPA}}.\n\nNyt bestseller-romaanisi keikkuvat listoilla ja korjaat edelleen kahviloiden kylttejä punakynällä — apunasi tuttu {{favoriteItem}}."
+    },
+    "ending_pro_athlete": {
+      "title": "Olympiajoukkueen penkinlämmittäjä",
+      "hint": "Liikunnan keskiarvo vähintään 8,5 ja paras aineesi.",
+      "story": "Cooperin testi oli sinulle pelkkää lämmittelyä. {{bestSubject}} loisti todistuksessasi ja kokonaiskeskiarvoksi tuli {{finalGPA}}.\n\nVaikka {{worstSubject}} jäi välillä treenien jalkoihin, pääsit maajoukkueeseen asti ja nautit kisakylän tunnelmasta {{favoriteItem}} matkassasi."
+    },
+    "ending_abstract_artist": {
+      "title": "Käsittämätön nykytaiteilija",
+      "hint": "Ympäristöopin & kuviksen keskiarvo vähintään 8,5 ja paras aineesi.",
+      "story": "Kuviksentuntien teoksesi hämmentävät asiantuntijoita vielä tänäkin päivänä. {{bestSubject}} toi huippupisteet ja keskiarvosi oli {{finalGPA}}.\n\nNykyään galleriat maksavat maltaita installaatioistasi, joissa {{favoriteItem}} esittää modernin yhteiskunnan kipupisteitä."
+    },
+    "ending_chaos_chef": {
+      "title": "Michelin-tason kaaoskokki",
+      "hint": "Kotitalouden & kemian keskiarvo vähintään 8,5 ja paras aineesi.",
+      "story": "Yläkoulun kotitalous- ja kemianluokassa syntyi legendaarisia reseptejä ja pieniä palohälytyksiä. {{bestSubject}} kruunasi keskiarvosi {{finalGPA}}.\n\nRavintolasi jonotetaan kuukausia etukäteen, vaikka keittiössäsi {{favoriteItem}} aiheuttaa yhä pientä kaaosta."
+    },
+    "ending_industrial_chemist": {
+      "title": "Saippuatehtaan erikoiskemisti",
+      "hint": "Kemia/kotitalous ≥ 8,0 ja matematiikka ≥ 8,0, luokan suosio alle 55.",
+      "story": "Et kaivannut suuria kaveriporukoita, sillä kaavat ja reaktiot puhuivat puolestasi. Päättötodistuksen keskiarvo {{finalGPA}} avasi tien laboratorioon.\n\nKehitit täydellisen tahranpoistoaineen, jonka avulla {{worstSubject}}-muistotkin pysyvät puhtaina."
+    },
+    "ending_overworked_ceo": {
+      "title": "Loppuunpalanut pörssijohtaja",
+      "hint": "Korkea keskiarvo (≥ 8,8) ja hyvä opettajan suosio (≥ 65).",
+      "story": "Suoritit peruskoulun täydellisyyden tavoittelijana: keskiarvo {{finalGPA}}, opettajien kehut ja nolla turhaa riskiä.\n\nNykyään johdat pörssiyhtiötä 70 tunnin työviikoilla, ja kalenterisi on tiukempi kuin yläkoulun lukujärjestys — onneksi {{favoriteItem}} tuo edes hetken lohtua."
+    },
+    "ending_municipal_politician": {
+      "title": "Kaikkien kaveri & kunnallispoliitikko",
+      "hint": "Tasapainoinen ka (≥ 7,5), hyvä luokan (≥ 70) ja opettajan (≥ 60) suosio.",
+      "story": "Osasit neuvotella niin opettajainhuoneen kuin takarivinkin kanssa. Keskiarvosi {{finalGPA}} ja sosiaalinen pelisilmänne olivat lyömätön yhdistelmä.\n\nNyt istut kunnanvaltuustossa päättämässä kouluruoan pinaattilettujen määrästä."
+    },
+    "ending_reality_tv": {
+      "title": "Ammattimainen tosi-TV-tähti",
+      "hint": "Luokan suosio ≥ 75 ja keskiarvo alle 7,5.",
+      "story": "Arvosanat ({{finalGPA}}) eivät olleet prioriteettilistasi kärjessä, mutta luokan huomio oli taattu joka päivä.\n\nPäädyit suoraan suosittuun tosi-TV-sarjaan, jossa {{favoriteItem}} ja {{worstSubject}}-tarinasi keräävät katsojaennätyksiä."
+    },
+    "ending_garage_rocker": {
+      "title": "Takapenkin kapinallisrokkari",
+      "hint": "Matala opettajan suosio (< 35) ja matala käytös (≤ 6,5).",
+      "story": "Wilma-merkinnät olivat kunniamerkkejäsi ja takapenkki kotisi. Keskiarvo {{finalGPA}} riitti, jotta pääsit vihdoin ulos koulun ovista.\n\nBändisi kappaleet kertovat yhä opettajista ja aineesta {{worstSubject}}, ja keikkabussissa kulkee mukana {{favoriteItem}}."
+    },
+    "ending_cafe_owner": {
+      "title": "Rakastettu kulmakahvilan pitäjä",
+      "hint": "Keskiarvo ≥ 6,8 ja luokan suosio ≥ 55.",
+      "story": "Olit mukava, rento ja kaikkien kaveri. Keskiarvosi {{finalGPA}} ja tasaiset taidot aineessa {{bestSubject}} veivät sinut oman yrityksen pariin.\n\nKulmakahvilasi tunnetaan kaupungin parhaista korvapuusteista, ja entiset luokkakaverit piipahtavat päivittäin."
+    },
+    "ending_archive_curator": {
+      "title": "Tunnollinen arkistonhoitaja",
+      "hint": "Keskiarvo ≥ 6,8 ja opettajan suosio ≥ 55.",
+      "story": "Pidit järjestyksestä, hiljaisuudesta ja tarkasta työstä. Keskiarvosi {{finalGPA}} ja opettajien luottamus tekivät sinusta täydellisen arkistonhoitajan.\n\nJopa vanhat luokkatodistukset ovat nyt millintarkassa järjestyksessä."
+    },
+    "ending_municipal_worker": {
+      "title": "Rento kunnan virastotyöntekijä",
+      "hint": "Läpäise peruskoulu keskiarvolla vähintään 5,5.",
+      "story": "Selvisit peruskoulusta kunnialla ilman turhaa stressiä. Keskiarvo {{finalGPA}} ja {{bestSubject}}-osaaminen toivat varman viran kunnan kahvihuoneen läheisyydestä.\n\nTauot pidetään ajallaan ja {{favoriteItem}} on yhä luottovarusteesi."
+    },
+    "ending_lottery_winner": {
+      "title": "Yllättävä lottovoittaja",
+      "hint": "Selviä peruskoulusta läpi rimaa hipoen (ka alle 5,5).",
+      "story": "Koulutie oli kivinen (keskiarvo {{finalGPA}}, käryjä {{timesCaughtCheating}}), mutta onneksi peruskoulu ei määritä koko elämää.\n\nViikko valmistujaisjuhlien jälkeen ostit kioskista kupongin — ja voitit pääpotin! {{favoriteItem}} jäi nyt kultakehyksiin."
+    }
+  },
+  "minigames": {
+    "language": {
+      "tier1": [
+        { "word": "kissa", "isCorrect": true },
+        { "word": "koira", "isCorrect": true },
+        { "word": "talo", "isCorrect": true },
+        { "word": "koulu", "isCorrect": true },
+        { "word": "kirja", "isCorrect": true },
+        { "word": "kynä", "isCorrect": true },
+        { "word": "omena", "isCorrect": true },
+        { "word": "aurinko", "isCorrect": true },
+        { "word": "lumi", "isCorrect": true },
+        { "word": "pallo", "isCorrect": true },
+        { "word": "reppu", "isCorrect": true },
+        { "word": "opettaja", "isCorrect": true },
+        { "word": "kaveri", "isCorrect": true },
+        { "word": "metsä", "isCorrect": true },
+        { "word": "järvi", "isCorrect": true },
+        { "word": "auto", "isCorrect": true },
+        { "word": "kisssa", "isCorrect": false },
+        { "word": "koirra", "isCorrect": false },
+        { "word": "taloo", "isCorrect": false },
+        { "word": "koulut", "isCorrect": true },
+        { "word": "kirjja", "isCorrect": false },
+        { "word": "kynnä", "isCorrect": false },
+        { "word": "omeena", "isCorrect": false },
+        { "word": "aurinkko", "isCorrect": false },
+        { "word": "lummmi", "isCorrect": false },
+        { "word": "palo", "isCorrect": true },
+        { "word": "repu", "isCorrect": false },
+        { "word": "opetaja", "isCorrect": false },
+        { "word": "kavveri", "isCorrect": false },
+        { "word": "mettsä", "isCorrect": false },
+        { "word": "jäärvi", "isCorrect": false },
+        { "word": "autto", "isCorrect": false }
+      ],
+      "tier2": [
+        { "word": "kukka", "isCorrect": true },
+        { "word": "kuka", "isCorrect": true },
+        { "word": "tuli", "isCorrect": true },
+        { "word": "tuuli", "isCorrect": true },
+        { "word": "tulli", "isCorrect": true },
+        { "word": "matto", "isCorrect": true },
+        { "word": "mato", "isCorrect": true },
+        { "word": "katto", "isCorrect": true },
+        { "word": "pöytä", "isCorrect": true },
+        { "word": "välitunti", "isCorrect": true },
+        { "word": "kotiläksy", "isCorrect": true },
+        { "word": "liikunta", "isCorrect": true },
+        { "word": "matematiikka", "isCorrect": true },
+        { "word": "sydän", "isCorrect": true },
+        { "word": "päärynä", "isCorrect": true },
+        { "word": "bussi", "isCorrect": true },
+        { "word": "matemaatikka", "isCorrect": false },
+        { "word": "väli tunti", "isCorrect": false },
+        { "word": "koti läksy", "isCorrect": false },
+        { "word": "likunta", "isCorrect": false },
+        { "word": "sydänmen", "isCorrect": false },
+        { "word": "päärynää", "isCorrect": true },
+        { "word": "busi", "isCorrect": false },
+        { "word": "pöyttä", "isCorrect": false },
+        { "word": "kukkaa", "isCorrect": true },
+        { "word": "kattoja", "isCorrect": true },
+        { "word": "olympialaiset", "isCorrect": true },
+        { "word": "olumpialaiset", "isCorrect": false },
+        { "word": "kuulostaa", "isCorrect": true },
+        { "word": "kuullostaa", "isCorrect": false },
+        { "word": "rehellinen", "isCorrect": true },
+        { "word": "rehelinen", "isCorrect": false }
+      ],
+      "tier3": [
+        { "word": "jääkaappi", "isCorrect": true },
+        { "word": "jää kaappi", "isCorrect": false },
+        { "word": "linja-auto", "isCorrect": true },
+        { "word": "linja auto", "isCorrect": false },
+        { "word": "tietokone", "isCorrect": true },
+        { "word": "tieto kone", "isCorrect": false },
+        { "word": "ylioppilas", "isCorrect": true },
+        { "word": "yli oppilas", "isCorrect": false },
+        { "word": "pinaattilettu", "isCorrect": true },
+        { "word": "pinaatti lettu", "isCorrect": false },
+        { "word": "sydämellinen", "isCorrect": true },
+        { "word": "sydämmellinen", "isCorrect": false },
+        { "word": "enää", "isCorrect": true },
+        { "word": "enään", "isCorrect": false },
+        { "word": "kuulokkeet", "isCorrect": true },
+        { "word": "kuullokkeet", "isCorrect": false },
+        { "word": "alkuperäinen", "isCorrect": true },
+        { "word": "alku peräinen", "isCorrect": false },
+        { "word": "käsittääkseni", "isCorrect": true },
+        { "word": "käsitääkseni", "isCorrect": false },
+        { "word": "tulevaisuus", "isCorrect": true },
+        { "word": "tulevai suus", "isCorrect": false },
+        { "word": "päättötodistus", "isCorrect": true },
+        { "word": "päättö todistus", "isCorrect": false },
+        { "word": "koulumatka", "isCorrect": true },
+        { "word": "koulu matka", "isCorrect": false },
+        { "word": "huomautus", "isCorrect": true },
+        { "word": "huomauttus", "isCorrect": false },
+        { "word": "erityisesti", "isCorrect": true },
+        { "word": "erittyisesti", "isCorrect": false },
+        { "word": "mahdollisimman", "isCorrect": true },
+        { "word": "mahdolisimman", "isCorrect": false }
+      ]
+    }
+  }
+}

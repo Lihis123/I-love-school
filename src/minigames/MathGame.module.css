@@ -1,0 +1,57 @@
+.wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.statusRow {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.promptBox {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-subtle);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  font-size: 2rem;
+  font-weight: 900;
+  text-align: center;
+  font-family: var(--font-mono);
+  transition: background-color 0.15s ease;
+}
+
+.flashOk {
+  background: var(--accent-success-bg);
+}
+
+.flashErr {
+  background: var(--accent-danger-bg);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.optBtn {
+  min-height: 64px;
+  font-size: 1.35rem;
+  font-weight: 800;
+  background: var(--bg-card);
+  border: 2px solid var(--border-strong);
+  color: var(--text-primary);
+}
+
+.optBtn:hover:not(:disabled) {
+  background: var(--bg-subtle);
+}

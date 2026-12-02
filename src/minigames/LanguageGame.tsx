@@ -1,0 +1,136 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { soundFx } from '../engine/audio';
+import { getSubjectTier } from '../engine/grading';
+import { getWordBank, translate } from '../engine/i18n';
+import type { GradeLevel } from '../engine/types';
+import styles from './LanguageGame.module.css';
+import type { MiniGameProps } from './types';
+
+function getTargetCards(grade: GradeLevel): number {
+  if (grade <= 3) return 7;
+  if (grade <= 6) return 9;
+  return 11;
+}
+
+export function LanguageGame({
+  grade,
+  language,
+  modifiers,
+  cheatSignal,
+  onConsumeShield,
+  onScoreChange,
+  onComplete,
+}: MiniGameProps) {
+  const tierKey = (`tier${getSubjectTier(grade)}` as 'tier1' | 'tier2' | 'tier3');
+  const target = getTargetCards(grade);
+
+  const deck = useMemo(() => {
+    const bank = getWordBank(language, tierKey);
+    return [...bank].sort(() => Math.random() - 0.5).slice(0, target + 2);
+  }, [language, tierKey, target]);
+
+  const [index, setIndex] = useState(0);
+  const [correct, setCorrect] = useState(0);
+  const [flash, setFlash] = useState<'ok' | 'err' | null>(null);
+  const touchStartX = useRef<number | null>(null);
+  const prevCheatRef = useRef(cheatSignal);
+
+  const currentCard = deck[index % deck.length];
+
+  const advance = useCallback(
+    (wasCorrect: boolean) => {
+      const nextIdx = index + 1;
+      const nextCorrect = correct + (wasCorrect ? 1 : 0);
+      setIndex(nextIdx);
+      setCorrect(nextCorrect);
+
+      const score = Math.round((nextCorrect / target) * 100);
+      onScoreChange(score);
+
+      if (nextIdx >= target) {
+        onComplete(score);
+      }
+    },
+    [index, correct, target, onScoreChange, onComplete]
+  );
+
+  useEffect(() => {
+    if (cheatSignal > prevCheatRef.current) {
+      prevCheatRef.current = cheatSignal;
+      soundFx.correct();
+      setFlash('ok');
+      advance(true);
+    }
+  }, [cheatSignal, advance]);
+
+  const handleChoice = (claimedCorrect: boolean) => {
+    const isHit = claimedCorrect === currentCard.isCorrect;
+    if (isHit) {
+      soundFx.correct();
+      setFlash('ok');
+      window.setTimeout(() => setFlash(null), 160);
+      advance(true);
+    } else if (modifiers.mistakeShields > 0) {
+      onConsumeShield();
+      soundFx.tap();
+      setFlash('ok');
+      window.setTimeout(() => setFlash(null), 160);
+      advance(true);
+    } else {
+      soundFx.wrong();
+      setFlash('err');
+      window.setTimeout(() => setFlash(null), 160);
+      advance(false);
+    }
+  };
+
+  return (
+    <div className={styles.wrap}>
+      <div className={styles.statusRow}>
+        <span>
+          {translate(language, 'ui.waveLabel', {
+            current: Math.min(target, index + 1),
+            total: target,
+          })}
+        </span>
+        <span>{translate(language, 'subjects.language.hint')}</span>
+      </div>
+
+      <div
+        className={`${styles.wordCard} ${
+          flash === 'ok' ? styles.flashOk : flash === 'err' ? styles.flashErr : ''
+        }`}
+        onTouchStart={(e) => {
+          touchStartX.current = e.touches[0]?.clientX ?? null;
+        }}
+        onTouchEnd={(e) => {
+          if (touchStartX.current === null) return;
+          const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
+          const dx = endX - touchStartX.current;
+          touchStartX.current = null;
+          if (dx > 45) handleChoice(true);
+          else if (dx < -45) handleChoice(false);
+        }}
+      >
+        {currentCard.word}
+      </div>
+
+      <div className={styles.btnRow}>
+        <button
+          type="button"
+          className={styles.wrongBtn}
+          onClick={() => handleChoice(false)}
+        >
+          {translate(language, 'ui.wrongBtn')}
+        </button>
+        <button
+          type="button"
+          className={styles.correctBtn}
+          onClick={() => handleChoice(true)}
+        >
+          {translate(language, 'ui.correctBtn')}
+        </button>
+      </div>
+    </div>
+  );
+}

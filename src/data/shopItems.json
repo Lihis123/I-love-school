@@ -1,0 +1,10 @@
+[
+  { "id": "item_calculator", "type": "gear", "cost": 30, "assetId": "item_calculator" },
+  { "id": "item_sneakers", "type": "gear", "cost": 35, "assetId": "item_sneakers" },
+  { "id": "item_study_guide", "type": "gear", "cost": 40, "assetId": "item_study_guide" },
+  { "id": "item_backpack", "type": "gear", "cost": 35, "assetId": "item_backpack" },
+  { "id": "item_energy_drink", "type": "consumable", "cost": 15, "assetId": "item_energy_drink" },
+  { "id": "item_cheat_sheet", "type": "consumable", "cost": 20, "assetId": "item_cheat_sheet" },
+  { "id": "item_apple", "type": "consumable", "cost": 15, "assetId": "item_apple" },
+  { "id": "item_candy", "type": "consumable", "cost": 15, "assetId": "item_candy" }
+]

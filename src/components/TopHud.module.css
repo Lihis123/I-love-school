@@ -1,0 +1,103 @@
+.hud {
+  background-color: var(--bg-header);
+  border-bottom: 1px solid var(--border-strong);
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+[data-school-phase="ylakoulu"] .hud {
+  color: #F8FAFC;
+}
+
+.topRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.gradeBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  font-size: 1rem;
+}
+
+.phasePill {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.75);
+  color: #0F172A;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.iconBtn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 10px;
+  background: rgba(255, 255, 255, 0.8);
+  color: #0F172A;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+}
+
+.statsRow {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.statBox {
+  background: rgba(255, 255, 255, 0.88);
+  color: #0F172A;
+  border-radius: var(--radius-sm);
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.statTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.statValue {
+  font-weight: 800;
+  font-size: 0.9rem;
+}
+
+.barTrack {
+  height: 5px;
+  border-radius: 999px;
+  background: #E2E8F0;
+  overflow: hidden;
+}
+
+.barFillTeacher {
+  height: 100%;
+  background: #2563EB;
+  transition: width 0.25s ease;
+}
+
+.barFillClass {
+  height: 100%;
+  background: #EC4899;
+  transition: width 0.25s ease;
+}

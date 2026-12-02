@@ -1,0 +1,25 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cardBox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+  padding: 20px;
+}
+
+.cardBox h2 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+
+.cardBox p {
+  margin: 0;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}

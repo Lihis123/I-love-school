@@ -1,0 +1,65 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.header h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.desc {
+  margin: 0;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.choiceBtn {
+  text-align: left;
+  padding: 14px;
+  background: var(--bg-card);
+  border: 2px solid var(--border-strong);
+  color: var(--text-primary);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.choiceBtn:hover {
+  background: var(--bg-subtle);
+}
+
+.deltas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.deltaPill {
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.pos {
+  background: var(--accent-success-bg);
+  color: var(--accent-success);
+}
+
+.neg {
+  background: var(--accent-danger-bg);
+  color: var(--accent-danger);
+}

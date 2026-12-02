@@ -1,0 +1,41 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  flex-shrink: 0;
+  line-height: 1;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.sm {
+  width: 28px;
+  height: 28px;
+  font-size: 1rem;
+  border-radius: 8px;
+}
+
+.md {
+  width: 40px;
+  height: 40px;
+  font-size: 1.35rem;
+}
+
+.lg {
+  width: 56px;
+  height: 56px;
+  font-size: 2rem;
+}
+
+.xl {
+  width: 76px;
+  height: 76px;
+  font-size: 2.75rem;
+  border-radius: var(--radius-lg);
+}
+
+.img {
+  width: 72%;
+  height: 72%;
+  object-fit: contain;
+}

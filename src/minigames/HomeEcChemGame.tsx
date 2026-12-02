@@ -1,0 +1,190 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AssetIcon } from '../components/AssetIcon';
+import { soundFx } from '../engine/audio';
+import { translate } from '../engine/i18n';
+import type { GradeLevel } from '../engine/types';
+import styles from './HomeEcChemGame.module.css';
+import type { MiniGameProps } from './types';
+
+interface SortItem {
+  assetId: string;
+  bin: 'kitchen' | 'lab';
+}
+
+const KITCHEN_ITEMS: SortItem[] = [
+  { assetId: 'chem_kitchen_0', bin: 'kitchen' },
+  { assetId: 'chem_kitchen_1', bin: 'kitchen' },
+  { assetId: 'chem_kitchen_2', bin: 'kitchen' },
+  { assetId: 'chem_kitchen_3', bin: 'kitchen' },
+  { assetId: 'chem_kitchen_4', bin: 'kitchen' },
+  { assetId: 'chem_kitchen_5', bin: 'kitchen' },
+];
+
+const LAB_ITEMS: SortItem[] = [
+  { assetId: 'chem_lab_0', bin: 'lab' },
+  { assetId: 'chem_lab_1', bin: 'lab' },
+  { assetId: 'chem_lab_2', bin: 'lab' },
+  { assetId: 'chem_lab_3', bin: 'lab' },
+  { assetId: 'chem_lab_4', bin: 'lab' },
+  { assetId: 'chem_lab_5', bin: 'lab' },
+];
+
+function getChemConfig(grade: GradeLevel) {
+  if (grade <= 7) return { totalItems: 12, itemMs: 2200 };
+  if (grade === 8) return { totalItems: 15, itemMs: 1700 };
+  return { totalItems: 18, itemMs: 1350 };
+}
+
+function nextRandomItem(): SortItem {
+  const pool = Math.random() < 0.5 ? KITCHEN_ITEMS : LAB_ITEMS;
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+export function HomeEcChemGame({
+  grade,
+  language,
+  paused,
+  cheatSignal,
+  onScoreChange,
+  onComplete,
+}: MiniGameProps) {
+  const cfg = getChemConfig(grade);
+
+  const [item, setItem] = useState<SortItem>(() => nextRandomItem());
+  const [count, setCount] = useState(0);
+  const [correct, setCorrect] = useState(0);
+  const [combo, setCombo] = useState(0);
+  const [itemMsLeft, setItemMsLeft] = useState(cfg.itemMs);
+  const [flash, setFlash] = useState<'ok' | 'err' | null>(null);
+
+  const touchStartX = useRef<number | null>(null);
+  const prevCheatRef = useRef(cheatSignal);
+
+  const advance = useCallback(
+    (wasCorrect: boolean) => {
+      const nextCount = count + 1;
+      const nextCorrect = correct + (wasCorrect ? 1 : 0);
+      const nextCombo = wasCorrect ? combo + 1 : 0;
+
+      setCount(nextCount);
+      setCorrect(nextCorrect);
+      setCombo(nextCombo);
+
+      const basePct = (nextCorrect / cfg.totalItems) * 90;
+      const comboBonus = Math.min(10, nextCombo * 2);
+      const score = Math.min(100, Math.round(basePct + (wasCorrect ? comboBonus : 0)));
+      onScoreChange(score);
+
+      if (nextCount >= cfg.totalItems) {
+        onComplete(score);
+        return;
+      }
+
+      setItem(nextRandomItem());
+      setItemMsLeft(cfg.itemMs);
+    },
+    [count, correct, combo, cfg.totalItems, cfg.itemMs, onScoreChange, onComplete]
+  );
+
+  useEffect(() => {
+    if (paused) return;
+    let last = performance.now();
+    const timer = window.setInterval(() => {
+      const now = performance.now();
+      const dt = now - last;
+      last = now;
+      setItemMsLeft((prev) => {
+        const next = prev - dt;
+        if (next <= 0) {
+          soundFx.wrong();
+          setFlash('err');
+          window.setTimeout(() => setFlash(null), 150);
+          advance(false);
+          return cfg.itemMs;
+        }
+        return next;
+      });
+    }, 60);
+
+    return () => window.clearInterval(timer);
+  }, [paused, advance, cfg.itemMs]);
+
+  useEffect(() => {
+    if (cheatSignal > prevCheatRef.current) {
+      prevCheatRef.current = cheatSignal;
+      soundFx.correct();
+      setFlash('ok');
+      advance(true);
+    }
+  }, [cheatSignal, advance]);
+
+  const handleSort = (bin: 'kitchen' | 'lab') => {
+    const isHit = bin === item.bin;
+    if (isHit) {
+      soundFx.correct();
+      setFlash('ok');
+    } else {
+      soundFx.wrong();
+      setFlash('err');
+    }
+    window.setTimeout(() => setFlash(null), 150);
+    advance(isHit);
+  };
+
+  const itemPct = Math.max(0, Math.min(100, (itemMsLeft / cfg.itemMs) * 100));
+
+  return (
+    <div className={styles.wrap}>
+      <div className={styles.statusRow}>
+        <span>
+          {translate(language, 'ui.waveLabel', {
+            current: Math.min(cfg.totalItems, count + 1),
+            total: cfg.totalItems,
+          })}
+        </span>
+        <span>{combo >= 2 ? translate(language, 'ui.comboLabel', { combo }) : ''}</span>
+      </div>
+
+      <div
+        className={`${styles.itemStage} ${
+          flash === 'ok' ? styles.flashOk : flash === 'err' ? styles.flashErr : ''
+        }`}
+        onTouchStart={(e) => {
+          touchStartX.current = e.touches[0]?.clientX ?? null;
+        }}
+        onTouchEnd={(e) => {
+          if (touchStartX.current === null) return;
+          const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
+          const dx = endX - touchStartX.current;
+          touchStartX.current = null;
+          if (dx < -40) handleSort('kitchen');
+          else if (dx > 40) handleSort('lab');
+        }}
+      >
+        <AssetIcon id={item.assetId} size="xl" />
+        <div className={styles.itemTimerTrack}>
+          <div className={styles.itemTimerFill} style={{ width: `${itemPct}%` }} />
+        </div>
+      </div>
+
+      <div className={styles.binRow}>
+        <button
+          type="button"
+          className={styles.kitchenBtn}
+          onClick={() => handleSort('kitchen')}
+        >
+          <AssetIcon id="chem_kitchen_0" size="sm" />
+          <span>{translate(language, 'ui.sortKitchen')}</span>
+        </button>
+        <button
+          type="button"
+          className={styles.labBtn}
+          onClick={() => handleSort('lab')}
+        >
+          <AssetIcon id="chem_lab_0" size="sm" />
+          <span>{translate(language, 'ui.sortLab')}</span>
+        </button>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,40 @@
+import { render, screen } from '@testing-library/react';
+import { createElement } from 'react';
+import { describe, expect, it } from 'vitest';
+import { AssetIcon } from '../components/AssetIcon';
+import assetsData from '../data/assets.json';
+import endingsData from '../data/endings.json';
+import eventsData from '../data/events.json';
+import shopItemsData from '../data/shopItems.json';
+import { getSubjectAssetId } from '../engine/grading';
+import type { GradeLevel, SubjectId } from '../engine/types';
+
+describe('assets integrity', () => {
+  const manifest = assetsData as Record<string, { type: string; value: string; bg: string }>;
+
+  it('contains every assetId referenced by shop items, events, endings, and subjects', () => {
+    for (const item of shopItemsData) {
+      expect(manifest[item.assetId]).toBeDefined();
+    }
+    for (const evt of eventsData) {
+      expect(manifest[evt.assetId]).toBeDefined();
+    }
+    for (const ending of endingsData) {
+      expect(manifest[ending.assetId]).toBeDefined();
+    }
+    const grades: GradeLevel[] = [1, 4, 7];
+    const subjects: SubjectId[] = ['math', 'language', 'pe', 'memory', 'homeEcChem'];
+    for (const g of grades) {
+      for (const s of subjects) {
+        if (s === 'homeEcChem' && g < 7) continue;
+        expect(manifest[getSubjectAssetId(s, g)]).toBeDefined();
+      }
+    }
+  });
+
+  it('renders emoji asset entries cleanly via AssetIcon', () => {
+    render(createElement(AssetIcon, { id: 'item_calculator', label: 'Calculator' }));
+    const el = screen.getByRole('img', { name: 'Calculator' });
+    expect(el.textContent).toBe('🖩');
+  });
+});

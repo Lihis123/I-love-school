@@ -1,0 +1,110 @@
+import { useState } from 'react';
+import { ALL_ENDINGS } from '../engine/endingMatcher';
+import { translate } from '../engine/i18n';
+import type { Language } from '../engine/types';
+import { AssetIcon } from './AssetIcon';
+import styles from './MainMenuView.module.css';
+
+interface MainMenuViewProps {
+  language: Language;
+  hasSavedRun: boolean;
+  savedGrade?: number;
+  unlockedCount: number;
+  onStartNew: () => void;
+  onContinue: () => void;
+  onOpenCollection: () => void;
+  onOpenSettings: () => void;
+}
+
+export function MainMenuView({
+  language,
+  hasSavedRun,
+  savedGrade,
+  unlockedCount,
+  onStartNew,
+  onContinue,
+  onOpenCollection,
+  onOpenSettings,
+}: MainMenuViewProps) {
+  const [confirmingNew, setConfirmingNew] = useState(false);
+
+  const handleNewClick = () => {
+    if (hasSavedRun) {
+      setConfirmingNew(true);
+    } else {
+      onStartNew();
+    }
+  };
+
+  return (
+    <div className={styles.menu}>
+      <div className={`card ${styles.hero}`}>
+        <AssetIcon id="app_logo" size="xl" />
+        <h1 className={styles.title}>{translate(language, 'ui.appTitle')}</h1>
+        <p className={styles.subtitle}>{translate(language, 'ui.appSubtitle')}</p>
+      </div>
+
+      {confirmingNew ? (
+        <div className={`card ${styles.confirmBox}`}>
+          <p className={styles.confirmText}>{translate(language, 'ui.confirmReset')}</p>
+          <div className={styles.btnRow}>
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() => setConfirmingNew(false)}
+            >
+              {translate(language, 'ui.cancel')}
+            </button>
+            <button
+              type="button"
+              className="btn-danger"
+              onClick={() => {
+                setConfirmingNew(false);
+                onStartNew();
+              }}
+            >
+              {translate(language, 'ui.yesReset')}
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className={styles.btnStack}>
+          {hasSavedRun && savedGrade !== undefined && (
+            <button type="button" className="btn-primary" onClick={onContinue}>
+              {translate(language, 'ui.continueGame', { grade: savedGrade })}
+            </button>
+          )}
+
+          <button
+            type="button"
+            className={hasSavedRun ? 'btn-secondary' : 'btn-primary'}
+            onClick={handleNewClick}
+          >
+            {translate(language, 'ui.startNewGame')}
+          </button>
+
+          <div className={styles.btnRow}>
+            <button type="button" className="btn-secondary" onClick={onOpenCollection}>
+              <span className={styles.btnInner}>
+                <AssetIcon id="trophy" size="sm" />
+                <span>
+                  {translate(language, 'ui.collectionProgress', {
+                    unlocked: unlockedCount,
+                    total: ALL_ENDINGS.length,
+                  })}
+                </span>
+              </span>
+            </button>
+
+            <button type="button" className="btn-secondary" onClick={onOpenSettings}>
+              <span className={styles.btnInner}>
+                <AssetIcon id="ui_settings" size="sm" />
+                <span>{translate(language, 'ui.settings')}</span>
+              </span>
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

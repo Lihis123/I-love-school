@@ -1,0 +1,408 @@
+[
+  {
+    "id": "evt_t1_indoor_shoes",
+    "minGrade": 1,
+    "maxGrade": 3,
+    "assetId": "event_classroom",
+    "choices": [
+      { "teacherRepDelta": 10, "classRepDelta": -12, "behaviorDelta": 1, "creditsDelta": 0 },
+      { "teacherRepDelta": 0, "classRepDelta": 6, "behaviorDelta": 0, "creditsDelta": 0 },
+      { "teacherRepDelta": -12, "classRepDelta": 14, "behaviorDelta": -1, "creditsDelta": 0 }
+    ]
+  },
+  {
+    "id": "evt_t1_spinach_pancakes",
+    "minGrade": 1,
+    "maxGrade": 3,
+    "assetId": "event_food",
+    "choices": [
+      { "teacherRepDelta": 12, "classRepDelta": -10, "behaviorDelta": 1, "creditsDelta": 0 },
+      { "teacherRepDelta": -10, "classRepDelta": 12, "behaviorDelta": -1, "creditsDelta": 0 },
+      { "teacherRepDelta": 0, "classRepDelta": 5, "behaviorDelta": 0, "creditsDelta": 5 }
+    ]
+  },
+  {
+    "id": "evt_t1_sticker_trade",
+    "minGrade": 1,
+    "maxGrade": 3,
+    "assetId": "event_classroom",
+    "choices": [
+      { "teacherRepDelta": 10, "classRepDelta": -15, "behaviorDelta": 1, "creditsDelta": 0 },
+      { "teacherRepDelta": -8, "classRepDelta": 12, "behaviorDelta": 0, "creditsDelta": 10 }
+    ]
+  },
+  {
+    "id": "evt_t1_snow_hill",
+    "minGrade": 1,
+    "maxGrade": 3,
+    "assetId": "event_snow",
+    "choices": [
+      { "teacherRepDelta": -12, "classRepDelta": 15, "behaviorDelta": -1, "creditsDelta": 0 },
+      { "teacherRepDelta": 10, "classRepDelta": -10, "behaviorDelta": 1, "creditsDelta": 0 }
+    ]
+  },
+  {
+    "id": "evt_t1_lost_mitten",
+    "minGrade": 1,
+    "maxGrade": 3,
+    "assetId": "event_snow",
+    "choices": [
+      { "teacherRepDelta": 8, "classRepDelta": 6, "behaviorDelta": 1, "creditsDelta": -5 },
+      { "teacherRepDelta": -6, "classRepDelta": 8, "behaviorDelta": 0, "creditsDelta": 5 }
+    ]
+  },
+  {
+    "id": "evt_t1_recorder_concert",
+    "minGrade": 1,
+    "maxGrade": 3,
+    "assetId": "event_music",
+    "choices": [
+      { "teacherRepDelta": 12, "classRepDelta": -8, "behaviorDelta": 1, "creditsDelta": 0 },
+      { "teacherRepDelta": -12, "classRepDelta": 16, "behaviorDelta": -1, "creditsDelta": 0 }
+    ]
+  },
+  {
+    "id": "evt_t1_crayon_hoard",
+    "minGrade": 1,
+    "maxGrade": 3,
+    "assetId": "event_classroom",
+    "choices": [
+      { "teacherRepDelta": 8, "classRepDelta": 8, "behaviorDelta": 0, "creditsDelta": -5 },
+      { "teacherRepDelta": -8, "classRepDelta": -5, "behaviorDelta": 0, "creditsDelta": 12 }
+    ]
+  },
+  {
+    "id": "evt_t1_milk_carton",
+    "minGrade": 1,
+    "maxGrade": 3,
+    "assetId": "event_food",
+    "choices": [
+      { "teacherRepDelta": 10, "classRepDelta": -8, "behaviorDelta": 1, "creditsDelta": 0 },
+      { "teacherRepDelta": -10, "classRepDelta": 12, "behaviorDelta": -1, "creditsDelta": 0 }
+    ]
+  },
+  {
+    "id": "evt_t1_line_leader",
+    "minGrade": 1,
+    "maxGrade": 3,
+    "assetId": "event_classroom",
+    "choices": [
+      { "teacherRepDelta": 12, "classRepDelta": -14, "behaviorDelta": 1, "creditsDelta": 0 },
+      { "teacherRepDelta": -5, "classRepDelta": 12, "behaviorDelta": 0, "creditsDelta": 0 }
+    ]
+  },
+  {
+    "id": "evt_t1_frog_in_jar",
+    "minGrade": 1,
+    "maxGrade": 3,
+    "assetId": "event_sports",
+    "choices": [
+      { "teacherRepDelta": -14, "classRepDelta": 16, "behaviorDelta": -1, "creditsDelta": 0 },
+      { "teacherRepDelta": 10, "classRepDelta": -10, "behaviorDelta": 1, "creditsDelta": 0 }
+    ]
+  },
+  {
+    "id": "evt_t1_chalk_dust",
+    "minGrade": 1,
+    "maxGrade": 3,
+    "assetId": "event_classroom",
+    "choices": [
+      { "teacherRepDelta": 10, "classRepDelta": -6, "behaviorDelta": 1, "creditsDelta": 5 },
+      { "teacherRepDelta": -8, "classRepDelta": 10, "behaviorDelta": 0, "creditsDelta": 0 }
+    ]
+  },
+  {
+    "id": "evt_t1_tooth_fairy_brag",
+    "minGrade": 1,
+    "maxGrade": 3,
+    "assetId": "event_classroom",
+    "choices": [
+      { "teacherRepDelta": -6, "classRepDelta": 14, "behaviorDelta": 0, "creditsDelta": 5 },
+      { "teacherRepDelta": 8, "classRepDelta": -6, "behaviorDelta": 0, "creditsDelta": 0 }
+    ]
+  },
+  {
+    "id": "evt_t2_forgotten_homework",
+    "minGrade": 4,
+    "maxGrade": 6,
+    "assetId": "event_classroom",
+    "choices": [
+      { "teacherRepDelta": 15, "classRepDelta": -20, "behaviorDelta": 1, "creditsDelta": 0 },
+      { "teacherRepDelta": 0, "classRepDelta": 5, "behaviorDelta": 0, "creditsDelta": 0 },
+      { "teacherRepDelta": -15, "classRepDelta": 15, "behaviorDelta": -1, "creditsDelta": 0 }
+    ]
+  },
+  {
+    "id": "evt_t2_dodgeball_captain",
+    "minGrade": 4,
+    "maxGrade": 6,
+    "assetId": "event_sports",
+    "choices": [
+      { "teacherRepDelta": 10, "classRepDelta": -12, "behaviorDelta": 1, "creditsDelta": 0 },
+      { "teacherRepDelta": -8, "classRepDelta": 14, "behaviorDelta": 0, "creditsDelta": 0 }
+    ]
+  },
+  {
+    "id": "evt_t2_woodshop_mishap",
+    "minGrade": 4,
+    "maxGrade": 6,
+    "assetId": "event_craft",
+    "choices": [
+      { "teacherRepDelta": 12, "classRepDelta": -8, "behaviorDelta": 1, "creditsDelta": -5 },
+      { "teacherRepDelta": -14, "classRepDelta": 14, "behaviorDelta": -1, "creditsDelta": 0 }
+    ]
+  },
+  {
+    "id": "evt_t2_class_trip_bus",
+    "minGrade": 4,
+    "maxGrade": 6,
+    "assetId": "event_bus",
+    "choices": [
+      { "teacherRepDelta": -12, "classRepDelta": 16, "behaviorDelta": -1, "creditsDelta": 0 },
+      { "teacherRepDelta": 12, "classRepDelta": -14, "behaviorDelta": 1, "creditsDelta": 0 }
+    ]
+  },
+  {
+    "id": "evt_t2_substitute_teacher",
+    "minGrade": 4,
+    "maxGrade": 6,
+    "assetId": "event_classroom",
+    "choices": [
+      { "teacherRepDelta": -15, "classRepDelta": 18, "behaviorDelta": -1, "creditsDelta": 0 },
+      { "teacherRepDelta": 14, "classRepDelta": -12, "behaviorDelta": 1, "creditsDelta": 0 },
+      { "teacherRepDelta": 0, "classRepDelta": 6, "behaviorDelta": 0, "creditsDelta": 5 }
+    ]
+  },
+  {
+    "id": "evt_t2_snowbank_hockey",
+    "minGrade": 4,
+    "maxGrade": 6,
+    "assetId": "event_snow",
+    "choices": [
+      { "teacherRepDelta": -10, "classRepDelta": 14, "behaviorDelta": -1, "creditsDelta": 0 },
+      { "teacherRepDelta": 10, "classRepDelta": -10, "behaviorDelta": 1, "creditsDelta": 0 }
+    ]
+  },
+  {
+    "id": "evt_t2_disco_dj",
+    "minGrade": 4,
+    "maxGrade": 6,
+    "assetId": "event_music",
+    "choices": [
+      { "teacherRepDelta": -8, "classRepDelta": 16, "behaviorDelta": 0, "creditsDelta": 10 },
+      { "teacherRepDelta": 10, "classRepDelta": -10, "behaviorDelta": 1, "creditsDelta": 0 }
+    ]
+  },
+  {
+    "id": "evt_t2_bicycle_helmet",
+    "minGrade": 4,
+    "maxGrade": 6,
+    "assetId": "event_sports",
+    "choices": [
+      { "teacherRepDelta": 12, "classRepDelta": -12, "behaviorDelta": 1, "creditsDelta": 0 },
+      { "teacherRepDelta": -12, "classRepDelta": 14, "behaviorDelta": -1, "creditsDelta": 0 }
+    ]
+  },
+  {
+    "id": "evt_t2_library_whisper",
+    "minGrade": 4,
+    "maxGrade": 6,
+    "assetId": "event_classroom",
+    "choices": [
+      { "teacherRepDelta": 10, "classRepDelta": -8, "behaviorDelta": 1, "creditsDelta": 0 },
+      { "teacherRepDelta": -10, "classRepDelta": 12, "behaviorDelta": -1, "creditsDelta": 0 }
+    ]
+  },
+  {
+    "id": "evt_t2_kiosk_queue",
+    "minGrade": 4,
+    "maxGrade": 6,
+    "assetId": "event_food",
+    "choices": [
+      { "teacherRepDelta": -6, "classRepDelta": 10, "behaviorDelta": 0, "creditsDelta": 12 },
+      { "teacherRepDelta": 8, "classRepDelta": 4, "behaviorDelta": 1, "creditsDelta": -5 }
+    ]
+  },
+  {
+    "id": "evt_t2_textile_glitter",
+    "minGrade": 4,
+    "maxGrade": 6,
+    "assetId": "event_craft",
+    "choices": [
+      { "teacherRepDelta": -12, "classRepDelta": 14, "behaviorDelta": -1, "creditsDelta": 0 },
+      { "teacherRepDelta": 10, "classRepDelta": -8, "behaviorDelta": 1, "creditsDelta": 0 }
+    ]
+  },
+  {
+    "id": "evt_t2_pen_clicker",
+    "minGrade": 4,
+    "maxGrade": 6,
+    "assetId": "event_classroom",
+    "choices": [
+      { "teacherRepDelta": -10, "classRepDelta": 12, "behaviorDelta": -1, "creditsDelta": 0 },
+      { "teacherRepDelta": 8, "classRepDelta": -10, "behaviorDelta": 1, "creditsDelta": 0 }
+    ]
+  },
+  {
+    "id": "evt_t3_wilma_alert",
+    "minGrade": 7,
+    "maxGrade": 9,
+    "assetId": "event_phone",
+    "choices": [
+      { "teacherRepDelta": 12, "classRepDelta": -10, "behaviorDelta": 1, "creditsDelta": 0 },
+      { "teacherRepDelta": -14, "classRepDelta": 14, "behaviorDelta": -1, "creditsDelta": 0 }
+    ]
+  },
+  {
+    "id": "evt_t3_cooper_shortcut",
+    "minGrade": 7,
+    "maxGrade": 9,
+    "assetId": "event_sports",
+    "choices": [
+      { "teacherRepDelta": 12, "classRepDelta": -8, "behaviorDelta": 1, "creditsDelta": 0 },
+      { "teacherRepDelta": -14, "classRepDelta": 14, "behaviorDelta": -1, "creditsDelta": 5 }
+    ]
+  },
+  {
+    "id": "evt_t3_moped_corner",
+    "minGrade": 7,
+    "maxGrade": 9,
+    "assetId": "event_phone",
+    "choices": [
+      { "teacherRepDelta": -14, "classRepDelta": 16, "behaviorDelta": -1, "creditsDelta": 0 },
+      { "teacherRepDelta": 12, "classRepDelta": -14, "behaviorDelta": 1, "creditsDelta": 0 }
+    ]
+  },
+  {
+    "id": "evt_t3_tet_placement",
+    "minGrade": 7,
+    "maxGrade": 9,
+    "assetId": "event_food",
+    "choices": [
+      { "teacherRepDelta": 10, "classRepDelta": -6, "behaviorDelta": 1, "creditsDelta": 15 },
+      { "teacherRepDelta": -8, "classRepDelta": 12, "behaviorDelta": 0, "creditsDelta": 20 }
+    ]
+  },
+  {
+    "id": "evt_t3_bunsen_dare",
+    "minGrade": 7,
+    "maxGrade": 9,
+    "assetId": "event_chem",
+    "choices": [
+      { "teacherRepDelta": -18, "classRepDelta": 18, "behaviorDelta": -2, "creditsDelta": 0 },
+      { "teacherRepDelta": 14, "classRepDelta": -12, "behaviorDelta": 1, "creditsDelta": 0 }
+    ]
+  },
+  {
+    "id": "evt_t3_spring_speech",
+    "minGrade": 7,
+    "maxGrade": 9,
+    "assetId": "event_party",
+    "choices": [
+      { "teacherRepDelta": 14, "classRepDelta": -10, "behaviorDelta": 1, "creditsDelta": 0 },
+      { "teacherRepDelta": -12, "classRepDelta": 18, "behaviorDelta": -1, "creditsDelta": 0 }
+    ]
+  },
+  {
+    "id": "evt_t3_group_project",
+    "minGrade": 7,
+    "maxGrade": 9,
+    "assetId": "event_classroom",
+    "choices": [
+      { "teacherRepDelta": 14, "classRepDelta": -14, "behaviorDelta": 1, "creditsDelta": 0 },
+      { "teacherRepDelta": -8, "classRepDelta": 14, "behaviorDelta": 0, "creditsDelta": 0 }
+    ]
+  },
+  {
+    "id": "evt_t3_energy_tax",
+    "minGrade": 7,
+    "maxGrade": 9,
+    "assetId": "event_food",
+    "choices": [
+      { "teacherRepDelta": -8, "classRepDelta": 14, "behaviorDelta": 0, "creditsDelta": 18 },
+      { "teacherRepDelta": 10, "classRepDelta": -10, "behaviorDelta": 1, "creditsDelta": 0 }
+    ]
+  },
+  {
+    "id": "evt_t3_phone_box",
+    "minGrade": 7,
+    "maxGrade": 9,
+    "assetId": "event_phone",
+    "choices": [
+      { "teacherRepDelta": 12, "classRepDelta": -12, "behaviorDelta": 1, "creditsDelta": 0 },
+      { "teacherRepDelta": -12, "classRepDelta": 14, "behaviorDelta": -1, "creditsDelta": 0 }
+    ]
+  },
+  {
+    "id": "evt_t3_home_ec_salt",
+    "minGrade": 7,
+    "maxGrade": 9,
+    "assetId": "event_food",
+    "choices": [
+      { "teacherRepDelta": -10, "classRepDelta": 15, "behaviorDelta": -1, "creditsDelta": 0 },
+      { "teacherRepDelta": 10, "classRepDelta": -8, "behaviorDelta": 1, "creditsDelta": 0 }
+    ]
+  },
+  {
+    "id": "evt_t3_study_counselor",
+    "minGrade": 7,
+    "maxGrade": 9,
+    "assetId": "event_classroom",
+    "choices": [
+      { "teacherRepDelta": 10, "classRepDelta": -6, "behaviorDelta": 1, "creditsDelta": 5 },
+      { "teacherRepDelta": -6, "classRepDelta": 10, "behaviorDelta": 0, "creditsDelta": 10 }
+    ]
+  },
+  {
+    "id": "evt_t3_locker_sticker",
+    "minGrade": 7,
+    "maxGrade": 9,
+    "assetId": "event_party",
+    "choices": [
+      { "teacherRepDelta": -10, "classRepDelta": 14, "behaviorDelta": -1, "creditsDelta": 0 },
+      { "teacherRepDelta": 8, "classRepDelta": -8, "behaviorDelta": 1, "creditsDelta": 0 }
+    ]
+  },
+  {
+    "id": "evt_univ_fire_drill",
+    "minGrade": 1,
+    "maxGrade": 9,
+    "assetId": "event_classroom",
+    "choices": [
+      { "teacherRepDelta": 10, "classRepDelta": -8, "behaviorDelta": 1, "creditsDelta": 0 },
+      { "teacherRepDelta": -10, "classRepDelta": 12, "behaviorDelta": -1, "creditsDelta": 0 }
+    ]
+  },
+  {
+    "id": "evt_univ_photo_day",
+    "minGrade": 1,
+    "maxGrade": 9,
+    "assetId": "event_party",
+    "choices": [
+      { "teacherRepDelta": 10, "classRepDelta": -10, "behaviorDelta": 1, "creditsDelta": 0 },
+      { "teacherRepDelta": -10, "classRepDelta": 15, "behaviorDelta": -1, "creditsDelta": 0 }
+    ]
+  },
+  {
+    "id": "evt_univ_repeat_veteran",
+    "minGrade": 1,
+    "maxGrade": 9,
+    "assetId": "event_classroom",
+    "repeatBonusWeight": 5,
+    "choices": [
+      { "teacherRepDelta": 10, "classRepDelta": 10, "behaviorDelta": 1, "creditsDelta": 10 },
+      { "teacherRepDelta": -10, "classRepDelta": 14, "behaviorDelta": -1, "creditsDelta": 0 }
+    ]
+  },
+  {
+    "id": "evt_univ_repeat_locker",
+    "minGrade": 1,
+    "maxGrade": 9,
+    "assetId": "event_food",
+    "repeatBonusWeight": 5,
+    "choices": [
+      { "teacherRepDelta": 8, "classRepDelta": 6, "behaviorDelta": 0, "creditsDelta": 15 },
+      { "teacherRepDelta": -8, "classRepDelta": 12, "behaviorDelta": -1, "creditsDelta": 5 }
+    ]
+  }
+]
