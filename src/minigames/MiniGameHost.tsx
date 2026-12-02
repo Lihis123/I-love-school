@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AssetIcon } from '../components/AssetIcon';
+import { FunnyScene } from '../components/FunnyScene';
 import { soundFx } from '../engine/audio';
 import { clamp, getSubjectAssetId, scoreToGrade } from '../engine/grading';
 import { translate } from '../engine/i18n';
@@ -284,7 +285,10 @@ export function MiniGameHost({
                 teacherLooking ? 'ui.teacherWatching' : 'ui.teacherWriting'
               )}
             >
-              {teacherLooking ? '👀' : '🧑‍🏫✏️'}
+              <FunnyScene
+                scene={teacherLooking ? 'teacher_patrol_watching' : 'teacher_patrol_writing'}
+                size="sm"
+              />
             </span>
           )}
           <div className={`${styles.timerPill} ${secondsLeft <= 5 ? styles.timerUrgent : ''}`}>
@@ -464,8 +468,11 @@ export function MiniGameHost({
               disabled={paused}
               onClick={handleCheatClick}
             >
-              {translate(language, `items.${primaryActionItem.id}.name`)}{' '}
-              {teacherLooking ? '👀' : '🧑‍🏫✏️'}
+              <span>{translate(language, `items.${primaryActionItem.id}.name`)}</span>
+              <FunnyScene
+                scene={teacherLooking ? 'teacher_patrol_watching' : 'teacher_patrol_writing'}
+                size="sm"
+              />
             </button>
           )}
         </div>

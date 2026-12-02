@@ -17,6 +17,7 @@ import type {
   SubjectId,
 } from '../engine/types';
 import { AssetIcon } from './AssetIcon';
+import { FunnyScene } from './FunnyScene';
 import styles from './PreMiniGameView.module.css';
 
 interface PreMiniGameViewProps {
@@ -119,7 +120,8 @@ export function PreMiniGameView({
       )}
 
       {run.pendingCrash && (
-        <div className="card">
+        <div className="card" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <FunnyScene scene="sugar_crash" size="sm" />
           <p className={styles.warn}>{translate(language, 'ui.sugarCrashWarning')}</p>
         </div>
       )}
@@ -160,7 +162,11 @@ export function PreMiniGameView({
       })}
 
       {run.activeBoostNext ? (
-        <div className="card">
+        <div className="card" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <FunnyScene
+            scene={run.activeBoostNext.visualStyle === 'energy' ? 'sugar_rush' : 'grade_ace'}
+            size="sm"
+          />
           <p className={styles.safe}>
             {translate(language, 'ui.boostArmed', {
               item: boostName,

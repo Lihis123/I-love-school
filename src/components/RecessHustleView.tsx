@@ -10,6 +10,7 @@ import type {
   SeatingPosition,
 } from '../engine/types';
 import { AssetIcon } from './AssetIcon';
+import { FunnyScene } from './FunnyScene';
 import styles from './RecessHustleView.module.css';
 
 interface RecessHustleViewProps {
@@ -84,9 +85,7 @@ export function RecessHustleView({
 
       {rolling ? (
         <div className={`card ${styles.rollingCard}`}>
-          <div className="wobble">
-            <AssetIcon id="hustle_recess" size="lg" />
-          </div>
+          <FunnyScene scene="sneaky_peek" size="lg" />
           <p className={styles.rollingText}>
             {translate(language, 'ui.recessCheckingHallway')}
           </p>
@@ -121,6 +120,18 @@ export function RecessHustleView({
           key={`${outcome.busted}-${outcome.doubledDown}`}
           className={`card ${styles.outcomeCard} ${outcome.busted ? 'shake-x' : 'pop-in'}`}
         >
+          <div style={{ display: 'flex', justifyContent: 'center' }}>
+            <FunnyScene
+              scene={
+                outcome.busted
+                  ? 'busted'
+                  : outcome.creditsDelta > 0
+                    ? 'prank_success'
+                    : 'grade_ace'
+              }
+              size="lg"
+            />
+          </div>
           <p className={`${styles.outcomeTitle} ${outcome.busted ? styles.outcomeDanger : styles.outcomeSuccess}`}>
             {outcome.busted
               ? translate(language, 'ui.recessBusted')

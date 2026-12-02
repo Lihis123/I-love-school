@@ -107,6 +107,10 @@
 
 .cheatBtn {
   flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   background: var(--accent-warning-bg);
   color: var(--accent-warning);
   border-color: var(--accent-warning);
@@ -125,8 +129,10 @@
 }
 
 .gazePill {
-  font-size: 0.9rem;
-  padding: 4px 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
   border-radius: var(--radius-pill);
   font-weight: 700;
 }

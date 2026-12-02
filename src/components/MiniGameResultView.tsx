@@ -5,6 +5,7 @@ import { translate } from '../engine/i18n';
 import type { GradeLevel, Language, LastMiniGameResult } from '../engine/types';
 import { AssetIcon } from './AssetIcon';
 import { ConfettiBurst } from './ConfettiBurst';
+import { FunnyScene } from './FunnyScene';
 import styles from './MiniGameResultView.module.css';
 
 interface MiniGameResultViewProps {
@@ -66,7 +67,15 @@ export function MiniGameResultView({
           <span>{translate(language, bannerKey)}</span>
         </div>
 
-        <AssetIcon id={getSubjectAssetId(result.subject, grade)} size="lg" />
+        {result.wasCaughtCheating || result.gearCaughtItemId ? (
+          <FunnyScene scene="teacher_angry" size="lg" />
+        ) : result.grade <= 4 ? (
+          <FunnyScene scene="grade_fail" size="lg" />
+        ) : isAce ? (
+          <FunnyScene scene="grade_ace" size="lg" />
+        ) : (
+          <AssetIcon id={getSubjectAssetId(result.subject, grade)} size="lg" />
+        )}
 
         <div className={styles.scoreWrap}>
           <p style={{ margin: 0, color: 'var(--text-secondary)', fontWeight: 700 }}>

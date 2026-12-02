@@ -1,0 +1,327 @@
+.scene {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  line-height: 0;
+  user-select: none;
+}
+
+.sm {
+  width: 36px;
+  height: 36px;
+}
+
+.md {
+  width: 68px;
+  height: 68px;
+}
+
+.lg {
+  width: 104px;
+  height: 104px;
+}
+
+.svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Angry Teacher Animations */
+@keyframes angryShake {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  20% { transform: translate(-2.5px, 1px) rotate(-2deg); }
+  40% { transform: translate(2.5px, -1px) rotate(2deg); }
+  60% { transform: translate(-2px, -1px) rotate(-1.5deg); }
+  80% { transform: translate(2px, 1px) rotate(1.5deg); }
+}
+
+@keyframes steamPuffLeft {
+  0% {
+    opacity: 0;
+    transform: translate(4px, 4px) scale(0.45);
+  }
+  30% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-14px, -16px) scale(1.2);
+  }
+}
+
+@keyframes steamPuffRight {
+  0% {
+    opacity: 0;
+    transform: translate(-4px, 4px) scale(0.45);
+  }
+  30% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(14px, -16px) scale(1.2);
+  }
+}
+
+@keyframes angerPulse {
+  0%, 100% { transform: scale(1) rotate(-4deg); }
+  50% { transform: scale(1.22) rotate(6deg); }
+}
+
+/* Prank Succeeds Animations */
+@keyframes prankBounce {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  45% { transform: translateY(-4px) rotate(-2deg); }
+  75% { transform: translateY(1px) rotate(1.5deg); }
+}
+
+@keyframes shadesDrop {
+  0% {
+    opacity: 0;
+    transform: translateY(-22px) rotate(-8deg);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(2px) rotate(2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) rotate(0deg);
+  }
+}
+
+@keyframes thumbBounce {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-4px) rotate(-10deg); }
+}
+
+@keyframes planeFly {
+  0% {
+    opacity: 0;
+    transform: translate(-18px, 12px) scale(0.8);
+  }
+  25% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(18px, -16px) scale(1.05);
+  }
+}
+
+@keyframes sparkleTwinkle {
+  0%, 100% { opacity: 0.35; transform: scale(0.75) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.2) rotate(18deg); }
+}
+
+/* Busted & Spotlight */
+@keyframes spotlightSweep {
+  0%, 100% { transform: rotate(-4deg); opacity: 0.85; }
+  50% { transform: rotate(4deg); opacity: 1; }
+}
+
+@keyframes sweatFall {
+  0% { opacity: 0; transform: translateY(-3px) scale(0.7); }
+  35% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(10px) scale(1); }
+}
+
+@keyframes alertPop {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.18); }
+}
+
+/* Sneaky Peek & Teacher Patrol */
+@keyframes eyeDart {
+  0%, 100% { transform: translateX(0); }
+  30% { transform: translateX(-2.5px); }
+  70% { transform: translateX(2.5px); }
+}
+
+@keyframes chalkWrite {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  25% { transform: translate(5px, -2px) rotate(8deg); }
+  50% { transform: translate(10px, 1px) rotate(-4deg); }
+  75% { transform: translate(4px, 2px) rotate(6deg); }
+}
+
+@keyframes gazeGlint {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+
+/* Grade Ace & Fail */
+@keyframes cheerJump {
+  0%, 100% { transform: translateY(0) scale(1); }
+  40% { transform: translateY(-6px) scale(1.04); }
+}
+
+@keyframes cloudBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(2.5px); }
+}
+
+@keyframes rainDrop {
+  0% { opacity: 0; transform: translateY(-2px); }
+  35% { opacity: 0.95; }
+  100% { opacity: 0; transform: translateY(11px); }
+}
+
+/* Sugar Rush & Crash */
+@keyframes buzzVibe {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(-2px, 1.5px); }
+  50% { transform: translate(2px, -1.5px); }
+  75% { transform: translate(-1.5px, -1px); }
+}
+
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes floatZ {
+  0% { opacity: 0; transform: translate(0, 4px) scale(0.75); }
+  40% { opacity: 1; }
+  100% { opacity: 0; transform: translate(6px, -12px) scale(1.1); }
+}
+
+.angryShake {
+  transform-origin: 60px 66px;
+  animation: angryShake 340ms ease-in-out infinite;
+}
+
+.steamLeft {
+  transform-origin: 26px 56px;
+  animation: steamPuffLeft 1.1s ease-out infinite;
+}
+
+.steamRight {
+  transform-origin: 94px 56px;
+  animation: steamPuffRight 1.1s ease-out infinite 0.35s;
+}
+
+.angerMark {
+  transform-origin: 86px 32px;
+  animation: angerPulse 550ms ease-in-out infinite;
+}
+
+.prankBounce {
+  transform-origin: 60px 68px;
+  animation: prankBounce 1.1s ease-in-out infinite;
+}
+
+.shadesDrop {
+  transform-origin: 60px 56px;
+  animation: shadesDrop 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.thumbBounce {
+  transform-origin: 96px 76px;
+  animation: thumbBounce 700ms ease-in-out infinite;
+}
+
+.planeFly {
+  transform-origin: 28px 30px;
+  animation: planeFly 1.6s ease-out infinite;
+}
+
+.sparkle {
+  transform-origin: center;
+  animation: sparkleTwinkle 950ms ease-in-out infinite;
+}
+
+.sparkleDelay {
+  transform-origin: center;
+  animation: sparkleTwinkle 950ms ease-in-out infinite 0.45s;
+}
+
+.spotlight {
+  transform-origin: 60px 0px;
+  animation: spotlightSweep 1.6s ease-in-out infinite;
+}
+
+.sweatDrop {
+  animation: sweatFall 900ms ease-in infinite;
+}
+
+.alertPop {
+  transform-origin: 94px 28px;
+  animation: alertPop 650ms ease-in-out infinite;
+}
+
+.eyeDart {
+  animation: eyeDart 1.4s ease-in-out infinite;
+}
+
+.chalkWrite {
+  transform-origin: 80px 68px;
+  animation: chalkWrite 1.1s ease-in-out infinite;
+}
+
+.gazeGlint {
+  animation: gazeGlint 650ms ease-in-out infinite;
+}
+
+.cheerJump {
+  transform-origin: 60px 70px;
+  animation: cheerJump 900ms ease-in-out infinite;
+}
+
+.cloudBob {
+  animation: cloudBob 1.6s ease-in-out infinite;
+}
+
+.rainDrop {
+  animation: rainDrop 900ms linear infinite;
+}
+
+.rainDropDelay {
+  animation: rainDrop 900ms linear infinite 0.4s;
+}
+
+.buzzVibe {
+  animation: buzzVibe 180ms linear infinite;
+}
+
+.spinSlow {
+  transform-origin: 60px 26px;
+  animation: spinSlow 2.2s linear infinite;
+}
+
+.floatZ {
+  animation: floatZ 1.5s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .angryShake,
+  .steamLeft,
+  .steamRight,
+  .angerMark,
+  .prankBounce,
+  .shadesDrop,
+  .thumbBounce,
+  .planeFly,
+  .sparkle,
+  .sparkleDelay,
+  .spotlight,
+  .sweatDrop,
+  .alertPop,
+  .eyeDart,
+  .chalkWrite,
+  .gazeGlint,
+  .cheerJump,
+  .cloudBob,
+  .rainDrop,
+  .rainDropDelay,
+  .buzzVibe,
+  .spinSlow,
+  .floatZ {
+    animation: none !important;
+  }
+}

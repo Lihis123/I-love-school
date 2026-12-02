@@ -1,0 +1,134 @@
+@keyframes reactionPopIn {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.9);
+  }
+  16% {
+    opacity: 1;
+    transform: translateY(-3px) scale(1.02);
+  }
+  24%, 84% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+}
+
+@keyframes reactionAngry {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.9);
+  }
+  12% {
+    opacity: 1;
+    transform: translateY(0) translateX(-6px) scale(1.02);
+  }
+  18% {
+    transform: translateY(0) translateX(6px) scale(1.02);
+  }
+  24% {
+    transform: translateY(0) translateX(-4px) scale(1);
+  }
+  30%, 84% {
+    opacity: 1;
+    transform: translateY(0) translateX(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+}
+
+.banner {
+  position: fixed;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  width: min(440px, calc(100vw - 24px));
+  border-radius: 16px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.24);
+  z-index: 55;
+  cursor: pointer;
+  border: 2px solid var(--border-strong);
+  background: var(--bg-card);
+  color: var(--text-primary);
+}
+
+.pos {
+  background: #F0FDF4;
+  border-color: #22C55E;
+  animation: reactionPopIn 2.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.neg {
+  background: #FEF2F2;
+  border-color: #EF4444;
+  animation: reactionAngry 2.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.warn {
+  background: #FFFBEB;
+  border-color: #F59E0B;
+  animation: reactionPopIn 2.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+
+.title {
+  font-size: 0.92rem;
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.subtitle {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  line-height: 1.25;
+}
+
+.deltas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.deltaPill {
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.deltaPos {
+  background: var(--accent-success-bg);
+  color: var(--accent-success);
+}
+
+.deltaNeg {
+  background: var(--accent-danger-bg);
+  color: var(--accent-danger);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pos,
+  .neg,
+  .warn {
+    animation: none;
+  }
+}

@@ -9,6 +9,7 @@ import {
 import { translate } from '../engine/i18n';
 import type { Language, RunState, ShopItemId } from '../engine/types';
 import { AssetIcon } from './AssetIcon';
+import { FunnyScene } from './FunnyScene';
 import styles from './ShopView.module.css';
 
 interface ShopViewProps {
@@ -66,15 +67,32 @@ export function ShopView({ run, language, onBuy, onNextGrade }: ShopViewProps) {
               ? 'var(--accent-danger)'
               : 'var(--accent-success)',
             fontWeight: 700,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 12,
           }}
         >
-          {feedback.confiscated
-            ? translate(language, 'ui.shopItemConfiscated', {
-                item: translate(language, `items.${feedback.itemId}.name`),
-              })
-            : translate(language, 'ui.shopItemBought', {
-                item: translate(language, `items.${feedback.itemId}.name`),
-              })}
+          <FunnyScene
+            scene={
+              feedback.confiscated
+                ? 'teacher_angry'
+                : feedback.itemId.includes('energy') || feedback.itemId.includes('coffee')
+                  ? 'sugar_rush'
+                  : feedback.itemId.includes('cheat') || feedback.itemId.includes('note')
+                    ? 'sneaky_peek'
+                    : 'grade_ace'
+            }
+            size="md"
+          />
+          <span>
+            {feedback.confiscated
+              ? translate(language, 'ui.shopItemConfiscated', {
+                  item: translate(language, `items.${feedback.itemId}.name`),
+                })
+              : translate(language, 'ui.shopItemBought', {
+                  item: translate(language, `items.${feedback.itemId}.name`),
+                })}
+          </span>
         </div>
       )}
 

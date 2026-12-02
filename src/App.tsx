@@ -4,10 +4,12 @@ import { CollectionView } from './components/CollectionView';
 import { DiplomaView } from './components/DiplomaView';
 import { EndingView } from './components/EndingView';
 import { EventModal } from './components/EventModal';
+import type { FunnySceneId } from './components/FunnyScene';
 import { GradeIntroView } from './components/GradeIntroView';
 import { MainMenuView } from './components/MainMenuView';
 import { MiniGameResultView } from './components/MiniGameResultView';
 import { PreMiniGameView } from './components/PreMiniGameView';
+import { ReactionBanner, type ReactionDelta } from './components/ReactionBanner';
 import { RecessHustleView } from './components/RecessHustleView';
 import { SettingsModal } from './components/SettingsModal';
 import { ShopView } from './components/ShopView';
@@ -59,15 +61,54 @@ export function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const [wilmaToast, setWilmaToast] = useState<{ id: number; message: string } | null>(null);
+  const [reaction, setReaction] = useState<{
+    id: number;
+    scene: FunnySceneId;
+    title: string;
+    subtitle?: string;
+    tone: 'pos' | 'neg' | 'warn';
+    deltas?: ReactionDelta[];
+  } | null>(null);
   const lastWilmaKeyRef = useRef('');
   const lastHustleSoundKeyRef = useRef('');
   const latestMetaRef = useRef(meta);
   const latestRunRef = useRef(run);
+  const prevEventOutcomeRef = useRef(run?.gradeState.lastEventOutcome);
+  const prevHustleOutcomeRef = useRef(run?.gradeState.lastHustleOutcome);
+  const prevCheatCountRef = useRef(run?.gradeState.cheatSuccessCount ?? 0);
+  const prevCaughtLessonRef = useRef(run?.gradeState.caughtCheatingThisLesson ?? false);
+  const reactionTimerRef = useRef<number | null>(null);
 
   latestMetaRef.current = meta;
   latestRunRef.current = run;
 
   const effectivePaused = isPaused || settingsOpen;
+
+  const triggerReaction = (payload: {
+    scene: FunnySceneId;
+    title: string;
+    subtitle?: string;
+    tone: 'pos' | 'neg' | 'warn';
+    deltas?: ReactionDelta[];
+  }) => {
+    if (reactionTimerRef.current !== null) {
+      window.clearTimeout(reactionTimerRef.current);
+    }
+    const id = Date.now() + Math.random();
+    setReaction({ id, ...payload });
+    reactionTimerRef.current = window.setTimeout(() => {
+      setReaction((curr) => (curr?.id === id ? null : curr));
+      reactionTimerRef.current = null;
+    }, 2600);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (reactionTimerRef.current !== null) {
+        window.clearTimeout(reactionTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     void requestPersistentStorage();
@@ -101,6 +142,119 @@ export function App() {
   useEffect(() => {
     saveRunState(run);
   }, [run]);
+
+  useEffect(() => {
+    if (!run || screen !== 'play') return;
+
+    const evtOutcome = run.gradeState.lastEventOutcome;
+    if (evtOutcome && evtOutcome !== prevEventOutcomeRef.current) {
+      prevEventOutcomeRef.current = evtOutcome;
+      const fmt = (n: number) => (n > 0 ? `+${n}` : `${n}`);
+      const deltas: ReactionDelta[] = [];
+      if (evtOutcome.teacherRepDelta !== 0) {
+        deltas.push({
+          label: translate(meta.language, 'ui.deltaTeacher', { delta: fmt(evtOutcome.teacherRepDelta) }),
+          positive: evtOutcome.teacherRepDelta > 0,
+        });
+      }
+      if (evtOutcome.classRepDelta !== 0) {
+        deltas.push({
+          label: translate(meta.language, 'ui.deltaClass', { delta: fmt(evtOutcome.classRepDelta) }),
+          positive: evtOutcome.classRepDelta > 0,
+        });
+      }
+      if (evtOutcome.behaviorDelta !== 0) {
+        deltas.push({
+          label: translate(meta.language, 'ui.deltaBehavior', { delta: fmt(evtOutcome.behaviorDelta) }),
+          positive: evtOutcome.behaviorDelta > 0,
+        });
+      }
+      if (evtOutcome.creditsDelta !== 0) {
+        deltas.push({
+          label: translate(meta.language, 'ui.deltaCredits', { delta: fmt(evtOutcome.creditsDelta) }),
+          positive: evtOutcome.creditsDelta > 0,
+        });
+      }
+
+      if (evtOutcome.classRepDelta >= 10 && evtOutcome.teacherRepDelta < 0) {
+        triggerReaction({
+          scene: 'prank_success',
+          tone: 'pos',
+          title: translate(meta.language, 'ui.reactionPrankSuccess'),
+          subtitle: translate(meta.language, 'ui.reactionPrankSub'),
+          deltas,
+        });
+      } else if (evtOutcome.teacherRepDelta <= -8) {
+        triggerReaction({
+          scene: 'teacher_angry',
+          tone: 'neg',
+          title: translate(meta.language, 'ui.reactionTeacherAngry'),
+          subtitle: translate(meta.language, 'ui.reactionTeacherAngrySub'),
+          deltas,
+        });
+      } else if (evtOutcome.teacherRepDelta >= 10 && evtOutcome.behaviorDelta >= 1) {
+        triggerReaction({
+          scene: 'grade_ace',
+          tone: 'pos',
+          title: translate(meta.language, 'ui.reactionTeacherPleased'),
+          subtitle: translate(meta.language, 'ui.reactionTeacherPleasedSub'),
+          deltas,
+        });
+      } else if (evtOutcome.creditsDelta >= 10 || evtOutcome.classRepDelta >= 8) {
+        triggerReaction({
+          scene: 'prank_success',
+          tone: 'pos',
+          title: translate(meta.language, 'ui.eventReactionPositive'),
+          deltas,
+        });
+      }
+    } else if (!evtOutcome) {
+      prevEventOutcomeRef.current = undefined;
+    }
+
+    const cheatCount = run.gradeState.cheatSuccessCount;
+    if (cheatCount > prevCheatCountRef.current && run.phase === 'MINIGAME') {
+      triggerReaction({
+        scene: 'prank_success',
+        tone: 'pos',
+        title: translate(meta.language, 'ui.reactionCheatSuccess'),
+        subtitle: translate(meta.language, 'ui.reactionCheatSuccessSub'),
+      });
+    }
+    prevCheatCountRef.current = cheatCount;
+
+    const caughtLesson = run.gradeState.caughtCheatingThisLesson;
+    if (caughtLesson && !prevCaughtLessonRef.current && run.phase === 'MINIGAME') {
+      triggerReaction({
+        scene: 'teacher_angry',
+        tone: 'neg',
+        title: translate(meta.language, 'ui.reactionCheatCaught'),
+        subtitle: translate(meta.language, 'ui.reactionCheatCaughtSub'),
+      });
+    }
+    prevCaughtLessonRef.current = caughtLesson;
+
+    const hustle = run.gradeState.lastHustleOutcome;
+    if (hustle && hustle !== prevHustleOutcomeRef.current) {
+      prevHustleOutcomeRef.current = hustle;
+      if (run.phase !== 'RECESS_OUTCOME' && !hustle.busted && hustle.creditsDelta > 0) {
+        triggerReaction({
+          scene: 'prank_success',
+          tone: 'pos',
+          title: translate(meta.language, 'ui.reactionHustleSuccess'),
+          subtitle: translate(meta.language, 'ui.reactionHustleSub'),
+          deltas: [
+            {
+              label: translate(meta.language, 'ui.deltaCredits', { delta: `+${hustle.creditsDelta}` }),
+              positive: true,
+            },
+          ],
+        });
+      }
+    } else if (!hustle) {
+      prevHustleOutcomeRef.current = undefined;
+    }
+  }, [run, screen, meta.language]);
 
   useEffect(() => {
     if (!run || screen !== 'play') return;
@@ -216,6 +370,12 @@ export function App() {
   const startNewRun = () => {
     lastWilmaKeyRef.current = '';
     lastHustleSoundKeyRef.current = '';
+    prevEventOutcomeRef.current = undefined;
+    prevHustleOutcomeRef.current = undefined;
+    prevCheatCountRef.current = 0;
+    prevCaughtLessonRef.current = false;
+    setReaction(null);
+    setWilmaToast(null);
     setIsPaused(false);
     soundFx.bell();
     const fresh = createNewRun();
@@ -285,9 +445,40 @@ export function App() {
             onUseCheatSheet={(teacherLooking, itemId) =>
               dispatch({ type: 'USE_IN_GAME_ACTION_ITEM', itemId, teacherLooking })
             }
-            onClassroomInterrupt={(choice) =>
-              dispatch({ type: 'APPLY_CLASSROOM_INTERRUPT', choice })
-            }
+            onClassroomInterrupt={(choice) => {
+              dispatch({ type: 'APPLY_CLASSROOM_INTERRUPT', choice });
+              if (choice === 'peek') {
+                triggerReaction({
+                  scene: 'sneaky_peek',
+                  tone: 'pos',
+                  title: translate(meta.language, 'ui.reactionNotePeek'),
+                  subtitle: translate(meta.language, 'ui.reactionNotePeekSub'),
+                  deltas: [
+                    {
+                      label: translate(meta.language, 'ui.deltaClass', { delta: '+4' }),
+                      positive: true,
+                    },
+                    {
+                      label: translate(meta.language, 'ui.deltaTeacher', { delta: '-2' }),
+                      positive: false,
+                    },
+                  ],
+                });
+              } else {
+                triggerReaction({
+                  scene: 'grade_ace',
+                  tone: 'pos',
+                  title: translate(meta.language, 'ui.reactionNoteIgnore'),
+                  subtitle: translate(meta.language, 'ui.reactionNoteIgnoreSub'),
+                  deltas: [
+                    {
+                      label: translate(meta.language, 'ui.deltaTeacher', { delta: '+2' }),
+                      positive: true,
+                    },
+                  ],
+                });
+              }
+            }}
             onComplete={(score) =>
               dispatch({ type: 'COMPLETE_MINIGAME', subject, score })
             }
@@ -455,6 +646,7 @@ export function App() {
             onOpenSettings={() => setSettingsOpen(true)}
             onOpenMenu={() => {
               setIsPaused(false);
+              setReaction(null);
               setScreen('menu');
             }}
           />
@@ -466,6 +658,18 @@ export function App() {
           key={wilmaToast.id}
           title={translate(meta.language, 'ui.wilmaPrefix')}
           message={wilmaToast.message}
+        />
+      )}
+
+      {screen === 'play' && reaction && (
+        <ReactionBanner
+          key={reaction.id}
+          scene={reaction.scene}
+          title={reaction.title}
+          subtitle={reaction.subtitle}
+          tone={reaction.tone}
+          deltas={reaction.deltas}
+          onDismiss={() => setReaction(null)}
         />
       )}
 
@@ -534,6 +738,8 @@ export function App() {
           }
           onResetRun={() => {
             setRun(null);
+            setReaction(null);
+            setWilmaToast(null);
             setIsPaused(false);
             setSettingsOpen(false);
             setScreen('menu');
