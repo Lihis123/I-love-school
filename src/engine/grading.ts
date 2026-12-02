@@ -1,4 +1,14 @@
-import type { GradeLevel, GradeValue, SchoolPhase, SubjectId } from './types';
+import subjectsData from '../data/subjects.json';
+import type {
+  GradeLevel,
+  GradeValue,
+  SchoolPhase,
+  SubjectDefinition,
+  SubjectId,
+} from './types';
+
+export const SUBJECT_DEFINITIONS = subjectsData as SubjectDefinition[];
+export const ALL_SUBJECT_IDS: SubjectId[] = SUBJECT_DEFINITIONS.map((s) => s.id);
 
 export function clamp(val: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, val));
@@ -8,12 +18,16 @@ export function getSchoolPhase(grade: GradeLevel): SchoolPhase {
   return grade >= 7 ? 'ylakoulu' : 'alakoulu';
 }
 
-export function getActiveSubjects(grade: GradeLevel): SubjectId[] {
-  const base: SubjectId[] = ['math', 'language', 'pe', 'memory'];
-  if (grade >= 7) {
-    base.push('homeEcChem');
+export function getSubjectDefinition(subject: SubjectId): SubjectDefinition {
+  const found = SUBJECT_DEFINITIONS.find((s) => s.id === subject);
+  if (!found) {
+    throw new Error(`Unknown subject: ${subject}`);
   }
-  return base;
+  return found;
+}
+
+export function getActiveSubjects(grade: GradeLevel): SubjectId[] {
+  return SUBJECT_DEFINITIONS.filter((s) => grade >= s.unlockGrade).map((s) => s.id);
 }
 
 export function getSubjectTier(grade: GradeLevel): 1 | 2 | 3 {
@@ -23,11 +37,9 @@ export function getSubjectTier(grade: GradeLevel): 1 | 2 | 3 {
 }
 
 export function getSubjectAssetId(subject: SubjectId, grade: GradeLevel): string {
-  if (subject === 'homeEcChem') {
-    return 'subject_homeEcChem_t3';
-  }
-  const tier = getSubjectTier(grade);
-  return `subject_${subject}_t${tier}`;
+  const def = getSubjectDefinition(subject);
+  const tier = String(getSubjectTier(grade)) as '1' | '2' | '3';
+  return def.tierAssets[tier];
 }
 
 export function scoreToGrade(score: number): GradeValue {

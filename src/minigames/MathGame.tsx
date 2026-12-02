@@ -118,6 +118,22 @@ export function MathGame({
   const [correct, setCorrect] = useState(0);
   const [flash, setFlash] = useState<'ok' | 'err' | null>(null);
   const prevCheatRef = useRef(cheatSignal);
+  const flashTimerRef = useRef<number | null>(null);
+
+  const triggerFlash = useCallback((kind: 'ok' | 'err') => {
+    setFlash(kind);
+    if (flashTimerRef.current !== null) window.clearTimeout(flashTimerRef.current);
+    flashTimerRef.current = window.setTimeout(() => {
+      setFlash(null);
+      flashTimerRef.current = null;
+    }, 180);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (flashTimerRef.current !== null) window.clearTimeout(flashTimerRef.current);
+    };
+  }, []);
 
   const computeScore = useCallback(
     (corr: number, att: number) => {
@@ -151,27 +167,24 @@ export function MathGame({
     if (cheatSignal > prevCheatRef.current) {
       prevCheatRef.current = cheatSignal;
       soundFx.correct();
-      setFlash('ok');
+      triggerFlash('ok');
       advance(true);
     }
-  }, [cheatSignal, advance]);
+  }, [cheatSignal, advance, triggerFlash]);
 
   const handlePick = (opt: number) => {
     if (opt === question.answer) {
       soundFx.correct();
-      setFlash('ok');
-      window.setTimeout(() => setFlash(null), 180);
+      triggerFlash('ok');
       advance(true);
     } else if (modifiers.mistakeShields > 0) {
       onConsumeShield();
       soundFx.tap();
-      setFlash('ok');
-      window.setTimeout(() => setFlash(null), 180);
+      triggerFlash('ok');
       advance(true);
     } else {
       soundFx.wrong();
-      setFlash('err');
-      window.setTimeout(() => setFlash(null), 180);
+      triggerFlash('err');
       advance(false);
     }
   };

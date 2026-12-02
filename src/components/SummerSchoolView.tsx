@@ -50,12 +50,11 @@ export function SummerSchoolView({
           timeMultiplier: 1,
           zoneMultiplier: 1,
           mistakeShields: 0,
-          energyDrinkActive: false,
           sugarCrashActive: false,
-          calculatorActive: false,
         }}
         cheatSheetsOwned={0}
-        caughtCheatingThisGrade={false}
+        cheatSuccessCount={0}
+        caughtCheatingThisLesson={false}
         onUseCheatSheet={() => {}}
         onComplete={(score) => {
           setTesting(false);

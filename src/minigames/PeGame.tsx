@@ -43,6 +43,15 @@ export function PeGame({
   const posRef = useRef(10);
   const dirRef = useRef(1);
   const prevCheatRef = useRef(cheatSignal);
+  const feedbackTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (feedbackTimerRef.current !== null) {
+        window.clearTimeout(feedbackTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (paused) return;
@@ -83,7 +92,13 @@ export function PeGame({
       setRep(nextRep);
       setHits(nextHits);
       setFeedback(isHit ? 'ok' : 'err');
-      window.setTimeout(() => setFeedback(null), 260);
+      if (feedbackTimerRef.current !== null) {
+        window.clearTimeout(feedbackTimerRef.current);
+      }
+      feedbackTimerRef.current = window.setTimeout(() => {
+        setFeedback(null);
+        feedbackTimerRef.current = null;
+      }, 260);
 
       const score = Math.round((nextHits / cfg.reps) * 100);
       onScoreChange(score);

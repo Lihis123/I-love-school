@@ -1,0 +1,46 @@
+[
+  {
+    "id": "hustle_candy",
+    "minClassRep": 55,
+    "baseCredits": 15,
+    "teacherRepDelta": -5,
+    "classRepDelta": 0,
+    "behaviorDelta": 0,
+    "riskChance": 0,
+    "riskTeacherRepDelta": 0,
+    "riskBehaviorDelta": 0
+  },
+  {
+    "id": "hustle_homework",
+    "minClassRep": 55,
+    "baseCredits": 25,
+    "teacherRepDelta": 0,
+    "classRepDelta": 5,
+    "behaviorDelta": 0,
+    "riskChance": 0.25,
+    "riskTeacherRepDelta": -15,
+    "riskBehaviorDelta": 0
+  },
+  {
+    "id": "hustle_stickers",
+    "minClassRep": 75,
+    "baseCredits": 35,
+    "teacherRepDelta": 0,
+    "classRepDelta": 10,
+    "behaviorDelta": 0,
+    "riskChance": 0.30,
+    "riskTeacherRepDelta": 0,
+    "riskBehaviorDelta": -1
+  },
+  {
+    "id": "hustle_skip",
+    "minClassRep": 0,
+    "baseCredits": 0,
+    "teacherRepDelta": 0,
+    "classRepDelta": 0,
+    "behaviorDelta": 0,
+    "riskChance": 0,
+    "riskTeacherRepDelta": 0,
+    "riskBehaviorDelta": 0
+  }
+]

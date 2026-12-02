@@ -1,7 +1,8 @@
 {
   "meta": {
     "code": "en",
-    "name": "English"
+    "name": "English",
+    "decimalSeparator": "."
   },
   "ui": {
     "appTitle": "I Love School",
@@ -33,11 +34,11 @@
     "beginSchoolYear": "Start School Year",
     "startLesson": "Start Class",
     "nextLesson": "Next Class",
-    "calculatorToggle": "Use Calculator in Class",
-    "calculatorRiskWarning": "Warning: 25% catch risk in Grades 1–4!",
-    "calculatorSafeNote": "Legal in Grades 5–9 (no risk).",
-    "activateEnergyDrink": "Drink Energy Drink (+25% time/zone, -1 Behavior)",
-    "energyDrinkArmed": "Energy Drink armed for this class!",
+    "gearToggleLabel": "Use Gear: {{item}}",
+    "gearRiskWarning": "Warning: {{chance}}% catch risk in Grades 1–{{maxGrade}}!",
+    "gearSafeNote": "Legal from this grade onward (no risk).",
+    "activateBoost": "Use {{item}} for next class",
+    "boostArmed": "{{item}} armed for this class!",
     "sugarCrashWarning": "Sugar Crash active (-15% time/zone)",
     "mistakeShieldActive": "Mistake Shield ×1 (Study Guide)",
     "cheatSheetButton": "Cheat (-1 Cheat Sheet)",
@@ -49,19 +50,14 @@
     "scoreLabel": "Score: {{score}} / 100",
     "gradeEarned": "Grade: {{grade}}",
     "caughtCheatingAlert": "Caught cheating! Teacher Rep -25 and Behavior drops to 4.",
-    "calculatorCaughtAlert": "Teacher confiscated your calculator! Teacher Rep -15, Behavior -1.",
+    "gearCaughtAlert": "Teacher confiscated your gear ({{item}}) for this class!",
     "recessTitle": "Recess Side-Hustle",
     "recessSubtitle": "Your Class Rep is high enough to run an underground recess business.",
-    "recessBackpackBonus": "Cool Backpack: +35% payouts!",
-    "hustleCandy": "Sell Candy at Recess",
-    "hustleCandyDesc": "+{{credits}} Credits, -5 Teacher Rep (safe)",
-    "hustleHomework": "Sell Homework Answers",
-    "hustleHomeworkDesc": "+{{credits}} Credits, +5 Class Rep, 25% risk (-15 Teacher Rep)",
-    "hustleStickers": "Run Underground Sticker Trade",
-    "hustleStickersDesc": "+{{credits}} Credits, +10 Class Rep, 30% risk (-1 Behavior)",
-    "hustleStickersLocked": "Requires Class Rep ≥ 75",
-    "hustleSkip": "Enjoy Normal Recess",
-    "hustleSkipDesc": "No risk, no payout.",
+    "recessBackpackBonus": "Gear Bonus: +{{pct}}% payouts!",
+    "recessBusted": "BUSTED! A teacher noticed your recess hustle.",
+    "recessSuccess": "Recess hustle went off without a hitch!",
+    "shopItemBought": "Purchased: {{item}}",
+    "shopItemConfiscated": "Teacher confiscated {{item}}! ({{delta}} Teacher Rep)",
     "diplomaTitle": "Report Card — Grade {{grade}}",
     "graduationDiplomaTitle": "Final Graduation Diploma",
     "teacherRemarkLabel": "Teacher's Remark",
@@ -111,6 +107,28 @@
     "deltaClass": "Class {{delta}}",
     "deltaBehavior": "Behavior {{delta}}",
     "deltaCredits": "Credits {{delta}}"
+  },
+  "hustles": {
+    "hustle_candy": {
+      "title": "Sell Candy at Recess",
+      "desc": "+{{credits}} Credits, -5 Teacher Rep (safe)",
+      "lockedDesc": "Requires Class Rep ≥ {{minRep}}"
+    },
+    "hustle_homework": {
+      "title": "Sell Homework Answers",
+      "desc": "+{{credits}} Credits, +5 Class Rep, 25% risk (-15 Teacher Rep)",
+      "lockedDesc": "Requires Class Rep ≥ {{minRep}}"
+    },
+    "hustle_stickers": {
+      "title": "Run Underground Sticker Trade",
+      "desc": "+{{credits}} Credits, +10 Class Rep, 30% risk (-1 Behavior)",
+      "lockedDesc": "Requires Class Rep ≥ {{minRep}}"
+    },
+    "hustle_skip": {
+      "title": "Enjoy Normal Recess",
+      "desc": "No risk, no payout.",
+      "lockedDesc": ""
+    }
   },
   "subjects": {
     "math": {

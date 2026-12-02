@@ -1,4 +1,4 @@
-import { translate } from '../engine/i18n';
+import { getAvailableLocales, translate } from '../engine/i18n';
 import type { Language } from '../engine/types';
 import styles from './SettingsModal.module.css';
 
@@ -21,6 +21,8 @@ export function SettingsModal({
   onResetRun,
   onClose,
 }: SettingsModalProps) {
+  const availableLocales = getAvailableLocales();
+
   return (
     <div className={styles.backdrop} role="dialog" aria-modal="true">
       <div className={`card ${styles.modal}`}>
@@ -33,21 +35,17 @@ export function SettingsModal({
 
         <div className={styles.row}>
           <span className={styles.rowLabel}>{translate(language, 'ui.languageLabel')}</span>
-          <div className={styles.seg}>
-            <button
-              type="button"
-              className={`${styles.segBtn} ${language === 'fi' ? styles.segActive : ''}`}
-              onClick={() => onChangeLanguage('fi')}
-            >
-              Suomi
-            </button>
-            <button
-              type="button"
-              className={`${styles.segBtn} ${language === 'en' ? styles.segActive : ''}`}
-              onClick={() => onChangeLanguage('en')}
-            >
-              English
-            </button>
+          <div className={styles.seg} style={{ flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+            {availableLocales.map((loc) => (
+              <button
+                key={loc.code}
+                type="button"
+                className={`${styles.segBtn} ${language === loc.code ? styles.segActive : ''}`}
+                onClick={() => onChangeLanguage(loc.code)}
+              >
+                {loc.name}
+              </button>
+            ))}
           </div>
         </div>
 

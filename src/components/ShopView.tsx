@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
-import { getMaxConsumables, getShopRotation, isSocialConsumable } from '../engine/economy';
+import { getMaxConsumables, getShopRotation, isInstantConsumable } from '../engine/economy';
 import { translate } from '../engine/i18n';
-import type { ConsumableItemId, GearItemId, Language, RunState, ShopItemId } from '../engine/types';
+import type { Language, RunState, ShopItemId } from '../engine/types';
 import { AssetIcon } from './AssetIcon';
 import styles from './ShopView.module.css';
 
@@ -15,10 +15,11 @@ interface ShopViewProps {
 export function ShopView({ run, language, onBuy, onNextGrade }: ShopViewProps) {
   const maxBelt = getMaxConsumables(run.ownedGear);
   const beltFull = run.consumables.length >= maxBelt;
+  const feedback = run.gradeState.lastShopFeedback;
 
   const rotation = useMemo(
     () => getShopRotation(run.ownedGear, run.rngSeed).items,
-    // Keep stable per shop visit while updating if gear is bought
+    // Keep shop stock stable during the current between-grade visit
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [run.grade, run.history.gradeRecords.length]
   );
@@ -41,13 +42,37 @@ export function ShopView({ run, language, onBuy, onNextGrade }: ShopViewProps) {
         </div>
       </div>
 
+      {feedback && (
+        <div
+          className="card"
+          style={{
+            background: feedback.confiscated
+              ? 'var(--accent-danger-bg)'
+              : 'var(--accent-success-bg)',
+            color: feedback.confiscated
+              ? 'var(--accent-danger)'
+              : 'var(--accent-success)',
+            fontWeight: 700,
+          }}
+        >
+          {feedback.confiscated
+            ? translate(language, 'ui.shopItemConfiscated', {
+                item: translate(language, `items.${feedback.itemId}.name`),
+                delta: feedback.teacherRepDelta,
+              })
+            : translate(language, 'ui.shopItemBought', {
+                item: translate(language, `items.${feedback.itemId}.name`),
+              })}
+        </div>
+      )}
+
       <div className={styles.grid}>
         {rotation.map((item) => {
           const isOwned =
-            item.type === 'gear' && run.ownedGear.includes(item.id as GearItemId);
+            item.type === 'gear' && run.ownedGear.includes(item.id);
           const isBeltBlocked =
             item.type === 'consumable' &&
-            !isSocialConsumable(item.id as ConsumableItemId) &&
+            !isInstantConsumable(item.id) &&
             beltFull;
           const canAfford = run.credits >= item.cost;
 
@@ -67,7 +92,9 @@ export function ShopView({ run, language, onBuy, onNextGrade }: ShopViewProps) {
               </div>
               <button
                 type="button"
-                className={isOwned || isBeltBlocked || !canAfford ? 'btn-secondary' : 'btn-primary'}
+                className={
+                  isOwned || isBeltBlocked || !canAfford ? 'btn-secondary' : 'btn-primary'
+                }
                 disabled={isOwned || isBeltBlocked || !canAfford}
                 onClick={() => onBuy(item.id)}
               >

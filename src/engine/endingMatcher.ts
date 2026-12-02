@@ -1,4 +1,5 @@
 import endingsData from '../data/endings.json';
+import { ALL_SUBJECT_IDS } from './grading';
 import { formatDecimal, translate } from './i18n';
 import type {
   EndingCondition,
@@ -12,7 +13,7 @@ import type {
 
 export const ALL_ENDINGS = endingsData as EndingDefinition[];
 
-const ALL_SUBJECTS: SubjectId[] = ['math', 'language', 'pe', 'memory', 'homeEcChem'];
+const ALL_SUBJECTS = ALL_SUBJECT_IDS;
 
 export function buildRunSummary(run: RunState): RunSummaryForEnding {
   const subjectTotals: Record<SubjectId, { sum: number; count: number }> = {

@@ -1,5 +1,6 @@
 import { buildRunSummary } from '../engine/endingMatcher';
 import {
+  ALL_SUBJECT_IDS,
   calculateBehaviorGrade,
   calculateGPA,
   getActiveSubjects,
@@ -19,7 +20,7 @@ interface DiplomaViewProps {
   onContinue: () => void;
 }
 
-const ALL_SUBJECTS: SubjectId[] = ['math', 'language', 'pe', 'memory', 'homeEcChem'];
+const ALL_SUBJECTS = ALL_SUBJECT_IDS;
 
 export function DiplomaView({
   run,

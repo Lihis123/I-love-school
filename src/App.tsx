@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { AssetIcon } from './components/AssetIcon';
 import { AppShell } from './components/AppShell';
+import { AssetIcon } from './components/AssetIcon';
 import { CollectionView } from './components/CollectionView';
 import { DiplomaView } from './components/DiplomaView';
 import { EndingView } from './components/EndingView';
@@ -14,6 +14,10 @@ import { ShopView } from './components/ShopView';
 import { SummerSchoolView } from './components/SummerSchoolView';
 import { TopHud } from './components/TopHud';
 import { setSoundEnabled, soundFx } from './engine/audio';
+import {
+  computeMiniGameModifiers,
+  getInGameSkipConsumables,
+} from './engine/economy';
 import { buildRunSummary } from './engine/endingMatcher';
 import { createNewRun, gameReducer, type GameAction } from './engine/gameState';
 import { getSchoolPhase, getSubjectAssetId } from './engine/grading';
@@ -121,7 +125,7 @@ export function App() {
             run={activeRun}
             subject={step.subject}
             language={meta.language}
-            onToggleCalculator={() => dispatch({ type: 'TOGGLE_CALCULATOR' })}
+            onToggleGear={(itemId) => dispatch({ type: 'TOGGLE_GEAR', itemId })}
             onUseConsumable={(itemId) => dispatch({ type: 'USE_CONSUMABLE', itemId })}
             onStart={() => dispatch({ type: 'START_MINIGAME' })}
           />
@@ -131,49 +135,19 @@ export function App() {
       case 'MINIGAME': {
         if (!step || step.type !== 'minigame') return null;
         const subject = step.subject;
-        const calcActive =
-          subject === 'math' &&
-          activeRun.ownedGear.includes('item_calculator') &&
-          (activeRun.grade >= 5 || activeRun.calculatorEnabled);
-
-        let timeMult = 1.0;
-        if (calcActive) timeMult *= 1.3;
-        if (activeRun.energyDrinkActiveNext) timeMult *= 1.25;
-        if (activeRun.pendingSugarCrash) timeMult *= 0.85;
-
-        let zoneMult = 1.0;
-        if (subject === 'pe' && activeRun.ownedGear.includes('item_sneakers')) {
-          zoneMult *= 1.15;
-        }
-        if (activeRun.energyDrinkActiveNext) zoneMult *= 1.25;
-        if (activeRun.pendingSugarCrash) zoneMult *= 0.85;
-
-        const shields =
-          (subject === 'math' || subject === 'language') &&
-          activeRun.ownedGear.includes('item_study_guide')
-            ? 1
-            : 0;
-
-        const cheatCount = activeRun.consumables.filter(
-          (c) => c === 'item_cheat_sheet'
-        ).length;
+        const modifiers = computeMiniGameModifiers(activeRun, subject);
+        const skipItems = getInGameSkipConsumables(activeRun.consumables);
 
         return (
           <MiniGameHost
             subject={subject}
             grade={activeRun.grade}
             language={meta.language}
-            modifiers={{
-              timeMultiplier: timeMult,
-              zoneMultiplier: zoneMult,
-              mistakeShields: shields,
-              energyDrinkActive: activeRun.energyDrinkActiveNext,
-              sugarCrashActive: activeRun.pendingSugarCrash,
-              calculatorActive: calcActive,
-            }}
-            cheatSheetsOwned={cheatCount}
-            caughtCheatingThisGrade={activeRun.gradeState.caughtCheating}
-            onUseCheatSheet={() => dispatch({ type: 'USE_CHEAT_SHEET_IN_GAME' })}
+            modifiers={modifiers}
+            cheatSheetsOwned={skipItems.length}
+            cheatSuccessCount={activeRun.gradeState.cheatSuccessCount}
+            caughtCheatingThisLesson={activeRun.gradeState.caughtCheatingThisLesson}
+            onUseCheatSheet={() => dispatch({ type: 'USE_IN_GAME_ACTION_ITEM' })}
             onComplete={(score) =>
               dispatch({ type: 'COMPLETE_MINIGAME', subject, score })
             }
@@ -205,9 +179,11 @@ export function App() {
               <div style={{ fontSize: '1.6rem', fontWeight: 900 }}>
                 {translate(meta.language, 'ui.gradeEarned', { grade: res.grade })}
               </div>
-              {res.calculatorCaught && (
+              {res.gearCaughtItemId && (
                 <p style={{ margin: 0, color: 'var(--accent-danger)', fontWeight: 700 }}>
-                  {translate(meta.language, 'ui.calculatorCaughtAlert')}
+                  {translate(meta.language, 'ui.gearCaughtAlert', {
+                    item: translate(meta.language, `items.${res.gearCaughtItemId}.name`),
+                  })}
                 </p>
               )}
               {res.wasCaughtCheating && (
@@ -254,14 +230,21 @@ export function App() {
       }
 
       case 'RECESS_HUSTLE':
+      case 'RECESS_OUTCOME':
         return (
           <RecessHustleView
             classRep={activeRun.classRep}
             ownedGear={activeRun.ownedGear}
             language={meta.language}
+            outcome={
+              activeRun.phase === 'RECESS_OUTCOME'
+                ? activeRun.gradeState.lastHustleOutcome
+                : undefined
+            }
             onSelectHustle={(hustleId) =>
               dispatch({ type: 'CHOOSE_RECESS_HUSTLE', hustleId })
             }
+            onContinue={() => dispatch({ type: 'CONTINUE_AFTER_RECESS' })}
           />
         );
 

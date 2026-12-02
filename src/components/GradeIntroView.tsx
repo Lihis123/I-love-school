@@ -1,4 +1,4 @@
-import { getMaxConsumables, isSocialConsumable } from '../engine/economy';
+import { getMaxConsumables, isInstantConsumable } from '../engine/economy';
 import { getSchoolPhase } from '../engine/grading';
 import { translate } from '../engine/i18n';
 import type { ConsumableItemId, Language, RunState } from '../engine/types';
@@ -76,7 +76,7 @@ export function GradeIntroView({
                     {translate(language, `items.${consId}.name`)}
                   </span>
                 </div>
-                {isSocialConsumable(consId) && (
+                {isInstantConsumable(consId) && (
                   <button
                     type="button"
                     className="btn-secondary"

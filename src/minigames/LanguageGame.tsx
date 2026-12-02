@@ -34,6 +34,22 @@ export function LanguageGame({
   const [flash, setFlash] = useState<'ok' | 'err' | null>(null);
   const touchStartX = useRef<number | null>(null);
   const prevCheatRef = useRef(cheatSignal);
+  const flashTimerRef = useRef<number | null>(null);
+
+  const triggerFlash = useCallback((kind: 'ok' | 'err') => {
+    setFlash(kind);
+    if (flashTimerRef.current !== null) window.clearTimeout(flashTimerRef.current);
+    flashTimerRef.current = window.setTimeout(() => {
+      setFlash(null);
+      flashTimerRef.current = null;
+    }, 160);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (flashTimerRef.current !== null) window.clearTimeout(flashTimerRef.current);
+    };
+  }, []);
 
   const currentCard = deck[index % deck.length];
 
@@ -58,28 +74,25 @@ export function LanguageGame({
     if (cheatSignal > prevCheatRef.current) {
       prevCheatRef.current = cheatSignal;
       soundFx.correct();
-      setFlash('ok');
+      triggerFlash('ok');
       advance(true);
     }
-  }, [cheatSignal, advance]);
+  }, [cheatSignal, advance, triggerFlash]);
 
   const handleChoice = (claimedCorrect: boolean) => {
     const isHit = claimedCorrect === currentCard.isCorrect;
     if (isHit) {
       soundFx.correct();
-      setFlash('ok');
-      window.setTimeout(() => setFlash(null), 160);
+      triggerFlash('ok');
       advance(true);
     } else if (modifiers.mistakeShields > 0) {
       onConsumeShield();
       soundFx.tap();
-      setFlash('ok');
-      window.setTimeout(() => setFlash(null), 160);
+      triggerFlash('ok');
       advance(true);
     } else {
       soundFx.wrong();
-      setFlash('err');
-      window.setTimeout(() => setFlash(null), 160);
+      triggerFlash('err');
       advance(false);
     }
   };

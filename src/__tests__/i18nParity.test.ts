@@ -1,15 +1,24 @@
 import { describe, expect, it } from 'vitest';
-import enLocale from '../locales/en.json';
-import fiLocale from '../locales/fi.json';
+import endingsData from '../data/endings.json';
+import eventsData from '../data/events.json';
+import hustlesData from '../data/hustles.json';
+import shopItemsData from '../data/shopItems.json';
+import subjectsData from '../data/subjects.json';
+import {
+  DEFAULT_LANGUAGE,
+  getAllLocaleDictionaries,
+  getAvailableLocales,
+  translate,
+} from '../engine/i18n';
 
 function collectKeyPaths(obj: unknown, prefix = ''): string[] {
   if (obj === null || typeof obj !== 'object') {
     return [prefix];
   }
   if (Array.isArray(obj)) {
-    return obj.map((_item, idx) => `${prefix}[${idx}]`).concat(
-      obj.flatMap((item, idx) => collectKeyPaths(item, `${prefix}[${idx}]`))
-    );
+    return obj
+      .map((_item, idx) => `${prefix}[${idx}]`)
+      .concat(obj.flatMap((item, idx) => collectKeyPaths(item, `${prefix}[${idx}]`)));
   }
   const keys = Object.keys(obj as Record<string, unknown>);
   return keys.flatMap((k) => {
@@ -18,17 +27,68 @@ function collectKeyPaths(obj: unknown, prefix = ''): string[] {
   });
 }
 
-describe('i18n parity', () => {
-  it('has identical key structures across fi.json and en.json', () => {
-    const fiKeys = collectKeyPaths(fiLocale).sort();
-    const enKeys = collectKeyPaths(enLocale).sort();
-    expect(enKeys).toEqual(fiKeys);
+describe('i18n auto-discovery, parity & data coverage', () => {
+  const allLocales = getAllLocaleDictionaries();
+  const localeCodes = Object.keys(allLocales);
+  const baseDict = allLocales[DEFAULT_LANGUAGE];
+
+  it('auto-discovers at least fi and en locales', () => {
+    const metas = getAvailableLocales();
+    expect(metas.map((m) => m.code)).toContain('fi');
+    expect(metas.map((m) => m.code)).toContain('en');
   });
 
-  it('has valid word banks across all 3 tiers in both languages', () => {
-    for (const locale of [fiLocale, enLocale]) {
+  it('maintains identical key structures across every discovered locale file', () => {
+    const baseKeys = collectKeyPaths(baseDict).sort();
+    for (const code of localeCodes) {
+      const keys = collectKeyPaths(allLocales[code]).sort();
+      expect(keys, `Locale '${code}' key mismatch`).toEqual(baseKeys);
+    }
+  });
+
+  it('has complete translations for every subject, shop item, hustle, event, and ending in all locales', () => {
+    for (const code of localeCodes) {
+      for (const sub of subjectsData) {
+        expect(translate(code, `subjects.${sub.id}.name`)).not.toBe(`subjects.${sub.id}.name`);
+        expect(translate(code, `subjects.${sub.id}.hint`)).not.toBe(`subjects.${sub.id}.hint`);
+      }
+      for (const item of shopItemsData) {
+        expect(translate(code, `items.${item.id}.name`)).not.toBe(`items.${item.id}.name`);
+        expect(translate(code, `items.${item.id}.desc`)).not.toBe(`items.${item.id}.desc`);
+      }
+      for (const hustle of hustlesData) {
+        expect(translate(code, `hustles.${hustle.id}.title`)).not.toBe(
+          `hustles.${hustle.id}.title`
+        );
+      }
+      for (const evt of eventsData) {
+        expect(translate(code, `events.${evt.id}.title`)).not.toBe(`events.${evt.id}.title`);
+        expect(translate(code, `events.${evt.id}.desc`)).not.toBe(`events.${evt.id}.desc`);
+        for (let i = 0; i < evt.choices.length; i++) {
+          expect(translate(code, `events.${evt.id}.choices.${i}`)).not.toBe(
+            `events.${evt.id}.choices.${i}`
+          );
+        }
+      }
+      for (const ending of endingsData) {
+        expect(translate(code, `endings.${ending.id}.title`)).not.toBe(
+          `endings.${ending.id}.title`
+        );
+        expect(translate(code, `endings.${ending.id}.hint`)).not.toBe(
+          `endings.${ending.id}.hint`
+        );
+        expect(translate(code, `endings.${ending.id}.story`)).not.toBe(
+          `endings.${ending.id}.story`
+        );
+      }
+    }
+  });
+
+  it('has valid word banks across all 3 tiers in every discovered locale', () => {
+    for (const code of localeCodes) {
+      const dict = allLocales[code];
       for (const tier of ['tier1', 'tier2', 'tier3'] as const) {
-        const bank = locale.minigames.language[tier];
+        const bank = dict.minigames.language[tier];
         expect(bank.length).toBeGreaterThanOrEqual(20);
         const correctCount = bank.filter((w) => w.isCorrect).length;
         const wrongCount = bank.filter((w) => !w.isCorrect).length;

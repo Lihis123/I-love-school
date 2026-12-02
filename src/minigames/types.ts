@@ -1,12 +1,12 @@
-import type { GradeLevel, Language, SubjectId } from '../engine/types';
+import { getSubjectDefinition } from '../engine/grading';
+import type { GradeLevel, Language, ShopItemId, SubjectId } from '../engine/types';
 
 export interface MiniGameModifiers {
   timeMultiplier: number;
   zoneMultiplier: number;
   mistakeShields: number;
-  energyDrinkActive: boolean;
+  boostActiveItemId?: ShopItemId;
   sugarCrashActive: boolean;
-  calculatorActive: boolean;
 }
 
 export interface MiniGameProps {
@@ -20,18 +20,10 @@ export interface MiniGameProps {
   onComplete: (score: number) => void;
 }
 
-export function getBaseDurationSeconds(subject: SubjectId, isSummerSchool: boolean): number {
+export function getBaseDurationSeconds(
+  subject: SubjectId,
+  isSummerSchool: boolean
+): number {
   if (isSummerSchool) return 15;
-  switch (subject) {
-    case 'math':
-      return 24;
-    case 'language':
-      return 22;
-    case 'pe':
-      return 20;
-    case 'memory':
-      return 25;
-    case 'homeEcChem':
-      return 24;
-  }
+  return getSubjectDefinition(subject).baseDurationSeconds;
 }

@@ -46,8 +46,12 @@ describe('gameState full run simulation', () => {
         case 'RECESS_HUSTLE':
           state = gameReducer(state, {
             type: 'CHOOSE_RECESS_HUSTLE',
-            hustleId: 'hustle_skip',
+            hustleId: 'hustle_candy',
           });
+          expect(state.phase).toBe('RECESS_OUTCOME');
+          break;
+        case 'RECESS_OUTCOME':
+          state = gameReducer(state, { type: 'CONTINUE_AFTER_RECESS' });
           break;
         case 'DIPLOMA':
           state = gameReducer(state, { type: 'CONTINUE_AFTER_DIPLOMA' });
@@ -97,11 +101,12 @@ describe('gameState full run simulation', () => {
             type: 'CHOOSE_RECESS_HUSTLE',
             hustleId: 'hustle_skip',
           });
+        } else if (state.phase === 'RECESS_OUTCOME') {
+          state = gameReducer(state, { type: 'CONTINUE_AFTER_RECESS' });
         }
       }
     };
 
-    // First failure -> HELD_BACK
     failGrade();
     const creditsBeforeFail = state.credits;
     state = gameReducer(state, { type: 'CONTINUE_AFTER_DIPLOMA' });
@@ -112,7 +117,6 @@ describe('gameState full run simulation', () => {
     state = gameReducer(state, { type: 'ACKNOWLEDGE_HELD_BACK' });
     expect(state.grade).toBe(1);
 
-    // Second failure -> Mercy Pass -> SHOP
     state = gameReducer(state, { type: 'BEGIN_GRADE_YEAR' });
     failGrade();
     state = gameReducer(state, { type: 'CONTINUE_AFTER_DIPLOMA' });
@@ -120,6 +124,24 @@ describe('gameState full run simulation', () => {
     state = gameReducer(state, { type: 'RESOLVE_SUMMER_SCHOOL', score: 0 });
     expect(state.phase).toBe('SHOP');
     expect(state.history.gradeRecords[0].mercyPassed).toBe(true);
+  });
+
+  it('resets per-lesson confiscation and cheating flags between subjects', () => {
+    let state = createNewRun(123);
+    state = gameReducer(state, { type: 'BEGIN_GRADE_YEAR' });
+    state = {
+      ...state,
+      gradeState: {
+        ...state.gradeState,
+        caughtCheating: true,
+        caughtCheatingThisLesson: true,
+        gearCaughtThisLesson: 'item_calculator',
+      },
+    };
+    state = gameReducer(state, { type: 'START_MINIGAME' });
+    expect(state.gradeState.caughtCheating).toBe(true);
+    expect(state.gradeState.caughtCheatingThisLesson).toBe(false);
+    expect(state.gradeState.gearCaughtThisLesson).toBeUndefined();
   });
 
   it('persists and restores run state cleanly in localStorage', () => {

@@ -1,4 +1,4 @@
-export type Language = 'fi' | 'en';
+export type Language = string;
 
 export type GradeLevel = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 
@@ -8,25 +8,10 @@ export type SchoolPhase = 'alakoulu' | 'ylakoulu';
 
 export type SubjectId = 'math' | 'language' | 'pe' | 'memory' | 'homeEcChem';
 
-export type GearItemId =
-  | 'item_calculator'
-  | 'item_sneakers'
-  | 'item_study_guide'
-  | 'item_backpack';
-
-export type ConsumableItemId =
-  | 'item_energy_drink'
-  | 'item_cheat_sheet'
-  | 'item_apple'
-  | 'item_candy';
-
-export type ShopItemId = GearItemId | ConsumableItemId;
-
-export type HustleId =
-  | 'hustle_candy'
-  | 'hustle_homework'
-  | 'hustle_stickers'
-  | 'hustle_skip';
+export type GearItemId = string;
+export type ConsumableItemId = string;
+export type ShopItemId = string;
+export type HustleId = string;
 
 export type GamePhase =
   | 'GRADE_INTRO'
@@ -36,6 +21,7 @@ export type GamePhase =
   | 'SCHOOL_EVENT'
   | 'EVENT_OUTCOME'
   | 'RECESS_HUSTLE'
+  | 'RECESS_OUTCOME'
   | 'DIPLOMA'
   | 'SUMMER_SCHOOL'
   | 'HELD_BACK'
@@ -47,6 +33,104 @@ export type GradeStep =
   | { type: 'minigame'; subject: SubjectId }
   | { type: 'event'; eventId: string }
   | { type: 'hustle' };
+
+export interface SubjectDefinition {
+  id: SubjectId;
+  unlockGrade: GradeLevel;
+  baseDurationSeconds: number;
+  tierAssets: Record<'1' | '2' | '3', string>;
+}
+
+export interface HustleDefinition {
+  id: HustleId;
+  minClassRep: number;
+  baseCredits: number;
+  teacherRepDelta: number;
+  classRepDelta: number;
+  behaviorDelta: number;
+  riskChance: number;
+  riskTeacherRepDelta: number;
+  riskBehaviorDelta: number;
+}
+
+export interface SubjectGearModifier {
+  timeMultiplier?: number;
+  zoneMultiplier?: number;
+  mistakeShields?: number;
+  toggleableUntilGrade?: GradeLevel;
+  catchChance?: number;
+  catchTeacherRepDelta?: number;
+  catchBehaviorDelta?: number;
+}
+
+export interface NextMiniGameBoostEffect {
+  timeMultiplier: number;
+  zoneMultiplier: number;
+  crashTimeMultiplier: number;
+  crashZoneMultiplier: number;
+}
+
+export interface ItemPurchaseEffect {
+  teacherRepDelta?: number;
+  classRepDelta?: number;
+  behaviorDelta?: number;
+}
+
+export interface ItemUseEffect {
+  teacherRepDelta?: number;
+  classRepDelta?: number;
+  behaviorDelta?: number;
+  confiscationChance?: number;
+  confiscationTeacherRepDelta?: number;
+  tracksStat?: 'energyDrinksConsumed';
+  nextMiniGameBoost?: NextMiniGameBoostEffect;
+}
+
+export interface ItemPassiveEffect {
+  extraConsumableSlots?: number;
+  hustlePayoutMultiplier?: number;
+  subjectModifiers?: Partial<Record<SubjectId, SubjectGearModifier>>;
+}
+
+export interface ItemInGameAction {
+  type: 'skip_question';
+  baseCatchChance: number;
+  lowRepThreshold: number;
+  lowRepCatchChance: number;
+  caughtTeacherRepDelta: number;
+}
+
+export interface ShopItemDefinition {
+  id: ShopItemId;
+  type: 'gear' | 'consumable';
+  cost: number;
+  assetId: string;
+  instantUse?: boolean;
+  onPurchase?: ItemPurchaseEffect;
+  onUse?: ItemUseEffect;
+  passive?: ItemPassiveEffect;
+  inGameAction?: ItemInGameAction;
+}
+
+export interface ActiveBoostState {
+  itemId: ConsumableItemId;
+  timeMultiplier: number;
+  zoneMultiplier: number;
+  crashTimeMultiplier: number;
+  crashZoneMultiplier: number;
+}
+
+export interface PendingCrashState {
+  timeMultiplier: number;
+  zoneMultiplier: number;
+}
+
+export interface ShopPurchaseFeedback {
+  itemId: ShopItemId;
+  confiscated: boolean;
+  teacherRepDelta: number;
+  classRepDelta: number;
+}
 
 export interface GradeRecord {
   grade: GradeLevel;
@@ -81,7 +165,7 @@ export interface LastMiniGameResult {
   rawScore: number;
   grade: GradeValue;
   wasCaughtCheating: boolean;
-  calculatorCaught: boolean;
+  gearCaughtItemId?: GearItemId;
 }
 
 export interface CurrentGradeState {
@@ -91,14 +175,16 @@ export interface CurrentGradeState {
   subjectGrades: Partial<Record<SubjectId, GradeValue>>;
   behaviorDelta: number;
   caughtCheating: boolean;
-  cheatUsedThisGrade: boolean;
-  calculatorCaughtThisGrade: boolean;
+  caughtCheatingThisLesson: boolean;
+  cheatSuccessCount: number;
+  gearCaughtThisLesson?: GearItemId;
   summerSchoolSubject?: SubjectId;
   mercyPassed?: boolean;
   lastMiniGameResult?: LastMiniGameResult;
   lastEventOutcome?: EventOutcomeSummary;
   lastHustleOutcome?: HustleOutcomeSummary;
   lastAllowanceEarned?: number;
+  lastShopFeedback?: ShopPurchaseFeedback;
 }
 
 export interface RunHistory {
@@ -121,10 +207,10 @@ export interface RunState {
   classRep: number;
   ownedGear: GearItemId[];
   consumables: ConsumableItemId[];
-  calculatorEnabled: boolean;
+  gearToggles: Record<GearItemId, boolean>;
   itemUseCounts: Record<ShopItemId, number>;
-  energyDrinkActiveNext: boolean;
-  pendingSugarCrash: boolean;
+  activeBoostNext: ActiveBoostState | null;
+  pendingCrash: PendingCrashState | null;
   gradeState: CurrentGradeState;
   history: RunHistory;
   finalEndingId?: string;
@@ -148,13 +234,6 @@ export interface AssetEntry {
   type: 'emoji' | 'image';
   value: string;
   bg: string;
-}
-
-export interface ShopItemDefinition {
-  id: ShopItemId;
-  type: 'gear' | 'consumable';
-  cost: number;
-  assetId: string;
 }
 
 export interface EventChoiceDefinition {

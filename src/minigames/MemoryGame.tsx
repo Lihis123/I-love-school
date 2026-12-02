@@ -98,6 +98,8 @@ export function MemoryGame({
     runPlayback();
     return () => {
       cancelled = true;
+      setLitTile(null);
+      setDecoyTile(null);
     };
   }, [mode, paused, sequence, cfg.flashMs, cfg.hasDecoy, cfg.gridSize]);
 

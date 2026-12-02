@@ -1,10 +1,112 @@
 [
-  { "id": "item_calculator", "type": "gear", "cost": 30, "assetId": "item_calculator" },
-  { "id": "item_sneakers", "type": "gear", "cost": 35, "assetId": "item_sneakers" },
-  { "id": "item_study_guide", "type": "gear", "cost": 40, "assetId": "item_study_guide" },
-  { "id": "item_backpack", "type": "gear", "cost": 35, "assetId": "item_backpack" },
-  { "id": "item_energy_drink", "type": "consumable", "cost": 15, "assetId": "item_energy_drink" },
-  { "id": "item_cheat_sheet", "type": "consumable", "cost": 20, "assetId": "item_cheat_sheet" },
-  { "id": "item_apple", "type": "consumable", "cost": 15, "assetId": "item_apple" },
-  { "id": "item_candy", "type": "consumable", "cost": 15, "assetId": "item_candy" }
+  {
+    "id": "item_calculator",
+    "type": "gear",
+    "cost": 30,
+    "assetId": "item_calculator",
+    "passive": {
+      "subjectModifiers": {
+        "math": {
+          "timeMultiplier": 1.3,
+          "toggleableUntilGrade": 4,
+          "catchChance": 0.25,
+          "catchTeacherRepDelta": -15,
+          "catchBehaviorDelta": -1
+        }
+      }
+    }
+  },
+  {
+    "id": "item_sneakers",
+    "type": "gear",
+    "cost": 35,
+    "assetId": "item_sneakers",
+    "onPurchase": {
+      "classRepDelta": 15
+    },
+    "passive": {
+      "subjectModifiers": {
+        "pe": {
+          "zoneMultiplier": 1.15
+        }
+      }
+    }
+  },
+  {
+    "id": "item_study_guide",
+    "type": "gear",
+    "cost": 40,
+    "assetId": "item_study_guide",
+    "onPurchase": {
+      "classRepDelta": -5
+    },
+    "passive": {
+      "subjectModifiers": {
+        "math": { "mistakeShields": 1 },
+        "language": { "mistakeShields": 1 }
+      }
+    }
+  },
+  {
+    "id": "item_backpack",
+    "type": "gear",
+    "cost": 35,
+    "assetId": "item_backpack",
+    "passive": {
+      "extraConsumableSlots": 1,
+      "hustlePayoutMultiplier": 1.35
+    }
+  },
+  {
+    "id": "item_energy_drink",
+    "type": "consumable",
+    "cost": 15,
+    "assetId": "item_energy_drink",
+    "onUse": {
+      "behaviorDelta": -1,
+      "tracksStat": "energyDrinksConsumed",
+      "nextMiniGameBoost": {
+        "timeMultiplier": 1.25,
+        "zoneMultiplier": 1.25,
+        "crashTimeMultiplier": 0.85,
+        "crashZoneMultiplier": 0.85
+      }
+    }
+  },
+  {
+    "id": "item_cheat_sheet",
+    "type": "consumable",
+    "cost": 20,
+    "assetId": "item_cheat_sheet",
+    "inGameAction": {
+      "type": "skip_question",
+      "baseCatchChance": 0.2,
+      "lowRepThreshold": 30,
+      "lowRepCatchChance": 0.35,
+      "caughtTeacherRepDelta": -25
+    }
+  },
+  {
+    "id": "item_apple",
+    "type": "consumable",
+    "cost": 15,
+    "assetId": "item_apple",
+    "instantUse": true,
+    "onUse": {
+      "teacherRepDelta": 15,
+      "classRepDelta": -10
+    }
+  },
+  {
+    "id": "item_candy",
+    "type": "consumable",
+    "cost": 15,
+    "assetId": "item_candy",
+    "instantUse": true,
+    "onUse": {
+      "classRepDelta": 15,
+      "confiscationChance": 0.2,
+      "confiscationTeacherRepDelta": -5
+    }
+  }
 ]

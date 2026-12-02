@@ -1,3 +1,4 @@
+import { DEFAULT_LANGUAGE, isSupportedLanguage } from './i18n';
 import type { MetaState, RunState } from './types';
 
 export const RUN_STORAGE_KEY = 'ils_current_run_v1';
@@ -6,7 +7,7 @@ export const META_STORAGE_KEY = 'ils_meta_v1';
 export function createDefaultMetaState(): MetaState {
   return {
     version: 1,
-    language: 'fi',
+    language: DEFAULT_LANGUAGE,
     soundEnabled: true,
     totalRunsCompleted: 0,
     unlockedEndings: {},
@@ -21,10 +22,15 @@ export function loadMetaState(): MetaState {
     if (parsed.version !== 1) return createDefaultMetaState();
     return {
       version: 1,
-      language: parsed.language === 'en' ? 'en' : 'fi',
-      soundEnabled: typeof parsed.soundEnabled === 'boolean' ? parsed.soundEnabled : true,
+      language: isSupportedLanguage(parsed.language)
+        ? parsed.language
+        : DEFAULT_LANGUAGE,
+      soundEnabled:
+        typeof parsed.soundEnabled === 'boolean' ? parsed.soundEnabled : true,
       totalRunsCompleted:
-        typeof parsed.totalRunsCompleted === 'number' ? parsed.totalRunsCompleted : 0,
+        typeof parsed.totalRunsCompleted === 'number'
+          ? parsed.totalRunsCompleted
+          : 0,
       unlockedEndings:
         parsed.unlockedEndings && typeof parsed.unlockedEndings === 'object'
           ? parsed.unlockedEndings
@@ -48,7 +54,12 @@ export function loadRunState(): RunState | null {
     const raw = localStorage.getItem(RUN_STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<RunState>;
-    if (parsed.version !== 1 || typeof parsed.grade !== 'number' || !parsed.gradeState) {
+    if (
+      parsed.version !== 1 ||
+      typeof parsed.grade !== 'number' ||
+      !parsed.gradeState ||
+      !parsed.gearToggles
+    ) {
       return null;
     }
     return parsed as RunState;

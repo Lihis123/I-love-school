@@ -1,6 +1,17 @@
+import {
+  getPreGameBoostConsumables,
+  getToggleableGearForSubject,
+  isGearActiveForSubject,
+} from '../engine/economy';
 import { getSubjectAssetId } from '../engine/grading';
 import { translate } from '../engine/i18n';
-import type { ConsumableItemId, Language, RunState, SubjectId } from '../engine/types';
+import type {
+  ConsumableItemId,
+  GearItemId,
+  Language,
+  RunState,
+  SubjectId,
+} from '../engine/types';
 import { AssetIcon } from './AssetIcon';
 import styles from './PreMiniGameView.module.css';
 
@@ -8,7 +19,7 @@ interface PreMiniGameViewProps {
   run: RunState;
   subject: SubjectId;
   language: Language;
-  onToggleCalculator: () => void;
+  onToggleGear: (itemId: GearItemId) => void;
   onUseConsumable: (id: ConsumableItemId) => void;
   onStart: () => void;
 }
@@ -17,12 +28,12 @@ export function PreMiniGameView({
   run,
   subject,
   language,
-  onToggleCalculator,
+  onToggleGear,
   onUseConsumable,
   onStart,
 }: PreMiniGameViewProps) {
-  const hasCalc = subject === 'math' && run.ownedGear.includes('item_calculator');
-  const hasEnergyDrink = run.consumables.includes('item_energy_drink');
+  const toggleableGear = getToggleableGearForSubject(run.ownedGear, subject);
+  const boostConsumables = getPreGameBoostConsumables(run.consumables);
 
   return (
     <div className={styles.wrap}>
@@ -34,54 +45,69 @@ export function PreMiniGameView({
         </div>
       </div>
 
-      {run.pendingSugarCrash && (
+      {run.pendingCrash && (
         <div className="card">
           <p className={styles.warn}>{translate(language, 'ui.sugarCrashWarning')}</p>
         </div>
       )}
 
-      {hasCalc && (
-        <div className={`card ${styles.optionBox}`}>
-          <div className={styles.toggleRow}>
-            <span className={styles.itemLabel}>
-              {translate(language, 'ui.calculatorToggle')}
-            </span>
-            {run.grade <= 4 ? (
-              <button
-                type="button"
-                className={run.calculatorEnabled ? 'btn-primary' : 'btn-secondary'}
-                onClick={onToggleCalculator}
-              >
-                {run.calculatorEnabled
-                  ? translate(language, 'ui.on')
-                  : translate(language, 'ui.off')}
-              </button>
-            ) : (
-              <span className={styles.safe}>{translate(language, 'ui.on')}</span>
-            )}
+      {toggleableGear.map(({ item, mod }) => {
+        const maxRiskGrade = mod.toggleableUntilGrade ?? 0;
+        const isRisky = run.grade <= maxRiskGrade;
+        const isOn = isGearActiveForSubject(item.id, mod, run.grade, run.gearToggles);
+        const itemName = translate(language, `items.${item.id}.name`);
+
+        return (
+          <div key={item.id} className={`card ${styles.optionBox}`}>
+            <div className={styles.toggleRow}>
+              <span className={styles.itemLabel}>
+                {translate(language, 'ui.gearToggleLabel', { item: itemName })}
+              </span>
+              {isRisky ? (
+                <button
+                  type="button"
+                  className={isOn ? 'btn-primary' : 'btn-secondary'}
+                  onClick={() => onToggleGear(item.id)}
+                >
+                  {isOn ? translate(language, 'ui.on') : translate(language, 'ui.off')}
+                </button>
+              ) : (
+                <span className={styles.safe}>{translate(language, 'ui.on')}</span>
+              )}
+            </div>
+            <p className={isRisky ? styles.warn : styles.safe}>
+              {isRisky
+                ? translate(language, 'ui.gearRiskWarning', {
+                    maxGrade: maxRiskGrade,
+                    chance: Math.round((mod.catchChance ?? 0) * 100),
+                  })
+                : translate(language, 'ui.gearSafeNote')}
+            </p>
           </div>
-          <p className={run.grade <= 4 ? styles.warn : styles.safe}>
-            {run.grade <= 4
-              ? translate(language, 'ui.calculatorRiskWarning')
-              : translate(language, 'ui.calculatorSafeNote')}
+        );
+      })}
+
+      {run.activeBoostNext ? (
+        <div className="card">
+          <p className={styles.safe}>
+            {translate(language, 'ui.boostArmed', {
+              item: translate(language, `items.${run.activeBoostNext.itemId}.name`),
+            })}
           </p>
         </div>
-      )}
-
-      {run.energyDrinkActiveNext ? (
-        <div className="card">
-          <p className={styles.safe}>{translate(language, 'ui.energyDrinkArmed')}</p>
-        </div>
       ) : (
-        hasEnergyDrink && (
+        boostConsumables.map((item) => (
           <button
+            key={item.id}
             type="button"
             className="btn-secondary"
-            onClick={() => onUseConsumable('item_energy_drink')}
+            onClick={() => onUseConsumable(item.id)}
           >
-            {translate(language, 'ui.activateEnergyDrink')}
+            {translate(language, 'ui.activateBoost', {
+              item: translate(language, `items.${item.id}.name`),
+            })}
           </button>
-        )
+        ))
       )}
 
       <button type="button" className="btn-primary" onClick={onStart}>

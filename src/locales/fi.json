@@ -1,7 +1,8 @@
 {
   "meta": {
     "code": "fi",
-    "name": "Suomi"
+    "name": "Suomi",
+    "decimalSeparator": ","
   },
   "ui": {
     "appTitle": "I Love School",
@@ -33,11 +34,11 @@
     "beginSchoolYear": "Aloita lukuvuosi",
     "startLesson": "Aloita tunti",
     "nextLesson": "Seuraava tunti",
-    "calculatorToggle": "Käytä laskinta tunnilla",
-    "calculatorRiskWarning": "Varoitus: 1.–4. luokalla 25 % riski jäädä kiinni!",
-    "calculatorSafeNote": "Laillinen yläluokilla (ei riskiä).",
-    "activateEnergyDrink": "Juo ES-Energiajuoma (+25 % aikaa/aluetta, -1 käytös)",
-    "energyDrinkArmed": "ES-Energiajuoma aktivoitu tälle tunnille!",
+    "gearToggleLabel": "Käytä varustetta: {{item}}",
+    "gearRiskWarning": "Varoitus: 1.–{{maxGrade}}. luokalla {{chance}} % riski jäädä kiinni!",
+    "gearSafeNote": "Laillinen tästä luokasta eteenpäin (ei riskiä).",
+    "activateBoost": "Käytä {{item}} seuraavalle tunnille",
+    "boostArmed": "{{item}} aktivoitu tälle tunnille!",
     "sugarCrashWarning": "Sokerilasku aktiivinen (-15 % aikaa/aluetta)",
     "mistakeShieldActive": "Virhesuoja ×1 (Valmennuskirja)",
     "cheatSheetButton": "Lunttaa (-1 lunttilappu)",
@@ -49,19 +50,14 @@
     "scoreLabel": "Pisteet: {{score}} / 100",
     "gradeEarned": "Arvosana: {{grade}}",
     "caughtCheatingAlert": "Jäit kiinni lunttaamisesta! Opettajan suosio -25 ja käytös laskee 4:ään.",
-    "calculatorCaughtAlert": "Opettaja takavarikoi laskimen tunnilta! Opettajan suosio -15, käytös -1.",
+    "gearCaughtAlert": "Opettaja takavarikoi varusteen ({{item}}) tältä tunnilta!",
     "recessTitle": "Välituntibisnes",
     "recessSubtitle": "Luokan suosio on tarpeeksi korkea pimeään välituntikauppaan.",
-    "recessBackpackBonus": "Katu-uskottava reppu: +35 % tuotot!",
-    "hustleCandy": "Myy karkkia välitunnilla",
-    "hustleCandyDesc": "+{{credits}} Viikkorahaa, -5 Opettajan suosio (varma)",
-    "hustleHomework": "Myy kotiläksyjen vastauksia",
-    "hustleHomeworkDesc": "+{{credits}} Viikkorahaa, +5 Luokan suosio, 25 % riski (-15 Opettajan suosio)",
-    "hustleStickers": "Pyöritä salaista tarrapörssiä",
-    "hustleStickersDesc": "+{{credits}} Viikkorahaa, +10 Luokan suosio, 30 % riski (-1 Käyttäytyminen)",
-    "hustleStickersLocked": "Vaatii Luokan suosion ≥ 75",
-    "hustleSkip": "Pidä tavallinen välitunti",
-    "hustleSkipDesc": "Ei riskejä, ei tuloja.",
+    "recessBackpackBonus": "Varusteetu: +{{pct}} % tuotot!",
+    "recessBusted": "KÄRY! Opettaja huomasi välituntibisneksen.",
+    "recessSuccess": "Välituntibisnes sujui ilman ongelmia!",
+    "shopItemBought": "Ostit: {{item}}",
+    "shopItemConfiscated": "Opettaja takavarikoi: {{item}}! ({{delta}} opettajan suosio)",
     "diplomaTitle": "Lukuvuositodistus — {{grade}}. lk",
     "graduationDiplomaTitle": "Peruskoulun päättötodistus",
     "teacherRemarkLabel": "Opettajan huomautus",
@@ -111,6 +107,28 @@
     "deltaClass": "Luokka {{delta}}",
     "deltaBehavior": "Käytös {{delta}}",
     "deltaCredits": "Raha {{delta}}"
+  },
+  "hustles": {
+    "hustle_candy": {
+      "title": "Myy karkkia välitunnilla",
+      "desc": "+{{credits}} Viikkorahaa, -5 Opettajan suosio (varma)",
+      "lockedDesc": "Vaatii Luokan suosion ≥ {{minRep}}"
+    },
+    "hustle_homework": {
+      "title": "Myy kotiläksyjen vastauksia",
+      "desc": "+{{credits}} Viikkorahaa, +5 Luokan suosio, 25 % riski (-15 Opettajan suosio)",
+      "lockedDesc": "Vaatii Luokan suosion ≥ {{minRep}}"
+    },
+    "hustle_stickers": {
+      "title": "Pyöritä salaista tarrapörssiä",
+      "desc": "+{{credits}} Viikkorahaa, +10 Luokan suosio, 30 % riski (-1 Käyttäytyminen)",
+      "lockedDesc": "Vaatii Luokan suosion ≥ {{minRep}}"
+    },
+    "hustle_skip": {
+      "title": "Pidä tavallinen välitunti",
+      "desc": "Ei riskejä, ei tuloja.",
+      "lockedDesc": ""
+    }
   },
   "subjects": {
     "math": {

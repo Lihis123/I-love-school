@@ -1,12 +1,15 @@
 import {
   calculateDiplomaAllowance,
+  getInGameSkipConsumables,
   getMaxConsumables,
+  getMinHustleUnlockRep,
   getShopItem,
-  isSocialConsumable,
+  isGearActiveForSubject,
+  isInstantConsumable,
   resolveRecessHustle,
-  rollCalculatorConfiscation,
-  rollCandyConfiscation,
-  rollCheatCatch,
+  rollInGameActionCatch,
+  rollProbability,
+  SHOP_ITEMS,
 } from './economy';
 import { buildRunSummary, matchEnding } from './endingMatcher';
 import {
@@ -30,22 +33,10 @@ import type {
   GradeStep,
   HustleId,
   RunState,
+  ShopItemDefinition,
   ShopItemId,
   SubjectId,
 } from './types';
-
-function createEmptyItemCounts(): Record<ShopItemId, number> {
-  return {
-    item_calculator: 0,
-    item_sneakers: 0,
-    item_study_guide: 0,
-    item_backpack: 0,
-    item_energy_drink: 0,
-    item_cheat_sheet: 0,
-    item_apple: 0,
-    item_candy: 0,
-  };
-}
 
 function createGradeState(steps: GradeStep[]): CurrentGradeState {
   return {
@@ -55,8 +46,8 @@ function createGradeState(steps: GradeStep[]): CurrentGradeState {
     subjectGrades: {},
     behaviorDelta: 0,
     caughtCheating: false,
-    cheatUsedThisGrade: false,
-    calculatorCaughtThisGrade: false,
+    caughtCheatingThisLesson: false,
+    cheatSuccessCount: 0,
   };
 }
 
@@ -77,10 +68,10 @@ export function createNewRun(seed = Date.now()): RunState {
     classRep: 50,
     ownedGear: [],
     consumables: [],
-    calculatorEnabled: true,
-    itemUseCounts: createEmptyItemCounts(),
-    energyDrinkActiveNext: false,
-    pendingSugarCrash: false,
+    gearToggles: {},
+    itemUseCounts: {},
+    activeBoostNext: null,
+    pendingCrash: null,
     gradeState: createGradeState(steps),
     history: {
       gradeRecords: [],
@@ -95,21 +86,102 @@ export function createNewRun(seed = Date.now()): RunState {
 
 export type GameAction =
   | { type: 'BEGIN_GRADE_YEAR' }
-  | { type: 'TOGGLE_CALCULATOR' }
+  | { type: 'TOGGLE_GEAR'; itemId: GearItemId }
   | { type: 'USE_CONSUMABLE'; itemId: ConsumableItemId }
   | { type: 'START_MINIGAME' }
-  | { type: 'USE_CHEAT_SHEET_IN_GAME' }
+  | { type: 'USE_IN_GAME_ACTION_ITEM'; itemId?: ConsumableItemId }
   | { type: 'COMPLETE_MINIGAME'; subject: SubjectId; score: number }
   | { type: 'CONTINUE_AFTER_MINIGAME' }
   | { type: 'CHOOSE_EVENT_OPTION'; choiceIndex: number }
   | { type: 'CONTINUE_AFTER_EVENT' }
   | { type: 'CHOOSE_RECESS_HUSTLE'; hustleId: HustleId }
+  | { type: 'CONTINUE_AFTER_RECESS' }
   | { type: 'CONTINUE_AFTER_DIPLOMA' }
   | { type: 'RESOLVE_SUMMER_SCHOOL'; score: number }
   | { type: 'ACKNOWLEDGE_HELD_BACK' }
   | { type: 'BUY_SHOP_ITEM'; itemId: ShopItemId }
   | { type: 'ADVANCE_TO_NEXT_GRADE' }
   | { type: 'CONTINUE_TO_ENDING_REVEAL' };
+
+function applyConsumableUse(
+  state: RunState,
+  def: ShopItemDefinition,
+  removeFromBeltIndex: number | null,
+  costPaid: number
+): RunState {
+  const effect = def.onUse;
+  if (!effect) return state;
+
+  if (effect.nextMiniGameBoost && state.activeBoostNext) {
+    return state;
+  }
+
+  let nextConsumables = state.consumables;
+  if (removeFromBeltIndex !== null) {
+    nextConsumables = [...state.consumables];
+    nextConsumables.splice(removeFromBeltIndex, 1);
+  }
+
+  let nextSeed = state.rngSeed;
+  let teacherDelta = effect.teacherRepDelta ?? 0;
+  const classDelta = effect.classRepDelta ?? 0;
+  const behaviorDelta = effect.behaviorDelta ?? 0;
+  let confiscated = false;
+
+  if (effect.confiscationChance && effect.confiscationChance > 0) {
+    const roll = rollProbability(effect.confiscationChance, nextSeed);
+    nextSeed = roll.nextSeed;
+    if (roll.hit) {
+      confiscated = true;
+      teacherDelta += effect.confiscationTeacherRepDelta ?? 0;
+    }
+  }
+
+  const nextCounts = {
+    ...state.itemUseCounts,
+    [def.id]: (state.itemUseCounts[def.id] ?? 0) + 1,
+  };
+
+  const nextHistory =
+    effect.tracksStat === 'energyDrinksConsumed'
+      ? {
+          ...state.history,
+          energyDrinksConsumed: state.history.energyDrinksConsumed + 1,
+        }
+      : state.history;
+
+  const nextBoost = effect.nextMiniGameBoost
+    ? {
+        itemId: def.id,
+        ...effect.nextMiniGameBoost,
+      }
+    : state.activeBoostNext;
+
+  return {
+    ...state,
+    rngSeed: nextSeed,
+    credits: state.credits - costPaid,
+    teacherRep: clamp(state.teacherRep + teacherDelta, 0, 100),
+    classRep: clamp(state.classRep + classDelta, 0, 100),
+    consumables: nextConsumables,
+    itemUseCounts: nextCounts,
+    activeBoostNext: nextBoost,
+    gradeState: {
+      ...state.gradeState,
+      behaviorDelta: state.gradeState.behaviorDelta + behaviorDelta,
+      lastShopFeedback:
+        costPaid > 0
+          ? {
+              itemId: def.id,
+              confiscated,
+              teacherRepDelta: teacherDelta,
+              classRepDelta: classDelta,
+            }
+          : state.gradeState.lastShopFeedback,
+    },
+    history: nextHistory,
+  };
+}
 
 function advanceFromStep(state: RunState, nextIndex: number): RunState {
   const steps = state.gradeState.steps;
@@ -129,8 +201,8 @@ function advanceFromStep(state: RunState, nextIndex: number): RunState {
         gradeState: { ...state.gradeState, currentStepIndex: nextIndex },
       };
     }
-    // Recess hustle step: auto-skip if classRep < 55
-    if (state.classRep < 55) {
+    // Recess hustle step: auto-skip if classRep below minimum hustle threshold
+    if (state.classRep < getMinHustleUnlockRep()) {
       return advanceFromStep(state, nextIndex + 1);
     }
     return {
@@ -214,6 +286,7 @@ function finalizePassingGrade(state: RunState, mercyPassed: boolean): RunState {
       subjectGrades: finalGrades,
       mercyPassed,
       lastAllowanceEarned: allowance,
+      lastShopFeedback: undefined,
     },
     history: {
       ...state.history,
@@ -252,69 +325,23 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
       return advanceFromStep(state, 0);
     }
 
-    case 'TOGGLE_CALCULATOR': {
-      if (!state.ownedGear.includes('item_calculator')) return state;
+    case 'TOGGLE_GEAR': {
+      if (!state.ownedGear.includes(action.itemId)) return state;
+      const current = state.gearToggles[action.itemId] ?? true;
       return {
         ...state,
-        calculatorEnabled: !state.calculatorEnabled,
+        gearToggles: {
+          ...state.gearToggles,
+          [action.itemId]: !current,
+        },
       };
     }
 
     case 'USE_CONSUMABLE': {
       const idx = state.consumables.indexOf(action.itemId);
       if (idx === -1) return state;
-
-      const nextConsumables = [...state.consumables];
-      nextConsumables.splice(idx, 1);
-
-      const nextCounts = {
-        ...state.itemUseCounts,
-        [action.itemId]: (state.itemUseCounts[action.itemId] ?? 0) + 1,
-      };
-
-      if (action.itemId === 'item_energy_drink') {
-        if (state.energyDrinkActiveNext) return state;
-        return {
-          ...state,
-          consumables: nextConsumables,
-          itemUseCounts: nextCounts,
-          energyDrinkActiveNext: true,
-          gradeState: {
-            ...state.gradeState,
-            behaviorDelta: state.gradeState.behaviorDelta - 1,
-          },
-          history: {
-            ...state.history,
-            energyDrinksConsumed: state.history.energyDrinksConsumed + 1,
-          },
-        };
-      }
-
-      if (action.itemId === 'item_apple') {
-        return {
-          ...state,
-          consumables: nextConsumables,
-          itemUseCounts: nextCounts,
-          teacherRep: clamp(state.teacherRep + 15, 0, 100),
-          classRep: clamp(state.classRep - 10, 0, 100),
-        };
-      }
-
-      if (action.itemId === 'item_candy') {
-        const roll = rollCandyConfiscation(state.rngSeed);
-        return {
-          ...state,
-          rngSeed: roll.nextSeed,
-          consumables: nextConsumables,
-          itemUseCounts: nextCounts,
-          classRep: clamp(state.classRep + 15, 0, 100),
-          teacherRep: roll.caught
-            ? clamp(state.teacherRep - 5, 0, 100)
-            : state.teacherRep,
-        };
-      }
-
-      return state;
+      const def = getShopItem(action.itemId);
+      return applyConsumableUse(state, def, idx, 0);
     }
 
     case 'START_MINIGAME': {
@@ -324,19 +351,31 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
       let nextSeed = state.rngSeed;
       let teacherRep = state.teacherRep;
       let behaviorDelta = state.gradeState.behaviorDelta;
-      let calculatorCaught = false;
+      let gearCaughtThisLesson: GearItemId | undefined;
 
-      if (
-        step.subject === 'math' &&
-        state.ownedGear.includes('item_calculator') &&
-        (state.grade >= 5 || state.calculatorEnabled)
-      ) {
-        const roll = rollCalculatorConfiscation(state.grade, nextSeed);
-        nextSeed = roll.nextSeed;
-        if (roll.caught) {
-          calculatorCaught = true;
-          teacherRep = clamp(teacherRep - 15, 0, 100);
-          behaviorDelta -= 1;
+      for (const gearId of state.ownedGear) {
+        const item = SHOP_ITEMS.find((i) => i.id === gearId);
+        const mod = item?.passive?.subjectModifiers?.[step.subject];
+        if (!item || !mod) continue;
+
+        const isRiskyGrade =
+          mod.toggleableUntilGrade !== undefined &&
+          state.grade <= mod.toggleableUntilGrade;
+        const isActive = isGearActiveForSubject(
+          gearId,
+          mod,
+          state.grade,
+          state.gearToggles
+        );
+
+        if (isRiskyGrade && isActive && mod.catchChance && mod.catchChance > 0) {
+          const roll = rollProbability(mod.catchChance, nextSeed);
+          nextSeed = roll.nextSeed;
+          if (roll.hit) {
+            gearCaughtThisLesson = gearId;
+            teacherRep = clamp(teacherRep + (mod.catchTeacherRepDelta ?? 0), 0, 100);
+            behaviorDelta += mod.catchBehaviorDelta ?? 0;
+          }
         }
       }
 
@@ -348,23 +387,29 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
         gradeState: {
           ...state.gradeState,
           behaviorDelta,
-          calculatorCaughtThisGrade:
-            state.gradeState.calculatorCaughtThisGrade || calculatorCaught,
+          caughtCheatingThisLesson: false,
+          gearCaughtThisLesson,
         },
       };
     }
 
-    case 'USE_CHEAT_SHEET_IN_GAME': {
-      const idx = state.consumables.indexOf('item_cheat_sheet');
+    case 'USE_IN_GAME_ACTION_ITEM': {
+      const available = getInGameSkipConsumables(state.consumables);
+      const targetDef = action.itemId
+        ? available.find((d) => d.id === action.itemId)
+        : available[0];
+      if (!targetDef || !targetDef.inGameAction) return state;
+
+      const idx = state.consumables.indexOf(targetDef.id);
       if (idx === -1) return state;
 
       const nextConsumables = [...state.consumables];
       nextConsumables.splice(idx, 1);
 
-      const roll = rollCheatCatch(state.teacherRep, state.rngSeed);
+      const roll = rollInGameActionCatch(targetDef, state.teacherRep, state.rngSeed);
       const nextCounts = {
         ...state.itemUseCounts,
-        item_cheat_sheet: (state.itemUseCounts.item_cheat_sheet ?? 0) + 1,
+        [targetDef.id]: (state.itemUseCounts[targetDef.id] ?? 0) + 1,
       };
 
       if (roll.caught) {
@@ -373,11 +418,15 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
           rngSeed: roll.nextSeed,
           consumables: nextConsumables,
           itemUseCounts: nextCounts,
-          teacherRep: clamp(state.teacherRep - 25, 0, 100),
+          teacherRep: clamp(
+            state.teacherRep + targetDef.inGameAction.caughtTeacherRepDelta,
+            0,
+            100
+          ),
           gradeState: {
             ...state.gradeState,
             caughtCheating: true,
-            cheatUsedThisGrade: true,
+            caughtCheatingThisLesson: true,
           },
           history: {
             ...state.history,
@@ -387,6 +436,7 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
         };
       }
 
+      // Uncaught -> increment cheatSuccessCount so MiniGameHost awards skip credit
       return {
         ...state,
         rngSeed: roll.nextSeed,
@@ -394,7 +444,7 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
         itemUseCounts: nextCounts,
         gradeState: {
           ...state.gradeState,
-          cheatUsedThisGrade: true,
+          cheatSuccessCount: state.gradeState.cheatSuccessCount + 1,
         },
         history: {
           ...state.history,
@@ -407,14 +457,19 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
       const clampedScore = clamp(Math.round(action.score), 0, 100);
       const gradeVal = scoreToGrade(clampedScore);
 
-      // Energy drink consumed now triggers sugar crash on the next mini-game
-      const nextPendingCrash = state.energyDrinkActiveNext;
+      // Active boost now triggers its crash penalty on the next mini-game
+      const nextPendingCrash = state.activeBoostNext
+        ? {
+            timeMultiplier: state.activeBoostNext.crashTimeMultiplier,
+            zoneMultiplier: state.activeBoostNext.crashZoneMultiplier,
+          }
+        : null;
 
       return {
         ...state,
         phase: 'MINIGAME_RESULT',
-        energyDrinkActiveNext: false,
-        pendingSugarCrash: nextPendingCrash,
+        activeBoostNext: null,
+        pendingCrash: nextPendingCrash,
         gradeState: {
           ...state.gradeState,
           subjectScores: {
@@ -429,8 +484,8 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
             subject: action.subject,
             rawScore: clampedScore,
             grade: gradeVal,
-            wasCaughtCheating: state.gradeState.caughtCheating,
-            calculatorCaught: state.gradeState.calculatorCaughtThisGrade,
+            wasCaughtCheating: state.gradeState.caughtCheatingThisLesson,
+            gearCaughtItemId: state.gradeState.gearCaughtThisLesson,
           },
         },
       };
@@ -481,9 +536,10 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
         state.ownedGear,
         state.rngSeed
       );
-      const nextState: RunState = {
+      return {
         ...state,
         rngSeed: nextSeed,
+        phase: 'RECESS_OUTCOME',
         credits: Math.max(0, state.credits + outcome.creditsDelta),
         totalCreditsEarned:
           state.totalCreditsEarned + Math.max(0, outcome.creditsDelta),
@@ -495,7 +551,10 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
           lastHustleOutcome: outcome,
         },
       };
-      return advanceFromStep(nextState, state.gradeState.currentStepIndex + 1);
+    }
+
+    case 'CONTINUE_AFTER_RECESS': {
+      return advanceFromStep(state, state.gradeState.currentStepIndex + 1);
     }
 
     case 'CONTINUE_AFTER_DIPLOMA': {
@@ -529,10 +588,8 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
         );
       }
 
-      // Failed Summer School
       const alreadyRepeated = state.history.repeatedGrades.includes(state.grade);
       if (alreadyRepeated) {
-        // Anti-softlock cap: max 1 repeat per grade -> Mercy Pass
         return finalizePassingGrade(
           {
             ...state,
@@ -566,51 +623,36 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
       if (state.credits < def.cost) return state;
 
       if (def.type === 'gear') {
-        const gearId = def.id as GearItemId;
-        if (state.ownedGear.includes(gearId)) return state;
-        let nextClassRep = state.classRep;
-        if (gearId === 'item_sneakers') nextClassRep = clamp(nextClassRep + 15, 0, 100);
-        if (gearId === 'item_study_guide') nextClassRep = clamp(nextClassRep - 5, 0, 100);
+        if (state.ownedGear.includes(def.id)) return state;
+        const teacherDelta = def.onPurchase?.teacherRepDelta ?? 0;
+        const classDelta = def.onPurchase?.classRepDelta ?? 0;
+        const behaviorDelta = def.onPurchase?.behaviorDelta ?? 0;
 
         return {
           ...state,
           credits: state.credits - def.cost,
-          classRep: nextClassRep,
-          ownedGear: [...state.ownedGear, gearId],
+          teacherRep: clamp(state.teacherRep + teacherDelta, 0, 100),
+          classRep: clamp(state.classRep + classDelta, 0, 100),
+          ownedGear: [...state.ownedGear, def.id],
           itemUseCounts: {
             ...state.itemUseCounts,
-            [gearId]: (state.itemUseCounts[gearId] ?? 0) + 1,
+            [def.id]: (state.itemUseCounts[def.id] ?? 0) + 1,
+          },
+          gradeState: {
+            ...state.gradeState,
+            behaviorDelta: state.gradeState.behaviorDelta + behaviorDelta,
+            lastShopFeedback: {
+              itemId: def.id,
+              confiscated: false,
+              teacherRepDelta: teacherDelta,
+              classRepDelta: classDelta,
+            },
           },
         };
       }
 
-      const consId = def.id as ConsumableItemId;
-      if (isSocialConsumable(consId)) {
-        // Social consumables activate immediately on purchase so players don't waste belt slots
-        const nextCounts = {
-          ...state.itemUseCounts,
-          [consId]: (state.itemUseCounts[consId] ?? 0) + 1,
-        };
-        if (consId === 'item_apple') {
-          return {
-            ...state,
-            credits: state.credits - def.cost,
-            teacherRep: clamp(state.teacherRep + 15, 0, 100),
-            classRep: clamp(state.classRep - 10, 0, 100),
-            itemUseCounts: nextCounts,
-          };
-        }
-        const roll = rollCandyConfiscation(state.rngSeed);
-        return {
-          ...state,
-          rngSeed: roll.nextSeed,
-          credits: state.credits - def.cost,
-          classRep: clamp(state.classRep + 15, 0, 100),
-          teacherRep: roll.caught
-            ? clamp(state.teacherRep - 5, 0, 100)
-            : state.teacherRep,
-          itemUseCounts: nextCounts,
-        };
+      if (isInstantConsumable(def.id)) {
+        return applyConsumableUse(state, def, null, def.cost);
       }
 
       const maxSlots = getMaxConsumables(state.ownedGear);
@@ -619,7 +661,16 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
       return {
         ...state,
         credits: state.credits - def.cost,
-        consumables: [...state.consumables, consId],
+        consumables: [...state.consumables, def.id],
+        gradeState: {
+          ...state.gradeState,
+          lastShopFeedback: {
+            itemId: def.id,
+            confiscated: false,
+            teacherRepDelta: 0,
+            classRepDelta: 0,
+          },
+        },
       };
     }
 

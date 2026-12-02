@@ -1,0 +1,52 @@
+[
+  {
+    "id": "math",
+    "unlockGrade": 1,
+    "baseDurationSeconds": 24,
+    "tierAssets": {
+      "1": "subject_math_t1",
+      "2": "subject_math_t2",
+      "3": "subject_math_t3"
+    }
+  },
+  {
+    "id": "language",
+    "unlockGrade": 1,
+    "baseDurationSeconds": 22,
+    "tierAssets": {
+      "1": "subject_language_t1",
+      "2": "subject_language_t2",
+      "3": "subject_language_t3"
+    }
+  },
+  {
+    "id": "pe",
+    "unlockGrade": 1,
+    "baseDurationSeconds": 20,
+    "tierAssets": {
+      "1": "subject_pe_t1",
+      "2": "subject_pe_t2",
+      "3": "subject_pe_t3"
+    }
+  },
+  {
+    "id": "memory",
+    "unlockGrade": 1,
+    "baseDurationSeconds": 25,
+    "tierAssets": {
+      "1": "subject_memory_t1",
+      "2": "subject_memory_t2",
+      "3": "subject_memory_t3"
+    }
+  },
+  {
+    "id": "homeEcChem",
+    "unlockGrade": 7,
+    "baseDurationSeconds": 24,
+    "tierAssets": {
+      "1": "subject_homeEcChem_t3",
+      "2": "subject_homeEcChem_t3",
+      "3": "subject_homeEcChem_t3"
+    }
+  }
+]

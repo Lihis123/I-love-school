@@ -44,21 +44,44 @@ export function HomeEcChemGame({
   grade,
   language,
   paused,
+  modifiers,
   cheatSignal,
   onScoreChange,
   onComplete,
 }: MiniGameProps) {
   const cfg = getChemConfig(grade);
+  const effectiveItemMs = Math.round(cfg.itemMs * modifiers.timeMultiplier);
 
   const [item, setItem] = useState<SortItem>(() => nextRandomItem());
   const [count, setCount] = useState(0);
   const [correct, setCorrect] = useState(0);
   const [combo, setCombo] = useState(0);
-  const [itemMsLeft, setItemMsLeft] = useState(cfg.itemMs);
+  const [itemMsLeft, setItemMsLeft] = useState(effectiveItemMs);
   const [flash, setFlash] = useState<'ok' | 'err' | null>(null);
 
+  const itemMsRef = useRef(effectiveItemMs);
   const touchStartX = useRef<number | null>(null);
   const prevCheatRef = useRef(cheatSignal);
+  const flashTimerRef = useRef<number | null>(null);
+
+  const triggerFlash = useCallback((kind: 'ok' | 'err') => {
+    setFlash(kind);
+    if (flashTimerRef.current !== null) {
+      window.clearTimeout(flashTimerRef.current);
+    }
+    flashTimerRef.current = window.setTimeout(() => {
+      setFlash(null);
+      flashTimerRef.current = null;
+    }, 150);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (flashTimerRef.current !== null) {
+        window.clearTimeout(flashTimerRef.current);
+      }
+    };
+  }, []);
 
   const advance = useCallback(
     (wasCorrect: boolean) => {
@@ -81,9 +104,10 @@ export function HomeEcChemGame({
       }
 
       setItem(nextRandomItem());
-      setItemMsLeft(cfg.itemMs);
+      itemMsRef.current = effectiveItemMs;
+      setItemMsLeft(effectiveItemMs);
     },
-    [count, correct, combo, cfg.totalItems, cfg.itemMs, onScoreChange, onComplete]
+    [count, correct, combo, cfg.totalItems, effectiveItemMs, onScoreChange, onComplete]
   );
 
   useEffect(() => {
@@ -93,45 +117,44 @@ export function HomeEcChemGame({
       const now = performance.now();
       const dt = now - last;
       last = now;
-      setItemMsLeft((prev) => {
-        const next = prev - dt;
-        if (next <= 0) {
-          soundFx.wrong();
-          setFlash('err');
-          window.setTimeout(() => setFlash(null), 150);
-          advance(false);
-          return cfg.itemMs;
-        }
-        return next;
-      });
+      const next = itemMsRef.current - dt;
+      if (next <= 0) {
+        itemMsRef.current = effectiveItemMs;
+        setItemMsLeft(effectiveItemMs);
+        soundFx.wrong();
+        triggerFlash('err');
+        advance(false);
+      } else {
+        itemMsRef.current = next;
+        setItemMsLeft(next);
+      }
     }, 60);
 
     return () => window.clearInterval(timer);
-  }, [paused, advance, cfg.itemMs]);
+  }, [paused, advance, effectiveItemMs, triggerFlash]);
 
   useEffect(() => {
     if (cheatSignal > prevCheatRef.current) {
       prevCheatRef.current = cheatSignal;
       soundFx.correct();
-      setFlash('ok');
+      triggerFlash('ok');
       advance(true);
     }
-  }, [cheatSignal, advance]);
+  }, [cheatSignal, advance, triggerFlash]);
 
   const handleSort = (bin: 'kitchen' | 'lab') => {
     const isHit = bin === item.bin;
     if (isHit) {
       soundFx.correct();
-      setFlash('ok');
+      triggerFlash('ok');
     } else {
       soundFx.wrong();
-      setFlash('err');
+      triggerFlash('err');
     }
-    window.setTimeout(() => setFlash(null), 150);
     advance(isHit);
   };
 
-  const itemPct = Math.max(0, Math.min(100, (itemMsLeft / cfg.itemMs) * 100));
+  const itemPct = Math.max(0, Math.min(100, (itemMsLeft / effectiveItemMs) * 100));
 
   return (
     <div className={styles.wrap}>
