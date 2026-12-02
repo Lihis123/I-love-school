@@ -38,7 +38,8 @@ export function PeGame({
   const [hits, setHits] = useState(0);
   const [zoneStart, setZoneStart] = useState(() => randomZoneStart(zoneWidth));
   const [markerPos, setMarkerPos] = useState(10);
-  const [feedback, setFeedback] = useState<'ok' | 'err' | null>(null);
+  const [feedback, setFeedback] = useState<'perfect' | 'ok' | 'err' | null>(null);
+  const [hitSpot, setHitSpot] = useState<{ pos: number; ok: boolean } | null>(null);
 
   const posRef = useRef(10);
   const dirRef = useRef(1);
@@ -86,19 +87,23 @@ export function PeGame({
   }, [paused, cfg.speed, cfg.fakeOut]);
 
   const recordRep = useCallback(
-    (isHit: boolean) => {
+    (isHit: boolean, isPerfect = false, spotPos?: number) => {
       const nextRep = rep + 1;
       const nextHits = hits + (isHit ? 1 : 0);
       setRep(nextRep);
       setHits(nextHits);
-      setFeedback(isHit ? 'ok' : 'err');
+      setFeedback(isHit ? (isPerfect ? 'perfect' : 'ok') : 'err');
+      if (spotPos !== undefined) {
+        setHitSpot({ pos: spotPos, ok: isHit });
+      }
       if (feedbackTimerRef.current !== null) {
         window.clearTimeout(feedbackTimerRef.current);
       }
       feedbackTimerRef.current = window.setTimeout(() => {
         setFeedback(null);
+        setHitSpot(null);
         feedbackTimerRef.current = null;
-      }, 260);
+      }, 280);
 
       const score = Math.round((nextHits / cfg.reps) * 100);
       onScoreChange(score);
@@ -116,19 +121,24 @@ export function PeGame({
     if (cheatSignal > prevCheatRef.current) {
       prevCheatRef.current = cheatSignal;
       soundFx.correct();
-      recordRep(true);
+      recordRep(true, true);
     }
   }, [cheatSignal, recordRep]);
 
   const handleTap = () => {
     const pos = posRef.current;
     const isHit = pos >= zoneStart && pos <= zoneStart + zoneWidth;
-    if (isHit) {
+    const center = zoneStart + zoneWidth / 2;
+    const isPerfect = isHit && Math.abs(pos - center) <= zoneWidth * 0.22;
+
+    if (isPerfect) {
+      soundFx.streak(hits + 2);
+    } else if (isHit) {
       soundFx.correct();
     } else {
       soundFx.wrong();
     }
-    recordRep(isHit);
+    recordRep(isHit, isPerfect, pos);
   };
 
   return (
@@ -144,24 +154,46 @@ export function PeGame({
       </div>
 
       <div className={styles.trackArea}>
-        <div className={styles.track}>
+        <div
+          className={`${styles.track} ${
+            feedback === 'perfect' || feedback === 'ok'
+              ? styles.trackOk
+              : feedback === 'err'
+                ? styles.trackErr
+                : ''
+          }`}
+        >
           <div
             className={styles.targetZone}
             style={{ left: `${zoneStart}%`, width: `${zoneWidth}%` }}
           />
+          {hitSpot && (
+            <div
+              className={`${styles.ghostMarker} ${
+                hitSpot.ok ? styles.ghostOk : styles.ghostErr
+              }`}
+              style={{ left: `${hitSpot.pos}%` }}
+            />
+          )}
           <div className={styles.marker} style={{ left: `${markerPos}%` }} />
         </div>
 
         <div
           className={`${styles.feedback} ${
-            feedback === 'ok' ? styles.ok : feedback === 'err' ? styles.err : ''
+            feedback === 'perfect' || feedback === 'ok'
+              ? styles.ok
+              : feedback === 'err'
+                ? styles.err
+                : ''
           }`}
         >
-          {feedback === 'ok'
-            ? translate(language, 'ui.correctBtn')
-            : feedback === 'err'
-              ? translate(language, 'ui.wrongBtn')
-              : ''}
+          {feedback === 'perfect'
+            ? translate(language, 'ui.perfectHit')
+            : feedback === 'ok'
+              ? translate(language, 'ui.correctBtn')
+              : feedback === 'err'
+                ? translate(language, 'ui.wrongBtn')
+                : ''}
         </div>
       </div>
 

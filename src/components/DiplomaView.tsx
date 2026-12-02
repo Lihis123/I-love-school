@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react';
+import { soundFx } from '../engine/audio';
 import { buildRunSummary } from '../engine/endingMatcher';
 import {
   ALL_SUBJECT_IDS,
@@ -11,6 +13,7 @@ import {
 import { formatDecimal, translate } from '../engine/i18n';
 import type { GradeValue, Language, RunState, SubjectId } from '../engine/types';
 import { AssetIcon } from './AssetIcon';
+import { ConfettiBurst } from './ConfettiBurst';
 import styles from './DiplomaView.module.css';
 
 interface DiplomaViewProps {
@@ -57,9 +60,36 @@ export function DiplomaView({
     mercyPassed: run.gradeState.mercyPassed,
   });
 
+  const [revealedCount, setRevealedCount] = useState(0);
+  const totalRows = activeSubjects.length;
+  const summaryReady = revealedCount >= totalRows;
+
+  useEffect(() => {
+    setRevealedCount(0);
+    let step = 0;
+    const interval = window.setInterval(() => {
+      step += 1;
+      setRevealedCount(step);
+      if (step <= totalRows) {
+        soundFx.tick();
+      } else {
+        window.clearInterval(interval);
+        if (isGraduation) soundFx.fanfare();
+        else if ((run.gradeState.lastAllowanceEarned ?? 0) > 0 && !summerSub) soundFx.coin();
+      }
+    }, 95);
+
+    return () => window.clearInterval(interval);
+  }, [totalRows, isGraduation, run.grade, run.gradeState.lastAllowanceEarned, summerSub]);
+
   return (
     <div className={styles.wrap}>
-      <div className={`card ${run.grade >= 7 ? styles.cardFormal : ''}`}>
+      <div
+        className={`card ${run.grade >= 7 ? styles.cardFormal : ''}`}
+        style={{ position: 'relative', overflow: 'hidden' }}
+      >
+        {isGraduation && summaryReady && <ConfettiBurst />}
+
         <div className={styles.header}>
           <AssetIcon id="diploma_doc" size="lg" />
           <h2>
@@ -70,22 +100,28 @@ export function DiplomaView({
         </div>
 
         <div className={styles.rows}>
-          {activeSubjects.map((sub) => {
+          {activeSubjects.map((sub, idx) => {
             const val = subjectGrades[sub] ?? 4;
             const display = isGraduation ? formatDecimal(val, language, 2) : String(val);
             const isFail = val < 5;
+            const visible = idx < revealedCount;
+
             return (
-              <div key={sub} className={styles.row}>
+              <div
+                key={sub}
+                className={`${styles.row} ${visible ? 'pop-in' : ''}`}
+                style={{ opacity: visible ? 1 : 0.15 }}
+              >
                 <div className={styles.rowLeft}>
                   <AssetIcon id={getSubjectAssetId(sub, run.grade)} size="sm" />
                   <span>{translate(language, `subjects.${sub}.name`)}</span>
                 </div>
                 <div className={styles.rowRight}>
-                  {showStickers && (
+                  {visible && showStickers && (
                     <AssetIcon id={getDiplomaStickerAssetId(val as GradeValue)} size="sm" />
                   )}
                   <span className={`${styles.gradeNum} ${isFail ? styles.gradeFail : ''}`}>
-                    {display}
+                    {visible ? display : '–'}
                   </span>
                 </div>
               </div>
@@ -93,15 +129,21 @@ export function DiplomaView({
           })}
         </div>
 
-        <div className={styles.summaryBox}>
+        <div className={`${styles.summaryBox} ${summaryReady ? 'pop-in' : ''}`}>
           <div className={styles.statCard}>
             <div className={styles.statLabel}>{translate(language, 'ui.gpa')}</div>
-            <div className={styles.statVal}>{formatDecimal(gpa, language, 2)}</div>
+            <div className={styles.statVal}>
+              {summaryReady ? formatDecimal(gpa, language, 2) : '–'}
+            </div>
           </div>
           <div className={styles.statCard}>
             <div className={styles.statLabel}>{translate(language, 'ui.behavior')}</div>
             <div className={styles.statVal}>
-              {isGraduation ? formatDecimal(behaviorGrade, language, 1) : behaviorGrade}
+              {summaryReady
+                ? isGraduation
+                  ? formatDecimal(behaviorGrade, language, 1)
+                  : behaviorGrade
+                : '–'}
             </div>
           </div>
         </div>
@@ -115,8 +157,8 @@ export function DiplomaView({
           </div>
         )}
 
-        {!isGraduation && !summerSub && (run.gradeState.lastAllowanceEarned ?? 0) > 0 && (
-          <div className={styles.allowance}>
+        {summaryReady && !isGraduation && !summerSub && (run.gradeState.lastAllowanceEarned ?? 0) > 0 && (
+          <div className={`${styles.allowance} pop-in`}>
             {translate(language, 'ui.allowanceEarned', {
               credits: run.gradeState.lastAllowanceEarned ?? 0,
             })}
@@ -124,7 +166,14 @@ export function DiplomaView({
         )}
       </div>
 
-      <button type="button" className="btn-primary" onClick={onContinue}>
+      <button
+        type="button"
+        className="btn-primary"
+        onClick={() => {
+          soundFx.click();
+          onContinue();
+        }}
+      >
         {isGraduation
           ? translate(language, 'ui.revealCareer')
           : summerSub

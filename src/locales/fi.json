@@ -106,7 +106,18 @@
     "deltaTeacher": "Opettaja {{delta}}",
     "deltaClass": "Luokka {{delta}}",
     "deltaBehavior": "Käytös {{delta}}",
-    "deltaCredits": "Raha {{delta}}"
+    "deltaCredits": "Raha {{delta}}",
+    "eventReactionPositive": "Hyvä veto! Tunnelma nousee.",
+    "eventReactionNegative": "Auts. Tämä muistetaan vielä.",
+    "eventReactionMixed": "Kaikkea ei voi voittaa kerralla.",
+    "recessCheckingHallway": "Kurkistetaan käytävään...",
+    "wilmaPrefix": "Wilma-ilmoitus",
+    "wilmaCheating": "Oppilas jäi kiinni lunttaamisesta oppitunnilla.",
+    "wilmaConfiscated": "Kielletty varuste ({{item}}) takavarikoitu.",
+    "wilmaBusted": "Välitunnin laiton kaupankäynti keskeytetty.",
+    "perfectHit": "TÄYDELLINEN!",
+    "waveCleared": "Kierros läpi!",
+    "scheduleDiploma": "Todistus"
   },
   "hustles": {
     "hustle_candy": {

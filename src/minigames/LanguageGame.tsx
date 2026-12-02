@@ -31,6 +31,8 @@ export function LanguageGame({
 
   const [index, setIndex] = useState(0);
   const [correct, setCorrect] = useState(0);
+  const [combo, setCombo] = useState(0);
+  const [dragX, setDragX] = useState(0);
   const [flash, setFlash] = useState<'ok' | 'err' | null>(null);
   const touchStartX = useRef<number | null>(null);
   const prevCheatRef = useRef(cheatSignal);
@@ -59,6 +61,7 @@ export function LanguageGame({
       const nextCorrect = correct + (wasCorrect ? 1 : 0);
       setIndex(nextIdx);
       setCorrect(nextCorrect);
+      setCombo((c) => (wasCorrect ? c + 1 : 0));
 
       const score = Math.round((nextCorrect / target) * 100);
       onScoreChange(score);
@@ -82,7 +85,9 @@ export function LanguageGame({
   const handleChoice = (claimedCorrect: boolean) => {
     const isHit = claimedCorrect === currentCard.isCorrect;
     if (isHit) {
-      soundFx.correct();
+      const nextCombo = combo + 1;
+      if (nextCombo >= 2) soundFx.streak(nextCombo);
+      else soundFx.correct();
       triggerFlash('ok');
       advance(true);
     } else if (modifiers.mistakeShields > 0) {
@@ -97,6 +102,14 @@ export function LanguageGame({
     }
   };
 
+  const dragStyle =
+    dragX !== 0
+      ? {
+          transform: `translateX(${dragX}px) rotate(${Math.max(-10, Math.min(10, dragX * 0.08))}deg)`,
+          borderColor: dragX > 24 ? 'var(--accent-success)' : dragX < -24 ? 'var(--accent-danger)' : undefined,
+        }
+      : undefined;
+
   return (
     <div className={styles.wrap}>
       <div className={styles.statusRow}>
@@ -106,26 +119,41 @@ export function LanguageGame({
             total: target,
           })}
         </span>
-        <span>{translate(language, 'subjects.language.hint')}</span>
+        {combo >= 2 ? (
+          <span className={styles.comboPill}>
+            🔥 {translate(language, 'ui.comboLabel', { combo })}
+          </span>
+        ) : (
+          <span>{translate(language, 'subjects.language.hint')}</span>
+        )}
       </div>
 
       <div
         className={`${styles.wordCard} ${
           flash === 'ok' ? styles.flashOk : flash === 'err' ? styles.flashErr : ''
         }`}
+        style={dragStyle}
         onTouchStart={(e) => {
           touchStartX.current = e.touches[0]?.clientX ?? null;
+        }}
+        onTouchMove={(e) => {
+          if (touchStartX.current === null) return;
+          const x = e.touches[0]?.clientX ?? touchStartX.current;
+          setDragX(Math.max(-90, Math.min(90, x - touchStartX.current)));
         }}
         onTouchEnd={(e) => {
           if (touchStartX.current === null) return;
           const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
           const dx = endX - touchStartX.current;
           touchStartX.current = null;
+          setDragX(0);
           if (dx > 45) handleChoice(true);
           else if (dx < -45) handleChoice(false);
         }}
       >
-        {currentCard.word}
+        <span key={index} className={styles.wordPop}>
+          {currentCard.word}
+        </span>
       </div>
 
       <div className={styles.btnRow}>

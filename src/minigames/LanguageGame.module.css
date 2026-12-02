@@ -38,6 +38,27 @@
   background: var(--accent-danger-bg);
 }
 
+@keyframes wordSlideIn {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.wordPop {
+  display: inline-block;
+  animation: wordSlideIn 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.comboPill {
+  color: #D97706;
+  font-weight: 900;
+}
+
 .btnRow {
   display: grid;
   grid-template-columns: 1fr 1fr;

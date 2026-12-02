@@ -21,6 +21,12 @@
   padding: 8px;
   border-radius: var(--radius-sm);
   background: var(--bg-subtle);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.bannerOk {
+  background: var(--accent-success-bg);
+  color: var(--accent-success);
 }
 
 .decoyNote {

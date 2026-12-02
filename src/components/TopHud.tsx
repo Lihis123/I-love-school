@@ -1,6 +1,14 @@
-import { getSchoolPhase } from '../engine/grading';
+import { useEffect, useRef, useState } from 'react';
+import { getSchoolPhase, getSubjectAssetId } from '../engine/grading';
 import { translate } from '../engine/i18n';
-import type { GradeLevel, Language } from '../engine/types';
+import type {
+  GamePhase,
+  GradeLevel,
+  GradeStep,
+  GradeValue,
+  Language,
+  SubjectId,
+} from '../engine/types';
 import { AssetIcon } from './AssetIcon';
 import styles from './TopHud.module.css';
 
@@ -10,8 +18,19 @@ interface TopHudProps {
   teacherRep: number;
   classRep: number;
   language: Language;
+  steps?: GradeStep[];
+  currentStepIndex?: number;
+  gamePhase?: GamePhase;
+  subjectGrades?: Partial<Record<SubjectId, GradeValue>>;
+  moodEmoji?: string;
   onOpenSettings: () => void;
   onOpenMenu: () => void;
+}
+
+interface StatDeltaState {
+  credits: number | null;
+  teacher: number | null;
+  classRep: number | null;
 }
 
 export function TopHud({
@@ -20,10 +39,61 @@ export function TopHud({
   teacherRep,
   classRep,
   language,
+  steps,
+  currentStepIndex = 0,
+  gamePhase,
+  subjectGrades,
+  moodEmoji = '🙂',
   onOpenSettings,
   onOpenMenu,
 }: TopHudProps) {
   const phase = getSchoolPhase(grade);
+
+  const prevRef = useRef({ credits, teacherRep, classRep });
+  const timerRef = useRef<number | null>(null);
+  const [deltas, setDeltas] = useState<StatDeltaState>({
+    credits: null,
+    teacher: null,
+    classRep: null,
+  });
+
+  useEffect(() => {
+    const prev = prevRef.current;
+    const dCredits = credits - prev.credits;
+    const dTeacher = teacherRep - prev.teacherRep;
+    const dClass = classRep - prev.classRep;
+    prevRef.current = { credits, teacherRep, classRep };
+
+    if (dCredits !== 0 || dTeacher !== 0 || dClass !== 0) {
+      setDeltas({
+        credits: dCredits !== 0 ? dCredits : null,
+        teacher: dTeacher !== 0 ? dTeacher : null,
+        classRep: dClass !== 0 ? dClass : null,
+      });
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+      timerRef.current = window.setTimeout(() => {
+        setDeltas({ credits: null, teacher: null, classRep: null });
+        timerRef.current = null;
+      }, 1350);
+    }
+  }, [credits, teacherRep, classRep]);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const showStepper =
+    Boolean(steps && steps.length > 0) &&
+    gamePhase !== 'GRADUATION_DIPLOMA' &&
+    gamePhase !== 'ENDING_REVEAL';
+
+  const isPostStepsPhase =
+    gamePhase === 'DIPLOMA' ||
+    gamePhase === 'SUMMER_SCHOOL' ||
+    gamePhase === 'HELD_BACK' ||
+    gamePhase === 'SHOP';
 
   return (
     <header className={styles.hud}>
@@ -32,6 +102,9 @@ export function TopHud({
           <AssetIcon id={`phase_${phase}`} size="sm" />
           <span>{translate(language, 'ui.gradeLabel', { grade })}</span>
           <span className={styles.phasePill}>{translate(language, `ui.${phase}`)}</span>
+          <span className={styles.moodPill} aria-hidden="true">
+            {moodEmoji}
+          </span>
         </div>
         <div className={styles.actions}>
           <button
@@ -54,7 +127,24 @@ export function TopHud({
       </div>
 
       <div className={styles.statsRow}>
-        <div className={styles.statBox}>
+        <div
+          className={`${styles.statBox} ${
+            deltas.credits !== null
+              ? deltas.credits > 0
+                ? styles.statPulsePos
+                : styles.statPulseNeg
+              : ''
+          }`}
+        >
+          {deltas.credits !== null && (
+            <span
+              className={`${styles.deltaFloat} ${
+                deltas.credits > 0 ? styles.deltaPos : styles.deltaNeg
+              }`}
+            >
+              {deltas.credits > 0 ? `+${deltas.credits}` : deltas.credits}
+            </span>
+          )}
           <div className={styles.statTop}>
             <span>{translate(language, 'ui.credits')}</span>
             <AssetIcon id="stat_credits" size="sm" />
@@ -62,7 +152,24 @@ export function TopHud({
           <div className={styles.statValue}>{credits}</div>
         </div>
 
-        <div className={styles.statBox}>
+        <div
+          className={`${styles.statBox} ${
+            deltas.teacher !== null
+              ? deltas.teacher > 0
+                ? styles.statPulsePos
+                : styles.statPulseNeg
+              : ''
+          }`}
+        >
+          {deltas.teacher !== null && (
+            <span
+              className={`${styles.deltaFloat} ${
+                deltas.teacher > 0 ? styles.deltaPos : styles.deltaNeg
+              }`}
+            >
+              {deltas.teacher > 0 ? `+${deltas.teacher}` : deltas.teacher}
+            </span>
+          )}
           <div className={styles.statTop}>
             <span>{translate(language, 'ui.teacherRep')}</span>
             <span className={styles.statValue}>{teacherRep}</span>
@@ -72,7 +179,24 @@ export function TopHud({
           </div>
         </div>
 
-        <div className={styles.statBox}>
+        <div
+          className={`${styles.statBox} ${
+            deltas.classRep !== null
+              ? deltas.classRep > 0
+                ? styles.statPulsePos
+                : styles.statPulseNeg
+              : ''
+          }`}
+        >
+          {deltas.classRep !== null && (
+            <span
+              className={`${styles.deltaFloat} ${
+                deltas.classRep > 0 ? styles.deltaPos : styles.deltaNeg
+              }`}
+            >
+              {deltas.classRep > 0 ? `+${deltas.classRep}` : deltas.classRep}
+            </span>
+          )}
           <div className={styles.statTop}>
             <span>{translate(language, 'ui.classRep')}</span>
             <span className={styles.statValue}>{classRep}</span>
@@ -82,6 +206,55 @@ export function TopHud({
           </div>
         </div>
       </div>
+
+      {showStepper && steps && (
+        <div className={styles.stepper} aria-label={translate(language, 'ui.scheduleDiploma')}>
+          {steps.map((s, idx) => {
+            const isDone = isPostStepsPhase || idx < currentStepIndex;
+            const isActive =
+              !isPostStepsPhase &&
+              gamePhase !== 'GRADE_INTRO' &&
+              idx === currentStepIndex;
+            const earned =
+              s.type === 'minigame' ? subjectGrades?.[s.subject] : undefined;
+
+            return (
+              <div
+                key={idx}
+                className={`${styles.stepNode} ${isDone ? styles.stepDone : ''} ${
+                  isActive ? styles.stepActive : ''
+                }`}
+              >
+                {s.type === 'minigame' ? (
+                  earned !== undefined ? (
+                    <span className={styles.stepGrade}>{earned}</span>
+                  ) : (
+                    <AssetIcon id={getSubjectAssetId(s.subject, grade)} size="sm" />
+                  )
+                ) : s.type === 'event' ? (
+                  <span className={styles.stepEmoji} aria-hidden="true">
+                    💬
+                  </span>
+                ) : (
+                  <span className={styles.stepEmoji} aria-hidden="true">
+                    🤝
+                  </span>
+                )}
+              </div>
+            );
+          })}
+          <div
+            className={`${styles.stepNode} ${
+              isPostStepsPhase ? styles.stepActive : ''
+            }`}
+            title={translate(language, 'ui.scheduleDiploma')}
+          >
+            <span className={styles.stepEmoji} aria-hidden="true">
+              📜
+            </span>
+          </div>
+        </div>
+      )}
     </header>
   );
 }

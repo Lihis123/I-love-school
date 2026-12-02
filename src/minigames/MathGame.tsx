@@ -116,6 +116,7 @@ export function MathGame({
   const [question, setQuestion] = useState<MathQuestion>(() => generateQuestion(grade));
   const [answered, setAnswered] = useState(0);
   const [correct, setCorrect] = useState(0);
+  const [combo, setCombo] = useState(0);
   const [flash, setFlash] = useState<'ok' | 'err' | null>(null);
   const prevCheatRef = useRef(cheatSignal);
   const flashTimerRef = useRef<number | null>(null);
@@ -150,6 +151,7 @@ export function MathGame({
       const nextCorrect = correct + (wasCorrect ? 1 : 0);
       setAnswered(nextAnswered);
       setCorrect(nextCorrect);
+      setCombo((c) => (wasCorrect ? c + 1 : 0));
 
       const score = computeScore(nextCorrect, nextAnswered);
       onScoreChange(score);
@@ -174,7 +176,9 @@ export function MathGame({
 
   const handlePick = (opt: number) => {
     if (opt === question.answer) {
-      soundFx.correct();
+      const nextCombo = combo + 1;
+      if (nextCombo >= 2) soundFx.streak(nextCombo);
+      else soundFx.correct();
       triggerFlash('ok');
       advance(true);
     } else if (modifiers.mistakeShields > 0) {
@@ -198,15 +202,23 @@ export function MathGame({
             total: target,
           })}
         </span>
-        <span>{translate(language, 'subjects.math.hint')}</span>
+        {combo >= 2 ? (
+          <span className={styles.comboPill}>
+            🔥 {translate(language, 'ui.comboLabel', { combo })}
+          </span>
+        ) : (
+          <span>{translate(language, 'subjects.math.hint')}</span>
+        )}
       </div>
 
       <div
         className={`${styles.promptBox} ${
           flash === 'ok' ? styles.flashOk : flash === 'err' ? styles.flashErr : ''
-        }`}
+        } ${combo >= 3 ? styles.onFire : ''}`}
       >
-        {question.prompt}
+        <span key={answered} className={styles.promptPop}>
+          {question.prompt}
+        </span>
       </div>
 
       <div className={styles.grid}>

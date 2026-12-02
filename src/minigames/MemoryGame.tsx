@@ -46,6 +46,7 @@ export function MemoryGame({
   const [litTile, setLitTile] = useState<number | null>(null);
   const [decoyTile, setDecoyTile] = useState<number | null>(null);
   const [hitTile, setHitTile] = useState<number | null>(null);
+  const [waveClearedBanner, setWaveClearedBanner] = useState(false);
   const prevCheatRef = useRef(cheatSignal);
 
   const tiles = useMemo(
@@ -73,7 +74,7 @@ export function MemoryGame({
       for (let i = 0; i < sequence.length; i++) {
         if (cancelled) return;
         setLitTile(sequence[i]);
-        soundFx.tap();
+        soundFx.note(sequence[i]);
         await wait(cfg.flashMs);
         if (cancelled) return;
         setLitTile(null);
@@ -117,6 +118,10 @@ export function MemoryGame({
         return;
       }
 
+      if (cleared) {
+        setWaveClearedBanner(true);
+        window.setTimeout(() => setWaveClearedBanner(false), 380);
+      }
       setWaveIdx(nextWaveIdx);
       setSequence(makeSequence(cfg.gridSize, cfg.waveLengths[nextWaveIdx]));
       setInputStep(0);
@@ -136,12 +141,13 @@ export function MemoryGame({
   const handleTileTap = (idx: number) => {
     if (mode !== 'input') return;
     if (idx === sequence[inputStep]) {
-      soundFx.correct();
+      soundFx.note(idx);
       setHitTile(idx);
       window.setTimeout(() => setHitTile(null), 150);
 
       const nextStep = inputStep + 1;
       if (nextStep >= sequence.length) {
+        soundFx.correct();
         finishWave(true);
       } else {
         setInputStep(nextStep);
@@ -169,10 +175,12 @@ export function MemoryGame({
         <span>{translate(language, 'subjects.memory.hint')}</span>
       </div>
 
-      <div className={styles.banner}>
-        {mode === 'watch'
-          ? translate(language, 'ui.watchPattern')
-          : translate(language, 'ui.repeatPattern')}
+      <div className={`${styles.banner} ${waveClearedBanner ? styles.bannerOk : ''}`}>
+        {waveClearedBanner
+          ? translate(language, 'ui.waveCleared')
+          : mode === 'watch'
+            ? translate(language, 'ui.watchPattern')
+            : translate(language, 'ui.repeatPattern')}
       </div>
 
       {cfg.hasDecoy && (

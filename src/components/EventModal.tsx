@@ -1,3 +1,4 @@
+import { soundFx } from '../engine/audio';
 import { translate } from '../engine/i18n';
 import { getEventById } from '../engine/schedule';
 import type { EventOutcomeSummary, Language } from '../engine/types';
@@ -16,6 +17,20 @@ function formatDelta(val: number): string {
   return val > 0 ? `+${val}` : `${val}`;
 }
 
+function getOutcomeTone(outcome: EventOutcomeSummary): 'pos' | 'neg' | 'mixed' {
+  const vals = [
+    outcome.teacherRepDelta,
+    outcome.classRepDelta,
+    outcome.behaviorDelta,
+    outcome.creditsDelta,
+  ];
+  const hasPos = vals.some((v) => v > 0);
+  const hasNeg = vals.some((v) => v < 0);
+  if (hasPos && !hasNeg) return 'pos';
+  if (hasNeg && !hasPos) return 'neg';
+  return 'mixed';
+}
+
 export function EventModal({
   eventId,
   language,
@@ -24,6 +39,28 @@ export function EventModal({
   onContinue,
 }: EventModalProps) {
   const evt = getEventById(eventId);
+  const choiceDef = evt.choices;
+
+  const handleChoiceClick = (idx: number) => {
+    const c = choiceDef[idx];
+    const sum =
+      (c?.teacherRepDelta ?? 0) +
+      (c?.classRepDelta ?? 0) +
+      (c?.behaviorDelta ?? 0) * 5 +
+      (c?.creditsDelta ?? 0);
+    if (sum > 0) soundFx.correct();
+    else if (sum < 0) soundFx.wrong();
+    else soundFx.click();
+    onChoose(idx);
+  };
+
+  const tone = outcome ? getOutcomeTone(outcome) : 'mixed';
+  const reactionKey =
+    tone === 'pos'
+      ? 'ui.eventReactionPositive'
+      : tone === 'neg'
+        ? 'ui.eventReactionNegative'
+        : 'ui.eventReactionMixed';
 
   return (
     <div className={styles.wrap}>
@@ -44,14 +81,20 @@ export function EventModal({
               key={idx}
               type="button"
               className={styles.choiceBtn}
-              onClick={() => onChoose(idx)}
+              onClick={() => handleChoiceClick(idx)}
             >
               {translate(language, `events.${eventId}.choices.${idx}`)}
             </button>
           ))}
         </div>
       ) : (
-        <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div
+          className={`card ${tone === 'neg' ? 'shake-x' : 'pop-in'}`}
+          style={{ display: 'flex', flexDirection: 'column', gap: 14 }}
+        >
+          <p className={styles.desc} style={{ fontWeight: 700, color: 'var(--text-primary)' }}>
+            {translate(language, reactionKey)}
+          </p>
           <div className={styles.deltas}>
             {outcome.teacherRepDelta !== 0 && (
               <span
@@ -98,7 +141,14 @@ export function EventModal({
               </span>
             )}
           </div>
-          <button type="button" className="btn-primary" onClick={onContinue}>
+          <button
+            type="button"
+            className="btn-primary"
+            onClick={() => {
+              soundFx.click();
+              onContinue();
+            }}
+          >
             {translate(language, 'ui.continue')}
           </button>
         </div>

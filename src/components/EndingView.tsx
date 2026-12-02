@@ -3,6 +3,7 @@ import { buildRunSummary, getEndingStoryVars } from '../engine/endingMatcher';
 import { translate } from '../engine/i18n';
 import type { Language, RunState } from '../engine/types';
 import { AssetIcon } from './AssetIcon';
+import { ConfettiBurst } from './ConfettiBurst';
 import styles from './EndingView.module.css';
 
 interface EndingViewProps {
@@ -40,7 +41,8 @@ export function EndingView({
 
   return (
     <div className={styles.wrap}>
-      <div className={`card ${styles.hero}`}>
+      <div className={`card ${styles.hero}`} style={{ position: 'relative', overflow: 'hidden' }}>
+        <ConfettiBurst />
         <AssetIcon id={endingId} size="xl" />
         <span className={styles.kicker}>{translate(language, 'ui.yourCareer')}</span>
         <h2 className={styles.title}>{title}</h2>

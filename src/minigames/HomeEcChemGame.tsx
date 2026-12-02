@@ -56,6 +56,7 @@ export function HomeEcChemGame({
   const [count, setCount] = useState(0);
   const [correct, setCorrect] = useState(0);
   const [combo, setCombo] = useState(0);
+  const [dragX, setDragX] = useState(0);
   const [itemMsLeft, setItemMsLeft] = useState(effectiveItemMs);
   const [flash, setFlash] = useState<'ok' | 'err' | null>(null);
 
@@ -145,7 +146,9 @@ export function HomeEcChemGame({
   const handleSort = (bin: 'kitchen' | 'lab') => {
     const isHit = bin === item.bin;
     if (isHit) {
-      soundFx.correct();
+      const nextCombo = combo + 1;
+      if (nextCombo >= 2) soundFx.streak(nextCombo);
+      else soundFx.correct();
       triggerFlash('ok');
     } else {
       soundFx.wrong();
@@ -155,6 +158,12 @@ export function HomeEcChemGame({
   };
 
   const itemPct = Math.max(0, Math.min(100, (itemMsLeft / effectiveItemMs) * 100));
+  const dragStyle =
+    dragX !== 0
+      ? {
+          transform: `translateX(${dragX}px) rotate(${Math.max(-10, Math.min(10, dragX * 0.08))}deg)`,
+        }
+      : undefined;
 
   return (
     <div className={styles.wrap}>
@@ -165,26 +174,37 @@ export function HomeEcChemGame({
             total: cfg.totalItems,
           })}
         </span>
-        <span>{combo >= 2 ? translate(language, 'ui.comboLabel', { combo }) : ''}</span>
+        <span className={combo >= 2 ? styles.comboPill : undefined}>
+          {combo >= 2 ? `🔥 ${translate(language, 'ui.comboLabel', { combo })}` : ''}
+        </span>
       </div>
 
       <div
         className={`${styles.itemStage} ${
           flash === 'ok' ? styles.flashOk : flash === 'err' ? styles.flashErr : ''
-        }`}
+        } ${combo >= 3 ? styles.onFire : ''}`}
+        style={dragStyle}
         onTouchStart={(e) => {
           touchStartX.current = e.touches[0]?.clientX ?? null;
+        }}
+        onTouchMove={(e) => {
+          if (touchStartX.current === null) return;
+          const x = e.touches[0]?.clientX ?? touchStartX.current;
+          setDragX(Math.max(-90, Math.min(90, x - touchStartX.current)));
         }}
         onTouchEnd={(e) => {
           if (touchStartX.current === null) return;
           const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
           const dx = endX - touchStartX.current;
           touchStartX.current = null;
+          setDragX(0);
           if (dx < -40) handleSort('kitchen');
           else if (dx > 40) handleSort('lab');
         }}
       >
-        <AssetIcon id={item.assetId} size="xl" />
+        <div key={count} className={styles.itemPop}>
+          <AssetIcon id={item.assetId} size="xl" />
+        </div>
         <div className={styles.itemTimerTrack}>
           <div className={styles.itemTimerFill} style={{ width: `${itemPct}%` }} />
         </div>

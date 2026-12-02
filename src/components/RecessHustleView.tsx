@@ -1,3 +1,5 @@
+import { useEffect, useRef, useState } from 'react';
+import { soundFx } from '../engine/audio';
 import { getHustleMultiplier, HUSTLES } from '../engine/economy';
 import { translate } from '../engine/i18n';
 import type {
@@ -32,6 +34,41 @@ export function RecessHustleView({
 }: RecessHustleViewProps) {
   const mult = getHustleMultiplier(ownedGear);
   const bonusPct = Math.round((mult - 1) * 100);
+  const [rolling, setRolling] = useState(false);
+  const timerRef = useRef<number | null>(null);
+  const playedOutcomeRef = useRef(false);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (outcome && !playedOutcomeRef.current) {
+      playedOutcomeRef.current = true;
+      if (outcome.busted) soundFx.busted();
+      else if (outcome.creditsDelta > 0) soundFx.coin();
+      else soundFx.click();
+    } else if (!outcome) {
+      playedOutcomeRef.current = false;
+    }
+  }, [outcome]);
+
+  const handlePickHustle = (hustleId: HustleId, riskChance: number) => {
+    if (rolling) return;
+    soundFx.click();
+    if (riskChance > 0) {
+      setRolling(true);
+      timerRef.current = window.setTimeout(() => {
+        setRolling(false);
+        timerRef.current = null;
+        onSelectHustle(hustleId);
+      }, 520);
+    } else {
+      onSelectHustle(hustleId);
+    }
+  };
 
   return (
     <div className={styles.wrap}>
@@ -50,7 +87,26 @@ export function RecessHustleView({
         )}
       </div>
 
-      {!outcome ? (
+      {rolling ? (
+        <div
+          className="card"
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: 10,
+            padding: 24,
+            textAlign: 'center',
+          }}
+        >
+          <div className="wobble">
+            <AssetIcon id="hustle_recess" size="lg" />
+          </div>
+          <p style={{ margin: 0, fontWeight: 800 }}>
+            {translate(language, 'ui.recessCheckingHallway')}
+          </p>
+        </div>
+      ) : !outcome ? (
         <div className={styles.list}>
           {HUSTLES.map((hustle) => {
             const unlocked = classRep >= hustle.minClassRep;
@@ -62,7 +118,7 @@ export function RecessHustleView({
                 type="button"
                 className={styles.hustleBtn}
                 disabled={!unlocked}
-                onClick={() => onSelectHustle(hustle.id)}
+                onClick={() => handlePickHustle(hustle.id, hustle.riskChance)}
               >
                 <span className={styles.hustleTitle}>
                   {translate(language, `hustles.${hustle.id}.title`)}
@@ -81,7 +137,10 @@ export function RecessHustleView({
           })}
         </div>
       ) : (
-        <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div
+          className={`card ${outcome.busted ? 'shake-x' : 'pop-in'}`}
+          style={{ display: 'flex', flexDirection: 'column', gap: 12 }}
+        >
           <p
             style={{
               margin: 0,

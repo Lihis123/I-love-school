@@ -40,17 +40,57 @@ function playTone(freq: number, duration: number, type: OscillatorType = 'sine',
   osc.stop(now + duration);
 }
 
+const PENTATONIC_HZ = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25, 783.99];
+
+function pulseVibrate(ms: number | number[]): void {
+  if (!soundEnabled || typeof navigator === 'undefined') return;
+  if (typeof navigator.vibrate === 'function') {
+    try {
+      navigator.vibrate(ms);
+    } catch {
+      // Ignore environments that block vibration
+    }
+  }
+}
+
 export const soundFx = {
   tap(): void {
     playTone(520, 0.06, 'sine', 0.05);
+  },
+  click(): void {
+    playTone(640, 0.04, 'triangle', 0.04);
+  },
+  tick(): void {
+    playTone(720, 0.035, 'sine', 0.03);
+  },
+  note(index: number): void {
+    const freq = PENTATONIC_HZ[((index % PENTATONIC_HZ.length) + PENTATONIC_HZ.length) % PENTATONIC_HZ.length];
+    playTone(freq, 0.14, 'triangle', 0.075);
   },
   correct(): void {
     playTone(587.33, 0.08, 'triangle', 0.08, 0);
     playTone(880, 0.12, 'triangle', 0.08, 0.06);
   },
+  streak(combo: number): void {
+    const semitones = Math.min(Math.max(0, combo - 1), 10);
+    const base = 523.25 * Math.pow(2, semitones / 12);
+    playTone(base, 0.07, 'triangle', 0.075, 0);
+    playTone(base * 1.25, 0.11, 'triangle', 0.08, 0.05);
+  },
   wrong(): void {
     playTone(220, 0.14, 'sawtooth', 0.06, 0);
     playTone(170, 0.18, 'sawtooth', 0.06, 0.08);
+    pulseVibrate(35);
+  },
+  busted(): void {
+    playTone(196, 0.16, 'sawtooth', 0.075, 0);
+    playTone(155.56, 0.2, 'sawtooth', 0.075, 0.12);
+    playTone(116.54, 0.28, 'sawtooth', 0.08, 0.26);
+    pulseVibrate([40, 30, 60]);
+  },
+  coin(): void {
+    playTone(987.77, 0.07, 'sine', 0.07, 0);
+    playTone(1318.51, 0.18, 'sine', 0.08, 0.06);
   },
   bell(): void {
     playTone(784, 0.16, 'sine', 0.08, 0);
@@ -61,5 +101,6 @@ export const soundFx = {
     playTone(659.25, 0.12, 'triangle', 0.08, 0.1);
     playTone(783.99, 0.12, 'triangle', 0.08, 0.2);
     playTone(1046.5, 0.35, 'triangle', 0.1, 0.3);
+    pulseVibrate([20, 30, 40]);
   },
 };

@@ -106,7 +106,18 @@
     "deltaTeacher": "Teacher {{delta}}",
     "deltaClass": "Class {{delta}}",
     "deltaBehavior": "Behavior {{delta}}",
-    "deltaCredits": "Credits {{delta}}"
+    "deltaCredits": "Credits {{delta}}",
+    "eventReactionPositive": "Nice move! Vibes are up.",
+    "eventReactionNegative": "Ouch. That'll be remembered.",
+    "eventReactionMixed": "Can't win 'em all at once.",
+    "recessCheckingHallway": "Checking the hallway...",
+    "wilmaPrefix": "Wilma Alert",
+    "wilmaCheating": "Student caught cheating during class.",
+    "wilmaConfiscated": "Prohibited item ({{item}}) confiscated.",
+    "wilmaBusted": "Unauthorized recess trade busted.",
+    "perfectHit": "PERFECT!",
+    "waveCleared": "Wave cleared!",
+    "scheduleDiploma": "Report Card"
   },
   "hustles": {
     "hustle_candy": {

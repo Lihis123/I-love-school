@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AppShell } from './components/AppShell';
 import { AssetIcon } from './components/AssetIcon';
 import { CollectionView } from './components/CollectionView';
+import { ConfettiBurst } from './components/ConfettiBurst';
 import { DiplomaView } from './components/DiplomaView';
 import { EndingView } from './components/EndingView';
 import { EventModal } from './components/EventModal';
@@ -13,6 +14,7 @@ import { SettingsModal } from './components/SettingsModal';
 import { ShopView } from './components/ShopView';
 import { SummerSchoolView } from './components/SummerSchoolView';
 import { TopHud } from './components/TopHud';
+import { WilmaToast } from './components/WilmaToast';
 import { setSoundEnabled, soundFx } from './engine/audio';
 import {
   computeMiniGameModifiers,
@@ -33,12 +35,26 @@ import { MiniGameHost } from './minigames/MiniGameHost';
 
 type Screen = 'menu' | 'collection' | 'play';
 
+function getMoodEmoji(run: RunState): string {
+  if (run.gradeState.caughtCheating || run.gradeState.caughtCheatingThisLesson) {
+    return '😰';
+  }
+  if (run.pendingCrash) return '😵‍💫';
+  if (run.activeBoostNext) return '⚡';
+  if (run.teacherRep >= 75 && run.classRep < 40) return '😇';
+  if (run.classRep >= 75) return '😎';
+  if (run.teacherRep < 30) return '😈';
+  return '🙂';
+}
+
 export function App() {
   const [meta, setMeta] = useState<MetaState>(() => loadMetaState());
   const [run, setRun] = useState<RunState | null>(() => loadRunState());
   const [screen, setScreen] = useState<Screen>('menu');
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [wilmaToast, setWilmaToast] = useState<{ id: number; message: string } | null>(null);
   const recordedEndingRef = useRef(false);
+  const lastWilmaKeyRef = useRef('');
 
   useEffect(() => {
     setSoundEnabled(meta.soundEnabled);
@@ -54,6 +70,43 @@ export function App() {
       run.phase === 'MINIGAME' ? { ...run, phase: 'PRE_MINIGAME' as const } : run;
     saveRunState(safeRun);
   }, [run]);
+
+  useEffect(() => {
+    if (!run || screen !== 'play') return;
+    let key = '';
+    let msg = '';
+
+    if (run.phase === 'MINIGAME_RESULT' && run.gradeState.lastMiniGameResult) {
+      const res = run.gradeState.lastMiniGameResult;
+      if (res.wasCaughtCheating) {
+        key = `cheat-${run.grade}-${run.gradeState.currentStepIndex}`;
+        msg = translate(meta.language, 'ui.wilmaCheating');
+      } else if (res.gearCaughtItemId) {
+        key = `gear-${run.grade}-${run.gradeState.currentStepIndex}`;
+        msg = translate(meta.language, 'ui.wilmaConfiscated', {
+          item: translate(meta.language, `items.${res.gearCaughtItemId}.name`),
+        });
+      }
+    } else if (run.phase === 'RECESS_OUTCOME' && run.gradeState.lastHustleOutcome?.busted) {
+      key = `recess-${run.grade}-${run.gradeState.currentStepIndex}`;
+      msg = translate(meta.language, 'ui.wilmaBusted');
+    } else if (run.phase === 'SHOP' && run.gradeState.lastShopFeedback?.confiscated) {
+      key = `shop-${run.grade}-${run.credits}-${run.gradeState.lastShopFeedback.itemId}`;
+      msg = translate(meta.language, 'ui.wilmaConfiscated', {
+        item: translate(meta.language, `items.${run.gradeState.lastShopFeedback.itemId}.name`),
+      });
+    }
+
+    if (key && key !== lastWilmaKeyRef.current) {
+      lastWilmaKeyRef.current = key;
+      const id = Date.now();
+      setWilmaToast({ id, message: msg });
+      const timer = window.setTimeout(() => {
+        setWilmaToast((curr) => (curr?.id === id ? null : curr));
+      }, 3200);
+      return () => window.clearTimeout(timer);
+    }
+  }, [run, screen, meta.language]);
 
   useEffect(() => {
     if (
@@ -92,6 +145,8 @@ export function App() {
 
   const startNewRun = () => {
     recordedEndingRef.current = false;
+    lastWilmaKeyRef.current = '';
+    soundFx.bell();
     const fresh = createNewRun();
     setRun(fresh);
     setScreen('play');
@@ -158,11 +213,15 @@ export function App() {
       case 'MINIGAME_RESULT': {
         const res = activeRun.gradeState.lastMiniGameResult;
         if (!res) return null;
+        const isHigh = res.grade >= 9;
+        const isFail = res.grade <= 4 || res.wasCaughtCheating;
         return (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             <div
-              className="card"
+              className={`card ${isFail ? 'shake-x' : ''}`}
               style={{
+                position: 'relative',
+                overflow: 'hidden',
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
@@ -171,12 +230,40 @@ export function App() {
                 padding: 20,
               }}
             >
+              {isHigh && !res.wasCaughtCheating && <ConfettiBurst />}
               <AssetIcon id={getSubjectAssetId(res.subject, activeRun.grade)} size="lg" />
               <h2 style={{ margin: 0 }}>{translate(meta.language, 'ui.lessonComplete')}</h2>
               <p style={{ margin: 0, color: 'var(--text-secondary)' }}>
                 {translate(meta.language, 'ui.scoreLabel', { score: res.rawScore })}
               </p>
-              <div style={{ fontSize: '1.6rem', fontWeight: 900 }}>
+              <div
+                className="stamp-slam"
+                style={{
+                  fontSize: '1.6rem',
+                  fontWeight: 900,
+                  padding: '6px 18px',
+                  borderRadius: 12,
+                  border: `3px solid ${
+                    res.grade <= 4
+                      ? 'var(--accent-danger)'
+                      : res.grade >= 8
+                        ? 'var(--accent-success)'
+                        : 'var(--accent-primary)'
+                  }`,
+                  color:
+                    res.grade <= 4
+                      ? 'var(--accent-danger)'
+                      : res.grade >= 8
+                        ? 'var(--accent-success)'
+                        : 'var(--accent-primary)',
+                  background:
+                    res.grade <= 4
+                      ? 'var(--accent-danger-bg)'
+                      : res.grade >= 8
+                        ? 'var(--accent-success-bg)'
+                        : 'var(--bg-subtle)',
+                }}
+              >
                 {translate(meta.language, 'ui.gradeEarned', { grade: res.grade })}
               </div>
               {res.gearCaughtItemId && (
@@ -195,7 +282,10 @@ export function App() {
             <button
               type="button"
               className="btn-primary"
-              onClick={() => dispatch({ type: 'CONTINUE_AFTER_MINIGAME' })}
+              onClick={() => {
+                soundFx.click();
+                dispatch({ type: 'CONTINUE_AFTER_MINIGAME' });
+              }}
             >
               {translate(meta.language, 'ui.continue')}
             </button>
@@ -328,34 +418,59 @@ export function App() {
             teacherRep={run.teacherRep}
             classRep={run.classRep}
             language={meta.language}
+            steps={run.gradeState.steps}
+            currentStepIndex={run.gradeState.currentStepIndex}
+            gamePhase={run.phase}
+            subjectGrades={run.gradeState.subjectGrades}
+            moodEmoji={getMoodEmoji(run)}
             onOpenSettings={() => setSettingsOpen(true)}
             onOpenMenu={() => setScreen('menu')}
           />
         ) : undefined
       }
     >
-      {screen === 'menu' && (
-        <MainMenuView
-          language={meta.language}
-          hasSavedRun={Boolean(run && run.phase !== 'ENDING_REVEAL')}
-          savedGrade={run?.grade}
-          unlockedCount={Object.keys(meta.unlockedEndings).length}
-          onStartNew={startNewRun}
-          onContinue={() => setScreen('play')}
-          onOpenCollection={() => setScreen('collection')}
-          onOpenSettings={() => setSettingsOpen(true)}
+      {wilmaToast && (
+        <WilmaToast
+          key={wilmaToast.id}
+          title={translate(meta.language, 'ui.wilmaPrefix')}
+          message={wilmaToast.message}
         />
+      )}
+
+      {screen === 'menu' && (
+        <div key="menu" className="screen-enter">
+          <MainMenuView
+            language={meta.language}
+            hasSavedRun={Boolean(run && run.phase !== 'ENDING_REVEAL')}
+            savedGrade={run?.grade}
+            unlockedCount={Object.keys(meta.unlockedEndings).length}
+            onStartNew={startNewRun}
+            onContinue={() => setScreen('play')}
+            onOpenCollection={() => setScreen('collection')}
+            onOpenSettings={() => setSettingsOpen(true)}
+          />
+        </div>
       )}
 
       {screen === 'collection' && (
-        <CollectionView
-          meta={meta}
-          language={meta.language}
-          onBack={() => setScreen('menu')}
-        />
+        <div key="collection" className="screen-enter">
+          <CollectionView
+            meta={meta}
+            language={meta.language}
+            onBack={() => setScreen('menu')}
+          />
+        </div>
       )}
 
-      {screen === 'play' && run && renderPlayContent(run)}
+      {screen === 'play' && run && (
+        <div
+          key={`${run.grade}-${run.phase}-${run.gradeState.currentStepIndex}`}
+          className="screen-enter"
+          style={{ flex: 1, display: 'flex', flexDirection: 'column' }}
+        >
+          {renderPlayContent(run)}
+        </div>
+      )}
 
       {settingsOpen && (
         <SettingsModal

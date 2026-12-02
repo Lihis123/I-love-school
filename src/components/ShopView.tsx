@@ -1,4 +1,5 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
+import { soundFx } from '../engine/audio';
 import { getMaxConsumables, getShopRotation, isInstantConsumable } from '../engine/economy';
 import { translate } from '../engine/i18n';
 import type { Language, RunState, ShopItemId } from '../engine/types';
@@ -16,6 +17,15 @@ export function ShopView({ run, language, onBuy, onNextGrade }: ShopViewProps) {
   const maxBelt = getMaxConsumables(run.ownedGear);
   const beltFull = run.consumables.length >= maxBelt;
   const feedback = run.gradeState.lastShopFeedback;
+  const prevFeedbackRef = useRef(feedback);
+
+  useEffect(() => {
+    if (feedback && feedback !== prevFeedbackRef.current) {
+      if (feedback.confiscated) soundFx.busted();
+      else soundFx.coin();
+    }
+    prevFeedbackRef.current = feedback;
+  }, [feedback]);
 
   const rotation = useMemo(
     () => getShopRotation(run.ownedGear, run.rngSeed).items,
@@ -44,7 +54,8 @@ export function ShopView({ run, language, onBuy, onNextGrade }: ShopViewProps) {
 
       {feedback && (
         <div
-          className="card"
+          key={`${feedback.itemId}-${run.credits}`}
+          className={`card ${feedback.confiscated ? 'shake-x' : 'pop-in'}`}
           style={{
             background: feedback.confiscated
               ? 'var(--accent-danger-bg)'
@@ -105,7 +116,14 @@ export function ShopView({ run, language, onBuy, onNextGrade }: ShopViewProps) {
         })}
       </div>
 
-      <button type="button" className="btn-primary" onClick={onNextGrade}>
+      <button
+        type="button"
+        className="btn-primary"
+        onClick={() => {
+          soundFx.bell();
+          onNextGrade();
+        }}
+      >
         {translate(language, 'ui.nextGradeBtn', { grade: run.grade + 1 })}
       </button>
     </div>

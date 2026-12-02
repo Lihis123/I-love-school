@@ -35,6 +35,30 @@
   background: var(--accent-danger-bg);
 }
 
+.onFire {
+  box-shadow: inset 0 0 0 2px #F59E0B;
+}
+
+@keyframes chemItemPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.75) translateY(-10px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.itemPop {
+  animation: chemItemPop 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.comboPill {
+  color: #D97706;
+  font-weight: 900;
+}
+
 .itemTimerTrack {
   width: 65%;
   height: 6px;
