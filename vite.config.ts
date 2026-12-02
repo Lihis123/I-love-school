@@ -35,7 +35,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,json,svg,png,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,json,svg,png,jpg,webp,webmanifest}'],
         skipWaiting: true,
         clientsClaim: true,
         cleanupOutdatedCaches: true,
