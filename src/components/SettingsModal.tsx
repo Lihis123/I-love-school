@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { getAvailableLocales, translate } from '../engine/i18n';
+import { APP_VERSION, forceAppUpdate } from '../engine/pwaUpdate';
 import type { Language } from '../engine/types';
 import styles from './SettingsModal.module.css';
 
@@ -9,6 +10,7 @@ interface SettingsModalProps {
   hasActiveRun: boolean;
   onChangeLanguage: (lang: Language) => void;
   onToggleSound: () => void;
+  onOpenPatchNotes?: () => void;
   onResetRun: () => void;
   onExportSave?: () => string;
   onImportSave?: (code: string) => boolean;
@@ -22,6 +24,7 @@ export function SettingsModal({
   hasActiveRun,
   onChangeLanguage,
   onToggleSound,
+  onOpenPatchNotes,
   onResetRun,
   onExportSave,
   onImportSave,
@@ -31,6 +34,7 @@ export function SettingsModal({
   const availableLocales = getAvailableLocales();
   const [importText, setImportText] = useState('');
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [updating, setUpdating] = useState(false);
 
   const handleCopyExport = async () => {
     if (!onExportSave) return;
@@ -51,6 +55,12 @@ export function SettingsModal({
       translate(language, ok ? 'ui.saveImported' : 'ui.saveImportInvalid')
     );
     if (ok) setImportText('');
+  };
+
+  const handleForceUpdate = async () => {
+    if (updating) return;
+    setUpdating(true);
+    await forceAppUpdate();
   };
 
   return (
@@ -87,6 +97,31 @@ export function SettingsModal({
             onClick={onToggleSound}
           >
             {soundEnabled ? translate(language, 'ui.on') : translate(language, 'ui.off')}
+          </button>
+        </div>
+
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          {onOpenPatchNotes && (
+            <button
+              type="button"
+              className="btn-secondary"
+              style={{ flex: 1 }}
+              onClick={onOpenPatchNotes}
+            >
+              📜 {translate(language, 'ui.patchNotesBtn', { version: APP_VERSION })}
+            </button>
+          )}
+          <button
+            type="button"
+            className="btn-secondary"
+            style={{ flex: 1 }}
+            disabled={updating}
+            onClick={handleForceUpdate}
+          >
+            🔄{' '}
+            {updating
+              ? translate(language, 'ui.forceUpdateChecking')
+              : translate(language, 'ui.forceUpdateBtn')}
           </button>
         </div>
 
@@ -151,6 +186,10 @@ export function SettingsModal({
             {translate(language, 'ui.clearAllDeviceData')}
           </button>
         )}
+
+        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textAlign: 'center' }}>
+          {translate(language, 'ui.versionLabel', { version: APP_VERSION })}
+        </div>
       </div>
     </div>
   );

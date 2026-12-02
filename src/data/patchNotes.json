@@ -1,0 +1,78 @@
+[
+  {
+    "version": "1.3.0",
+    "date": "2026-12-02",
+    "en": {
+      "title": "Immersive School Rooms & Woodworking Fix",
+      "items": [
+        "Added 13 animated school environments (classroom, woodshop, gym, IT lab, recess yard, cafeteria, kiosk, summer school, auditorium) with your character inside.",
+        "Fixed Woodworking (Crafts) so nails stay put for their full timer after each hit, plus a brief miss-grace window and nail timer bar.",
+        "Added Patch Notes viewer and Force Update button in Settings & Main Menu."
+      ]
+    },
+    "fi": {
+      "title": "Elävät kouluhuoneet & puukässän korjaus",
+      "items": [
+        "Lisätty 13 animoitua kouluympäristöä (luokkahuone, puukässä, liikuntasali, ATK-luokka, välituntipiha, ruokala, kioski, kesäkoulu, juhlasali), joissa pelaaja seikkailee mukana.",
+        "Korjattu puukässän naulojen liikkumisnopeus: naula pysyy nyt paikallaan koko aikansa joka lyönnin jälkeen, ja mukana on pieni armoaika sekä aikapalkki.",
+        "Lisätty Päivitystiedot-ikkuna ja Pakota päivitys -nappi asetuksiin ja päävalikkoon."
+      ]
+    }
+  },
+  {
+    "version": "1.2.0",
+    "date": "2026-12-02",
+    "en": {
+      "title": "Funny Animated Reactions",
+      "items": [
+        "Added animated cartoon scenes for angry teachers (ear steam), successful pranks, sneaky hallway peeking, and busted spotlights.",
+        "Added non-blocking reaction popups for pranks, secret notes, cheat sheets, and recess hustles."
+      ]
+    },
+    "fi": {
+      "title": "Hauskat animoidut reaktiot",
+      "items": [
+        "Lisätty animoidut sarjakuvakohtaukset vihaiselle opettajalle, onnistuneille jekuille, käytävään kurkistelulle ja käryille.",
+        "Lisätty reaktiobannerit jekuille, salaisille lapuille, lunttaamiselle ja välituntibisneksille."
+      ]
+    }
+  },
+  {
+    "version": "1.1.0",
+    "date": "2026-12-01",
+    "en": {
+      "title": "Economy, 26-Item Shop & 3-Band Minigames",
+      "items": [
+        "Expanded shop to 26 items in a 3-slot rotation with hidden consequences.",
+        "Added 3-band subject progression across Grades 1–3, 4–6, and 7–9.",
+        "Added on-device persistence plus Save Code export/import in Settings."
+      ]
+    },
+    "fi": {
+      "title": "Talous, 26 esineen kauppa & 3-portaiset minipelit",
+      "items": [
+        "Laajennettu kauppa 26 esineeseen ja 3 paikan valikoimaan piilovaikutuksilla.",
+        "Lisätty 3-portainen oppiainejako luokille 1–3, 4–6 ja 7–9.",
+        "Lisätty laitetallennus sekä tallennuskoodin vienti ja tuonti asetuksiin."
+      ]
+    }
+  },
+  {
+    "version": "1.0.0",
+    "date": "2026-11-30",
+    "en": {
+      "title": "Initial Release",
+      "items": [
+        "Full Grades 1–9 Finnish school survival run with 20 unlockable career endings.",
+        "Bilingual English & Finnish support with offline PWA installation."
+      ]
+    },
+    "fi": {
+      "title": "Ensijulkaisu",
+      "items": [
+        "Koko 1.–9. luokan peruskouluselviytyminen ja 20 avattavaa uraa.",
+        "Täysi suomi- ja englanninkielinen tuki sekä offline-PWA-asennus."
+      ]
+    }
+  }
+]

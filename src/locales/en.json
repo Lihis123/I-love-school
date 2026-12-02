@@ -182,7 +182,13 @@
     "reactionNoteIgnore": "Laser Focus!",
     "reactionNoteIgnoreSub": "Teacher noticed your discipline.",
     "reactionHustleSuccess": "Hustle Paid Off!",
-    "reactionHustleSub": "Easy recess profit, zero witnesses."
+    "reactionHustleSub": "Easy recess profit, zero witnesses.",
+    "patchNotesBtn": "Patch Notes (v{{version}})",
+    "patchNotesTitle": "Patch Notes",
+    "forceUpdateBtn": "Force Update App",
+    "forceUpdateChecking": "Refreshing app...",
+    "forceUpdateHint": "Clears cached app files and reloads the latest version. Your save is kept.",
+    "versionLabel": "Version v{{version}}"
   },
   "dares": {
     "dare_practical_star": "Score at least 9 in a practical subject",

@@ -182,7 +182,13 @@
     "reactionNoteIgnore": "Täysi keskittyminen!",
     "reactionNoteIgnoreSub": "Opettaja arvosti ahkeruutta.",
     "reactionHustleSuccess": "Bisnes onnistui!",
-    "reactionHustleSub": "Helppoa välituntirahaa ilman silminnäkijöitä."
+    "reactionHustleSub": "Helppoa välituntirahaa ilman silminnäkijöitä.",
+    "patchNotesBtn": "Päivitystiedot (v{{version}})",
+    "patchNotesTitle": "Päivitystiedot",
+    "forceUpdateBtn": "Pakota päivitys",
+    "forceUpdateChecking": "Päivitetään sovellusta...",
+    "forceUpdateHint": "Tyhjentää välimuistin ja lataa uusimman version. Tallennuksesi säilyy.",
+    "versionLabel": "Versio v{{version}}"
   },
   "dares": {
     "dare_practical_star": "Hanki vähintään 9 taito- tai luontoaineesta",

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ALL_ENDINGS } from '../engine/endingMatcher';
 import { translate } from '../engine/i18n';
+import { APP_VERSION } from '../engine/pwaUpdate';
 import type { Language } from '../engine/types';
 import { AssetIcon } from './AssetIcon';
 import { EnvironmentStage } from './EnvironmentStage';
@@ -15,6 +16,7 @@ interface MainMenuViewProps {
   onContinue: () => void;
   onOpenCollection: () => void;
   onOpenSettings: () => void;
+  onOpenPatchNotes?: () => void;
 }
 
 export function MainMenuView({
@@ -26,6 +28,7 @@ export function MainMenuView({
   onContinue,
   onOpenCollection,
   onOpenSettings,
+  onOpenPatchNotes,
 }: MainMenuViewProps) {
   const [confirmingNew, setConfirmingNew] = useState(false);
 
@@ -104,6 +107,17 @@ export function MainMenuView({
               </span>
             </button>
           </div>
+
+          {onOpenPatchNotes && (
+            <button
+              type="button"
+              className="btn-ghost"
+              style={{ fontSize: '0.85rem' }}
+              onClick={onOpenPatchNotes}
+            >
+              📜 {translate(language, 'ui.patchNotesBtn', { version: APP_VERSION })}
+            </button>
+          )}
         </div>
       )}
     </div>

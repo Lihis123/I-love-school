@@ -8,6 +8,7 @@ import type { FunnySceneId } from './components/FunnyScene';
 import { GradeIntroView } from './components/GradeIntroView';
 import { MainMenuView } from './components/MainMenuView';
 import { MiniGameResultView } from './components/MiniGameResultView';
+import { PatchNotesModal } from './components/PatchNotesModal';
 import { PreMiniGameView } from './components/PreMiniGameView';
 import { ReactionBanner, type ReactionDelta } from './components/ReactionBanner';
 import { RecessHustleView } from './components/RecessHustleView';
@@ -60,6 +61,7 @@ export function App() {
   const [run, setRun] = useState<RunState | null>(() => loadRunState());
   const [screen, setScreen] = useState<Screen>('menu');
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [patchNotesOpen, setPatchNotesOpen] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const [wilmaToast, setWilmaToast] = useState<{ id: number; message: string } | null>(null);
   const [reaction, setReaction] = useState<{
@@ -692,6 +694,7 @@ export function App() {
             }}
             onOpenCollection={() => setScreen('collection')}
             onOpenSettings={() => setSettingsOpen(true)}
+            onOpenPatchNotes={() => setPatchNotesOpen(true)}
           />
         </div>
       )}
@@ -741,6 +744,10 @@ export function App() {
           onToggleSound={() =>
             setMeta((prev) => ({ ...prev, soundEnabled: !prev.soundEnabled }))
           }
+          onOpenPatchNotes={() => {
+            setSettingsOpen(false);
+            setPatchNotesOpen(true);
+          }}
           onResetRun={() => {
             setRun(null);
             setReaction(null);
@@ -766,6 +773,13 @@ export function App() {
             setScreen('menu');
           }}
           onClose={() => setSettingsOpen(false)}
+        />
+      )}
+
+      {patchNotesOpen && (
+        <PatchNotesModal
+          language={meta.language}
+          onClose={() => setPatchNotesOpen(false)}
         />
       )}
     </AppShell>
