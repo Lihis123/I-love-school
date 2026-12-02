@@ -117,7 +117,76 @@
     "wilmaBusted": "Unauthorized recess trade busted.",
     "perfectHit": "PERFECT!",
     "waveCleared": "Wave cleared!",
-    "scheduleDiploma": "Report Card"
+    "scheduleDiploma": "Report Card",
+    "seasonAutumn": "Autumn Term",
+    "seasonWinter": "Winter Term",
+    "seasonSpring": "Spring Term",
+    "yearlyDareTitle": "Yearly Dare",
+    "seatingTitle": "Seating Chart",
+    "seating": {
+      "front": { "name": "Front Row", "desc": "+10% time, +3 Teacher, 2× catch risk" },
+      "middle": { "name": "Middle Row", "desc": "Balanced classic seat" },
+      "back": { "name": "Back Row", "desc": "½ catch risk, +20% recess payout" }
+    },
+    "momentum": {
+      "star": "⭐ Star Student! (+5% time & zone in this subject)",
+      "target": "🎯 On Thin Ice: scoring ≥ 7 grants +8 Teacher Rep!"
+    },
+    "teacherWatching": "Teacher is watching!",
+    "teacherWriting": "Teacher's back is turned",
+    "gradeThermometer": "Live grade",
+    "interruptNote": "A classmate slides you a secret note!",
+    "interruptPeek": "Peek (+4 Class)",
+    "interruptIgnore": "Focus (+2 Teacher)",
+    "interruptAnnouncement": "Principal announcement: +5 bonus points this lesson!",
+    "bonusQuestion": "Double Points!",
+    "nextItemLabel": "Next:",
+    "recessDoubleSuccess": "DOUBLE PAYOUT! Pulled it off clean!",
+    "recessDoubleDown": "One more buyer! Double down ({{credits}})?",
+    "recessStudyArmed": "Cramming boost (+15%) armed for next lesson!",
+    "recessFreshAir": "Fresh air cleared your sugar crash!",
+    "mutatorBonusAlert": "Lesson twist bonus: +{{credits}} Credits!",
+    "comebackAlert": "Great comeback! Teacher Rep +{{delta}}",
+    "lessonStartingLabel": "Class starting (tap to skip)",
+    "examStartingLabel": "Exam starting (tap to skip)",
+    "startingIn": "Starting in {{seconds}} seconds",
+    "pausedBreakHint": "Take a breather. Timer and flow are paused.",
+    "recessCashOut": "Cash out & continue"
+  },
+  "dares": {
+    "dare_pe_star": "Score at least 9 in PE (+20 Credits)",
+    "dare_no_consumables": "Finish the grade without using consumables (+10 Teacher)",
+    "dare_hustler": "Pull off a recess side-hustle (+10 Class)",
+    "dare_high_gpa": "Finish with GPA ≥ 8.0 (+15 Credits, +5 Class)"
+  },
+  "mutators": {
+    "substitute": {
+      "title": "😎 Substitute Teacher!",
+      "desc": "+20% timer and halved catch risk."
+    },
+    "pop_quiz": {
+      "title": "⚡ Pop Quiz!",
+      "desc": "-15% timer, but scoring ≥ 8 pays +10 Credits."
+    },
+    "pancake_day": {
+      "title": "🥞 Spinach Pancake Day!",
+      "desc": "School-wide good mood: +15% time & +10% target zone."
+    },
+    "exam_week": {
+      "title": "📚 Exam Week!",
+      "desc": "-15% timer, but scoring ≥ 8 pays +12 Credits & +5 Teacher."
+    }
+  },
+  "rumors": {
+    "energyLegend": "Hallway rumor: Someone drank three energy drinks this week...",
+    "cheatSuspect": "Hallway rumor: Teachers are keeping an eye out for cheat sheets.",
+    "repeatVeteran": "Hallway rumor: The grade veteran knows every trick in the building.",
+    "teachersPet": "Hallway rumor: Teachers are praising you in the staff lounge.",
+    "classIcon": "Hallway rumor: Everyone wants to be in your group!",
+    "troublemaker": "Hallway rumor: The principal sighed seeing your name on Wilma.",
+    "ylakouluVibe": "Hallway rumor: Things move faster in Yläkoulu hallways.",
+    "gearedUp": "Hallway rumor: Your backpack has a tool for almost every class.",
+    "default": "Hallway rumor: Everyone is hyped for spinach pancake day."
   },
   "hustles": {
     "hustle_candy": {
@@ -134,6 +203,21 @@
       "title": "Run Underground Sticker Trade",
       "desc": "+{{credits}} Credits, +10 Class Rep, 30% risk (-1 Behavior)",
       "lockedDesc": "Requires Class Rep ≥ {{minRep}}"
+    },
+    "recess_study": {
+      "title": "Cram for Next Lesson",
+      "desc": "+15% boost for next lesson, +3 Teacher, -4 Class",
+      "lockedDesc": ""
+    },
+    "recess_hangout": {
+      "title": "Hang Out in the Yard",
+      "desc": "+7 Class Rep and clears any sugar crash",
+      "lockedDesc": ""
+    },
+    "recess_chat_teacher": {
+      "title": "Chat with Yard Monitor",
+      "desc": "+8 Teacher Rep, +1 Behavior, -5 Class",
+      "lockedDesc": ""
     },
     "hustle_skip": {
       "title": "Enjoy Normal Recess",
@@ -542,6 +626,30 @@
       "choices": [
         "Turn half in to lost-and-found and keep the rest",
         "Treat your friends at the kiosk"
+      ]
+    },
+    "evt_cb_sticker_crackdown": {
+      "title": "Sticker Syndicate Audit",
+      "desc": "Your elementary-school sticker empire finally caught the teachers' attention!",
+      "choices": [
+        "Hand over the old binder and apologize",
+        "Auction the remaining rare stickers at a markup"
+      ],
+      "outcomes": [
+        "The teacher appreciated your honesty, even as the binder was confiscated.",
+        "Mint-condition foils sold out in seconds! The class cheers, the teacher sighs."
+      ]
+    },
+    "evt_cb_snow_apology": {
+      "title": "Snowball Legacy",
+      "desc": "The yard still remembers your legendary snowball ambush. The principal asks for your input on yard rules.",
+      "choices": [
+        "Propose a safe snowball target zone by the fence",
+        "Defend free-for-all snowball fights to the end"
+      ],
+      "outcomes": [
+        "Constructive diplomacy! The new yard rulebook even quotes you.",
+        "The whole class nods in respect at your unbroken rebel spirit."
       ]
     }
   },

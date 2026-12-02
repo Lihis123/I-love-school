@@ -103,4 +103,24 @@ export const soundFx = {
     playTone(1046.5, 0.35, 'triangle', 0.1, 0.3);
     pulseVibrate([20, 30, 40]);
   },
+  gradeUp(): void {
+    playTone(783.99, 0.07, 'sine', 0.06, 0);
+    playTone(1046.5, 0.12, 'sine', 0.07, 0.05);
+  },
+  whistle(): void {
+    playTone(1480, 0.09, 'sine', 0.055, 0);
+    playTone(1660, 0.14, 'sine', 0.06, 0.07);
+  },
+  shieldBreak(): void {
+    playTone(440, 0.07, 'triangle', 0.06, 0);
+    playTone(330, 0.11, 'sine', 0.05, 0.05);
+    pulseVibrate(20);
+  },
+  heartbeat(): void {
+    playTone(160, 0.05, 'sine', 0.05, 0);
+  },
+  gasp(): void {
+    playTone(392, 0.08, 'triangle', 0.05, 0);
+    playTone(311.13, 0.12, 'triangle', 0.05, 0.06);
+  },
 };

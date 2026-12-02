@@ -33,6 +33,46 @@
     "riskBehaviorDelta": -1
   },
   {
+    "id": "recess_study",
+    "minClassRep": 0,
+    "baseCredits": 0,
+    "teacherRepDelta": 3,
+    "classRepDelta": -4,
+    "behaviorDelta": 0,
+    "riskChance": 0,
+    "riskTeacherRepDelta": 0,
+    "riskBehaviorDelta": 0,
+    "nextMiniGameBoost": {
+      "timeMultiplier": 1.15,
+      "zoneMultiplier": 1.15,
+      "crashTimeMultiplier": 1.0,
+      "crashZoneMultiplier": 1.0
+    }
+  },
+  {
+    "id": "recess_hangout",
+    "minClassRep": 0,
+    "baseCredits": 0,
+    "teacherRepDelta": 0,
+    "classRepDelta": 7,
+    "behaviorDelta": 0,
+    "riskChance": 0,
+    "riskTeacherRepDelta": 0,
+    "riskBehaviorDelta": 0,
+    "clearsCrash": true
+  },
+  {
+    "id": "recess_chat_teacher",
+    "minClassRep": 0,
+    "baseCredits": 0,
+    "teacherRepDelta": 8,
+    "classRepDelta": -5,
+    "behaviorDelta": 1,
+    "riskChance": 0,
+    "riskTeacherRepDelta": 0,
+    "riskBehaviorDelta": 0
+  },
+  {
     "id": "hustle_skip",
     "minClassRep": 0,
     "baseCredits": 0,

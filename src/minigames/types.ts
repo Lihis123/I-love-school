@@ -6,6 +6,8 @@ export interface MiniGameModifiers {
   zoneMultiplier: number;
   mistakeShields: number;
   boostActiveItemId?: ShopItemId;
+  boostLabelKey?: string;
+  boostVisualStyle?: 'energy';
   sugarCrashActive: boolean;
 }
 

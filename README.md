@@ -57,3 +57,9 @@ to:
 "item_calculator": { "type": "image", "value": "./assets/calculator.png", "bg": "#F0F4F8" }
 ```
 `<AssetIcon />` renders an `<img>` automatically everywhere that asset ID is used.
+
+### 7. Adding Yearly Dares, Lesson Mutators, or Seating Options (Zero Code Changes)
+- **Yearly Dares:** Add an entry to `src/data/dares.json` (`condition` + `reward`) and `dares.<id>` in every `src/locales/*.json`.
+- **Lesson Mutators:** Add an entry to `src/data/mutators.json` (`minGrade`, multipliers, optional bonuses) and `mutators.<id>.{title, desc}` in every `src/locales/*.json`.
+- **Seating Rows:** Add or tune entries in `src/data/seating.json` and `ui.seating.<id>.{name, desc}` in every `src/locales/*.json`.
+

@@ -69,7 +69,8 @@
         "timeMultiplier": 1.25,
         "zoneMultiplier": 1.25,
         "crashTimeMultiplier": 0.85,
-        "crashZoneMultiplier": 0.85
+        "crashZoneMultiplier": 0.85,
+        "visualStyle": "energy"
       }
     }
   },

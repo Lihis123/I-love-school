@@ -38,20 +38,15 @@ describe('gameState full run simulation', () => {
             seenEvents.add(step.eventId);
           }
           state = gameReducer(state, { type: 'CHOOSE_EVENT_OPTION', choiceIndex: 0 });
+          expect(state.phase).not.toBe('EVENT_OUTCOME');
           break;
         }
-        case 'EVENT_OUTCOME':
-          state = gameReducer(state, { type: 'CONTINUE_AFTER_EVENT' });
-          break;
         case 'RECESS_HUSTLE':
           state = gameReducer(state, {
             type: 'CHOOSE_RECESS_HUSTLE',
             hustleId: 'hustle_candy',
           });
-          expect(state.phase).toBe('RECESS_OUTCOME');
-          break;
-        case 'RECESS_OUTCOME':
-          state = gameReducer(state, { type: 'CONTINUE_AFTER_RECESS' });
+          expect(state.phase).not.toBe('RECESS_OUTCOME');
           break;
         case 'DIPLOMA':
           state = gameReducer(state, { type: 'CONTINUE_AFTER_DIPLOMA' });
@@ -149,5 +144,88 @@ describe('gameState full run simulation', () => {
     saveRunState(run);
     const loaded = loadRunState();
     expect(loaded).toEqual(run);
+  });
+
+  it('applies seating choices, universal recess actions, and double-down hustles', () => {
+    let run = createNewRun(321);
+    run = gameReducer(run, { type: 'SET_SEATING', seating: 'front' });
+    expect(run.gradeState.seating).toBe('front');
+    run = gameReducer(run, { type: 'BEGIN_GRADE_YEAR' });
+    expect(run.teacherRep).toBe(53);
+
+    // Universal recess_hangout clears pendingCrash
+    run = { ...run, pendingCrash: { timeMultiplier: 0.85, zoneMultiplier: 0.85 } };
+    run = gameReducer(run, { type: 'CHOOSE_RECESS_HUSTLE', hustleId: 'recess_hangout' });
+    expect(run.pendingCrash).toBeNull();
+    expect(run.gradeState.lastHustleOutcome?.clearsCrash).toBe(true);
+
+    // Universal recess_study arms boost without crash
+    run = gameReducer(run, { type: 'CHOOSE_RECESS_HUSTLE', hustleId: 'recess_study' });
+    expect(run.activeBoostNext?.itemId).toBe('recess_study');
+    expect(run.activeBoostNext?.crashTimeMultiplier).toBe(1);
+
+    // Risky hustle can double down when not busted
+    let foundDouble = false;
+    for (let s = 1; s <= 40 && !foundDouble; s++) {
+      let r = createNewRun(s);
+      r = gameReducer(r, { type: 'CHOOSE_RECESS_HUSTLE', hustleId: 'hustle_homework' });
+      if (r.gradeState.lastHustleOutcome?.canDoubleDown) {
+        foundDouble = true;
+        const doubled = gameReducer(r, { type: 'DOUBLE_DOWN_HUSTLE' });
+        expect(doubled.gradeState.lastHustleOutcome?.doubledDown).toBe(true);
+        expect(doubled.gradeState.lastHustleOutcome?.canDoubleDown).toBe(false);
+      }
+    }
+    expect(foundDouble).toBe(true);
+  });
+
+  it('awards pop_quiz bonus credits and tracks classroom interrupts', () => {
+    let run = createNewRun(555);
+    run = {
+      ...run,
+      gradeState: {
+        ...run.gradeState,
+        steps: [{ type: 'minigame', subject: 'math', mutator: 'pop_quiz' }],
+        currentStepIndex: 0,
+      },
+    };
+    const startCredits = run.credits;
+    run = gameReducer(run, { type: 'APPLY_CLASSROOM_INTERRUPT', choice: 'peek' });
+    expect(run.classRep).toBe(54);
+    expect(run.teacherRep).toBe(48);
+
+    run = gameReducer(run, { type: 'COMPLETE_MINIGAME', subject: 'math', score: 85 });
+    expect(run.credits).toBe(startCredits + 10);
+    expect(run.gradeState.lastMiniGameResult?.mutatorBonusCredits).toBe(10);
+  });
+
+  it('preserves stronger Energy Drink boost when cramming at recess and rolls back totalCreditsEarned on double-down bust', () => {
+    let run = createNewRun(900);
+    run = {
+      ...run,
+      consumables: ['item_energy_drink'],
+    };
+    run = gameReducer(run, { type: 'USE_CONSUMABLE', itemId: 'item_energy_drink' });
+    expect(run.activeBoostNext?.timeMultiplier).toBeCloseTo(1.25);
+
+    run = gameReducer(run, { type: 'CHOOSE_RECESS_HUSTLE', hustleId: 'recess_study' });
+    expect(run.activeBoostNext?.timeMultiplier).toBeCloseTo(1.25);
+
+    // Find a seed that succeeds initially then busts on double-down
+    let verifiedBustRollback = false;
+    for (let s = 1; s <= 100 && !verifiedBustRollback; s++) {
+      let r = createNewRun(s);
+      const beforeTotal = r.totalCreditsEarned;
+      r = gameReducer(r, { type: 'CHOOSE_RECESS_HUSTLE', hustleId: 'hustle_homework' });
+      if (r.gradeState.lastHustleOutcome?.canDoubleDown) {
+        const afterBust = gameReducer(r, { type: 'DOUBLE_DOWN_HUSTLE' });
+        if (afterBust.gradeState.lastHustleOutcome?.busted) {
+          verifiedBustRollback = true;
+          expect(afterBust.totalCreditsEarned).toBe(beforeTotal);
+          expect(afterBust.gradeState.hustledThisGrade).toBe(false);
+        }
+      }
+    }
+    expect(verifiedBustRollback).toBe(true);
   });
 });

@@ -157,6 +157,17 @@ export function DiplomaView({
           </div>
         )}
 
+        {summaryReady && !isGraduation && run.gradeState.dareId && (
+          <div
+            className={`pop-in ${styles.dareRow} ${
+              run.gradeState.dareCompleted ? styles.dareDone : styles.dareMissed
+            }`}
+          >
+            {run.gradeState.dareCompleted ? '✅ ' : '❌ '}
+            {translate(language, `dares.${run.gradeState.dareId}`)}
+          </div>
+        )}
+
         {summaryReady && !isGraduation && !summerSub && (run.gradeState.lastAllowanceEarned ?? 0) > 0 && (
           <div className={`${styles.allowance} pop-in`}>
             {translate(language, 'ui.allowanceEarned', {

@@ -117,7 +117,76 @@
     "wilmaBusted": "Välitunnin laiton kaupankäynti keskeytetty.",
     "perfectHit": "TÄYDELLINEN!",
     "waveCleared": "Kierros läpi!",
-    "scheduleDiploma": "Todistus"
+    "scheduleDiploma": "Todistus",
+    "seasonAutumn": "Syyslukukausi",
+    "seasonWinter": "Talvilukukausi",
+    "seasonSpring": "Kevätlukukausi",
+    "yearlyDareTitle": "Lukuvuoden haaste",
+    "seatingTitle": "Istumajärjestys",
+    "seating": {
+      "front": { "name": "Eturivi", "desc": "+10 % aikaa, +3 Ope, 2× käryriski" },
+      "middle": { "name": "Keskirivi", "desc": "Tasapainoinen peruspaikka" },
+      "back": { "name": "Takarivi", "desc": "½ käryriski, +20 % välituntituotto" }
+    },
+    "momentum": {
+      "star": "⭐ Tähtioppilas! (+5 % aikaa & aluetta tässä aineessa)",
+      "target": "🎯 Opettajan silmätikku: arvosana ≥ 7 tuo +8 Opettajan suosiota!"
+    },
+    "teacherWatching": "Opettaja katsoo luokkaa!",
+    "teacherWriting": "Opettajan selkä on käännetty",
+    "gradeThermometer": "Nykyinen arvosana",
+    "interruptNote": "Kaveri ojentaa salaisen lapun!",
+    "interruptPeek": "Kurkista (+4 Luokka)",
+    "interruptIgnore": "Keskity (+2 Ope)",
+    "interruptAnnouncement": "Rehtorin kuulutus: +5 bonuspistettä tunnille!",
+    "bonusQuestion": "Tuplapisteet!",
+    "nextItemLabel": "Seuraava:",
+    "recessDoubleSuccess": "TUPLAPOTTI! Kaupat onnistuivat ilman käryä!",
+    "recessDoubleDown": "Vielä yksi ostaja! Tuplaa ({{credits}})?",
+    "recessStudyArmed": "Pänttäysbuusti (+15 %) aktivoitu seuraavalle tunnille!",
+    "recessFreshAir": "Raitis ilma poisti sokerilaskun!",
+    "mutatorBonusAlert": "Tunnin yllätysbonus: +{{credits}} Viikkorahaa!",
+    "comebackAlert": "Hieno nousu! Opettajan suosio +{{delta}}",
+    "lessonStartingLabel": "Tunti alkaa (napauta hypätäksesi)",
+    "examStartingLabel": "Ehtokoe alkaa (napauta hypätäksesi)",
+    "startingIn": "Alkaa {{seconds}} sekunnissa",
+    "pausedBreakHint": "Pidä pieni tauko. Aika ja kello on pysäytetty.",
+    "recessCashOut": "Pidä rahat & jatka"
+  },
+  "dares": {
+    "dare_pe_star": "Hanki Liikunnasta vähintään 9 (+20 Viikkorahaa)",
+    "dare_no_consumables": "Selviä lukuvuodesta käyttämättä kulutustavaroita (+10 Ope)",
+    "dare_hustler": "Tee onnistunut välituntikauppa (+10 Luokka)",
+    "dare_high_gpa": "Saavuta vähintään 8,0 keskiarvo (+15 Viikkorahaa, +5 Luokka)"
+  },
+  "mutators": {
+    "substitute": {
+      "title": "😎 Sijainen tunnilla!",
+      "desc": "+20 % aikaa ja puolittunut kiinnijäämisriski."
+    },
+    "pop_quiz": {
+      "title": "⚡ Pistokoe!",
+      "desc": "-15 % aikaa, mutta arvosana ≥ 8 tuo +10 Viikkorahaa."
+    },
+    "pancake_day": {
+      "title": "🥞 Pinaattilettupäivä!",
+      "desc": "Koko koulun hyvä fiilis: +15 % aikaa ja +10 % osuma-aluetta."
+    },
+    "exam_week": {
+      "title": "📚 Koeviikko!",
+      "desc": "-15 % aikaa, mutta arvosana ≥ 8 tuo +12 Viikkorahaa & +5 Ope."
+    }
+  },
+  "rumors": {
+    "energyLegend": "Käytäväjuoru: Joku joi jo kolme ES:ää tällä viikolla...",
+    "cheatSuspect": "Käytäväjuoru: Opettajainhuoneessa pidetään silmällä lunttilappuja.",
+    "repeatVeteran": "Käytäväjuoru: Luokan konkari tuntee jo kaikki koulun niksit.",
+    "teachersPet": "Käytäväjuoru: Opettajat kehuvat sinua kahvihuoneessa.",
+    "classIcon": "Käytäväjuoru: Kaikki haluavat samaan ryhmään kanssasi!",
+    "troublemaker": "Käytäväjuoru: Rehtori huokaisi nähdessään nimesi Wilmassa.",
+    "ylakouluVibe": "Käytäväjuoru: Yläkoulun käytävillä vauhti vain kiihtyy.",
+    "gearedUp": "Käytäväjuoru: Repustasi löytyy ratkaisu melkein joka tunnille.",
+    "default": "Käytäväjuoru: Pinaattilettupäivää odotetaan jo innolla."
   },
   "hustles": {
     "hustle_candy": {
@@ -134,6 +203,21 @@
       "title": "Pyöritä salaista tarrapörssiä",
       "desc": "+{{credits}} Viikkorahaa, +10 Luokan suosio, 30 % riski (-1 Käyttäytyminen)",
       "lockedDesc": "Vaatii Luokan suosion ≥ {{minRep}}"
+    },
+    "recess_study": {
+      "title": "Pänttää seuraavaan tuntiin",
+      "desc": "+15 % buusti seuraavalle tunnille, +3 Ope, -4 Luokka",
+      "lockedDesc": ""
+    },
+    "recess_hangout": {
+      "title": "Hengaile pihalla kavereiden kanssa",
+      "desc": "+7 Luokan suosio ja poistaa sokerilaskun",
+      "lockedDesc": ""
+    },
+    "recess_chat_teacher": {
+      "title": "Juttele välituntivalvojalle",
+      "desc": "+8 Opettajan suosio, +1 Käytös, -5 Luokka",
+      "lockedDesc": ""
     },
     "hustle_skip": {
       "title": "Pidä tavallinen välitunti",
@@ -542,6 +626,30 @@
       "choices": [
         "Viet puolet löytötavaroihin ja pidät loput",
         "Tarjoat kavereille kierroksen kioskilta"
+      ]
+    },
+    "evt_cb_sticker_crackdown": {
+      "title": "Tarrapörssin jälkipyykki",
+      "desc": "Alakoulun aikainen tarrakauppasi nousi vihdoin opettajien tietoon!",
+      "choices": [
+        "Luovutat vanhan tarrakansion ja pyydät anteeksi",
+        "Myyt loput keräilytarrat vielä kalliimmalla"
+      ],
+      "outcomes": [
+        "Opettaja arvosti rehellisyyttäsi, vaikka vanha kansio jäi takavarikkoon.",
+        "Keräilyharvinaisuudet vietiin käsistä! Luokka hurraa, opettaja huokaa."
+      ]
+    },
+    "evt_cb_snow_apology": {
+      "title": "Lumisodan perintö",
+      "desc": "Koulun pihalla muistellaan yhä kuuluisaa lumisotaasi. Rehtori kysyy mielipidettäsi pihasäännöistä.",
+      "choices": [
+        "Ehdotat turvallista lumipallokohdetta pihan nurkkaan",
+        "Puolustat vapaata lumisotaa loppuun asti"
+      ],
+      "outcomes": [
+        "Rakentava ehdotus! Pihasäännöt päivitettiin sinun nimelläsi.",
+        "Koko luokka nyökyttelee hyväksyvästi kapinalliselle hengellesi."
       ]
     }
   },

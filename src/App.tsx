@@ -52,9 +52,13 @@ export function App() {
   const [run, setRun] = useState<RunState | null>(() => loadRunState());
   const [screen, setScreen] = useState<Screen>('menu');
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
   const [wilmaToast, setWilmaToast] = useState<{ id: number; message: string } | null>(null);
   const recordedEndingRef = useRef(false);
   const lastWilmaKeyRef = useRef('');
+  const lastHustleSoundKeyRef = useRef('');
+
+  const effectivePaused = isPaused || settingsOpen;
 
   useEffect(() => {
     setSoundEnabled(meta.soundEnabled);
@@ -76,6 +80,18 @@ export function App() {
     let key = '';
     let msg = '';
 
+    const hustle = run.gradeState.lastHustleOutcome;
+    if (hustle) {
+      const hKey = `${run.grade}-${hustle.hustleId}-${hustle.busted}-${hustle.creditsDelta}-${hustle.doubledDown}`;
+      if (hKey !== lastHustleSoundKeyRef.current) {
+        lastHustleSoundKeyRef.current = hKey;
+        if (hustle.busted) soundFx.busted();
+        else if (hustle.creditsDelta > 0) soundFx.coin();
+      }
+    } else {
+      lastHustleSoundKeyRef.current = '';
+    }
+
     if (run.phase === 'MINIGAME_RESULT' && run.gradeState.lastMiniGameResult) {
       const res = run.gradeState.lastMiniGameResult;
       if (res.wasCaughtCheating) {
@@ -87,8 +103,8 @@ export function App() {
           item: translate(meta.language, `items.${res.gearCaughtItemId}.name`),
         });
       }
-    } else if (run.phase === 'RECESS_OUTCOME' && run.gradeState.lastHustleOutcome?.busted) {
-      key = `recess-${run.grade}-${run.gradeState.currentStepIndex}`;
+    } else if (hustle?.busted) {
+      key = `recess-${run.grade}-${hustle.hustleId}-${hustle.doubledDown}`;
       msg = translate(meta.language, 'ui.wilmaBusted');
     } else if (run.phase === 'SHOP' && run.gradeState.lastShopFeedback?.confiscated) {
       key = `shop-${run.grade}-${run.credits}-${run.gradeState.lastShopFeedback.itemId}`;
@@ -107,6 +123,26 @@ export function App() {
       return () => window.clearTimeout(timer);
     }
   }, [run, screen, meta.language]);
+
+  // Auto-advance MINIGAME_RESULT after a brief celebration so flow stays fluid
+  useEffect(() => {
+    if (!run || screen !== 'play' || run.phase !== 'MINIGAME_RESULT' || effectivePaused) {
+      return;
+    }
+    const res = run.gradeState.lastMiniGameResult;
+    const delayMs =
+      res?.wasCaughtCheating || res?.gearCaughtItemId || res?.mutatorBonusCredits || res?.comebackTeacherRep
+        ? 2300
+        : 1700;
+    const timer = window.setTimeout(() => {
+      setRun((prev) =>
+        prev && prev.phase === 'MINIGAME_RESULT'
+          ? gameReducer(prev, { type: 'CONTINUE_AFTER_MINIGAME' })
+          : prev
+      );
+    }, delayMs);
+    return () => window.clearTimeout(timer);
+  }, [run, screen, effectivePaused]);
 
   useEffect(() => {
     if (
@@ -146,6 +182,8 @@ export function App() {
   const startNewRun = () => {
     recordedEndingRef.current = false;
     lastWilmaKeyRef.current = '';
+    lastHustleSoundKeyRef.current = '';
+    setIsPaused(false);
     soundFx.bell();
     const fresh = createNewRun();
     setRun(fresh);
@@ -168,6 +206,7 @@ export function App() {
           <GradeIntroView
             run={activeRun}
             language={meta.language}
+            onSelectSeating={(seating) => dispatch({ type: 'SET_SEATING', seating })}
             onBeginYear={() => dispatch({ type: 'BEGIN_GRADE_YEAR' })}
             onUseConsumable={(itemId) => dispatch({ type: 'USE_CONSUMABLE', itemId })}
           />
@@ -179,7 +218,9 @@ export function App() {
           <PreMiniGameView
             run={activeRun}
             subject={step.subject}
+            mutator={step.mutator}
             language={meta.language}
+            paused={effectivePaused}
             onToggleGear={(itemId) => dispatch({ type: 'TOGGLE_GEAR', itemId })}
             onUseConsumable={(itemId) => dispatch({ type: 'USE_CONSUMABLE', itemId })}
             onStart={() => dispatch({ type: 'START_MINIGAME' })}
@@ -190,7 +231,7 @@ export function App() {
       case 'MINIGAME': {
         if (!step || step.type !== 'minigame') return null;
         const subject = step.subject;
-        const modifiers = computeMiniGameModifiers(activeRun, subject);
+        const modifiers = computeMiniGameModifiers(activeRun, subject, step.mutator);
         const skipItems = getInGameSkipConsumables(activeRun.consumables);
 
         return (
@@ -198,11 +239,19 @@ export function App() {
             subject={subject}
             grade={activeRun.grade}
             language={meta.language}
+            mutator={step.mutator}
+            externalPaused={effectivePaused}
+            onTogglePause={() => setIsPaused((p) => !p)}
             modifiers={modifiers}
             cheatSheetsOwned={skipItems.length}
             cheatSuccessCount={activeRun.gradeState.cheatSuccessCount}
             caughtCheatingThisLesson={activeRun.gradeState.caughtCheatingThisLesson}
-            onUseCheatSheet={() => dispatch({ type: 'USE_IN_GAME_ACTION_ITEM' })}
+            onUseCheatSheet={(teacherLooking) =>
+              dispatch({ type: 'USE_IN_GAME_ACTION_ITEM', teacherLooking })
+            }
+            onClassroomInterrupt={(choice) =>
+              dispatch({ type: 'APPLY_CLASSROOM_INTERRUPT', choice })
+            }
             onComplete={(score) =>
               dispatch({ type: 'COMPLETE_MINIGAME', subject, score })
             }
@@ -216,7 +265,10 @@ export function App() {
         const isHigh = res.grade >= 9;
         const isFail = res.grade <= 4 || res.wasCaughtCheating;
         return (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <div
+            style={{ display: 'flex', flexDirection: 'column', gap: 14, cursor: 'pointer' }}
+            onClick={() => dispatch({ type: 'CONTINUE_AFTER_MINIGAME' })}
+          >
             <div
               className={`card ${isFail ? 'shake-x' : ''}`}
               style={{
@@ -278,17 +330,28 @@ export function App() {
                   {translate(meta.language, 'ui.caughtCheatingAlert')}
                 </p>
               )}
+              {res.mutatorBonusCredits && (
+                <p style={{ margin: 0, color: 'var(--accent-success)', fontWeight: 700 }}>
+                  {translate(meta.language, 'ui.mutatorBonusAlert', {
+                    credits: res.mutatorBonusCredits,
+                  })}
+                </p>
+              )}
+              {res.mutatorBonusTeacherRep && (
+                <p style={{ margin: 0, color: 'var(--accent-success)', fontWeight: 700 }}>
+                  {translate(meta.language, 'ui.deltaTeacher', {
+                    delta: `+${res.mutatorBonusTeacherRep}`,
+                  })}
+                </p>
+              )}
+              {res.comebackTeacherRep && (
+                <p style={{ margin: 0, color: 'var(--accent-success)', fontWeight: 700 }}>
+                  {translate(meta.language, 'ui.comebackAlert', {
+                    delta: res.comebackTeacherRep,
+                  })}
+                </p>
+              )}
             </div>
-            <button
-              type="button"
-              className="btn-primary"
-              onClick={() => {
-                soundFx.click();
-                dispatch({ type: 'CONTINUE_AFTER_MINIGAME' });
-              }}
-            >
-              {translate(meta.language, 'ui.continue')}
-            </button>
           </div>
         );
       }
@@ -325,6 +388,7 @@ export function App() {
           <RecessHustleView
             classRep={activeRun.classRep}
             ownedGear={activeRun.ownedGear}
+            seating={activeRun.gradeState.seating}
             language={meta.language}
             outcome={
               activeRun.phase === 'RECESS_OUTCOME'
@@ -334,6 +398,7 @@ export function App() {
             onSelectHustle={(hustleId) =>
               dispatch({ type: 'CHOOSE_RECESS_HUSTLE', hustleId })
             }
+            onDoubleDown={() => dispatch({ type: 'DOUBLE_DOWN_HUSTLE' })}
             onContinue={() => dispatch({ type: 'CONTINUE_AFTER_RECESS' })}
           />
         );
@@ -354,6 +419,8 @@ export function App() {
             grade={activeRun.grade}
             subject={activeRun.gradeState.summerSchoolSubject}
             language={meta.language}
+            paused={effectivePaused}
+            onTogglePause={() => setIsPaused((p) => !p)}
             onResolveSummer={(score) =>
               dispatch({ type: 'RESOLVE_SUMMER_SCHOOL', score })
             }
@@ -407,6 +474,9 @@ export function App() {
     }
   };
 
+  const phaseHandlesOwnPause =
+    run?.phase === 'MINIGAME' || run?.phase === 'SUMMER_SCHOOL';
+
   return (
     <AppShell
       schoolPhase={schoolPhase}
@@ -423,8 +493,17 @@ export function App() {
             gamePhase={run.phase}
             subjectGrades={run.gradeState.subjectGrades}
             moodEmoji={getMoodEmoji(run)}
+            isPaused={isPaused}
+            onTogglePause={
+              run.phase !== 'ENDING_REVEAL'
+                ? () => setIsPaused((p) => !p)
+                : undefined
+            }
             onOpenSettings={() => setSettingsOpen(true)}
-            onOpenMenu={() => setScreen('menu')}
+            onOpenMenu={() => {
+              setIsPaused(false);
+              setScreen('menu');
+            }}
           />
         ) : undefined
       }
@@ -445,7 +524,10 @@ export function App() {
             savedGrade={run?.grade}
             unlockedCount={Object.keys(meta.unlockedEndings).length}
             onStartNew={startNewRun}
-            onContinue={() => setScreen('play')}
+            onContinue={() => {
+              setIsPaused(false);
+              setScreen('play');
+            }}
             onOpenCollection={() => setScreen('collection')}
             onOpenSettings={() => setSettingsOpen(true)}
           />
@@ -463,13 +545,29 @@ export function App() {
       )}
 
       {screen === 'play' && run && (
-        <div
-          key={`${run.grade}-${run.phase}-${run.gradeState.currentStepIndex}`}
-          className="screen-enter"
-          style={{ flex: 1, display: 'flex', flexDirection: 'column' }}
-        >
-          {renderPlayContent(run)}
-        </div>
+        isPaused && !phaseHandlesOwnPause ? (
+          <div className="card pop-in" style={{ textAlign: 'center', padding: 28, display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'center' }}>
+            <h2 style={{ margin: 0 }}>{translate(meta.language, 'ui.pausedTitle')}</h2>
+            <p style={{ margin: 0, color: 'var(--text-secondary)' }}>
+              {translate(meta.language, 'ui.pausedBreakHint')}
+            </p>
+            <button
+              type="button"
+              className="btn-primary"
+              onClick={() => setIsPaused(false)}
+            >
+              {translate(meta.language, 'ui.resume')}
+            </button>
+          </div>
+        ) : (
+          <div
+            key={`${run.grade}-${run.phase}-${run.gradeState.currentStepIndex}`}
+            className="screen-enter"
+            style={{ flex: 1, display: 'flex', flexDirection: 'column' }}
+          >
+            {renderPlayContent(run)}
+          </div>
+        )
       )}
 
       {settingsOpen && (
@@ -483,6 +581,7 @@ export function App() {
           }
           onResetRun={() => {
             setRun(null);
+            setIsPaused(false);
             setSettingsOpen(false);
             setScreen('menu');
           }}

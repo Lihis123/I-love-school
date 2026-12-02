@@ -46,8 +46,20 @@ export function MemoryGame({
   const [litTile, setLitTile] = useState<number | null>(null);
   const [decoyTile, setDecoyTile] = useState<number | null>(null);
   const [hitTile, setHitTile] = useState<number | null>(null);
+  const [missRevealTile, setMissRevealTile] = useState<number | null>(null);
   const [waveClearedBanner, setWaveClearedBanner] = useState(false);
   const prevCheatRef = useRef(cheatSignal);
+  const bannerTimerRef = useRef<number | null>(null);
+  const hitTimerRef = useRef<number | null>(null);
+  const missTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (bannerTimerRef.current !== null) window.clearTimeout(bannerTimerRef.current);
+      if (hitTimerRef.current !== null) window.clearTimeout(hitTimerRef.current);
+      if (missTimerRef.current !== null) window.clearTimeout(missTimerRef.current);
+    };
+  }, []);
 
   const tiles = useMemo(
     () =>
@@ -120,7 +132,11 @@ export function MemoryGame({
 
       if (cleared) {
         setWaveClearedBanner(true);
-        window.setTimeout(() => setWaveClearedBanner(false), 380);
+        if (bannerTimerRef.current !== null) window.clearTimeout(bannerTimerRef.current);
+        bannerTimerRef.current = window.setTimeout(() => {
+          setWaveClearedBanner(false);
+          bannerTimerRef.current = null;
+        }, 380);
       }
       setWaveIdx(nextWaveIdx);
       setSequence(makeSequence(cfg.gridSize, cfg.waveLengths[nextWaveIdx]));
@@ -139,11 +155,15 @@ export function MemoryGame({
   }, [cheatSignal, finishWave]);
 
   const handleTileTap = (idx: number) => {
-    if (mode !== 'input') return;
+    if (mode !== 'input' || missRevealTile !== null) return;
     if (idx === sequence[inputStep]) {
       soundFx.note(idx);
       setHitTile(idx);
-      window.setTimeout(() => setHitTile(null), 150);
+      if (hitTimerRef.current !== null) window.clearTimeout(hitTimerRef.current);
+      hitTimerRef.current = window.setTimeout(() => {
+        setHitTile(null);
+        hitTimerRef.current = null;
+      }, 150);
 
       const nextStep = inputStep + 1;
       if (nextStep >= sequence.length) {
@@ -159,7 +179,13 @@ export function MemoryGame({
       }
     } else {
       soundFx.wrong();
-      finishWave(false);
+      setMissRevealTile(sequence[inputStep]);
+      if (missTimerRef.current !== null) window.clearTimeout(missTimerRef.current);
+      missTimerRef.current = window.setTimeout(() => {
+        missTimerRef.current = null;
+        setMissRevealTile(null);
+        finishWave(false);
+      }, 360);
     }
   };
 
@@ -184,7 +210,9 @@ export function MemoryGame({
       </div>
 
       {cfg.hasDecoy && (
-        <div className={styles.decoyNote}>{translate(language, 'ui.decoyWarning')}</div>
+        <div className={styles.decoyNote}>
+          📱 {translate(language, 'ui.decoyWarning')}
+        </div>
       )}
 
       <div className={cfg.gridSize === 4 ? styles.grid2 : styles.grid3}>
@@ -195,7 +223,9 @@ export function MemoryGame({
             disabled={mode !== 'input'}
             className={`${styles.tile} ${litTile === tile.idx ? styles.tileLit : ''} ${
               decoyTile === tile.idx ? styles.tileDecoy : ''
-            } ${hitTile === tile.idx ? styles.tileHit : ''}`}
+            } ${hitTile === tile.idx ? styles.tileHit : ''} ${
+              missRevealTile === tile.idx ? styles.tileMissReveal : ''
+            }`}
             onClick={() => handleTileTap(tile.idx)}
           >
             <AssetIcon id={tile.assetId} size="md" />

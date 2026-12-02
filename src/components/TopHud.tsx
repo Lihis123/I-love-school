@@ -23,6 +23,8 @@ interface TopHudProps {
   gamePhase?: GamePhase;
   subjectGrades?: Partial<Record<SubjectId, GradeValue>>;
   moodEmoji?: string;
+  isPaused?: boolean;
+  onTogglePause?: () => void;
   onOpenSettings: () => void;
   onOpenMenu: () => void;
 }
@@ -44,6 +46,8 @@ export function TopHud({
   gamePhase,
   subjectGrades,
   moodEmoji = '🙂',
+  isPaused = false,
+  onTogglePause,
   onOpenSettings,
   onOpenMenu,
 }: TopHudProps) {
@@ -95,6 +99,15 @@ export function TopHud({
     gamePhase === 'HELD_BACK' ||
     gamePhase === 'SHOP';
 
+  const totalSteps = steps?.length ?? 1;
+  const progressRatio = isPostStepsPhase ? 1 : currentStepIndex / Math.max(1, totalSteps);
+  const seasonInfo =
+    progressRatio < 0.34
+      ? { icon: '🍂', key: 'ui.seasonAutumn' }
+      : progressRatio < 0.72
+        ? { icon: '❄️', key: 'ui.seasonWinter' }
+        : { icon: '🌸', key: 'ui.seasonSpring' };
+
   return (
     <header className={styles.hud}>
       <div className={styles.topRow}>
@@ -102,11 +115,28 @@ export function TopHud({
           <AssetIcon id={`phase_${phase}`} size="sm" />
           <span>{translate(language, 'ui.gradeLabel', { grade })}</span>
           <span className={styles.phasePill}>{translate(language, `ui.${phase}`)}</span>
+          {showStepper && (
+            <span className={styles.seasonPill} title={translate(language, seasonInfo.key)}>
+              {seasonInfo.icon}
+            </span>
+          )}
           <span className={styles.moodPill} aria-hidden="true">
             {moodEmoji}
           </span>
         </div>
         <div className={styles.actions}>
+          {onTogglePause && (
+            <button
+              type="button"
+              className={`${styles.iconBtn} ${isPaused ? styles.pauseBtnActive : ''}`}
+              onClick={onTogglePause}
+              aria-pressed={isPaused}
+              aria-label={translate(language, isPaused ? 'ui.resume' : 'ui.pause')}
+              title={translate(language, isPaused ? 'ui.resume' : 'ui.pause')}
+            >
+              {isPaused ? '▶️' : '⏸️'}
+            </button>
+          )}
           <button
             type="button"
             className={styles.iconBtn}

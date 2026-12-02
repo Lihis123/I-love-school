@@ -101,3 +101,23 @@
   gap: 8px;
   font-size: 0.98rem;
 }
+
+.nextPeek {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.chaosPop {
+  font-size: 3.4rem;
+  line-height: 1;
+  animation: ilsPopIn 180ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chaosPop {
+    animation: none;
+  }
+}

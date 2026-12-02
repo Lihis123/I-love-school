@@ -1,5 +1,9 @@
+import { useEffect, useState } from 'react';
+import { soundFx } from '../engine/audio';
 import {
+  getEffectiveGearCatchChance,
   getPreGameBoostConsumables,
+  getSubjectMomentum,
   getToggleableGearForSubject,
   isGearActiveForSubject,
 } from '../engine/economy';
@@ -9,6 +13,7 @@ import type {
   ConsumableItemId,
   GearItemId,
   Language,
+  LessonMutatorId,
   RunState,
   SubjectId,
 } from '../engine/types';
@@ -18,7 +23,9 @@ import styles from './PreMiniGameView.module.css';
 interface PreMiniGameViewProps {
   run: RunState;
   subject: SubjectId;
+  mutator?: LessonMutatorId;
   language: Language;
+  paused?: boolean;
   onToggleGear: (itemId: GearItemId) => void;
   onUseConsumable: (id: ConsumableItemId) => void;
   onStart: () => void;
@@ -27,13 +34,38 @@ interface PreMiniGameViewProps {
 export function PreMiniGameView({
   run,
   subject,
+  mutator,
   language,
+  paused = false,
   onToggleGear,
   onUseConsumable,
   onStart,
 }: PreMiniGameViewProps) {
   const toggleableGear = getToggleableGearForSubject(run.ownedGear, subject);
   const boostConsumables = getPreGameBoostConsumables(run.consumables);
+  const momentum = getSubjectMomentum(run.history, subject);
+  const [countdown, setCountdown] = useState(3);
+
+  useEffect(() => {
+    if (paused) return;
+    if (countdown <= 0) {
+      soundFx.bell();
+      onStart();
+      return;
+    }
+    soundFx.tick();
+    const timer = window.setTimeout(() => {
+      setCountdown((c) => c - 1);
+    }, 800);
+    return () => window.clearTimeout(timer);
+  }, [countdown, paused, onStart]);
+
+  const boostName = run.activeBoostNext
+    ? translate(
+        language,
+        run.activeBoostNext.labelKey ?? `items.${run.activeBoostNext.itemId}.name`
+      )
+    : '';
 
   return (
     <div className={styles.wrap}>
@@ -44,6 +76,48 @@ export function PreMiniGameView({
           <p>{translate(language, `subjects.${subject}.hint`)}</p>
         </div>
       </div>
+
+      <button
+        type="button"
+        className={`card ${styles.countdownCard}`}
+        onClick={() => {
+          soundFx.bell();
+          onStart();
+        }}
+        aria-label={translate(language, 'ui.startingIn', { seconds: Math.max(1, countdown) })}
+      >
+        <div className={styles.countdownLabel}>
+          {translate(language, 'ui.lessonStartingLabel')}
+        </div>
+        <div key={countdown} className={`${styles.countdownNum} pop-in`}>
+          {Math.max(1, countdown)}
+        </div>
+        <div className={styles.countdownTrack}>
+          <div
+            className={styles.countdownFill}
+            style={{ width: `${(Math.max(0, countdown) / 3) * 100}%` }}
+          />
+        </div>
+      </button>
+
+      {mutator && (
+        <div className={`card pop-in ${styles.mutatorCard}`}>
+          <p className={styles.mutatorTitle}>
+            {translate(language, `mutators.${mutator}.title`)}
+          </p>
+          <p className={styles.mutatorDesc}>
+            {translate(language, `mutators.${mutator}.desc`)}
+          </p>
+        </div>
+      )}
+
+      {momentum && (
+        <div className="card">
+          <p className={momentum === 'star' ? styles.safe : styles.warn}>
+            {translate(language, `ui.momentum.${momentum}`)}
+          </p>
+        </div>
+      )}
 
       {run.pendingCrash && (
         <div className="card">
@@ -56,6 +130,11 @@ export function PreMiniGameView({
         const isRisky = run.grade <= maxRiskGrade;
         const isOn = isGearActiveForSubject(item.id, mod, run.grade, run.gearToggles);
         const itemName = translate(language, `items.${item.id}.name`);
+        const effectiveCatch = getEffectiveGearCatchChance(
+          mod.catchChance ?? 0,
+          run.gradeState.seating,
+          mutator
+        );
 
         return (
           <div key={item.id} className={`card ${styles.optionBox}`}>
@@ -79,7 +158,7 @@ export function PreMiniGameView({
               {isRisky
                 ? translate(language, 'ui.gearRiskWarning', {
                     maxGrade: maxRiskGrade,
-                    chance: Math.round((mod.catchChance ?? 0) * 100),
+                    chance: Math.round(effectiveCatch * 100),
                   })
                 : translate(language, 'ui.gearSafeNote')}
             </p>
@@ -91,7 +170,7 @@ export function PreMiniGameView({
         <div className="card">
           <p className={styles.safe}>
             {translate(language, 'ui.boostArmed', {
-              item: translate(language, `items.${run.activeBoostNext.itemId}.name`),
+              item: boostName,
             })}
           </p>
         </div>
@@ -109,10 +188,6 @@ export function PreMiniGameView({
           </button>
         ))
       )}
-
-      <button type="button" className="btn-primary" onClick={onStart}>
-        {translate(language, 'ui.startLesson')}
-      </button>
     </div>
   );
 }

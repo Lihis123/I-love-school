@@ -118,16 +118,20 @@ export function MathGame({
   const [correct, setCorrect] = useState(0);
   const [combo, setCombo] = useState(0);
   const [flash, setFlash] = useState<'ok' | 'err' | null>(null);
+  const [shieldPop, setShieldPop] = useState(false);
   const prevCheatRef = useRef(cheatSignal);
   const flashTimerRef = useRef<number | null>(null);
+
+  const isBonusWave = answered === 3;
 
   const triggerFlash = useCallback((kind: 'ok' | 'err') => {
     setFlash(kind);
     if (flashTimerRef.current !== null) window.clearTimeout(flashTimerRef.current);
     flashTimerRef.current = window.setTimeout(() => {
       setFlash(null);
+      setShieldPop(false);
       flashTimerRef.current = null;
-    }, 180);
+    }, 240);
   }, []);
 
   useEffect(() => {
@@ -146,9 +150,9 @@ export function MathGame({
   );
 
   const advance = useCallback(
-    (wasCorrect: boolean) => {
+    (wasCorrect: boolean, weight = 1) => {
       const nextAnswered = answered + 1;
-      const nextCorrect = correct + (wasCorrect ? 1 : 0);
+      const nextCorrect = correct + (wasCorrect ? weight : 0);
       setAnswered(nextAnswered);
       setCorrect(nextCorrect);
       setCombo((c) => (wasCorrect ? c + 1 : 0));
@@ -170,9 +174,9 @@ export function MathGame({
       prevCheatRef.current = cheatSignal;
       soundFx.correct();
       triggerFlash('ok');
-      advance(true);
+      advance(true, isBonusWave ? 2 : 1);
     }
-  }, [cheatSignal, advance, triggerFlash]);
+  }, [cheatSignal, advance, triggerFlash, isBonusWave]);
 
   const handlePick = (opt: number) => {
     if (opt === question.answer) {
@@ -180,12 +184,12 @@ export function MathGame({
       if (nextCombo >= 2) soundFx.streak(nextCombo);
       else soundFx.correct();
       triggerFlash('ok');
-      advance(true);
+      advance(true, isBonusWave ? 2 : 1);
     } else if (modifiers.mistakeShields > 0) {
       onConsumeShield();
-      soundFx.tap();
+      setShieldPop(true);
       triggerFlash('ok');
-      advance(true);
+      advance(true, 1);
     } else {
       soundFx.wrong();
       triggerFlash('err');
@@ -202,7 +206,9 @@ export function MathGame({
             total: target,
           })}
         </span>
-        {combo >= 2 ? (
+        {shieldPop ? (
+          <span className={styles.comboPill}>🛡️💥</span>
+        ) : combo >= 2 ? (
           <span className={styles.comboPill}>
             🔥 {translate(language, 'ui.comboLabel', { combo })}
           </span>
@@ -214,11 +220,21 @@ export function MathGame({
       <div
         className={`${styles.promptBox} ${
           flash === 'ok' ? styles.flashOk : flash === 'err' ? styles.flashErr : ''
-        } ${combo >= 3 ? styles.onFire : ''}`}
+        } ${combo >= 3 ? styles.onFire : ''} ${isBonusWave ? styles.bonusPrompt : ''}`}
       >
+        {isBonusWave && (
+          <span className={styles.bonusBadge}>
+            ⚡ {translate(language, 'ui.bonusQuestion')}
+          </span>
+        )}
         <span key={answered} className={styles.promptPop}>
           {question.prompt}
         </span>
+        {grade <= 2 && question.answer >= 1 && question.answer <= 8 && (
+          <span className={styles.appleRow} aria-hidden="true">
+            {'🍎'.repeat(question.answer)}
+          </span>
+        )}
       </div>
 
       <div className={styles.grid}>

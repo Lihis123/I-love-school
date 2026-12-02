@@ -28,7 +28,7 @@
     "assetId": "event_classroom",
     "choices": [
       { "teacherRepDelta": 10, "classRepDelta": -15, "behaviorDelta": 1, "creditsDelta": 0 },
-      { "teacherRepDelta": -8, "classRepDelta": 12, "behaviorDelta": 0, "creditsDelta": 10 }
+      { "teacherRepDelta": -8, "classRepDelta": 12, "behaviorDelta": 0, "creditsDelta": 10, "grantsTag": "sticker_baron" }
     ]
   },
   {
@@ -37,7 +37,7 @@
     "maxGrade": 3,
     "assetId": "event_snow",
     "choices": [
-      { "teacherRepDelta": -12, "classRepDelta": 15, "behaviorDelta": -1, "creditsDelta": 0 },
+      { "teacherRepDelta": -12, "classRepDelta": 15, "behaviorDelta": -1, "creditsDelta": 0, "grantsTag": "snow_rebel" },
       { "teacherRepDelta": 10, "classRepDelta": -10, "behaviorDelta": 1, "creditsDelta": 0 }
     ]
   },
@@ -403,6 +403,28 @@
     "choices": [
       { "teacherRepDelta": 8, "classRepDelta": 6, "behaviorDelta": 0, "creditsDelta": 15 },
       { "teacherRepDelta": -8, "classRepDelta": 12, "behaviorDelta": -1, "creditsDelta": 5 }
+    ]
+  },
+  {
+    "id": "evt_cb_sticker_crackdown",
+    "minGrade": 4,
+    "maxGrade": 8,
+    "assetId": "event_classroom",
+    "requiresTag": "sticker_baron",
+    "choices": [
+      { "teacherRepDelta": 10, "classRepDelta": -12, "behaviorDelta": 1, "creditsDelta": -5 },
+      { "teacherRepDelta": -10, "classRepDelta": 14, "behaviorDelta": -1, "creditsDelta": 15 }
+    ]
+  },
+  {
+    "id": "evt_cb_snow_apology",
+    "minGrade": 4,
+    "maxGrade": 7,
+    "assetId": "event_snow",
+    "requiresTag": "snow_rebel",
+    "choices": [
+      { "teacherRepDelta": 12, "classRepDelta": -6, "behaviorDelta": 1, "creditsDelta": 0 },
+      { "teacherRepDelta": -8, "classRepDelta": 12, "behaviorDelta": 0, "creditsDelta": 0 }
     ]
   }
 ]

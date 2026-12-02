@@ -1,25 +1,46 @@
 import hustlesData from '../data/hustles.json';
+import seatingData from '../data/seating.json';
 import shopItemsData from '../data/shopItems.json';
 import type { MiniGameModifiers } from '../minigames/types';
 import { clamp } from './grading';
 import { nextRandom, shuffleWithSeed } from './prng';
+import { getMutatorById } from './schedule';
 import type {
   GearItemId,
   GradeLevel,
   HustleDefinition,
   HustleId,
   HustleOutcomeSummary,
+  LessonMutatorId,
+  RunHistory,
   RunState,
+  SeatingDefinition,
+  SeatingPosition,
   ShopItemDefinition,
   ShopItemId,
   SubjectGearModifier,
   SubjectId,
+  SubjectMomentum,
 } from './types';
 
 export const SHOP_ITEMS = shopItemsData as ShopItemDefinition[];
 export const HUSTLES = hustlesData as HustleDefinition[];
+export const SEATING_OPTIONS = seatingData as SeatingDefinition[];
 
 export const BASE_CONSUMABLE_SLOTS = 2;
+
+const FALLBACK_SEATING: SeatingDefinition = {
+  id: 'middle',
+  teacherRepDelta: 0,
+  timeMultiplier: 1.0,
+  catchMultiplier: 1.0,
+  hustleMultiplier: 1.0,
+};
+
+export function getSeatingDefinition(seating?: SeatingPosition): SeatingDefinition {
+  if (!seating) return SEATING_OPTIONS.find((s) => s.id === 'middle') ?? FALLBACK_SEATING;
+  return SEATING_OPTIONS.find((s) => s.id === seating) ?? FALLBACK_SEATING;
+}
 
 export function getShopItem(id: ShopItemId): ShopItemDefinition {
   const found = SHOP_ITEMS.find((i) => i.id === id);
@@ -63,6 +84,13 @@ export function getHustleMultiplier(ownedGear: GearItemId[]): number {
   return mult;
 }
 
+export function getEffectiveHustleMultiplier(
+  ownedGear: GearItemId[],
+  seating?: SeatingPosition
+): number {
+  return getHustleMultiplier(ownedGear) * getSeatingDefinition(seating).hustleMultiplier;
+}
+
 export function calculateDiplomaAllowance(gpa: number, teacherRep: number): number {
   const teacherRepBonus = Math.round(clamp(teacherRep, 0, 100) / 10);
   return 15 + Math.round((gpa - 4) * 5) + teacherRepBonus;
@@ -92,10 +120,11 @@ export function getShopRotation(
 export function resolveRecessHustle(
   hustleId: HustleId,
   ownedGear: GearItemId[],
-  seed: number
+  seed: number,
+  seating?: SeatingPosition
 ): { outcome: HustleOutcomeSummary; nextSeed: number } {
   const def = getHustleById(hustleId);
-  const mult = getHustleMultiplier(ownedGear);
+  const mult = getEffectiveHustleMultiplier(ownedGear, seating);
 
   let nextSeed = seed;
   let busted = false;
@@ -113,6 +142,9 @@ export function resolveRecessHustle(
       classRepDelta: def.classRepDelta,
       behaviorDelta: def.behaviorDelta + (busted ? def.riskBehaviorDelta : 0),
       busted,
+      clearsCrash: def.clearsCrash,
+      grantsStudyBoost: Boolean(def.nextMiniGameBoost),
+      canDoubleDown: def.riskChance > 0 && !busted && def.baseCredits > 0,
     },
     nextSeed,
   };
@@ -163,9 +195,39 @@ export function isGearActiveForSubject(
   return gearToggles[gearId] ?? true;
 }
 
+export function getSubjectMomentum(
+  history: RunHistory,
+  subject: SubjectId
+): SubjectMomentum {
+  const grades = history.gradeRecords
+    .map((r) => r.subjectGrades[subject])
+    .filter((g): g is NonNullable<typeof g> => g !== undefined);
+  if (grades.length < 2) return null;
+  const lastTwo = grades.slice(-2);
+  if (lastTwo.every((g) => g >= 9)) return 'star';
+  if (lastTwo.every((g) => g <= 4)) return 'target';
+  return null;
+}
+
+export function getSeatingCatchMultiplier(seating?: SeatingPosition): number {
+  return getSeatingDefinition(seating).catchMultiplier;
+}
+
+export function getEffectiveGearCatchChance(
+  baseChance: number,
+  seating?: SeatingPosition,
+  mutator?: LessonMutatorId
+): number {
+  if (baseChance <= 0) return 0;
+  const seatingMult = getSeatingDefinition(seating).catchMultiplier;
+  const mutatorMult = mutator ? (getMutatorById(mutator)?.catchMultiplier ?? 1.0) : 1.0;
+  return clamp(baseChance * seatingMult * mutatorMult, 0.03, 0.85);
+}
+
 export function computeMiniGameModifiers(
   run: RunState,
-  subject: SubjectId
+  subject: SubjectId,
+  mutator?: LessonMutatorId
 ): MiniGameModifiers {
   let timeMultiplier = 1.0;
   let zoneMultiplier = 1.0;
@@ -198,24 +260,72 @@ export function computeMiniGameModifiers(
     zoneMultiplier *= run.pendingCrash.zoneMultiplier;
   }
 
+  // Data-driven seating modifier
+  timeMultiplier *= getSeatingDefinition(run.gradeState.seating).timeMultiplier;
+
+  // Data-driven lesson mutator modifier
+  const mutDef = mutator ? getMutatorById(mutator) : undefined;
+  if (mutDef) {
+    timeMultiplier *= mutDef.timeMultiplier;
+    zoneMultiplier *= mutDef.zoneMultiplier;
+  }
+
+  // Subject momentum perk
+  const momentum = getSubjectMomentum(run.history, subject);
+  if (momentum === 'star') {
+    timeMultiplier *= 1.05;
+    zoneMultiplier *= 1.05;
+  }
+
   return {
     timeMultiplier,
     zoneMultiplier,
     mistakeShields,
     boostActiveItemId: run.activeBoostNext?.itemId,
+    boostLabelKey:
+      run.activeBoostNext?.labelKey ??
+      (run.activeBoostNext ? `items.${run.activeBoostNext.itemId}.name` : undefined),
+    boostVisualStyle: run.activeBoostNext?.visualStyle,
     sugarCrashActive: Boolean(run.pendingCrash),
   };
+}
+
+export function getEffectiveCheatCatchChance(
+  item: ShopItemDefinition,
+  teacherRep: number,
+  seating?: SeatingPosition,
+  mutator?: LessonMutatorId,
+  teacherLooking?: boolean
+): number {
+  const cfg = item.inGameAction;
+  if (!cfg) return 0;
+  let odds =
+    teacherRep < cfg.lowRepThreshold ? cfg.lowRepCatchChance : cfg.baseCatchChance;
+  odds *= getSeatingDefinition(seating).catchMultiplier;
+  const mutDef = mutator ? getMutatorById(mutator) : undefined;
+  if (mutDef) odds *= mutDef.catchMultiplier;
+  if (teacherLooking === false) odds *= 0.45;
+  else if (teacherLooking === true) odds *= 1.8;
+  return clamp(odds, 0.04, 0.85);
 }
 
 export function rollInGameActionCatch(
   item: ShopItemDefinition,
   teacherRep: number,
-  seed: number
+  seed: number,
+  seating?: SeatingPosition,
+  mutator?: LessonMutatorId,
+  teacherLooking?: boolean
 ): { caught: boolean; nextSeed: number } {
   const cfg = item.inGameAction;
   if (!cfg) return { caught: false, nextSeed: seed };
-  const odds =
-    teacherRep < cfg.lowRepThreshold ? cfg.lowRepCatchChance : cfg.baseCatchChance;
+  const odds = getEffectiveCheatCatchChance(
+    item,
+    teacherRep,
+    seating,
+    mutator,
+    teacherLooking
+  );
   const roll = nextRandom(seed);
   return {
     caught: roll.value < odds,
@@ -233,4 +343,16 @@ export function rollProbability(
     hit: roll.value < chance,
     nextSeed: roll.nextSeed,
   };
+}
+
+export function getHallwayRumorKey(run: RunState): string {
+  if (run.history.energyDrinksConsumed >= 3) return 'rumors.energyLegend';
+  if (run.history.timesCaughtCheating >= 2) return 'rumors.cheatSuspect';
+  if (run.history.repeatedGrades.length >= 1) return 'rumors.repeatVeteran';
+  if (run.teacherRep >= 80 && run.classRep < 40) return 'rumors.teachersPet';
+  if (run.classRep >= 78) return 'rumors.classIcon';
+  if (run.teacherRep < 30) return 'rumors.troublemaker';
+  if (run.grade >= 7) return 'rumors.ylakouluVibe';
+  if (run.ownedGear.length >= 2) return 'rumors.gearedUp';
+  return 'rumors.default';
 }

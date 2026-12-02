@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import daresData from '../data/dares.json';
 import endingsData from '../data/endings.json';
 import eventsData from '../data/events.json';
 import hustlesData from '../data/hustles.json';
+import mutatorsData from '../data/mutators.json';
+import seatingData from '../data/seating.json';
 import shopItemsData from '../data/shopItems.json';
 import subjectsData from '../data/subjects.json';
 import {
@@ -46,7 +49,7 @@ describe('i18n auto-discovery, parity & data coverage', () => {
     }
   });
 
-  it('has complete translations for every subject, shop item, hustle, event, and ending in all locales', () => {
+  it('has complete translations for every subject, shop item, hustle, event, ending, dare, mutator, and seat in all locales', () => {
     for (const code of localeCodes) {
       for (const sub of subjectsData) {
         expect(translate(code, `subjects.${sub.id}.name`)).not.toBe(`subjects.${sub.id}.name`);
@@ -59,6 +62,21 @@ describe('i18n auto-discovery, parity & data coverage', () => {
       for (const hustle of hustlesData) {
         expect(translate(code, `hustles.${hustle.id}.title`)).not.toBe(
           `hustles.${hustle.id}.title`
+        );
+      }
+      for (const dare of daresData) {
+        expect(translate(code, `dares.${dare.id}`)).not.toBe(`dares.${dare.id}`);
+      }
+      for (const mut of mutatorsData) {
+        expect(translate(code, `mutators.${mut.id}.title`)).not.toBe(`mutators.${mut.id}.title`);
+        expect(translate(code, `mutators.${mut.id}.desc`)).not.toBe(`mutators.${mut.id}.desc`);
+      }
+      for (const seat of seatingData) {
+        expect(translate(code, `ui.seating.${seat.id}.name`)).not.toBe(
+          `ui.seating.${seat.id}.name`
+        );
+        expect(translate(code, `ui.seating.${seat.id}.desc`)).not.toBe(
+          `ui.seating.${seat.id}.desc`
         );
       }
       for (const evt of eventsData) {

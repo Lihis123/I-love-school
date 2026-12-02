@@ -1,0 +1,23 @@
+[
+  {
+    "id": "front",
+    "teacherRepDelta": 3,
+    "timeMultiplier": 1.1,
+    "catchMultiplier": 1.8,
+    "hustleMultiplier": 1.0
+  },
+  {
+    "id": "middle",
+    "teacherRepDelta": 0,
+    "timeMultiplier": 1.0,
+    "catchMultiplier": 1.0,
+    "hustleMultiplier": 1.0
+  },
+  {
+    "id": "back",
+    "teacherRepDelta": -2,
+    "timeMultiplier": 1.0,
+    "catchMultiplier": 0.5,
+    "hustleMultiplier": 1.2
+  }
+]

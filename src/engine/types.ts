@@ -29,8 +29,54 @@ export type GamePhase =
   | 'GRADUATION_DIPLOMA'
   | 'ENDING_REVEAL';
 
+export type SeatingPosition = string;
+
+export type LessonMutatorId = string;
+
+export type YearlyDareId = string;
+
+export type SubjectMomentum = 'star' | 'target' | null;
+
+export interface SeatingDefinition {
+  id: SeatingPosition;
+  teacherRepDelta: number;
+  timeMultiplier: number;
+  catchMultiplier: number;
+  hustleMultiplier: number;
+}
+
+export interface MutatorDefinition {
+  id: LessonMutatorId;
+  minGrade: GradeLevel;
+  timeMultiplier: number;
+  zoneMultiplier: number;
+  catchMultiplier: number;
+  bonusMinGrade?: GradeValue;
+  bonusCredits?: number;
+  bonusTeacherRep?: number;
+}
+
+export interface DareCondition {
+  subjectMinGrade?: { subject: SubjectId; minGrade: GradeValue };
+  maxConsumablesUsed?: number;
+  requireHustle?: boolean;
+  minGpa?: number;
+}
+
+export interface DareReward {
+  credits?: number;
+  teacherRep?: number;
+  classRep?: number;
+}
+
+export interface DareDefinition {
+  id: YearlyDareId;
+  condition: DareCondition;
+  reward: DareReward;
+}
+
 export type GradeStep =
-  | { type: 'minigame'; subject: SubjectId }
+  | { type: 'minigame'; subject: SubjectId; mutator?: LessonMutatorId }
   | { type: 'event'; eventId: string }
   | { type: 'hustle' };
 
@@ -39,6 +85,14 @@ export interface SubjectDefinition {
   unlockGrade: GradeLevel;
   baseDurationSeconds: number;
   tierAssets: Record<'1' | '2' | '3', string>;
+}
+
+export interface NextMiniGameBoostEffect {
+  timeMultiplier: number;
+  zoneMultiplier: number;
+  crashTimeMultiplier: number;
+  crashZoneMultiplier: number;
+  visualStyle?: 'energy';
 }
 
 export interface HustleDefinition {
@@ -51,6 +105,8 @@ export interface HustleDefinition {
   riskChance: number;
   riskTeacherRepDelta: number;
   riskBehaviorDelta: number;
+  clearsCrash?: boolean;
+  nextMiniGameBoost?: NextMiniGameBoostEffect;
 }
 
 export interface SubjectGearModifier {
@@ -61,13 +117,6 @@ export interface SubjectGearModifier {
   catchChance?: number;
   catchTeacherRepDelta?: number;
   catchBehaviorDelta?: number;
-}
-
-export interface NextMiniGameBoostEffect {
-  timeMultiplier: number;
-  zoneMultiplier: number;
-  crashTimeMultiplier: number;
-  crashZoneMultiplier: number;
 }
 
 export interface ItemPurchaseEffect {
@@ -114,10 +163,12 @@ export interface ShopItemDefinition {
 
 export interface ActiveBoostState {
   itemId: ConsumableItemId;
+  labelKey?: string;
   timeMultiplier: number;
   zoneMultiplier: number;
   crashTimeMultiplier: number;
   crashZoneMultiplier: number;
+  visualStyle?: 'energy';
 }
 
 export interface PendingCrashState {
@@ -158,6 +209,10 @@ export interface HustleOutcomeSummary {
   classRepDelta: number;
   behaviorDelta: number;
   busted: boolean;
+  clearsCrash?: boolean;
+  grantsStudyBoost?: boolean;
+  canDoubleDown?: boolean;
+  doubledDown?: boolean;
 }
 
 export interface LastMiniGameResult {
@@ -166,11 +221,20 @@ export interface LastMiniGameResult {
   grade: GradeValue;
   wasCaughtCheating: boolean;
   gearCaughtItemId?: GearItemId;
+  mutator?: LessonMutatorId;
+  mutatorBonusCredits?: number;
+  mutatorBonusTeacherRep?: number;
+  comebackTeacherRep?: number;
 }
 
 export interface CurrentGradeState {
   steps: GradeStep[];
   currentStepIndex: number;
+  seating?: SeatingPosition;
+  dareId?: YearlyDareId;
+  dareCompleted?: boolean;
+  consumablesUsedThisGrade?: number;
+  hustledThisGrade?: boolean;
   subjectScores: Partial<Record<SubjectId, number>>;
   subjectGrades: Partial<Record<SubjectId, GradeValue>>;
   behaviorDelta: number;
@@ -194,6 +258,7 @@ export interface RunHistory {
   timesCaughtCheating: number;
   cheatSheetsUsed: number;
   energyDrinksConsumed: number;
+  unlockedTags?: string[];
 }
 
 export interface RunState {
@@ -241,6 +306,7 @@ export interface EventChoiceDefinition {
   classRepDelta: number;
   behaviorDelta: number;
   creditsDelta: number;
+  grantsTag?: string;
 }
 
 export interface EventDefinition {
@@ -249,6 +315,7 @@ export interface EventDefinition {
   maxGrade: GradeLevel;
   assetId: string;
   repeatBonusWeight?: number;
+  requiresTag?: string;
   choices: EventChoiceDefinition[];
 }
 

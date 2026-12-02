@@ -53,6 +53,9 @@ export function HomeEcChemGame({
   const effectiveItemMs = Math.round(cfg.itemMs * modifiers.timeMultiplier);
 
   const [item, setItem] = useState<SortItem>(() => nextRandomItem());
+  const [nextItem, setNextItem] = useState<SortItem>(() => nextRandomItem());
+  const [mysteryHidden, setMysteryHidden] = useState(false);
+  const [chaosEmoji, setChaosEmoji] = useState<string | null>(null);
   const [count, setCount] = useState(0);
   const [correct, setCorrect] = useState(0);
   const [combo, setCombo] = useState(0);
@@ -64,25 +67,46 @@ export function HomeEcChemGame({
   const touchStartX = useRef<number | null>(null);
   const prevCheatRef = useRef(cheatSignal);
   const flashTimerRef = useRef<number | null>(null);
+  const mysteryTimerRef = useRef<number | null>(null);
 
-  const triggerFlash = useCallback((kind: 'ok' | 'err') => {
+  const triggerFlash = useCallback((kind: 'ok' | 'err', chaos?: string) => {
     setFlash(kind);
+    setChaosEmoji(chaos ?? null);
     if (flashTimerRef.current !== null) {
       window.clearTimeout(flashTimerRef.current);
     }
     flashTimerRef.current = window.setTimeout(() => {
       setFlash(null);
+      setChaosEmoji(null);
       flashTimerRef.current = null;
-    }, 150);
+    }, 240);
   }, []);
 
   useEffect(() => {
     return () => {
-      if (flashTimerRef.current !== null) {
-        window.clearTimeout(flashTimerRef.current);
-      }
+      if (flashTimerRef.current !== null) window.clearTimeout(flashTimerRef.current);
+      if (mysteryTimerRef.current !== null) window.clearTimeout(mysteryTimerRef.current);
     };
   }, []);
+
+  const scheduleMysteryIfNeeded = useCallback(
+    (nextCountVal: number) => {
+      if (mysteryTimerRef.current !== null) {
+        window.clearTimeout(mysteryTimerRef.current);
+        mysteryTimerRef.current = null;
+      }
+      if (grade >= 8 && nextCountVal > 0 && nextCountVal % 4 === 0) {
+        setMysteryHidden(true);
+        mysteryTimerRef.current = window.setTimeout(() => {
+          setMysteryHidden(false);
+          mysteryTimerRef.current = null;
+        }, 360);
+      } else {
+        setMysteryHidden(false);
+      }
+    },
+    [grade]
+  );
 
   const advance = useCallback(
     (wasCorrect: boolean) => {
@@ -104,11 +128,23 @@ export function HomeEcChemGame({
         return;
       }
 
-      setItem(nextRandomItem());
+      setItem(nextItem);
+      setNextItem(nextRandomItem());
+      scheduleMysteryIfNeeded(nextCount);
       itemMsRef.current = effectiveItemMs;
       setItemMsLeft(effectiveItemMs);
     },
-    [count, correct, combo, cfg.totalItems, effectiveItemMs, onScoreChange, onComplete]
+    [
+      count,
+      correct,
+      combo,
+      cfg.totalItems,
+      effectiveItemMs,
+      onScoreChange,
+      onComplete,
+      nextItem,
+      scheduleMysteryIfNeeded,
+    ]
   );
 
   useEffect(() => {
@@ -123,7 +159,7 @@ export function HomeEcChemGame({
         itemMsRef.current = effectiveItemMs;
         setItemMsLeft(effectiveItemMs);
         soundFx.wrong();
-        triggerFlash('err');
+        triggerFlash('err', '💥');
         advance(false);
       } else {
         itemMsRef.current = next;
@@ -152,7 +188,7 @@ export function HomeEcChemGame({
       triggerFlash('ok');
     } else {
       soundFx.wrong();
-      triggerFlash('err');
+      triggerFlash('err', bin === 'kitchen' ? '💥' : '🔥');
     }
     advance(isHit);
   };
@@ -174,9 +210,18 @@ export function HomeEcChemGame({
             total: cfg.totalItems,
           })}
         </span>
-        <span className={combo >= 2 ? styles.comboPill : undefined}>
-          {combo >= 2 ? `🔥 ${translate(language, 'ui.comboLabel', { combo })}` : ''}
-        </span>
+        {combo >= 2 ? (
+          <span className={styles.comboPill}>
+            🔥 {translate(language, 'ui.comboLabel', { combo })}
+          </span>
+        ) : count + 1 < cfg.totalItems ? (
+          <span className={styles.nextPeek}>
+            {translate(language, 'ui.nextItemLabel')}{' '}
+            <AssetIcon id={nextItem.assetId} size="sm" />
+          </span>
+        ) : (
+          <span />
+        )}
       </div>
 
       <div
@@ -202,9 +247,15 @@ export function HomeEcChemGame({
           else if (dx > 40) handleSort('lab');
         }}
       >
-        <div key={count} className={styles.itemPop}>
-          <AssetIcon id={item.assetId} size="xl" />
-        </div>
+        {chaosEmoji ? (
+          <div className={styles.chaosPop}>{chaosEmoji}</div>
+        ) : mysteryHidden ? (
+          <div className={styles.chaosPop}>❓</div>
+        ) : (
+          <div key={count} className={styles.itemPop}>
+            <AssetIcon id={item.assetId} size="xl" />
+          </div>
+        )}
         <div className={styles.itemTimerTrack}>
           <div className={styles.itemTimerFill} style={{ width: `${itemPct}%` }} />
         </div>

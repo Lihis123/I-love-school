@@ -177,8 +177,14 @@
   align-items: center;
   justify-content: space-between;
   gap: 4px;
-  padding-top: 2px;
+  padding: 4px 2px;
   overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+
+.stepper::-webkit-scrollbar {
+  display: none;
 }
 
 .stepNode {
@@ -205,7 +211,7 @@
   opacity: 1;
   background: #FFFFFF;
   border: 2px solid var(--accent-primary);
-  transform: scale(1.08);
+  transform: scale(1.06);
   animation: stepPulse 1.6s infinite;
 }
 
@@ -219,4 +225,17 @@
 .stepEmoji {
   font-size: 0.85rem;
   line-height: 1;
+}
+
+.seasonPill {
+  font-size: 0.85rem;
+  line-height: 1;
+  padding: 2px 6px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.pauseBtnActive {
+  background: var(--accent-primary);
+  color: var(--accent-primary-fg);
 }

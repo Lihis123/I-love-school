@@ -85,4 +85,41 @@ describe('economy engine', () => {
     expect(uncaughtSeen).toBe(true);
     expect(caughtSeen).toBe(true);
   });
+
+  it('scales catch odds by seating, mutator, and teacher gaze', () => {
+    const cheatItem = getShopItem('item_cheat_sheet');
+    const backUnwatched = rollInGameActionCatch(cheatItem, 60, 1, 'back', 'substitute', false);
+    expect(typeof backUnwatched.caught).toBe('boolean');
+
+    let watchedCatches = 0;
+    let unwatchedCatches = 0;
+    for (let seed = 1; seed <= 1000; seed++) {
+      if (rollInGameActionCatch(cheatItem, 50, seed, 'front', undefined, true).caught) {
+        watchedCatches++;
+      }
+      if (rollInGameActionCatch(cheatItem, 50, seed, 'back', 'substitute', false).caught) {
+        unwatchedCatches++;
+      }
+    }
+    expect(watchedCatches).toBeGreaterThan(unwatchedCatches * 3);
+  });
+
+  it('applies seating, mutator, and star-student momentum modifiers declaratively', () => {
+    let run = createNewRun(50);
+    run = {
+      ...run,
+      gradeState: { ...run.gradeState, seating: 'front' },
+      history: {
+        ...run.history,
+        gradeRecords: [
+          { grade: 1, subjectGrades: { math: 9 }, behaviorGrade: 8, gpa: 9, allowanceEarned: 40, caughtCheating: false, mercyPassed: false },
+          { grade: 2, subjectGrades: { math: 10 }, behaviorGrade: 8, gpa: 10, allowanceEarned: 45, caughtCheating: false, mercyPassed: false },
+        ],
+      },
+    };
+    const mods = computeMiniGameModifiers(run, 'math', 'pancake_day');
+    // front (1.1) * pancake_day (1.15) * star (1.05) = 1.32825
+    expect(mods.timeMultiplier).toBeCloseTo(1.1 * 1.15 * 1.05, 4);
+    expect(mods.zoneMultiplier).toBeCloseTo(1.1 * 1.05, 4);
+  });
 });

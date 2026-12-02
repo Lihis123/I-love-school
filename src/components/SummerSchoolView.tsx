@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { soundFx } from '../engine/audio';
 import { translate } from '../engine/i18n';
 import type { GradeLevel, Language, SubjectId } from '../engine/types';
 import { MiniGameHost } from '../minigames/MiniGameHost';
@@ -10,6 +11,8 @@ interface SummerSchoolViewProps {
   grade: GradeLevel;
   subject?: SubjectId;
   language: Language;
+  paused?: boolean;
+  onTogglePause?: () => void;
   onResolveSummer: (score: number) => void;
   onAcknowledgeHeldBack: () => void;
 }
@@ -19,10 +22,25 @@ export function SummerSchoolView({
   grade,
   subject = 'math',
   language,
+  paused = false,
+  onTogglePause,
   onResolveSummer,
   onAcknowledgeHeldBack,
 }: SummerSchoolViewProps) {
   const [testing, setTesting] = useState(false);
+  const [countdown, setCountdown] = useState(3);
+
+  useEffect(() => {
+    if (mode !== 'summer' || testing || paused) return;
+    if (countdown <= 0) {
+      soundFx.bell();
+      setTesting(true);
+      return;
+    }
+    soundFx.tick();
+    const t = window.setTimeout(() => setCountdown((c) => c - 1), 850);
+    return () => window.clearTimeout(t);
+  }, [mode, testing, paused, countdown]);
 
   if (mode === 'held_back') {
     return (
@@ -46,6 +64,8 @@ export function SummerSchoolView({
         grade={grade}
         language={language}
         isSummerSchool
+        externalPaused={paused}
+        onTogglePause={onTogglePause}
         modifiers={{
           timeMultiplier: 1,
           zoneMultiplier: 1,
@@ -75,8 +95,20 @@ export function SummerSchoolView({
           })}
         </p>
       </div>
-      <button type="button" className="btn-primary" onClick={() => setTesting(true)}>
-        {translate(language, 'ui.startMakeupTest')}
+      <button
+        type="button"
+        className={`card ${styles.countdownCard}`}
+        onClick={() => {
+          soundFx.bell();
+          setTesting(true);
+        }}
+      >
+        <span className={styles.countdownLabel}>
+          {translate(language, 'ui.examStartingLabel')}
+        </span>
+        <span key={countdown} className={`${styles.countdownNum} pop-in`}>
+          {Math.max(1, countdown)}
+        </span>
       </button>
     </div>
   );

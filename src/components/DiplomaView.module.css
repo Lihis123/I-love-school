@@ -118,3 +118,21 @@
   font-weight: 800;
   text-align: center;
 }
+
+.dareRow {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  font-size: 0.86rem;
+}
+
+.dareDone {
+  background: var(--accent-success-bg);
+  color: var(--accent-success);
+}
+
+.dareMissed {
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+}

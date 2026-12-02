@@ -34,17 +34,20 @@ export function LanguageGame({
   const [combo, setCombo] = useState(0);
   const [dragX, setDragX] = useState(0);
   const [flash, setFlash] = useState<'ok' | 'err' | null>(null);
+  const [stamp, setStamp] = useState<'✓' | '✗' | null>(null);
   const touchStartX = useRef<number | null>(null);
   const prevCheatRef = useRef(cheatSignal);
   const flashTimerRef = useRef<number | null>(null);
 
   const triggerFlash = useCallback((kind: 'ok' | 'err') => {
     setFlash(kind);
+    setStamp(kind === 'ok' ? '✓' : '✗');
     if (flashTimerRef.current !== null) window.clearTimeout(flashTimerRef.current);
     flashTimerRef.current = window.setTimeout(() => {
       setFlash(null);
+      setStamp(null);
       flashTimerRef.current = null;
-    }, 160);
+    }, 240);
   }, []);
 
   useEffect(() => {
@@ -151,6 +154,16 @@ export function LanguageGame({
           else if (dx < -45) handleChoice(false);
         }}
       >
+        {stamp && (
+          <span
+            className={`${styles.redPenStamp} ${
+              stamp === '✓' ? styles.stampOk : styles.stampErr
+            }`}
+            aria-hidden="true"
+          >
+            {stamp}
+          </span>
+        )}
         <span key={index} className={styles.wordPop}>
           {currentCard.word}
         </span>

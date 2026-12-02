@@ -61,6 +61,14 @@ export function EventModal({
       : tone === 'neg'
         ? 'ui.eventReactionNegative'
         : 'ui.eventReactionMixed';
+  const customOutcomeKey = outcome
+    ? `events.${eventId}.outcomes.${outcome.choiceIndex}`
+    : '';
+  const customOutcomeText = outcome ? translate(language, customOutcomeKey) : '';
+  const outcomeMessage =
+    outcome && customOutcomeText !== customOutcomeKey
+      ? customOutcomeText
+      : translate(language, reactionKey);
 
   return (
     <div className={styles.wrap}>
@@ -93,7 +101,7 @@ export function EventModal({
           style={{ display: 'flex', flexDirection: 'column', gap: 14 }}
         >
           <p className={styles.desc} style={{ fontWeight: 700, color: 'var(--text-primary)' }}>
-            {translate(language, reactionKey)}
+            {outcomeMessage}
           </p>
           <div className={styles.deltas}>
             {outcome.teacherRepDelta !== 0 && (

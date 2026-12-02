@@ -132,7 +132,7 @@ export function PeGame({
     const isPerfect = isHit && Math.abs(pos - center) <= zoneWidth * 0.22;
 
     if (isPerfect) {
-      soundFx.streak(hits + 2);
+      soundFx.whistle();
     } else if (isHit) {
       soundFx.correct();
     } else {
@@ -140,6 +140,10 @@ export function PeGame({
     }
     recordRep(isHit, isPerfect, pos);
   };
+
+  const runnerPct = Math.min(92, Math.round((hits / cfg.reps) * 90));
+  const stageGoal = grade <= 3 ? '⬜' : grade <= 6 ? '🏐' : '🏁';
+  const stageRunner = feedback === 'err' ? '💦' : grade <= 3 ? '🏃‍♀️' : '🏃';
 
   return (
     <div className={styles.wrap}>
@@ -151,6 +155,13 @@ export function PeGame({
           })}
         </span>
         <span>{translate(language, 'ui.tapInZone')}</span>
+      </div>
+
+      <div className={styles.stageTrack} aria-hidden="true">
+        <span className={styles.stageRunner} style={{ left: `${runnerPct}%` }}>
+          {stageRunner}
+        </span>
+        <span className={styles.stageGoal}>{stageGoal}</span>
       </div>
 
       <div className={styles.trackArea}>

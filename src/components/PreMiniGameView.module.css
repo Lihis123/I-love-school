@@ -52,3 +52,63 @@
   font-weight: 700;
   color: var(--accent-success);
 }
+
+.mutatorCard {
+  background: var(--accent-warning-bg);
+  border-color: var(--accent-warning);
+}
+
+.mutatorTitle {
+  margin: 0;
+  font-weight: 800;
+  color: var(--accent-warning);
+}
+
+.mutatorDesc {
+  margin: 4px 0 0;
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+}
+
+.countdownCard {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 18px 16px;
+  text-align: center;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border: 2px solid var(--accent-primary);
+}
+
+.countdownLabel {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.countdownNum {
+  font-family: var(--font-mono);
+  font-size: 3rem;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--accent-primary);
+}
+
+.countdownTrack {
+  width: 100%;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-subtle);
+  overflow: hidden;
+}
+
+.countdownFill {
+  height: 100%;
+  background: var(--accent-primary);
+  transition: width 0.75s linear;
+}

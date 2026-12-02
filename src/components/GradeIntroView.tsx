@@ -1,13 +1,20 @@
-import { getMaxConsumables, isInstantConsumable } from '../engine/economy';
+import { soundFx } from '../engine/audio';
+import {
+  getHallwayRumorKey,
+  getMaxConsumables,
+  isInstantConsumable,
+  SEATING_OPTIONS,
+} from '../engine/economy';
 import { getSchoolPhase } from '../engine/grading';
 import { translate } from '../engine/i18n';
-import type { ConsumableItemId, Language, RunState } from '../engine/types';
+import type { ConsumableItemId, Language, RunState, SeatingPosition } from '../engine/types';
 import { AssetIcon } from './AssetIcon';
 import styles from './GradeIntroView.module.css';
 
 interface GradeIntroViewProps {
   run: RunState;
   language: Language;
+  onSelectSeating: (seating: SeatingPosition) => void;
   onBeginYear: () => void;
   onUseConsumable: (id: ConsumableItemId) => void;
 }
@@ -15,11 +22,15 @@ interface GradeIntroViewProps {
 export function GradeIntroView({
   run,
   language,
+  onSelectSeating,
   onBeginYear,
   onUseConsumable,
 }: GradeIntroViewProps) {
   const phase = getSchoolPhase(run.grade);
   const maxBelt = getMaxConsumables(run.ownedGear);
+  const currentSeating = run.gradeState.seating ?? 'middle';
+  const dareId = run.gradeState.dareId;
+  const rumorKey = getHallwayRumorKey(run);
 
   return (
     <div className={styles.wrap}>
@@ -31,11 +42,53 @@ export function GradeIntroView({
         </div>
       </div>
 
+      <div className={styles.rumorTicker}>
+        <span aria-hidden="true">🗣️</span>
+        <span>{translate(language, rumorKey)}</span>
+      </div>
+
       {run.grade === 7 && (
         <div className={styles.ylakouluAlert}>
           {translate(language, 'ui.ylakouluUnlocked')}
         </div>
       )}
+
+      {dareId && (
+        <div className={`card ${styles.dareCard}`}>
+          <div className={styles.dareHeader}>
+            <span>🎯 {translate(language, 'ui.yearlyDareTitle')}</span>
+          </div>
+          <p className={styles.dareDesc}>{translate(language, `dares.${dareId}`)}</p>
+        </div>
+      )}
+
+      <div className="card">
+        <h3 className={styles.sectionTitle}>{translate(language, 'ui.seatingTitle')}</h3>
+        <div className={styles.seatingRow}>
+          {SEATING_OPTIONS.map((seat) => {
+            const active = currentSeating === seat.id;
+            return (
+              <button
+                key={seat.id}
+                type="button"
+                aria-pressed={active}
+                className={`${styles.seatBtn} ${active ? styles.seatActive : ''}`}
+                onClick={() => {
+                  soundFx.click();
+                  onSelectSeating(seat.id);
+                }}
+              >
+                <span className={styles.seatName}>
+                  {translate(language, `ui.seating.${seat.id}.name`)}
+                </span>
+                <span className={styles.seatDesc}>
+                  {translate(language, `ui.seating.${seat.id}.desc`)}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
 
       <div className="card">
         <h3 className={styles.sectionTitle}>{translate(language, 'ui.ownedGear')}</h3>
@@ -91,7 +144,14 @@ export function GradeIntroView({
         )}
       </div>
 
-      <button type="button" className="btn-primary" onClick={onBeginYear}>
+      <button
+        type="button"
+        className="btn-primary"
+        onClick={() => {
+          soundFx.bell();
+          onBeginYear();
+        }}
+      >
         {translate(language, 'ui.beginSchoolYear')}
       </button>
     </div>

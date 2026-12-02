@@ -1,0 +1,35 @@
+[
+  {
+    "id": "substitute",
+    "minGrade": 1,
+    "timeMultiplier": 1.2,
+    "zoneMultiplier": 1.0,
+    "catchMultiplier": 0.5
+  },
+  {
+    "id": "pop_quiz",
+    "minGrade": 1,
+    "timeMultiplier": 0.85,
+    "zoneMultiplier": 1.0,
+    "catchMultiplier": 1.0,
+    "bonusMinGrade": 8,
+    "bonusCredits": 10
+  },
+  {
+    "id": "pancake_day",
+    "minGrade": 1,
+    "timeMultiplier": 1.15,
+    "zoneMultiplier": 1.1,
+    "catchMultiplier": 1.0
+  },
+  {
+    "id": "exam_week",
+    "minGrade": 7,
+    "timeMultiplier": 0.85,
+    "zoneMultiplier": 1.0,
+    "catchMultiplier": 1.0,
+    "bonusMinGrade": 8,
+    "bonusCredits": 12,
+    "bonusTeacherRep": 5
+  }
+]

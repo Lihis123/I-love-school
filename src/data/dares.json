@@ -1,0 +1,39 @@
+[
+  {
+    "id": "dare_pe_star",
+    "condition": {
+      "subjectMinGrade": { "subject": "pe", "minGrade": 9 }
+    },
+    "reward": {
+      "credits": 20
+    }
+  },
+  {
+    "id": "dare_no_consumables",
+    "condition": {
+      "maxConsumablesUsed": 0
+    },
+    "reward": {
+      "teacherRep": 10
+    }
+  },
+  {
+    "id": "dare_hustler",
+    "condition": {
+      "requireHustle": true
+    },
+    "reward": {
+      "classRep": 10
+    }
+  },
+  {
+    "id": "dare_high_gpa",
+    "condition": {
+      "minGpa": 8.0
+    },
+    "reward": {
+      "credits": 15,
+      "classRep": 5
+    }
+  }
+]

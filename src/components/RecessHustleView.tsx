@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { soundFx } from '../engine/audio';
-import { getHustleMultiplier, HUSTLES } from '../engine/economy';
+import { getEffectiveHustleMultiplier, HUSTLES } from '../engine/economy';
 import { translate } from '../engine/i18n';
 import type {
   GearItemId,
   HustleId,
   HustleOutcomeSummary,
   Language,
+  SeatingPosition,
 } from '../engine/types';
 import { AssetIcon } from './AssetIcon';
 import styles from './RecessHustleView.module.css';
@@ -14,9 +15,11 @@ import styles from './RecessHustleView.module.css';
 interface RecessHustleViewProps {
   classRep: number;
   ownedGear: GearItemId[];
+  seating?: SeatingPosition;
   language: Language;
   outcome?: HustleOutcomeSummary;
   onSelectHustle: (id: HustleId) => void;
+  onDoubleDown: () => void;
   onContinue: () => void;
 }
 
@@ -27,16 +30,18 @@ function formatDelta(val: number): string {
 export function RecessHustleView({
   classRep,
   ownedGear,
+  seating = 'middle',
   language,
   outcome,
   onSelectHustle,
+  onDoubleDown,
   onContinue,
 }: RecessHustleViewProps) {
-  const mult = getHustleMultiplier(ownedGear);
+  const mult = getEffectiveHustleMultiplier(ownedGear, seating);
   const bonusPct = Math.round((mult - 1) * 100);
   const [rolling, setRolling] = useState(false);
   const timerRef = useRef<number | null>(null);
-  const playedOutcomeRef = useRef(false);
+  const lastOutcomeKeyRef = useRef('');
 
   useEffect(() => {
     return () => {
@@ -45,13 +50,16 @@ export function RecessHustleView({
   }, []);
 
   useEffect(() => {
-    if (outcome && !playedOutcomeRef.current) {
-      playedOutcomeRef.current = true;
-      if (outcome.busted) soundFx.busted();
-      else if (outcome.creditsDelta > 0) soundFx.coin();
-      else soundFx.click();
-    } else if (!outcome) {
-      playedOutcomeRef.current = false;
+    if (outcome) {
+      const key = `${outcome.hustleId}-${outcome.busted}-${outcome.creditsDelta}-${outcome.doubledDown}`;
+      if (key !== lastOutcomeKeyRef.current) {
+        lastOutcomeKeyRef.current = key;
+        if (outcome.busted) soundFx.busted();
+        else if (outcome.creditsDelta > 0) soundFx.coin();
+        else soundFx.click();
+      }
+    } else {
+      lastOutcomeKeyRef.current = '';
     }
   }, [outcome]);
 
@@ -64,7 +72,7 @@ export function RecessHustleView({
         setRolling(false);
         timerRef.current = null;
         onSelectHustle(hustleId);
-      }, 520);
+      }, 480);
     } else {
       onSelectHustle(hustleId);
     }
@@ -88,21 +96,11 @@ export function RecessHustleView({
       </div>
 
       {rolling ? (
-        <div
-          className="card"
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            gap: 10,
-            padding: 24,
-            textAlign: 'center',
-          }}
-        >
+        <div className={`card ${styles.rollingCard}`}>
           <div className="wobble">
             <AssetIcon id="hustle_recess" size="lg" />
           </div>
-          <p style={{ margin: 0, fontWeight: 800 }}>
+          <p className={styles.rollingText}>
             {translate(language, 'ui.recessCheckingHallway')}
           </p>
         </div>
@@ -138,33 +136,20 @@ export function RecessHustleView({
         </div>
       ) : (
         <div
-          className={`card ${outcome.busted ? 'shake-x' : 'pop-in'}`}
-          style={{ display: 'flex', flexDirection: 'column', gap: 12 }}
+          key={`${outcome.busted}-${outcome.doubledDown}`}
+          className={`card ${styles.outcomeCard} ${outcome.busted ? 'shake-x' : 'pop-in'}`}
         >
-          <p
-            style={{
-              margin: 0,
-              fontWeight: 800,
-              color: outcome.busted ? 'var(--accent-danger)' : 'var(--accent-success)',
-            }}
-          >
+          <p className={`${styles.outcomeTitle} ${outcome.busted ? styles.outcomeDanger : styles.outcomeSuccess}`}>
             {outcome.busted
               ? translate(language, 'ui.recessBusted')
-              : translate(language, 'ui.recessSuccess')}
+              : outcome.doubledDown
+                ? translate(language, 'ui.recessDoubleSuccess')
+                : translate(language, 'ui.recessSuccess')}
           </p>
 
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+          <div className={styles.pillRow}>
             {outcome.creditsDelta !== 0 && (
-              <span
-                style={{
-                  padding: '6px 12px',
-                  borderRadius: 999,
-                  fontWeight: 800,
-                  fontSize: '0.85rem',
-                  background: 'var(--accent-success-bg)',
-                  color: 'var(--accent-success)',
-                }}
-              >
+              <span className={`${styles.pill} ${styles.pillPos}`}>
                 {translate(language, 'ui.deltaCredits', {
                   delta: formatDelta(outcome.creditsDelta),
                 })}
@@ -172,20 +157,9 @@ export function RecessHustleView({
             )}
             {outcome.teacherRepDelta !== 0 && (
               <span
-                style={{
-                  padding: '6px 12px',
-                  borderRadius: 999,
-                  fontWeight: 800,
-                  fontSize: '0.85rem',
-                  background:
-                    outcome.teacherRepDelta > 0
-                      ? 'var(--accent-success-bg)'
-                      : 'var(--accent-danger-bg)',
-                  color:
-                    outcome.teacherRepDelta > 0
-                      ? 'var(--accent-success)'
-                      : 'var(--accent-danger)',
-                }}
+                className={`${styles.pill} ${
+                  outcome.teacherRepDelta > 0 ? styles.pillPos : styles.pillNeg
+                }`}
               >
                 {translate(language, 'ui.deltaTeacher', {
                   delta: formatDelta(outcome.teacherRepDelta),
@@ -194,20 +168,9 @@ export function RecessHustleView({
             )}
             {outcome.classRepDelta !== 0 && (
               <span
-                style={{
-                  padding: '6px 12px',
-                  borderRadius: 999,
-                  fontWeight: 800,
-                  fontSize: '0.85rem',
-                  background:
-                    outcome.classRepDelta > 0
-                      ? 'var(--accent-success-bg)'
-                      : 'var(--accent-danger-bg)',
-                  color:
-                    outcome.classRepDelta > 0
-                      ? 'var(--accent-success)'
-                      : 'var(--accent-danger)',
-                }}
+                className={`${styles.pill} ${
+                  outcome.classRepDelta > 0 ? styles.pillPos : styles.pillNeg
+                }`}
               >
                 {translate(language, 'ui.deltaClass', {
                   delta: formatDelta(outcome.classRepDelta),
@@ -216,30 +179,46 @@ export function RecessHustleView({
             )}
             {outcome.behaviorDelta !== 0 && (
               <span
-                style={{
-                  padding: '6px 12px',
-                  borderRadius: 999,
-                  fontWeight: 800,
-                  fontSize: '0.85rem',
-                  background:
-                    outcome.behaviorDelta > 0
-                      ? 'var(--accent-success-bg)'
-                      : 'var(--accent-danger-bg)',
-                  color:
-                    outcome.behaviorDelta > 0
-                      ? 'var(--accent-success)'
-                      : 'var(--accent-danger)',
-                }}
+                className={`${styles.pill} ${
+                  outcome.behaviorDelta > 0 ? styles.pillPos : styles.pillNeg
+                }`}
               >
                 {translate(language, 'ui.deltaBehavior', {
                   delta: formatDelta(outcome.behaviorDelta),
                 })}
               </span>
             )}
+            {outcome.grantsStudyBoost && (
+              <span className={`${styles.pill} ${styles.pillPos}`}>
+                {translate(language, 'ui.recessStudyArmed')}
+              </span>
+            )}
+            {outcome.clearsCrash && (
+              <span className={`${styles.pill} ${styles.pillPos}`}>
+                {translate(language, 'ui.recessFreshAir')}
+              </span>
+            )}
           </div>
 
+          {outcome.canDoubleDown && (
+            <button
+              type="button"
+              className={`btn-secondary ${styles.doubleDownBtn}`}
+              onClick={() => {
+                soundFx.click();
+                onDoubleDown();
+              }}
+            >
+              {translate(language, 'ui.recessDoubleDown', {
+                credits: outcome.creditsDelta * 2,
+              })}
+            </button>
+          )}
+
           <button type="button" className="btn-primary" onClick={onContinue}>
-            {translate(language, 'ui.continue')}
+            {outcome.canDoubleDown
+              ? translate(language, 'ui.recessCashOut')
+              : translate(language, 'ui.continue')}
           </button>
         </div>
       )}
