@@ -253,6 +253,8 @@ function evaluateYearlyDare(state: RunState, gpa: number): boolean {
   return true;
 }
 
+export const JOHN_PORK_CHANCE = 0.02;
+
 function advanceFromStep(state: RunState, nextIndex: number): RunState {
   const steps = state.gradeState.steps;
   if (nextIndex < steps.length) {
@@ -301,8 +303,16 @@ function advanceFromStep(state: RunState, nextIndex: number): RunState {
     summerSubject = failed[r.value];
   }
 
-  const allowance = needsSummer ? 0 : calculateDiplomaAllowance(gpa, state.teacherRep);
-  const dareCompleted = evaluateYearlyDare(state, gpa);
+  // 2% chance John Pork appears at the end of the year and eats the diploma
+  const porkRoll = rollProbability(JOHN_PORK_CHANCE, nextSeed);
+  nextSeed = porkRoll.nextSeed;
+  const johnPorkAteDiploma = porkRoll.hit;
+
+  const allowance =
+    needsSummer || johnPorkAteDiploma
+      ? 0
+      : calculateDiplomaAllowance(gpa, state.teacherRep);
+  const dareCompleted = johnPorkAteDiploma ? false : evaluateYearlyDare(state, gpa);
 
   return {
     ...state,
@@ -312,7 +322,8 @@ function advanceFromStep(state: RunState, nextIndex: number): RunState {
       ...state.gradeState,
       currentStepIndex: nextIndex,
       dareCompleted,
-      summerSchoolSubject: summerSubject,
+      summerSchoolSubject: johnPorkAteDiploma ? undefined : summerSubject,
+      johnPorkAteDiploma: johnPorkAteDiploma || undefined,
       lastAllowanceEarned: allowance,
     },
   };
@@ -859,6 +870,19 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
     }
 
     case 'CONTINUE_AFTER_DIPLOMA': {
+      if (state.gradeState.johnPorkAteDiploma) {
+        return setupGradeState(
+          {
+            ...state,
+            history: {
+              ...state.history,
+              repeatedGrades: [...state.history.repeatedGrades, state.grade],
+              johnPorkEncounters: (state.history.johnPorkEncounters ?? 0) + 1,
+            },
+          },
+          state.grade
+        );
+      }
       if (state.gradeState.summerSchoolSubject) {
         return {
           ...state,

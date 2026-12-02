@@ -138,4 +138,14 @@ export const soundFx = {
     playTone(174.61, 0.28, 'sawtooth', 0.075, 0.14);
     pulseVibrate([40, 30, 50]);
   },
+  pigChomp(): void {
+    // Low pig snort + rapid chomps + comical drop
+    playTone(130, 0.12, 'sawtooth', 0.08, 0);
+    playTone(155, 0.1, 'sawtooth', 0.08, 0.11);
+    playTone(290, 0.07, 'square', 0.06, 0.32);
+    playTone(250, 0.07, 'square', 0.06, 0.46);
+    playTone(220, 0.09, 'square', 0.06, 0.6);
+    playTone(110, 0.24, 'sawtooth', 0.07, 0.78);
+    pulseVibrate([50, 30, 50, 30, 80]);
+  },
 };

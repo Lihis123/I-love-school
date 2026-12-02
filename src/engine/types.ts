@@ -276,6 +276,7 @@ export interface CurrentGradeState {
   gearCaughtThisLesson?: GearItemId;
   summerSchoolSubject?: SubjectId;
   mercyPassed?: boolean;
+  johnPorkAteDiploma?: boolean;
   shopOffers?: ShopOfferSlot[];
   lastMiniGameResult?: LastMiniGameResult;
   lastEventOutcome?: EventOutcomeSummary;
@@ -293,6 +294,7 @@ export interface RunHistory {
   energyDrinksConsumed: number;
   hustlesSucceeded: number;
   hustleCreditsEarned: number;
+  johnPorkEncounters?: number;
   unlockedTags?: string[];
 }
 

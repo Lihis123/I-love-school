@@ -15,6 +15,7 @@ import type { GradeValue, Language, RunState, SubjectId } from '../engine/types'
 import { AssetIcon } from './AssetIcon';
 import { ConfettiBurst } from './ConfettiBurst';
 import { EnvironmentStage } from './EnvironmentStage';
+import { JohnPorkAttack } from './JohnPorkAttack';
 import styles from './DiplomaView.module.css';
 
 interface DiplomaViewProps {
@@ -53,6 +54,7 @@ export function DiplomaView({
 
   const showStickers = !isGraduation && run.grade <= 3;
   const summerSub = !isGraduation ? run.gradeState.summerSchoolSubject : undefined;
+  const johnPorkAte = !isGraduation && Boolean(run.gradeState.johnPorkAteDiploma);
 
   const remarkKey = getTeacherRemarkKey({
     grade: run.grade,
@@ -64,6 +66,7 @@ export function DiplomaView({
   const [revealedCount, setRevealedCount] = useState(0);
   const totalRows = activeSubjects.length;
   const summaryReady = revealedCount >= totalRows;
+  const johnPorkActive = johnPorkAte && summaryReady;
 
   useEffect(() => {
     setRevealedCount(0);
@@ -75,19 +78,23 @@ export function DiplomaView({
         soundFx.tick();
       } else {
         window.clearInterval(interval);
-        if (isGraduation) soundFx.fanfare();
+        if (johnPorkAte) soundFx.pigChomp();
+        else if (isGraduation) soundFx.fanfare();
         else if ((run.gradeState.lastAllowanceEarned ?? 0) > 0 && !summerSub) soundFx.coin();
       }
     }, 95);
 
     return () => window.clearInterval(interval);
-  }, [totalRows, isGraduation, run.grade, run.gradeState.lastAllowanceEarned, summerSub]);
+  }, [totalRows, isGraduation, run.grade, run.gradeState.lastAllowanceEarned, summerSub, johnPorkAte]);
 
   return (
     <div className={styles.wrap}>
-      <EnvironmentStage environment="auditorium_ceremony" playerMood="happy" />
+      <EnvironmentStage
+        environment="auditorium_ceremony"
+        playerMood={johnPorkActive ? 'busted' : 'happy'}
+      />
       <div
-        className={`card ${run.grade >= 7 ? styles.cardFormal : ''}`}
+        className={`card ${run.grade >= 7 ? styles.cardFormal : ''} ${johnPorkActive ? 'shake-x' : ''}`}
         style={{ position: 'relative', overflow: 'hidden' }}
       >
         {isGraduation && summaryReady && <ConfettiBurst />}
@@ -100,6 +107,16 @@ export function DiplomaView({
               : translate(language, 'ui.diplomaTitle', { grade: run.grade })}
           </h2>
         </div>
+
+        {johnPorkActive && (
+          <div style={{ marginTop: 12 }}>
+            <JohnPorkAttack badgeText={translate(language, 'ui.johnPorkBadge')} />
+            <div className={`${styles.johnPorkAlert} pop-in`}>
+              <h3>{translate(language, 'ui.johnPorkTitle')}</h3>
+              <p>{translate(language, 'ui.johnPorkDesc', { grade: run.grade })}</p>
+            </div>
+          </div>
+        )}
 
         <div className={styles.rows}>
           {activeSubjects.map((sub, idx) => {
@@ -159,7 +176,7 @@ export function DiplomaView({
           </div>
         )}
 
-        {summaryReady && !isGraduation && run.gradeState.dareId && (
+        {summaryReady && !isGraduation && !johnPorkAte && run.gradeState.dareId && (
           <div
             className={`pop-in ${styles.dareRow} ${
               run.gradeState.dareCompleted ? styles.dareDone : styles.dareMissed
@@ -170,7 +187,7 @@ export function DiplomaView({
           </div>
         )}
 
-        {summaryReady && !isGraduation && !summerSub && (run.gradeState.lastAllowanceEarned ?? 0) > 0 && (
+        {summaryReady && !isGraduation && !johnPorkAte && !summerSub && (run.gradeState.lastAllowanceEarned ?? 0) > 0 && (
           <div className={`${styles.allowance} pop-in`}>
             {translate(language, 'ui.allowanceEarned', {
               credits: run.gradeState.lastAllowanceEarned ?? 0,
@@ -181,7 +198,7 @@ export function DiplomaView({
 
       <button
         type="button"
-        className="btn-primary"
+        className={johnPorkActive ? 'btn-danger' : 'btn-primary'}
         onClick={() => {
           soundFx.click();
           onContinue();
@@ -189,13 +206,15 @@ export function DiplomaView({
       >
         {isGraduation
           ? translate(language, 'ui.revealCareer')
-          : summerSub
-            ? translate(language, 'ui.goToSummerSchool', {
-                subject: translate(language, `subjects.${summerSub}.name`),
-              })
-            : run.grade === 9
-              ? translate(language, 'ui.continue')
-              : translate(language, 'ui.goToShop')}
+          : johnPorkAte
+            ? translate(language, 'ui.repeatGradeBtn', { grade: run.grade })
+            : summerSub
+              ? translate(language, 'ui.goToSummerSchool', {
+                  subject: translate(language, `subjects.${summerSub}.name`),
+                })
+              : run.grade === 9
+                ? translate(language, 'ui.continue')
+                : translate(language, 'ui.goToShop')}
       </button>
     </div>
   );

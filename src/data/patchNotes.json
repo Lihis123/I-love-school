@@ -1,5 +1,21 @@
 [
   {
+    "version": "1.3.1",
+    "date": "2026-12-02",
+    "en": {
+      "title": "Beware of John Pork",
+      "items": [
+        "Added a 2% end-of-year chance that John Pork the pig charges onto the graduation stage and devours your diploma with a vivid eating animation, forcing you to retake the year."
+      ]
+    },
+    "fi": {
+      "title": "Varo John Porkia",
+      "items": [
+        "Lisätty 2 % mahdollisuus lukuvuoden lopussa, että sika nimeltä John Pork ryntää lavalle ja syö todistuksesi animaation kera, pakottaen kertaamaan luokan."
+      ]
+    }
+  },
+  {
     "version": "1.3.0",
     "date": "2026-12-02",
     "en": {

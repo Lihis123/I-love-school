@@ -188,7 +188,10 @@
     "forceUpdateBtn": "Pakota päivitys",
     "forceUpdateChecking": "Päivitetään sovellusta...",
     "forceUpdateHint": "Tyhjentää välimuistin ja lataa uusimman version. Tallennuksesi säilyy.",
-    "versionLabel": "Versio v{{version}}"
+    "versionLabel": "Versio v{{version}}",
+    "johnPorkTitle": "JOHN PORK SÖI TODISTUKSESI!",
+    "johnPorkDesc": "Siistiin kaulukseen pukeutunut sika ryntäsi lavalle ja hotki todistuksesi! Joudut käymään {{grade}}. luokan uudelleen.",
+    "johnPorkBadge": "ROUSK! 🐷"
   },
   "dares": {
     "dare_practical_star": "Hanki vähintään 9 taito- tai luontoaineesta",

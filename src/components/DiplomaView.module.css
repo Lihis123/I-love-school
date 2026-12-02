@@ -136,3 +136,28 @@
   background: var(--bg-subtle);
   color: var(--text-muted);
 }
+
+.johnPorkAlert {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: #FFE4E6;
+  border: 2px solid #F43F5E;
+  color: #9F1239;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.johnPorkAlert h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 900;
+}
+
+.johnPorkAlert p {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.38;
+}

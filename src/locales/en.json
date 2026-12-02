@@ -188,7 +188,10 @@
     "forceUpdateBtn": "Force Update App",
     "forceUpdateChecking": "Refreshing app...",
     "forceUpdateHint": "Clears cached app files and reloads the latest version. Your save is kept.",
-    "versionLabel": "Version v{{version}}"
+    "versionLabel": "Version v{{version}}",
+    "johnPorkTitle": "JOHN PORK ATE YOUR DIPLOMA!",
+    "johnPorkDesc": "A wild pig in a sharp collar burst onto the stage and devoured your report card! You have to take Grade {{grade}} again.",
+    "johnPorkBadge": "CHOMP! 🐷"
   },
   "dares": {
     "dare_practical_star": "Score at least 9 in a practical subject",
