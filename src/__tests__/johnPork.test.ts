@@ -115,11 +115,11 @@ describe('John Pork diploma-eating event', () => {
     expect(next.gradeState.johnPorkAteDiploma).toBeUndefined();
   });
 
-  it('renders JohnPorkAttack vivid SVG animation and Repeat Grade prompt in DiplomaView', () => {
+  it('renders JohnPorkAttack 60fps canvas animation and Repeat Grade prompt in DiplomaView', () => {
     vi.useFakeTimers();
     const { container } = render(createElement(JohnPorkAttack, { badgeText: 'CHOMP! 🐷' }));
     expect(screen.getByRole('img', { name: 'CHOMP! 🐷' })).toBeTruthy();
-    expect(container.querySelector('svg')).toBeTruthy();
+    expect(container.querySelector('canvas')).toBeTruthy();
     cleanup();
 
     const base = reachDiplomaWithSeed(42);
