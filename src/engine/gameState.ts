@@ -634,6 +634,85 @@ export function hasUsedRoomOption(state: RunState, roomId: RoomId): boolean {
   }
 }
 
+function finishRecessPeriod(state: RunState): RunState {
+  const campus = state.gradeState.campus;
+  const nextPeriod: SchoolPeriod = 'PASSING_3';
+  const duration = getPeriodDurationMs(nextPeriod);
+  const shady = refreshShadyVendorForBreak(state, nextPeriod, state.rngSeed);
+  const room = campus.activeRoomId ? getRoomDefinition(campus.activeRoomId) : undefined;
+  const exitPos = room
+    ? tileToWorldCenter(room.exitSpawn.tx, room.exitSpawn.ty)
+    : campus.playerPos;
+
+  return {
+    ...state,
+    rngSeed: shady.nextSeed,
+    phase: 'CAMPUS_ROAM',
+    gradeState: {
+      ...state.gradeState,
+      lastShopFeedback: undefined,
+      campus: {
+        ...campus,
+        period: nextPeriod,
+        periodDurationMs: duration,
+        periodRemainingMs: duration,
+        playerPos: exitPos,
+        activeRoomId: null,
+        activeVendor: null,
+        campusSprintBoostActive: false,
+        reactiveEventFiredThisBreak: false,
+        patrolSpottedOnEntry: false,
+        shadySpawnSpotId: shady.shadySpawnSpotId,
+        shadyOffers: shady.shadyOffers,
+        lastRoomActionOutcome: undefined,
+      },
+    },
+  };
+}
+
+function finishLunchPeriod(state: RunState): RunState {
+  const campus = state.gradeState.campus;
+  const nextPeriod: SchoolPeriod = 'PASSING_4';
+  const duration = getPeriodDurationMs(nextPeriod);
+  const shady = refreshShadyVendorForBreak(state, nextPeriod, state.rngSeed);
+  const room = campus.activeRoomId ? getRoomDefinition(campus.activeRoomId) : undefined;
+  const exitPos = room
+    ? tileToWorldCenter(room.exitSpawn.tx, room.exitSpawn.ty)
+    : campus.playerPos;
+  const skippedLunch = !campus.ateLunch;
+
+  return {
+    ...state,
+    rngSeed: shady.nextSeed,
+    phase: 'CAMPUS_ROAM',
+    gradeState: {
+      ...state.gradeState,
+      lastShopFeedback: undefined,
+      campus: {
+        ...campus,
+        period: nextPeriod,
+        periodDurationMs: duration,
+        periodRemainingMs: duration,
+        playerPos: exitPos,
+        activeRoomId: null,
+        activeVendor: null,
+        campusSprintBoostActive: false,
+        hungryDebuff: skippedLunch,
+        reactiveEventFiredThisBreak: false,
+        patrolSpottedOnEntry: false,
+        shadySpawnSpotId: shady.shadySpawnSpotId,
+        shadyOffers: shady.shadyOffers,
+        lastRoomActionOutcome: undefined,
+      },
+    },
+    history: {
+      ...state.history,
+      lunchesEaten: (state.history.lunchesEaten ?? 0) + (skippedLunch ? 0 : 1),
+      lunchesSkipped: (state.history.lunchesSkipped ?? 0) + (skippedLunch ? 1 : 0),
+    },
+  };
+}
+
 export function gameReducer(state: RunState, action: GameAction): RunState {
   switch (action.type) {
     case 'BEGIN_GRADE_YEAR': {
@@ -824,6 +903,12 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
 
     case 'EXIT_ROOM': {
       const campus = state.gradeState.campus;
+      if (campus.period === 'RECESS' && campus.activeRoomId === 'recess_yard') {
+        return finishRecessPeriod(state);
+      }
+      if (campus.period === 'LUNCH' && campus.activeRoomId === 'cafeteria') {
+        return finishLunchPeriod(state);
+      }
       const room = campus.activeRoomId ? getRoomDefinition(campus.activeRoomId) : undefined;
       const exitPos = room
         ? tileToWorldCenter(room.exitSpawn.tx, room.exitSpawn.ty)
@@ -964,76 +1049,11 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
       }
 
       if (campus.period === 'RECESS') {
-        const nextPeriod: SchoolPeriod = 'PASSING_3';
-        const duration = getPeriodDurationMs(nextPeriod);
-        const shady = refreshShadyVendorForBreak(state, nextPeriod, state.rngSeed);
-        const room = campus.activeRoomId ? getRoomDefinition(campus.activeRoomId) : undefined;
-        const exitPos = room
-          ? tileToWorldCenter(room.exitSpawn.tx, room.exitSpawn.ty)
-          : campus.playerPos;
-
-        return {
-          ...state,
-          rngSeed: shady.nextSeed,
-          phase: 'CAMPUS_ROAM',
-          gradeState: {
-            ...state.gradeState,
-            campus: {
-              ...campus,
-              period: nextPeriod,
-              periodDurationMs: duration,
-              periodRemainingMs: duration,
-              playerPos: exitPos,
-              activeRoomId: null,
-              activeVendor: null,
-              campusSprintBoostActive: false,
-              reactiveEventFiredThisBreak: false,
-              shadySpawnSpotId: shady.shadySpawnSpotId,
-              shadyOffers: shady.shadyOffers,
-              lastRoomActionOutcome: undefined,
-            },
-          },
-        };
+        return finishRecessPeriod(state);
       }
 
       if (campus.period === 'LUNCH') {
-        const nextPeriod: SchoolPeriod = 'PASSING_4';
-        const duration = getPeriodDurationMs(nextPeriod);
-        const shady = refreshShadyVendorForBreak(state, nextPeriod, state.rngSeed);
-        const room = campus.activeRoomId ? getRoomDefinition(campus.activeRoomId) : undefined;
-        const exitPos = room
-          ? tileToWorldCenter(room.exitSpawn.tx, room.exitSpawn.ty)
-          : campus.playerPos;
-        const skippedLunch = !campus.ateLunch;
-
-        return {
-          ...state,
-          rngSeed: shady.nextSeed,
-          phase: 'CAMPUS_ROAM',
-          gradeState: {
-            ...state.gradeState,
-            campus: {
-              ...campus,
-              period: nextPeriod,
-              periodDurationMs: duration,
-              periodRemainingMs: duration,
-              playerPos: exitPos,
-              activeRoomId: null,
-              activeVendor: null,
-              campusSprintBoostActive: false,
-              hungryDebuff: skippedLunch,
-              reactiveEventFiredThisBreak: false,
-              shadySpawnSpotId: shady.shadySpawnSpotId,
-              shadyOffers: shady.shadyOffers,
-              lastRoomActionOutcome: undefined,
-            },
-          },
-          history: {
-            ...state.history,
-            lunchesEaten: (state.history.lunchesEaten ?? 0) + (skippedLunch ? 0 : 1),
-            lunchesSkipped: (state.history.lunchesSkipped ?? 0) + (skippedLunch ? 1 : 0),
-          },
-        };
+        return finishLunchPeriod(state);
       }
 
       return state;

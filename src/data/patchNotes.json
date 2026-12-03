@@ -1,5 +1,23 @@
 [
   {
+    "version": "2.0.6",
+    "date": "2026-12-03",
+    "en": {
+      "title": "Advance Schedule After Attending Break Rooms",
+      "items": [
+        "Fixed Lunch Break and Recess Break still requiring you to return to the Cafeteria or Recess Yard after visiting and exiting — leaving those rooms during their period now marks the break done and moves straight on to the next passing period and class.",
+        "Visiting optional rooms (such as the Kiosk, Library, Nurse's Office, or Lockers) during a break continues to keep the break active so you can still complete your required stop."
+      ]
+    },
+    "fi": {
+      "title": "Lukujärjestys etenee ruokalan ja välitunnin jälkeen",
+      "items": [
+        "Korjattu bugi, jossa ruokavälitunti ja välitunti vaativat palaamaan Ruokalaan tai Välituntipihalle vaikka olit jo käynyt siellä — huoneesta poistuminen merkitsee tauon nyt suoritetuksi ja siirtää suoraan seuraavaan siirtymään ja oppituntiin.",
+        "Valinnaisissa huoneissa (kuten Kioski, Kirjasto, Terkkari tai Kaapit) käyminen tauon aikana pitää edelleen tauon käynnissä, jotta ehdit hoitaa pakollisen pysähdyksen."
+      ]
+    }
+  },
+  {
     "version": "2.0.5",
     "date": "2026-12-03",
     "en": {

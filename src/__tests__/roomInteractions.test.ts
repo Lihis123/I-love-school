@@ -396,7 +396,7 @@ describe('In-school vendors, locker, lunch/recess & room interactions', () => {
     };
     run = gameReducer(run, {
       type: 'ENTER_ROOM',
-      roomId: 'cafeteria',
+      roomId: 'library_study',
       periodRemainingMs: 14000,
     });
     expect(run.phase).toBe('ROOM_VIEW');
@@ -410,12 +410,26 @@ describe('In-school vendors, locker, lunch/recess & room interactions', () => {
     });
     expect(afterStale).toBe(run);
 
+    // Exiting an optional room preserves live remaining time and keeps the current period
+    const afterOptionalExit = gameReducer(run, {
+      type: 'EXIT_ROOM',
+      periodRemainingMs: 8200,
+    });
+    expect(afterOptionalExit.phase).toBe('CAMPUS_ROAM');
+    expect(afterOptionalExit.gradeState.campus.period).toBe('PASSING_1');
+    expect(afterOptionalExit.gradeState.campus.periodRemainingMs).toBe(8200);
+
     // Triggering room hotspot with live remaining ms deducts from the live clock, not entry clock
     const lunchRun = {
       ...run,
       gradeState: {
         ...run.gradeState,
-        campus: { ...run.gradeState.campus, period: 'LUNCH' as const, periodRemainingMs: 28000 },
+        campus: {
+          ...run.gradeState.campus,
+          period: 'LUNCH' as const,
+          activeRoomId: 'cafeteria' as const,
+          periodRemainingMs: 28000,
+        },
       },
     };
     const afterEat = gameReducer(lunchRun, {
@@ -425,13 +439,15 @@ describe('In-school vendors, locker, lunch/recess & room interactions', () => {
     });
     expect(afterEat.gradeState.campus.periodRemainingMs).toBe(9000);
 
-    // Exiting room preserves live remaining time and places player at exitSpawn
-    const afterExit = gameReducer(afterEat, {
+    // Exiting cafeteria after attending LUNCH marks lunch done and moves on to PASSING_4
+    const afterLunchExit = gameReducer(afterEat, {
       type: 'EXIT_ROOM',
       periodRemainingMs: 8200,
     });
-    expect(afterExit.phase).toBe('CAMPUS_ROAM');
-    expect(afterExit.gradeState.campus.periodRemainingMs).toBe(8200);
+    expect(afterLunchExit.phase).toBe('CAMPUS_ROAM');
+    expect(afterLunchExit.gradeState.campus.period).toBe('PASSING_4');
+    expect(afterLunchExit.gradeState.campus.hungryDebuff).toBe(false);
+    expect(afterLunchExit.history.lunchesEaten).toBe(1);
   });
 
   it('allows only one non-purchase option per room in Cafeteria, Library, and Recess Yard while keeping Shady Student purchases available', () => {

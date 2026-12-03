@@ -3,7 +3,7 @@ import { computeMiniGameModifiers } from '../engine/economy';
 import { createNewRun, gameReducer, getScheduledTargetDestination } from '../engine/gameState';
 import { getActiveSubjects } from '../engine/grading';
 import { generateFiveClassSchedule, rollRandomSeating } from '../engine/schedule';
-import type { GradeLevel } from '../engine/types';
+import type { GradeLevel, RunState } from '../engine/types';
 
 describe('5-class schedule, random seating & tardy penalties', () => {
   it('generates 5 classes covering all 3 core subjects in every grade 1-9', () => {
@@ -120,5 +120,139 @@ describe('5-class schedule, random seating & tardy penalties', () => {
       },
     };
     expect(getScheduledTargetDestination(state)).toBe('auditorium_ceremony');
+  });
+
+  it('marks LUNCH and RECESS done and advances to the next period when exiting the required room', () => {
+    let base = gameReducer(createNewRun(77), { type: 'BEGIN_GRADE_YEAR' });
+    base = {
+      ...base,
+      gradeState: {
+        ...base.gradeState,
+        campus: {
+          ...base.gradeState.campus,
+          reactiveEventFiredThisBreak: true,
+        },
+      },
+    };
+
+    // 1. During RECESS: visiting a non-required room keeps RECESS active; exiting recess_yard moves on to PASSING_3 (Class 3)
+    let recessState: RunState = {
+      ...base,
+      gradeState: {
+        ...base.gradeState,
+        campus: {
+          ...base.gradeState.campus,
+          period: 'RECESS',
+          periodDurationMs: 28000,
+          periodRemainingMs: 20000,
+          activeClassIndex: 2,
+        },
+      },
+    };
+    recessState = gameReducer(recessState, {
+      type: 'ENTER_ROOM',
+      roomId: 'library_study',
+      periodRemainingMs: 18000,
+    });
+    recessState = gameReducer(recessState, {
+      type: 'EXIT_ROOM',
+      periodRemainingMs: 17000,
+    });
+    expect(recessState.gradeState.campus.period).toBe('RECESS');
+    expect(getScheduledTargetDestination(recessState)).toBe('recess_yard');
+    expect(recessState.gradeState.campus.periodRemainingMs).toBe(17000);
+
+    recessState = gameReducer(recessState, {
+      type: 'ENTER_ROOM',
+      roomId: 'recess_yard',
+      periodRemainingMs: 14000,
+    });
+    recessState = gameReducer(recessState, {
+      type: 'EXIT_ROOM',
+      periodRemainingMs: 12000,
+    });
+    expect(recessState.phase).toBe('CAMPUS_ROAM');
+    expect(recessState.gradeState.campus.period).toBe('PASSING_3');
+    expect(getScheduledTargetDestination(recessState)).toBe(
+      recessState.gradeState.campus.scheduledClasses[2].roomId
+    );
+
+    // 2. During LUNCH: visiting a non-required room keeps LUNCH active; exiting cafeteria after eating moves on to PASSING_4 (Class 4)
+    let lunchState: RunState = {
+      ...base,
+      gradeState: {
+        ...base.gradeState,
+        campus: {
+          ...base.gradeState.campus,
+          period: 'LUNCH',
+          periodDurationMs: 28000,
+          periodRemainingMs: 24000,
+          activeClassIndex: 3,
+        },
+      },
+    };
+    lunchState = gameReducer(lunchState, {
+      type: 'ENTER_ROOM',
+      roomId: 'kiosk_shop',
+      periodRemainingMs: 21000,
+    });
+    lunchState = gameReducer(lunchState, {
+      type: 'EXIT_ROOM',
+      periodRemainingMs: 19000,
+    });
+    expect(lunchState.gradeState.campus.period).toBe('LUNCH');
+    expect(getScheduledTargetDestination(lunchState)).toBe('cafeteria');
+
+    lunchState = gameReducer(lunchState, {
+      type: 'ENTER_ROOM',
+      roomId: 'cafeteria',
+      periodRemainingMs: 16000,
+    });
+    lunchState = gameReducer(lunchState, {
+      type: 'TRIGGER_ROOM_HOTSPOT',
+      actionId: 'cafeteria_eat_lunch',
+      periodRemainingMs: 16000,
+    });
+    lunchState = gameReducer(lunchState, {
+      type: 'EXIT_ROOM',
+      periodRemainingMs: 12500,
+    });
+    expect(lunchState.phase).toBe('CAMPUS_ROAM');
+    expect(lunchState.gradeState.campus.period).toBe('PASSING_4');
+    expect(lunchState.gradeState.campus.hungryDebuff).toBe(false);
+    expect(lunchState.history.lunchesEaten).toBe(1);
+    expect(getScheduledTargetDestination(lunchState)).toBe(
+      lunchState.gradeState.campus.scheduledClasses[3].roomId
+    );
+
+    // 3. Exiting cafeteria during LUNCH without eating also moves on to PASSING_4 (no longer requiring cafeteria) and applies hungryDebuff
+    let skippedLunchState: RunState = {
+      ...base,
+      gradeState: {
+        ...base.gradeState,
+        campus: {
+          ...base.gradeState.campus,
+          period: 'LUNCH',
+          periodDurationMs: 28000,
+          periodRemainingMs: 24000,
+          activeClassIndex: 3,
+        },
+      },
+    };
+    skippedLunchState = gameReducer(skippedLunchState, {
+      type: 'ENTER_ROOM',
+      roomId: 'cafeteria',
+      periodRemainingMs: 20000,
+    });
+    skippedLunchState = gameReducer(skippedLunchState, {
+      type: 'EXIT_ROOM',
+      periodRemainingMs: 18000,
+    });
+    expect(skippedLunchState.gradeState.campus.period).toBe('PASSING_4');
+    expect(skippedLunchState.gradeState.campus.hungryDebuff).toBe(true);
+    expect(skippedLunchState.history.lunchesSkipped).toBe(1);
+    expect(getScheduledTargetDestination(skippedLunchState)).toBe(
+      skippedLunchState.gradeState.campus.scheduledClasses[3].roomId
+    );
   });
 });
