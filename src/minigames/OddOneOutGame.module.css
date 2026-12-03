@@ -37,6 +37,15 @@
   margin: auto;
 }
 
+.grid5 {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+  max-width: 262px;
+  width: 100%;
+  margin: auto;
+}
+
 .cell {
   aspect-ratio: 1;
   min-height: 50px;
@@ -48,6 +57,22 @@
   border: 2px solid var(--border-strong);
   border-radius: var(--radius-md);
   transition: transform 0.1s ease, background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.grid5 .cell {
+  min-height: 40px;
+  font-size: 1.12rem;
+  border-radius: var(--radius-sm);
+}
+
+.cellMono {
+  font-family: var(--font-mono);
+  font-weight: 800;
+  font-size: 1.05rem;
+}
+
+.grid5 .cellMono {
+  font-size: 0.9rem;
 }
 
 .cellOk {

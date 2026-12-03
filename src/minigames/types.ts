@@ -35,5 +35,5 @@ export function getBaseDurationSeconds(
   const def = getSubjectDefinition(subject);
   if (grade === undefined) return def.baseDurationSeconds;
   const offset = Math.max(0, grade - def.minGrade);
-  return Math.max(10, Math.round(def.baseDurationSeconds - offset * 1.5));
+  return Math.max(10, Math.round(def.baseDurationSeconds - offset * 2));
 }

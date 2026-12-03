@@ -1,5 +1,25 @@
 [
   {
+    "version": "2.0.7",
+    "date": "2026-12-03",
+    "en": {
+      "title": "Steeper Difficulty Across Repeated Subjects",
+      "items": [
+        "Every repeated subject across Grades 1–3, 4–6, and 7–9 now ramps up significantly in speed, target count, and complexity on its 2nd and 3rd appearances, with tighter exam clocks (-2s per grade).",
+        "Added trickier mechanics per year: multi-step arithmetic and tier 2/3 spelling banks (Grades 2–3), 3×3 memory grids with multiple red decoys (Grades 2–3), shrinking fake-out PE targets and emoji-free advanced English vocab (Grades 5–6), multi-hazard woodshop boards (Grades 5–6), faster no-peek Bio/Music sorting, 2-step algebra blitzes, and 5×5 lookalike IT grids (Grades 8–9).",
+        "Expanded mistake shield protection across PE, Memory, and Bio/Music timeouts so bought gear, boosts, and cheat items play a decisive role on harder years."
+      ]
+    },
+    "fi": {
+      "title": "Jyrkempi vaikeustason nousu toistuvissa peleissä",
+      "items": [
+        "Kaikki 1.–3., 4.–6. ja 7.–9. luokilla toistuvat oppiainepelit vaikeutuvat nyt merkittävästi toisella ja kolmannella kerralla nopeuden, tavoitemäärän ja tehtävien haastavuuden osalta (-2s koeaikaa per luokka).",
+        "Uusia haasteita luokittain: monivaiheiset laskut sekä vaikeammat oikeinkirjoitustasot (2.–3. lk), 3×3-muistiruudukko ja punaiset harhautukset (2.–3. lk), kapenevat hämäysliikuntapalkit ja ilman emojeja toimivat sanakokeet (5.–6. lk), useammat kädet puukässässä (5.–6. lk) sekä nopea lajittelu ilman esikatselua, monivaiheinen algebrablitz ja 5×5-koodivirheruudukko (8.–9. lk).",
+        "Virhesuojat toimivat nyt myös liikunnassa, muistipelissä sekä bio/musiikin aikarajoissa, joten kaupasta ja välitunneilta hankittu apu on ratkaisevaa vaikeimmilla luokilla."
+      ]
+    }
+  },
+  {
     "version": "2.0.6",
     "date": "2026-12-03",
     "en": {

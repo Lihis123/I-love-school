@@ -7,14 +7,32 @@ import type { GradeLevel } from '../engine/types';
 import styles from './MemoryGame.module.css';
 import type { MiniGameProps } from './types';
 
-function getMemoryConfig(grade: GradeLevel) {
-  if (grade === 1) {
-    return { gridSize: 4, waveLengths: [3, 3, 4], flashMs: 460, hasDecoy: false };
+export function getMemoryConfig(grade: GradeLevel) {
+  if (grade <= 1) {
+    return {
+      gridSize: 4,
+      waveLengths: [3, 3, 4],
+      flashMs: 440,
+      gapMs: 130,
+      decoysPerWave: 0,
+    };
   }
   if (grade === 2) {
-    return { gridSize: 4, waveLengths: [3, 4, 4], flashMs: 380, hasDecoy: false };
+    return {
+      gridSize: 9,
+      waveLengths: [4, 5, 5],
+      flashMs: 290,
+      gapMs: 95,
+      decoysPerWave: 1,
+    };
   }
-  return { gridSize: 9, waveLengths: [4, 4, 5], flashMs: 340, hasDecoy: false };
+  return {
+    gridSize: 9,
+    waveLengths: [5, 6, 7],
+    flashMs: 205,
+    gapMs: 70,
+    decoysPerWave: 2,
+  };
 }
 
 function makeSequence(gridSize: number, len: number): number[] {
@@ -29,7 +47,9 @@ export function MemoryGame({
   grade,
   language,
   paused,
+  modifiers,
   cheatSignal,
+  onConsumeShield,
   onActionFeedback,
   onScoreChange,
   onComplete,
@@ -78,11 +98,14 @@ export function MemoryGame({
 
     const runPlayback = async () => {
       const wait = (ms: number) => new Promise((r) => window.setTimeout(r, ms));
-      await wait(320);
+      await wait(240);
 
-      const decoyPos = cfg.hasDecoy
-        ? Math.floor(Math.random() * sequence.length)
-        : -1;
+      const decoyPositions = new Set<number>();
+      let guard = 0;
+      while (decoyPositions.size < Math.min(cfg.decoysPerWave, sequence.length) && guard < 20) {
+        guard++;
+        decoyPositions.add(Math.floor(Math.random() * sequence.length));
+      }
 
       for (let i = 0; i < sequence.length; i++) {
         if (cancelled) return;
@@ -91,15 +114,16 @@ export function MemoryGame({
         await wait(cfg.flashMs);
         if (cancelled) return;
         setLitTile(null);
-        await wait(140);
+        await wait(cfg.gapMs);
 
-        if (i === decoyPos) {
-          const decoyIdx = (sequence[i] + 1) % cfg.gridSize;
+        if (decoyPositions.has(i)) {
+          const offset = 1 + Math.floor(Math.random() * (cfg.gridSize - 1));
+          const decoyIdx = (sequence[i] + offset) % cfg.gridSize;
           setDecoyTile(decoyIdx);
-          await wait(280);
+          await wait(200);
           if (cancelled) return;
           setDecoyTile(null);
-          await wait(140);
+          await wait(cfg.gapMs);
         }
       }
 
@@ -115,7 +139,7 @@ export function MemoryGame({
       setLitTile(null);
       setDecoyTile(null);
     };
-  }, [mode, paused, sequence, cfg.flashMs, cfg.hasDecoy, cfg.gridSize]);
+  }, [mode, paused, sequence, cfg.flashMs, cfg.gapMs, cfg.decoysPerWave, cfg.gridSize]);
 
   const finishWave = useCallback(
     (cleared: boolean) => {
@@ -180,6 +204,16 @@ export function MemoryGame({
           (nextStep / sequence.length) * (100 / cfg.waveLengths.length) * 0.7;
         onScoreChange(Math.round(base + partial));
       }
+    } else if (modifiers.mistakeShields > 0) {
+      onConsumeShield();
+      const nextStep = inputStep + 1;
+      if (nextStep >= sequence.length) {
+        soundFx.correct();
+        onActionFeedback?.('ok');
+        finishWave(true);
+      } else {
+        setInputStep(nextStep);
+      }
     } else {
       soundFx.wrong();
       onActionFeedback?.('err');
@@ -213,7 +247,7 @@ export function MemoryGame({
             : translate(language, 'ui.repeatPattern')}
       </div>
 
-      {cfg.hasDecoy && (
+      {cfg.decoysPerWave > 0 && (
         <div className={styles.decoyNote}>
           📱 {translate(language, 'ui.decoyWarning')}
         </div>

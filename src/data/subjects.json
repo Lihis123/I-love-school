@@ -28,7 +28,7 @@
     "category": "practical",
     "minGrade": 1,
     "maxGrade": 3,
-    "baseDurationSeconds": 20,
+    "baseDurationSeconds": 21,
     "tierAssets": {
       "1": "subject_memory_t1",
       "2": "subject_memory_t1",

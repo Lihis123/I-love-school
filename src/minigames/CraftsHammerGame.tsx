@@ -8,9 +8,13 @@ import type { MiniGameProps } from './types';
 type SlotKind = 'empty' | 'nail' | 'hazard';
 
 export function getCraftsConfig(grade: GradeLevel) {
-  if (grade <= 4) return { targetHits: 10, spawnMs: 1450, hazardChance: 0.2 };
-  if (grade === 5) return { targetHits: 12, spawnMs: 1250, hazardChance: 0.28 };
-  return { targetHits: 14, spawnMs: 1050, hazardChance: 0.35 };
+  if (grade <= 4) {
+    return { targetHits: 10, spawnMs: 1450, hazardChance: 0.2, maxHazards: 1, mistakePenalty: 7 };
+  }
+  if (grade === 5) {
+    return { targetHits: 15, spawnMs: 1180, hazardChance: 0.55, maxHazards: 2, mistakePenalty: 10 };
+  }
+  return { targetHits: 19, spawnMs: 1050, hazardChance: 0.85, maxHazards: 3, mistakePenalty: 14 };
 }
 
 export function getEffectiveCraftsDwellMs(baseMs: number, timeMultiplier: number): number {
@@ -60,14 +64,14 @@ export function CraftsHammerGame({
   const updateScore = useCallback(
     (nextHits: number, nextMistakes: number) => {
       const progress = Math.min(1, nextHits / cfg.targetHits);
-      const penalty = nextMistakes * 7;
+      const penalty = nextMistakes * cfg.mistakePenalty;
       const score = Math.max(0, Math.min(100, Math.round(progress * 100 - penalty)));
       onScoreChange(score);
       if (nextHits >= cfg.targetHits) {
         onComplete(score);
       }
     },
-    [cfg.targetHits, onScoreChange, onComplete]
+    [cfg.targetHits, cfg.mistakePenalty, onScoreChange, onComplete]
   );
 
   const spawnRound = useCallback(
@@ -85,8 +89,14 @@ export function CraftsHammerGame({
         const hazardPool = Array.from({ length: 9 }, (_, i) => i).filter(
           (i) => i !== nailIdx && !(fromExpiry && i === prevNailIdx)
         );
-        if (hazardPool.length > 0) {
-          const hazardIdx = hazardPool[Math.floor(Math.random() * hazardPool.length)];
+        const minHazards = cfg.maxHazards >= 3 ? 2 : 1;
+        const desiredHazards =
+          cfg.maxHazards <= 1
+            ? 1
+            : minHazards + Math.floor(Math.random() * (cfg.maxHazards - minHazards + 1));
+        for (let h = 0; h < desiredHazards && hazardPool.length > 0; h++) {
+          const pickIdx = Math.floor(Math.random() * hazardPool.length);
+          const hazardIdx = hazardPool.splice(pickIdx, 1)[0];
           next[hazardIdx] = 'hazard';
         }
       }
@@ -101,7 +111,7 @@ export function CraftsHammerGame({
       setSlots(next);
       setRoundId((r) => r + 1);
     },
-    [cfg.hazardChance]
+    [cfg.hazardChance, cfg.maxHazards]
   );
 
   // Resettable timeout per spawn: every nail stays put for 100% of spawnIntervalMs

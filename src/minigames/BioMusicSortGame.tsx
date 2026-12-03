@@ -29,10 +29,14 @@ const MUSIC_ITEMS: SortItem[] = [
   { assetId: 'sort_music_5', bin: 'music' },
 ];
 
-function getSortConfig(grade: GradeLevel) {
-  if (grade <= 7) return { totalItems: 15, itemMs: 1450 };
-  if (grade === 8) return { totalItems: 18, itemMs: 1150 };
-  return { totalItems: 20, itemMs: 900 };
+export function getSortConfig(grade: GradeLevel) {
+  if (grade <= 7) {
+    return { totalItems: 15, itemMs: 1450, showNextPeek: true, mistakePenalty: 0 };
+  }
+  if (grade === 8) {
+    return { totalItems: 21, itemMs: 1000, showNextPeek: true, mistakePenalty: 3 };
+  }
+  return { totalItems: 26, itemMs: 760, showNextPeek: false, mistakePenalty: 5 };
 }
 
 function nextRandomItem(): SortItem {
@@ -59,6 +63,7 @@ export function BioMusicSortGame({
   const [chaosEmoji, setChaosEmoji] = useState<string | null>(null);
   const [count, setCount] = useState(0);
   const [correct, setCorrect] = useState(0);
+  const [mistakes, setMistakes] = useState(0);
   const [combo, setCombo] = useState(0);
   const [dragX, setDragX] = useState(0);
   const [itemMsLeft, setItemMsLeft] = useState(effectiveItemMs);
@@ -92,15 +97,23 @@ export function BioMusicSortGame({
     (wasCorrect: boolean) => {
       const nextCount = count + 1;
       const nextCorrect = correct + (wasCorrect ? 1 : 0);
+      const nextMistakes = mistakes + (wasCorrect ? 0 : 1);
       const nextCombo = wasCorrect ? combo + 1 : 0;
 
       setCount(nextCount);
       setCorrect(nextCorrect);
+      setMistakes(nextMistakes);
       setCombo(nextCombo);
 
       const basePct = (nextCorrect / cfg.totalItems) * 90;
       const comboBonus = Math.min(10, nextCombo * 2);
-      const score = Math.min(100, Math.round(basePct + (wasCorrect ? comboBonus : 0)));
+      const score = Math.max(
+        0,
+        Math.min(
+          100,
+          Math.round(basePct + (wasCorrect ? comboBonus : 0) - nextMistakes * cfg.mistakePenalty)
+        )
+      );
       onScoreChange(score);
 
       if (nextCount >= cfg.totalItems) {
@@ -116,8 +129,10 @@ export function BioMusicSortGame({
     [
       count,
       correct,
+      mistakes,
       combo,
       cfg.totalItems,
+      cfg.mistakePenalty,
       effectiveItemMs,
       onScoreChange,
       onComplete,
@@ -136,10 +151,16 @@ export function BioMusicSortGame({
       if (next <= 0) {
         itemMsRef.current = effectiveItemMs;
         setItemMsLeft(effectiveItemMs);
-        soundFx.wrong();
-        triggerFlash('err', '⏱️');
-        onActionFeedback?.('err');
-        advance(false);
+        if (modifiers.mistakeShields > 0) {
+          onConsumeShield();
+          triggerFlash('ok');
+          advance(true);
+        } else {
+          soundFx.wrong();
+          triggerFlash('err', '⏱️');
+          onActionFeedback?.('err');
+          advance(false);
+        }
       } else {
         itemMsRef.current = next;
         setItemMsLeft(next);
@@ -147,7 +168,15 @@ export function BioMusicSortGame({
     }, 50);
 
     return () => window.clearInterval(timer);
-  }, [paused, advance, effectiveItemMs, triggerFlash, onActionFeedback]);
+  }, [
+    paused,
+    advance,
+    effectiveItemMs,
+    triggerFlash,
+    onActionFeedback,
+    modifiers.mistakeShields,
+    onConsumeShield,
+  ]);
 
   useEffect(() => {
     if (cheatSignal > prevCheatRef.current) {
@@ -201,7 +230,7 @@ export function BioMusicSortGame({
           <span className={styles.comboPill}>
             🔥 {translate(language, 'ui.comboLabel', { combo })}
           </span>
-        ) : count + 1 < cfg.totalItems ? (
+        ) : cfg.showNextPeek && count + 1 < cfg.totalItems ? (
           <span className={styles.nextPeek}>
             {translate(language, 'ui.nextItemLabel')}{' '}
             <AssetIcon id={nextItem.assetId} size="sm" />

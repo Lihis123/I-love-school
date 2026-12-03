@@ -6,14 +6,14 @@ import type { GradeLevel } from '../engine/types';
 import styles from './PeGame.module.css';
 import type { MiniGameProps } from './types';
 
-function getPeConfig(grade: GradeLevel) {
+export function getPeConfig(grade: GradeLevel) {
   if (grade <= 4) {
-    return { reps: 6, baseWidth: 24, speed: 0.92, fakeOut: false };
+    return { reps: 6, baseWidth: 22, shrinkPerRep: 0, speed: 0.95, fakeOut: false };
   }
   if (grade === 5) {
-    return { reps: 7, baseWidth: 20, speed: 1.08, fakeOut: false };
+    return { reps: 9, baseWidth: 15, shrinkPerRep: 0.35, speed: 1.32, fakeOut: true };
   }
-  return { reps: 8, baseWidth: 16, speed: 1.24, fakeOut: true };
+  return { reps: 12, baseWidth: 11.5, shrinkPerRep: 0.3, speed: 1.62, fakeOut: true };
 }
 
 function randomZoneStart(width: number): number {
@@ -28,15 +28,19 @@ export function PeGame({
   paused,
   modifiers,
   cheatSignal,
+  onConsumeShield,
   onActionFeedback,
   onScoreChange,
   onComplete,
 }: MiniGameProps) {
   const cfg = getPeConfig(grade);
-  const zoneWidth = clamp(cfg.baseWidth * modifiers.zoneMultiplier, 8, 60);
-
   const [rep, setRep] = useState(0);
   const [hits, setHits] = useState(0);
+  const zoneWidth = clamp(
+    (cfg.baseWidth - rep * cfg.shrinkPerRep) * modifiers.zoneMultiplier,
+    7.5,
+    60
+  );
   const [zoneStart, setZoneStart] = useState(() => randomZoneStart(zoneWidth));
   const [markerPos, setMarkerPos] = useState(10);
   const [feedback, setFeedback] = useState<'perfect' | 'ok' | 'err' | null>(null);
@@ -66,8 +70,8 @@ export function PeGame({
 
       let speedFactor = 1.0;
       if (cfg.fakeOut) {
-        const wave = Math.sin(now * 0.008);
-        speedFactor = wave > 0.75 ? 0.35 : wave < -0.5 ? 1.45 : 1.05;
+        const wave = Math.sin(now * 0.0085);
+        speedFactor = wave > 0.72 ? 0.38 : wave < -0.45 ? 1.52 : 1.08;
       }
 
       let next = posRef.current + dirRef.current * cfg.speed * 100 * speedFactor * dt;
@@ -114,9 +118,24 @@ export function PeGame({
         onComplete(score);
         return;
       }
-      setZoneStart(randomZoneStart(zoneWidth));
+      const nextWidth = clamp(
+        (cfg.baseWidth - nextRep * cfg.shrinkPerRep) * modifiers.zoneMultiplier,
+        7.5,
+        60
+      );
+      setZoneStart(randomZoneStart(nextWidth));
     },
-    [rep, hits, cfg.reps, zoneWidth, onScoreChange, onComplete, onActionFeedback]
+    [
+      rep,
+      hits,
+      cfg.reps,
+      cfg.baseWidth,
+      cfg.shrinkPerRep,
+      modifiers.zoneMultiplier,
+      onScoreChange,
+      onComplete,
+      onActionFeedback,
+    ]
   );
 
   useEffect(() => {
@@ -135,12 +154,17 @@ export function PeGame({
 
     if (isPerfect) {
       soundFx.whistle();
+      recordRep(true, true, pos);
     } else if (isHit) {
       soundFx.correct();
+      recordRep(true, false, pos);
+    } else if (modifiers.mistakeShields > 0) {
+      onConsumeShield();
+      recordRep(true, false, pos);
     } else {
       soundFx.wrong();
+      recordRep(false, false, pos);
     }
-    recordRep(isHit, isPerfect, pos);
   };
 
   const runnerPct = Math.min(92, Math.round((hits / cfg.reps) * 90));

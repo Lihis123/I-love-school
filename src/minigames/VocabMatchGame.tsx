@@ -8,10 +8,11 @@ import type { MiniGameProps } from './types';
 interface VocabPair {
   fi: string;
   en: string;
-  emoji: string;
+  emoji?: string;
+  group?: string;
 }
 
-const VOCAB_PAIRS: VocabPair[] = [
+const VOCAB_TIER1: VocabPair[] = [
   { fi: 'omena', en: 'apple', emoji: '🍎' },
   { fi: 'koira', en: 'dog', emoji: '🐶' },
   { fi: 'kissa', en: 'cat', emoji: '🐱' },
@@ -32,10 +33,58 @@ const VOCAB_PAIRS: VocabPair[] = [
   { fi: 'reppu', en: 'backpack', emoji: '🎒' },
 ];
 
-function getTargetCount(grade: GradeLevel): number {
-  if (grade <= 4) return 7;
-  if (grade === 5) return 8;
-  return 10;
+const VOCAB_TIER2: VocabPair[] = [
+  { fi: 'seikkailu', en: 'adventure' },
+  { fi: 'kirjasto', en: 'library' },
+  { fi: 'sateenvarjo', en: 'umbrella' },
+  { fi: 'naapuri', en: 'neighbor' },
+  { fi: 'peili', en: 'mirror' },
+  { fi: 'lupaus', en: 'promise' },
+  { fi: 'muisto', en: 'memory' },
+  { fi: 'rohkeus', en: 'courage' },
+  { fi: 'varjo', en: 'shadow' },
+  { fi: 'matka', en: 'journey' },
+  { fi: 'vaara', en: 'danger' },
+  { fi: 'kuiskaus', en: 'whisper' },
+  { fi: 'hiljaisuus', en: 'silence' },
+  { fi: 'salaisuus', en: 'secret' },
+  { fi: 'tarina', en: 'story' },
+  { fi: 'haaste', en: 'challenge' },
+  { fi: 'saari', en: 'island' },
+  { fi: 'kompassi', en: 'compass' },
+];
+
+const VOCAB_TIER3: VocabPair[] = [
+  { fi: 'ympäristö', en: 'environment', group: 'noun' },
+  { fi: 'mahdollisuus', en: 'opportunity', group: 'noun' },
+  { fi: 'kokemus', en: 'experience', group: 'noun' },
+  { fi: 'ratkaisu', en: 'solution', group: 'noun' },
+  { fi: 'tieto', en: 'knowledge', group: 'noun2' },
+  { fi: 'mielipide', en: 'opinion', group: 'noun2' },
+  { fi: 'varusteet', en: 'equipment', group: 'noun2' },
+  { fi: 'tutkimus', en: 'research', group: 'noun2' },
+  { fi: 'välttämätön', en: 'necessary', group: 'adj' },
+  { fi: 'itsenäinen', en: 'independent', group: 'adj' },
+  { fi: 'vastuullinen', en: 'responsible', group: 'adj' },
+  { fi: 'tavallinen', en: 'ordinary', group: 'adj' },
+  { fi: 'juhlia', en: 'celebrate', group: 'verb' },
+  { fi: 'kadota', en: 'disappear', group: 'verb' },
+  { fi: 'selittää', en: 'explain', group: 'verb' },
+  { fi: 'parantaa', en: 'improve', group: 'verb' },
+  { fi: 'välittömästi', en: 'immediately', group: 'adv' },
+  { fi: 'yhtäkkiä', en: 'suddenly', group: 'adv' },
+  { fi: 'todennäköisesti', en: 'probably', group: 'adv' },
+  { fi: 'huolimatta', en: 'despite', group: 'adv' },
+];
+
+export function getVocabConfig(grade: GradeLevel) {
+  if (grade <= 4) {
+    return { target: 7, tier: 1 as const, showEmoji: true, mistakePenalty: 0 };
+  }
+  if (grade === 5) {
+    return { target: 10, tier: 2 as const, showEmoji: false, mistakePenalty: 3 };
+  }
+  return { target: 14, tier: 3 as const, showEmoji: false, mistakePenalty: 5 };
 }
 
 export function VocabMatchGame({
@@ -48,25 +97,36 @@ export function VocabMatchGame({
   onScoreChange,
   onComplete,
 }: MiniGameProps) {
-  const target = getTargetCount(grade);
+  const cfg = getVocabConfig(grade);
+  const target = cfg.target;
 
   const questions = useMemo(() => {
-    const shuffled = [...VOCAB_PAIRS].sort(() => Math.random() - 0.5);
+    const bank =
+      cfg.tier === 1 ? VOCAB_TIER1 : cfg.tier === 2 ? VOCAB_TIER2 : VOCAB_TIER3;
+    const shuffled = [...bank].sort(() => Math.random() - 0.5);
     return Array.from({ length: target + 3 }, (_, i) => {
       const item = shuffled[i % shuffled.length];
       const promptWord = language === 'fi' ? item.en : item.fi;
       const answerWord = language === 'fi' ? item.fi : item.en;
-      const distractors = VOCAB_PAIRS.filter((p) => p.fi !== item.fi)
-        .sort(() => Math.random() - 0.5)
+      const sameGroup = item.group
+        ? bank.filter((p) => p.fi !== item.fi && p.group === item.group)
+        : [];
+      const fallback = bank.filter((p) => p.fi !== item.fi && p.group !== item.group);
+      const distractorPool = [
+        ...sameGroup.sort(() => Math.random() - 0.5),
+        ...fallback.sort(() => Math.random() - 0.5),
+      ];
+      const distractors = distractorPool
         .slice(0, 3)
         .map((p) => (language === 'fi' ? p.fi : p.en));
       const options = [answerWord, ...distractors].sort(() => Math.random() - 0.5);
       return { promptWord, answerWord, emoji: item.emoji, options };
     });
-  }, [language, target]);
+  }, [language, target, cfg.tier]);
 
   const [answered, setAnswered] = useState(0);
   const [correct, setCorrect] = useState(0);
+  const [mistakes, setMistakes] = useState(0);
   const [combo, setCombo] = useState(0);
   const [flash, setFlash] = useState<'ok' | 'err' | null>(null);
   const prevCheatRef = useRef(cheatSignal);
@@ -93,18 +153,23 @@ export function VocabMatchGame({
     (wasCorrect: boolean) => {
       const nextAnswered = answered + 1;
       const nextCorrect = correct + (wasCorrect ? 1 : 0);
+      const nextMistakes = mistakes + (wasCorrect ? 0 : 1);
       setAnswered(nextAnswered);
       setCorrect(nextCorrect);
+      setMistakes(nextMistakes);
       setCombo((c) => (wasCorrect ? c + 1 : 0));
 
-      const score = Math.round((nextCorrect / target) * 100);
+      const score = Math.max(
+        0,
+        Math.round((nextCorrect / target) * 100 - nextMistakes * cfg.mistakePenalty)
+      );
       onScoreChange(score);
 
       if (nextAnswered >= target) {
         onComplete(score);
       }
     },
-    [answered, correct, target, onScoreChange, onComplete]
+    [answered, correct, mistakes, target, cfg.mistakePenalty, onScoreChange, onComplete]
   );
 
   useEffect(() => {
@@ -160,9 +225,11 @@ export function VocabMatchGame({
           flash === 'ok' ? styles.flashOk : flash === 'err' ? styles.flashErr : ''
         }`}
       >
-        <span style={{ fontSize: '2rem' }} aria-hidden="true">
-          {current.emoji}
-        </span>
+        {cfg.showEmoji && current.emoji && (
+          <span style={{ fontSize: '2rem' }} aria-hidden="true">
+            {current.emoji}
+          </span>
+        )}
         <span key={answered} className={styles.promptWord}>
           {current.promptWord}
         </span>

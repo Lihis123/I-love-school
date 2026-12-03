@@ -1,15 +1,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { soundFx } from '../engine/audio';
-import { getSubjectTier } from '../engine/grading';
 import { getWordBank, translate } from '../engine/i18n';
 import type { GradeLevel } from '../engine/types';
 import styles from './LanguageGame.module.css';
 import type { MiniGameProps } from './types';
 
-function getTargetCards(grade: GradeLevel): number {
-  if (grade <= 3) return 7;
-  if (grade <= 6) return 9;
-  return 11;
+export function getLanguageConfig(grade: GradeLevel) {
+  if (grade <= 1) {
+    return { target: 7, bankTier: 'tier1' as const, mistakePenalty: 0 };
+  }
+  if (grade === 2) {
+    return { target: 11, bankTier: 'tier2' as const, mistakePenalty: 3 };
+  }
+  return { target: 15, bankTier: 'tier3' as const, mistakePenalty: 5 };
 }
 
 export function LanguageGame({
@@ -22,16 +25,17 @@ export function LanguageGame({
   onScoreChange,
   onComplete,
 }: MiniGameProps) {
-  const tierKey = (`tier${getSubjectTier(grade)}` as 'tier1' | 'tier2' | 'tier3');
-  const target = getTargetCards(grade);
+  const cfg = getLanguageConfig(grade);
+  const target = cfg.target;
 
   const deck = useMemo(() => {
-    const bank = getWordBank(language, tierKey);
+    const bank = getWordBank(language, cfg.bankTier);
     return [...bank].sort(() => Math.random() - 0.5).slice(0, target + 2);
-  }, [language, tierKey, target]);
+  }, [language, cfg.bankTier, target]);
 
   const [index, setIndex] = useState(0);
   const [correct, setCorrect] = useState(0);
+  const [mistakes, setMistakes] = useState(0);
   const [combo, setCombo] = useState(0);
   const [dragX, setDragX] = useState(0);
   const [flash, setFlash] = useState<'ok' | 'err' | null>(null);
@@ -63,18 +67,23 @@ export function LanguageGame({
     (wasCorrect: boolean) => {
       const nextIdx = index + 1;
       const nextCorrect = correct + (wasCorrect ? 1 : 0);
+      const nextMistakes = mistakes + (wasCorrect ? 0 : 1);
       setIndex(nextIdx);
       setCorrect(nextCorrect);
+      setMistakes(nextMistakes);
       setCombo((c) => (wasCorrect ? c + 1 : 0));
 
-      const score = Math.round((nextCorrect / target) * 100);
+      const score = Math.max(
+        0,
+        Math.round((nextCorrect / target) * 100 - nextMistakes * cfg.mistakePenalty)
+      );
       onScoreChange(score);
 
       if (nextIdx >= target) {
         onComplete(score);
       }
     },
-    [index, correct, target, onScoreChange, onComplete]
+    [index, correct, mistakes, target, cfg.mistakePenalty, onScoreChange, onComplete]
   );
 
   useEffect(() => {

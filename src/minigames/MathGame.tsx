@@ -11,10 +11,10 @@ interface MathQuestion {
   options: number[];
 }
 
-function getTargetCount(grade: GradeLevel): number {
-  if (grade === 1) return 7;
-  if (grade === 2) return 8;
-  return 9;
+export function getMathConfig(grade: GradeLevel) {
+  if (grade <= 1) return { target: 7, showApples: true, mistakePenalty: 0 };
+  if (grade === 2) return { target: 10, showApples: false, mistakePenalty: 3 };
+  return { target: 13, showApples: false, mistakePenalty: 5 };
 }
 
 function randInt(min: number, max: number): number {
@@ -24,8 +24,9 @@ function randInt(min: number, max: number): number {
 function generateQuestion(grade: GradeLevel): MathQuestion {
   let prompt = '';
   let answer = 0;
+  const extraTraps: number[] = [];
 
-  if (grade <= 2) {
+  if (grade <= 1) {
     const a = randInt(1, 9);
     const b = randInt(1, 9);
     if (Math.random() < 0.55) {
@@ -34,32 +35,83 @@ function generateQuestion(grade: GradeLevel): MathQuestion {
     } else {
       const hi = Math.max(a, b);
       const lo = Math.min(a, b);
-      prompt = `${hi} - ${lo} = ?`;
+      prompt = `${hi} − ${lo} = ?`;
       answer = hi - lo;
     }
-  } else if (grade <= 5) {
+  } else if (grade === 2) {
     const mode = Math.random();
-    if (mode < 0.45) {
-      const a = randInt(2, 10);
-      const b = randInt(2, 10);
+    if (mode < 0.38) {
+      if (Math.random() < 0.55) {
+        const a = randInt(14, 49);
+        const b = randInt(8, 29);
+        prompt = `${a} + ${b} = ?`;
+        answer = a + b;
+      } else {
+        const a = randInt(25, 68);
+        const b = randInt(9, 24);
+        prompt = `${a} − ${b} = ?`;
+        answer = a - b;
+      }
+      extraTraps.push(answer + 10, answer - 10);
+    } else if (mode < 0.75) {
+      const a = randInt(3, 9);
+      const b = randInt(3, 9);
       prompt = `${a} × ${b} = ?`;
       answer = a * b;
-    } else if (mode < 0.75) {
-      const b = randInt(2, 9);
-      const ans = randInt(2, 10);
-      prompt = `${b * ans} ÷ ${b} = ?`;
-      answer = ans;
+      extraTraps.push(answer + a, answer - b);
+    } else if (Math.random() < 0.5) {
+      const a = randInt(4, 16);
+      const b = randInt(5, 19);
+      prompt = `? + ${b} = ${a + b}`;
+      answer = a;
     } else {
-      const a = randInt(12, 49);
-      const b = randInt(5, 25);
-      prompt = `${a} + ${b} = ?`;
-      answer = a + b;
+      const a = randInt(3, 9);
+      const x = randInt(3, 9);
+      prompt = `${a} × ? = ${a * x}`;
+      answer = x;
+    }
+  } else if (grade === 3) {
+    const mode = Math.random();
+    if (mode < 0.38) {
+      const a = randInt(3, 9);
+      const b = randInt(3, 9);
+      const c = randInt(2, 15);
+      if (Math.random() < 0.5 || a * b <= c) {
+        prompt = `${a} × ${b} + ${c} = ?`;
+        answer = a * b + c;
+        extraTraps.push(a * (b + c));
+      } else {
+        prompt = `${a} × ${b} − ${c} = ?`;
+        answer = a * b - c;
+        extraTraps.push(a * Math.max(1, b - c));
+      }
+      extraTraps.push(answer + 10, Math.max(0, answer - 10));
+    } else if (mode < 0.72) {
+      if (Math.random() < 0.5) {
+        const a = randInt(6, 12);
+        const b = randInt(4, 12);
+        prompt = `${a} × ${b} = ?`;
+        answer = a * b;
+        extraTraps.push(answer + a, answer - b, answer + 10);
+      } else {
+        const b = randInt(4, 12);
+        const ans = randInt(4, 14);
+        prompt = `${b * ans} ÷ ${b} = ?`;
+        answer = ans;
+      }
+    } else {
+      const a = randInt(2, 7);
+      const x = randInt(2, 9);
+      const c = randInt(2, 12);
+      const total = a * x + c;
+      prompt = `${a} × ? + ${c} = ${total}`;
+      answer = x;
     }
   } else if (grade <= 7) {
     if (Math.random() < 0.5) {
       const a = randInt(-12, 12);
       const b = randInt(2, 15);
-      prompt = `${a} - ${b} = ?`;
+      prompt = `${a} − ${b} = ?`;
       answer = a - b;
     } else {
       const pcts = [10, 20, 25, 50];
@@ -74,7 +126,7 @@ function generateQuestion(grade: GradeLevel): MathQuestion {
       const a = randInt(2, 5);
       const b = randInt(-10, 12);
       const c = a * x + b;
-      const bStr = b >= 0 ? `+ ${b}` : `- ${Math.abs(b)}`;
+      const bStr = b >= 0 ? `+ ${b}` : `− ${Math.abs(b)}`;
       prompt = `${a}x ${bStr} = ${c}, x = ?`;
       answer = x;
     } else {
@@ -86,7 +138,12 @@ function generateQuestion(grade: GradeLevel): MathQuestion {
   }
 
   const distractors = new Set<number>([answer]);
-  const offsets = grade >= 7 ? [-2, -1, 1, 2, -3, 3, -5, 5] : [-3, -2, -1, 1, 2, 3, 4, -4];
+  for (const trap of extraTraps) {
+    if (distractors.size < 4 && (grade > 5 || trap >= 0)) {
+      distractors.add(trap);
+    }
+  }
+  const offsets = grade >= 2 ? [-2, -1, 1, 2, -3, 3, -4, 4] : [-3, -2, -1, 1, 2, 3, 4, -4];
   let guard = 0;
   while (distractors.size < 4 && guard < 40) {
     guard++;
@@ -113,10 +170,12 @@ export function MathGame({
   onScoreChange,
   onComplete,
 }: MiniGameProps) {
-  const target = getTargetCount(grade);
+  const cfg = getMathConfig(grade);
+  const target = cfg.target;
   const [question, setQuestion] = useState<MathQuestion>(() => generateQuestion(grade));
   const [answered, setAnswered] = useState(0);
   const [correct, setCorrect] = useState(0);
+  const [mistakes, setMistakes] = useState(0);
   const [combo, setCombo] = useState(0);
   const [flash, setFlash] = useState<'ok' | 'err' | null>(null);
   const [shieldPop, setShieldPop] = useState(false);
@@ -142,23 +201,26 @@ export function MathGame({
   }, []);
 
   const computeScore = useCallback(
-    (corr: number, att: number) => {
+    (corr: number, att: number, miss: number) => {
       const completion = Math.min(1, corr / target);
       const accuracy = att > 0 ? corr / att : 1;
-      return Math.round(completion * 80 + accuracy * 20 * completion);
+      const base = completion * 80 + accuracy * 20 * completion;
+      return Math.max(0, Math.round(base - miss * cfg.mistakePenalty));
     },
-    [target]
+    [target, cfg.mistakePenalty]
   );
 
   const advance = useCallback(
     (wasCorrect: boolean, weight = 1) => {
       const nextAnswered = answered + 1;
       const nextCorrect = correct + (wasCorrect ? weight : 0);
+      const nextMistakes = mistakes + (wasCorrect ? 0 : 1);
       setAnswered(nextAnswered);
       setCorrect(nextCorrect);
+      setMistakes(nextMistakes);
       setCombo((c) => (wasCorrect ? c + 1 : 0));
 
-      const score = computeScore(nextCorrect, nextAnswered);
+      const score = computeScore(nextCorrect, nextAnswered, nextMistakes);
       onScoreChange(score);
 
       if (nextCorrect >= target || nextAnswered >= target + 3) {
@@ -167,7 +229,7 @@ export function MathGame({
       }
       setQuestion(generateQuestion(grade));
     },
-    [answered, correct, computeScore, onScoreChange, target, onComplete, grade]
+    [answered, correct, mistakes, computeScore, onScoreChange, target, onComplete, grade]
   );
 
   useEffect(() => {
@@ -234,7 +296,7 @@ export function MathGame({
         <span key={answered} className={styles.promptPop}>
           {question.prompt}
         </span>
-        {grade <= 2 && question.answer >= 1 && question.answer <= 8 && (
+        {cfg.showApples && question.answer >= 1 && question.answer <= 8 && (
           <span className={styles.appleRow} aria-hidden="true">
             {'🍎'.repeat(question.answer)}
           </span>

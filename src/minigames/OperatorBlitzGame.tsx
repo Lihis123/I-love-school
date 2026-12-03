@@ -17,41 +17,93 @@ function randInt(min: number, max: number): number {
   return min + Math.floor(Math.random() * (max - min + 1));
 }
 
+export function getOpConfig(grade: GradeLevel) {
+  if (grade <= 7) {
+    return { target: 9, twoStepChance: 0, mistakePenalty: 0 };
+  }
+  if (grade === 8) {
+    return { target: 12, twoStepChance: 0.35, mistakePenalty: 3 };
+  }
+  return { target: 15, twoStepChance: 0.65, mistakePenalty: 5 };
+}
+
 function generateOpQuestion(grade: GradeLevel): OpQuestion {
+  const cfg = getOpConfig(grade);
+  const fmt = (n: number) => (n < 0 ? `(${n})` : `${n}`);
+
   // Ensure the chosen operator produces a unique result among +, −, ×, ÷
-  for (let guard = 0; guard < 30; guard++) {
+  for (let guard = 0; guard < 40; guard++) {
     const op = OPS[randInt(0, OPS.length - 1)];
-    let a = randInt(2, grade >= 8 ? 14 : 11);
-    let b = randInt(2, grade >= 8 ? 10 : 8);
+
+    if (Math.random() < cfg.twoStepChance) {
+      const firstIsMul = Math.random() < 0.7;
+      let left = randInt(2, grade >= 9 ? 9 : 7);
+      let mid = randInt(2, grade >= 9 ? 8 : 6);
+      if (grade >= 9 && Math.random() < 0.35) left = -left;
+
+      let exprPrefix = '';
+      let lhsVal = 0;
+      if (firstIsMul) {
+        lhsVal = left * mid;
+        exprPrefix = `${fmt(left)} × ${fmt(mid)}`;
+      } else {
+        const q = randInt(2, 9) * (grade >= 9 && Math.random() < 0.35 ? -1 : 1);
+        left = q * mid;
+        lhsVal = q;
+        exprPrefix = `${fmt(left)} ÷ ${fmt(mid)}`;
+      }
+
+      let right = randInt(2, grade >= 9 ? 12 : 9);
+      if (op === '÷') {
+        const divisors = [2, 3, 4, 5, 6].filter((d) => lhsVal % d === 0);
+        if (divisors.length === 0) continue;
+        right = divisors[randInt(0, divisors.length - 1)];
+      } else if (grade >= 9 && Math.random() < 0.3) {
+        right = -right;
+      }
+
+      const results: Record<OpSymbol, number | null> = {
+        '+': lhsVal + right,
+        '−': lhsVal - right,
+        '×': lhsVal * right,
+        '÷': right !== 0 && lhsVal % right === 0 ? lhsVal / right : null,
+      };
+      const targetVal = results[op];
+      if (targetVal === null) continue;
+      const matches = OPS.filter((o) => results[o] === targetVal);
+      if (matches.length === 1) {
+        return { prompt: `${exprPrefix} ? ${fmt(right)} = ${targetVal}`, answer: op };
+      }
+      continue;
+    }
+
+    let a = randInt(2, grade >= 9 ? 18 : grade === 8 ? 15 : 11);
+    let b = randInt(2, grade >= 9 ? 12 : grade === 8 ? 10 : 8);
     if (op === '÷') {
-      const q = randInt(2, 9);
+      const q = randInt(2, grade >= 9 ? 12 : 9);
       a = b * q;
     }
-    if (grade >= 8 && Math.random() < 0.35 && op !== '÷') {
+    if (grade >= 8 && Math.random() < (grade >= 9 ? 0.5 : 0.35) && op !== '÷') {
       a = -a;
+    }
+    if (grade >= 8 && Math.random() < (grade >= 9 ? 0.35 : 0.2) && op !== '÷') {
+      b = -b;
     }
 
     const results: Record<OpSymbol, number | null> = {
       '+': a + b,
       '−': a - b,
       '×': a * b,
-      '÷': a % b === 0 ? a / b : null,
+      '÷': b !== 0 && a % b === 0 ? a / b : null,
     };
     const targetVal = results[op];
     if (targetVal === null) continue;
     const matches = OPS.filter((o) => results[o] === targetVal);
     if (matches.length === 1) {
-      const aStr = a < 0 ? `(${a})` : `${a}`;
-      return { prompt: `${aStr} ? ${b} = ${targetVal}`, answer: op };
+      return { prompt: `${fmt(a)} ? ${fmt(b)} = ${targetVal}`, answer: op };
     }
   }
   return { prompt: '6 ? 4 = 24', answer: '×' };
-}
-
-function getTargetCount(grade: GradeLevel): number {
-  if (grade <= 7) return 9;
-  if (grade === 8) return 11;
-  return 12;
 }
 
 export function OperatorBlitzGame({
@@ -64,10 +116,12 @@ export function OperatorBlitzGame({
   onScoreChange,
   onComplete,
 }: MiniGameProps) {
-  const target = getTargetCount(grade);
+  const cfg = getOpConfig(grade);
+  const target = cfg.target;
   const [question, setQuestion] = useState<OpQuestion>(() => generateOpQuestion(grade));
   const [answered, setAnswered] = useState(0);
   const [correct, setCorrect] = useState(0);
+  const [mistakes, setMistakes] = useState(0);
   const [combo, setCombo] = useState(0);
   const [flash, setFlash] = useState<'ok' | 'err' | null>(null);
   const prevCheatRef = useRef(cheatSignal);
@@ -92,13 +146,18 @@ export function OperatorBlitzGame({
     (wasCorrect: boolean) => {
       const nextAnswered = answered + 1;
       const nextCorrect = correct + (wasCorrect ? 1 : 0);
+      const nextMistakes = mistakes + (wasCorrect ? 0 : 1);
       setAnswered(nextAnswered);
       setCorrect(nextCorrect);
+      setMistakes(nextMistakes);
       setCombo((c) => (wasCorrect ? c + 1 : 0));
 
       const completion = Math.min(1, nextCorrect / target);
       const accuracy = nextAnswered > 0 ? nextCorrect / nextAnswered : 1;
-      const score = Math.round(completion * 80 + accuracy * 20 * completion);
+      const score = Math.max(
+        0,
+        Math.round(completion * 80 + accuracy * 20 * completion - nextMistakes * cfg.mistakePenalty)
+      );
       onScoreChange(score);
 
       if (nextCorrect >= target || nextAnswered >= target + 3) {
@@ -107,7 +166,7 @@ export function OperatorBlitzGame({
       }
       setQuestion(generateOpQuestion(grade));
     },
-    [answered, correct, target, onScoreChange, onComplete, grade]
+    [answered, correct, mistakes, target, cfg.mistakePenalty, onScoreChange, onComplete, grade]
   );
 
   useEffect(() => {

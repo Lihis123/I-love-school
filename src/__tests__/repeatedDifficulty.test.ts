@@ -1,0 +1,251 @@
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { createElement } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { getAllLocaleDictionaries } from '../engine/i18n';
+import { getActiveSubjects } from '../engine/grading';
+import type { GradeLevel } from '../engine/types';
+import { BioMusicSortGame, getSortConfig } from '../minigames/BioMusicSortGame';
+import { CraftsHammerGame, getCraftsConfig } from '../minigames/CraftsHammerGame';
+import { LanguageGame, getLanguageConfig } from '../minigames/LanguageGame';
+import { MathGame, getMathConfig } from '../minigames/MathGame';
+import { MemoryGame, getMemoryConfig } from '../minigames/MemoryGame';
+import { OddOneOutGame, getItConfig } from '../minigames/OddOneOutGame';
+import { OperatorBlitzGame, getOpConfig } from '../minigames/OperatorBlitzGame';
+import { PeGame, getPeConfig } from '../minigames/PeGame';
+import { getBaseDurationSeconds } from '../minigames/types';
+import { VocabMatchGame, getVocabConfig } from '../minigames/VocabMatchGame';
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
+
+const DEFAULT_MODS = {
+  timeMultiplier: 1,
+  zoneMultiplier: 1,
+  mistakeShields: 0,
+  scoreBonus: 0,
+  sugarCrashActive: false,
+};
+
+describe('Repeated minigame difficulty progression across each 3-grade band', () => {
+  it('reduces base lesson duration across all 3 repetitions of every subject', () => {
+    const bands: Array<[GradeLevel, GradeLevel, GradeLevel]> = [
+      [1, 2, 3],
+      [4, 5, 6],
+      [7, 8, 9],
+    ];
+
+    for (const [g1, g2, g3] of bands) {
+      for (const subject of getActiveSubjects(g1)) {
+        const d1 = getBaseDurationSeconds(subject, false, g1);
+        const d2 = getBaseDurationSeconds(subject, false, g2);
+        const d3 = getBaseDurationSeconds(subject, false, g3);
+        expect(d2).toBeLessThan(d1);
+        expect(d3).toBeLessThan(d2);
+        expect(d1 - d3).toBeGreaterThanOrEqual(4);
+      }
+    }
+  });
+
+  it('scales Band 1 (Grades 1 -> 2 -> 3) significantly harder each time', () => {
+    const m1 = getMathConfig(1);
+    const m2 = getMathConfig(2);
+    const m3 = getMathConfig(3);
+    expect(m1.target).toBe(7);
+    expect(m2.target).toBe(10);
+    expect(m3.target).toBe(13);
+    expect(m1.showApples).toBe(true);
+    expect(m2.showApples).toBe(false);
+    expect(m3.mistakePenalty).toBeGreaterThan(m2.mistakePenalty);
+
+    const l1 = getLanguageConfig(1);
+    const l2 = getLanguageConfig(2);
+    const l3 = getLanguageConfig(3);
+    expect(l1).toEqual({ target: 7, bankTier: 'tier1', mistakePenalty: 0 });
+    expect(l2).toEqual({ target: 11, bankTier: 'tier2', mistakePenalty: 3 });
+    expect(l3).toEqual({ target: 15, bankTier: 'tier3', mistakePenalty: 5 });
+
+    const mem1 = getMemoryConfig(1);
+    const mem2 = getMemoryConfig(2);
+    const mem3 = getMemoryConfig(3);
+    expect(mem1.gridSize).toBe(4);
+    expect(mem2.gridSize).toBe(9);
+    expect(mem3.gridSize).toBe(9);
+    expect(mem1.decoysPerWave).toBe(0);
+    expect(mem2.decoysPerWave).toBe(1);
+    expect(mem3.decoysPerWave).toBe(2);
+    expect(mem3.flashMs).toBeLessThan(mem2.flashMs);
+    expect(mem2.flashMs).toBeLessThan(mem1.flashMs);
+    expect(mem3.waveLengths[2]).toBeGreaterThan(mem2.waveLengths[2]);
+  });
+
+  it('scales Band 2 (Grades 4 -> 5 -> 6) significantly harder each time', () => {
+    const p4 = getPeConfig(4);
+    const p5 = getPeConfig(5);
+    const p6 = getPeConfig(6);
+    expect(p4.reps).toBe(6);
+    expect(p5.reps).toBe(9);
+    expect(p6.reps).toBe(12);
+    expect(p6.baseWidth).toBeLessThan(p5.baseWidth);
+    expect(p5.baseWidth).toBeLessThan(p4.baseWidth);
+    expect(p6.speed).toBeGreaterThan(p5.speed);
+    expect(p5.speed).toBeGreaterThan(p4.speed);
+    expect(p4.fakeOut).toBe(false);
+    expect(p5.fakeOut).toBe(true);
+    expect(p6.fakeOut).toBe(true);
+
+    const v4 = getVocabConfig(4);
+    const v5 = getVocabConfig(5);
+    const v6 = getVocabConfig(6);
+    expect(v4.target).toBe(7);
+    expect(v5.target).toBe(10);
+    expect(v6.target).toBe(14);
+    expect(v4.showEmoji).toBe(true);
+    expect(v5.showEmoji).toBe(false);
+    expect(v6.showEmoji).toBe(false);
+    expect(v6.mistakePenalty).toBeGreaterThan(v5.mistakePenalty);
+
+    const c4 = getCraftsConfig(4);
+    const c5 = getCraftsConfig(5);
+    const c6 = getCraftsConfig(6);
+    expect(c4.targetHits).toBe(10);
+    expect(c5.targetHits).toBe(15);
+    expect(c6.targetHits).toBe(19);
+    expect(c6.maxHazards).toBeGreaterThan(c5.maxHazards);
+    expect(c5.maxHazards).toBeGreaterThan(c4.maxHazards);
+    expect(c6.mistakePenalty).toBeGreaterThan(c5.mistakePenalty);
+  });
+
+  it('scales Band 3 (Grades 7 -> 8 -> 9) significantly harder each time', () => {
+    const s7 = getSortConfig(7);
+    const s8 = getSortConfig(8);
+    const s9 = getSortConfig(9);
+    expect(s7.totalItems).toBe(15);
+    expect(s8.totalItems).toBe(21);
+    expect(s9.totalItems).toBe(26);
+    expect(s9.itemMs).toBeLessThan(s8.itemMs);
+    expect(s8.itemMs).toBeLessThan(s7.itemMs);
+    expect(s7.showNextPeek).toBe(true);
+    expect(s9.showNextPeek).toBe(false);
+
+    const o7 = getOpConfig(7);
+    const o8 = getOpConfig(8);
+    const o9 = getOpConfig(9);
+    expect(o7.target).toBe(9);
+    expect(o8.target).toBe(12);
+    expect(o9.target).toBe(15);
+    expect(o9.twoStepChance).toBeGreaterThan(o8.twoStepChance);
+    expect(o8.twoStepChance).toBeGreaterThan(o7.twoStepChance);
+
+    const it7 = getItConfig(7);
+    const it8 = getItConfig(8);
+    const it9 = getItConfig(9);
+    expect(it7.rounds).toBe(7);
+    expect(it8.rounds).toBe(11);
+    expect(it9.rounds).toBe(15);
+    expect(it7.gridSize).toBe(9);
+    expect(it8.gridSize).toBe(16);
+    expect(it9.gridSize).toBe(25);
+  });
+
+  it('renders LanguageGame with tier3 words on Grade 3 and OddOneOutGame with 25 cells on Grade 9', () => {
+    const enTier3Words = new Set(getAllLocaleDictionaries().en.minigames.language.tier3.map((w) => w.word));
+
+    const { unmount } = render(
+      createElement(LanguageGame, {
+        grade: 3,
+        language: 'en',
+        paused: false,
+        modifiers: DEFAULT_MODS,
+        cheatSignal: 0,
+        onConsumeShield: vi.fn(),
+        onScoreChange: vi.fn(),
+        onComplete: vi.fn(),
+      })
+    );
+    expect(screen.getByText('Wave 1/15')).toBeTruthy();
+    const displayedWord = Array.from(enTier3Words).find((w) => screen.queryByText(w));
+    expect(displayedWord).toBeTruthy();
+    unmount();
+
+    const { container } = render(
+      createElement(OddOneOutGame, {
+        grade: 9,
+        language: 'en',
+        paused: false,
+        modifiers: DEFAULT_MODS,
+        cheatSignal: 0,
+        onConsumeShield: vi.fn(),
+        onScoreChange: vi.fn(),
+        onComplete: vi.fn(),
+      })
+    );
+    expect(screen.getByText('Wave 1/15')).toBeTruthy();
+    expect(container.querySelectorAll('button')).toHaveLength(25);
+  });
+
+  it('renders VocabMatchGame without emojis at Grade 6 and supports mistake shields across games', () => {
+    const { container, unmount } = render(
+      createElement(VocabMatchGame, {
+        grade: 6,
+        language: 'en',
+        paused: false,
+        modifiers: DEFAULT_MODS,
+        cheatSignal: 0,
+        onConsumeShield: vi.fn(),
+        onScoreChange: vi.fn(),
+        onComplete: vi.fn(),
+      })
+    );
+    expect(screen.getByText('Wave 1/14')).toBeTruthy();
+    // Only the prompt word span inside promptCard (no emoji span)
+    const promptCard = container.querySelector('[class*="promptCard"]');
+    expect(promptCard?.children).toHaveLength(1);
+    unmount();
+
+    // Verify all other minigames mount cleanly at their hardest tier
+    for (const [Comp, grade] of [
+      [MathGame, 3],
+      [MemoryGame, 3],
+      [PeGame, 6],
+      [CraftsHammerGame, 6],
+      [BioMusicSortGame, 9],
+      [OperatorBlitzGame, 9],
+    ] as const) {
+      const { unmount: u } = render(
+        createElement(Comp, {
+          grade,
+          language: 'en',
+          paused: false,
+          modifiers: { ...DEFAULT_MODS, mistakeShields: 1 },
+          cheatSignal: 0,
+          onConsumeShield: vi.fn(),
+          onScoreChange: vi.fn(),
+          onComplete: vi.fn(),
+        })
+      );
+      u();
+    }
+
+    // Verify PE consumes shield when missing the target zone
+    const onConsumeShield = vi.fn();
+    const onScoreChange = vi.fn();
+    render(
+      createElement(PeGame, {
+        grade: 6,
+        language: 'en',
+        paused: true,
+        modifiers: { ...DEFAULT_MODS, mistakeShields: 1 },
+        cheatSignal: 0,
+        onConsumeShield,
+        onScoreChange,
+        onComplete: vi.fn(),
+      })
+    );
+    // Marker starts at 10% while randomZoneStart is >= 12%, so tapping while paused misses
+    fireEvent.click(screen.getByRole('button', { name: 'Tap inside the green zone!' }));
+    expect(onConsumeShield).toHaveBeenCalledTimes(1);
+    expect(onScoreChange).toHaveBeenLastCalledWith(Math.round((1 / 12) * 100));
+  });
+});

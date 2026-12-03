@@ -5,43 +5,88 @@ import type { GradeLevel } from '../engine/types';
 import styles from './OddOneOutGame.module.css';
 import type { MiniGameProps } from './types';
 
-const SYMBOL_PAIRS: Array<[string, string]> = [
-  ['💻', '🖥️'],
-  ['🔒', '🔓'],
-  ['📁', '📂'],
-  ['🔋', '🪫'],
-  ['📡', '🛰️'],
-  ['⚙️', '🔧'],
-  ['🟦', '🟪'],
-  ['🟢', '🟡'],
-  ['📄', '📃'],
-  ['🔔', '🔕'],
+interface SymbolPair {
+  a: string;
+  b: string;
+  mono?: boolean;
+}
+
+const EASY_PAIRS: SymbolPair[] = [
+  { a: '💻', b: '🖥️' },
+  { a: '🔒', b: '🔓' },
+  { a: '📁', b: '📂' },
+  { a: '🔋', b: '🪫' },
+  { a: '📡', b: '🛰️' },
+  { a: '⚙️', b: '🔧' },
+  { a: '🟦', b: '🟪' },
+  { a: '🟢', b: '🟡' },
+  { a: '📄', b: '📃' },
+  { a: '🔔', b: '🔕' },
+];
+
+const MEDIUM_PAIRS: SymbolPair[] = [
+  { a: '📄', b: '📃' },
+  { a: '📁', b: '📂' },
+  { a: '🔔', b: '🔕' },
+  { a: '🕒', b: '🕓' },
+  { a: '↗️', b: '↘️' },
+  { a: '⬅️', b: '↙️' },
+  { a: '⬛', b: '◾' },
+  { a: 'O', b: '0', mono: true },
+  { a: 'I', b: 'l', mono: true },
+  { a: 'B', b: '8', mono: true },
+  { a: 'S', b: '5', mono: true },
+];
+
+const HARD_PAIRS: SymbolPair[] = [
+  { a: 'O', b: '0', mono: true },
+  { a: 'I', b: 'l', mono: true },
+  { a: 'B', b: '8', mono: true },
+  { a: 'S', b: '5', mono: true },
+  { a: 'Z', b: '2', mono: true },
+  { a: 'rn', b: 'm', mono: true },
+  { a: 'cl', b: 'd', mono: true },
+  { a: '010', b: '0l0', mono: true },
+  { a: '111', b: '1l1', mono: true },
+  { a: '()()', b: '(())', mono: true },
+  { a: '{}', b: '[]', mono: true },
+  { a: ':::', b: ':;:', mono: true },
+  { a: '🕒', b: '🕓' },
+  { a: '⬅️', b: '↙️' },
+  { a: '📄', b: '📃' },
 ];
 
 interface GridRound {
   gridSize: number;
-  cols: 3 | 4;
+  cols: 3 | 4 | 5;
   normal: string;
   odd: string;
   oddIdx: number;
+  mono: boolean;
 }
 
-function getItConfig(grade: GradeLevel) {
-  if (grade <= 7) return { rounds: 7, gridSize: 9, cols: 3 as const };
-  if (grade === 8) return { rounds: 8, gridSize: 12, cols: 4 as const };
-  return { rounds: 10, gridSize: 16, cols: 4 as const };
+export function getItConfig(grade: GradeLevel) {
+  if (grade <= 7) {
+    return { rounds: 7, gridSize: 9, cols: 3 as const, tier: 1 as const, mistakePenalty: 0 };
+  }
+  if (grade === 8) {
+    return { rounds: 11, gridSize: 16, cols: 4 as const, tier: 2 as const, mistakePenalty: 3 };
+  }
+  return { rounds: 15, gridSize: 25, cols: 5 as const, tier: 3 as const, mistakePenalty: 5 };
 }
 
 function makeRound(grade: GradeLevel): GridRound {
   const cfg = getItConfig(grade);
-  const pair = SYMBOL_PAIRS[Math.floor(Math.random() * SYMBOL_PAIRS.length)];
+  const pool = cfg.tier === 1 ? EASY_PAIRS : cfg.tier === 2 ? MEDIUM_PAIRS : HARD_PAIRS;
+  const pair = pool[Math.floor(Math.random() * pool.length)];
   const flip = Math.random() < 0.5;
   return {
     gridSize: cfg.gridSize,
     cols: cfg.cols,
-    normal: flip ? pair[0] : pair[1],
-    odd: flip ? pair[1] : pair[0],
+    normal: flip ? pair.a : pair.b,
+    odd: flip ? pair.b : pair.a,
     oddIdx: Math.floor(Math.random() * cfg.gridSize),
+    mono: Boolean(pair.mono),
   };
 }
 
@@ -58,6 +103,7 @@ export function OddOneOutGame({
   const cfg = getItConfig(grade);
   const [roundIdx, setRoundIdx] = useState(0);
   const [correct, setCorrect] = useState(0);
+  const [mistakes, setMistakes] = useState(0);
   const [combo, setCombo] = useState(0);
   const [round, setRound] = useState<GridRound>(() => makeRound(grade));
   const [cellFlash, setCellFlash] = useState<{ idx: number; kind: 'ok' | 'err' } | null>(null);
@@ -74,11 +120,16 @@ export function OddOneOutGame({
     (wasCorrect: boolean) => {
       const nextRound = roundIdx + 1;
       const nextCorrect = correct + (wasCorrect ? 1 : 0);
+      const nextMistakes = mistakes + (wasCorrect ? 0 : 1);
       setRoundIdx(nextRound);
       setCorrect(nextCorrect);
+      setMistakes(nextMistakes);
       setCombo((c) => (wasCorrect ? c + 1 : 0));
 
-      const score = Math.round((nextCorrect / cfg.rounds) * 100);
+      const score = Math.max(
+        0,
+        Math.round((nextCorrect / cfg.rounds) * 100 - nextMistakes * cfg.mistakePenalty)
+      );
       onScoreChange(score);
 
       if (nextRound >= cfg.rounds) {
@@ -87,7 +138,7 @@ export function OddOneOutGame({
       }
       setRound(makeRound(grade));
     },
-    [roundIdx, correct, cfg.rounds, onScoreChange, onComplete, grade]
+    [roundIdx, correct, mistakes, cfg.rounds, cfg.mistakePenalty, onScoreChange, onComplete, grade]
   );
 
   useEffect(() => {
@@ -124,6 +175,9 @@ export function OddOneOutGame({
     }, 200);
   };
 
+  const gridClass =
+    round.cols === 3 ? styles.grid3 : round.cols === 4 ? styles.grid4 : styles.grid5;
+
   return (
     <div className={styles.wrap}>
       <div className={styles.statusRow}>
@@ -142,17 +196,14 @@ export function OddOneOutGame({
         )}
       </div>
 
-      <div
-        key={roundIdx}
-        className={`${round.cols === 3 ? styles.grid3 : styles.grid4} ${styles.gridPop}`}
-      >
+      <div key={roundIdx} className={`${gridClass} ${styles.gridPop}`}>
         {Array.from({ length: round.gridSize }, (_, idx) => {
           const isFlashed = cellFlash?.idx === idx;
           return (
             <button
               key={`${roundIdx}-${idx}`}
               type="button"
-              className={`${styles.cell} ${
+              className={`${styles.cell} ${round.mono ? styles.cellMono : ''} ${
                 isFlashed
                   ? cellFlash.kind === 'ok'
                     ? styles.cellOk
