@@ -1,5 +1,23 @@
 [
   {
+    "version": "1.3.2",
+    "date": "2026-12-03",
+    "en": {
+      "title": "Compact Layouts & Faster Selections",
+      "items": [
+        "Reduced vertical height across minigames, Grade Intro, Pre-Lesson, Shop, Diploma, and Events to eliminate scrolling while keeping the top HUD static.",
+        "Recess Side-Hustle now shows 2–4 random selectable choices and hides unselectable locked options."
+      ]
+    },
+    "fi": {
+      "title": "Tiiviimpi asettelu & välituntivalinnat",
+      "items": [
+        "Tiivistetty minipelien, luokan aloituksen, kaupan, todistuksen ja tapahtumien korkeutta vieritystarpeen poistamiseksi ja pidetty yläpalkki staattisena.",
+        "Välituntibisnes näyttää nyt 2–4 satunnaista valittavissa olevaa vaihtoehtoa eikä listaa lukittuja valintoja."
+      ]
+    }
+  },
+  {
     "version": "1.3.1",
     "date": "2026-12-02",
     "en": {
