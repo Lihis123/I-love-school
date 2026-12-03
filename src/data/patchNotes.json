@@ -1,5 +1,23 @@
 [
   {
+    "version": "2.0.4",
+    "date": "2026-12-03",
+    "en": {
+      "title": "Immediate Wilma Alerts & Notification Queue",
+      "items": [
+        "Fixed Wilma Alert notifications firing late (such as after exams) — tardiness, confiscated gear, cheating busts, and pre-exam confiscations now trigger the moment they occur.",
+        "Added a proper FIFO notification queue with an isolated timer so simultaneous or back-to-back Wilma alerts play sequentially instead of overwriting, blocking, or cancelling each other."
+      ]
+    },
+    "fi": {
+      "title": "Välittömät Wilma-ilmoitukset & ilmoitusjono",
+      "items": [
+        "Korjattu myöhässä (esim. vasta kokeen jälkeen) tulleet Wilma-merkinnät — myöhästymiset, takavarikoidut varusteet ja lunttauskäryt ilmoitetaan nyt heti tapahtumahetkellä.",
+        "Lisätty kunnollinen ilmoitusjono ja eristetty ajastin, jotta samanaikaiset tai peräkkäiset Wilma-ilmoitukset näytetään järjestyksessä ilman ylikirjoittamista, estoja tai ajastimen katkeamista."
+      ]
+    }
+  },
+  {
     "version": "2.0.3",
     "date": "2026-12-03",
     "en": {

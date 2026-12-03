@@ -344,7 +344,7 @@ function applyConsumableUse(
       consumablesUsedThisGrade: (state.gradeState.consumablesUsedThisGrade ?? 0) + 1,
       behaviorDelta: state.gradeState.behaviorDelta + behaviorDelta,
       lastShopFeedback:
-        costPaid > 0
+        costPaid > 0 || confiscated
           ? {
               itemId: def.id,
               vendor,

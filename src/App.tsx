@@ -40,7 +40,6 @@ import {
 } from './engine/gameState';
 import { getSchoolPhase } from './engine/grading';
 import { translate } from './engine/i18n';
-import { getRoomActionById } from './engine/schedule';
 import {
   clearAllDeviceData,
   createDefaultMetaState,
@@ -54,6 +53,12 @@ import {
   saveRunState,
 } from './engine/storage';
 import type { Language, MetaState, RunState } from './engine/types';
+import {
+  createWilmaTracker,
+  detectWilmaNotifications,
+  WILMA_TOAST_DURATION_MS,
+  type WilmaNotification,
+} from './engine/wilmaQueue';
 import { MiniGameHost } from './minigames/MiniGameHost';
 
 type Screen = 'menu' | 'collection' | 'play';
@@ -164,7 +169,7 @@ export function App() {
     remainingMs: run?.gradeState.campus?.periodRemainingMs ?? 0,
     stamina: run?.gradeState.campus?.stamina ?? 100,
   });
-  const [wilmaToast, setWilmaToast] = useState<{ id: number; message: string } | null>(null);
+  const [wilmaQueue, setWilmaQueue] = useState<WilmaNotification[]>([]);
   const [reaction, setReaction] = useState<{
     id: number;
     scene: FunnySceneId;
@@ -174,7 +179,9 @@ export function App() {
     deltas?: ReactionDelta[];
   } | null>(null);
 
-  const lastWilmaKeyRef = useRef('');
+  const wilmaTrackerRef = useRef(createWilmaTracker(run));
+  const seenWilmaKeysRef = useRef<Set<string>>(new Set());
+  const wilmaIdSeqRef = useRef(0);
   const lastHustleSoundKeyRef = useRef('');
   const latestMetaRef = useRef(meta);
   const latestRunRef = useRef(run);
@@ -190,6 +197,18 @@ export function App() {
   latestRunRef.current = run;
 
   const effectivePaused = isPaused || settingsOpen;
+
+  const syncRunTrackingRefs = useCallback((targetRun: RunState | null) => {
+    wilmaTrackerRef.current = createWilmaTracker(targetRun);
+    seenWilmaKeysRef.current.clear();
+    lastHustleSoundKeyRef.current = '';
+    prevEventOutcomeRef.current = targetRun?.gradeState.lastEventOutcome;
+    prevHustleOutcomeRef.current = targetRun?.gradeState.lastHustleOutcome;
+    prevCheatCountRef.current = targetRun?.gradeState.cheatSuccessCount ?? 0;
+    prevCaughtLessonRef.current = targetRun?.gradeState.caughtCheatingThisLesson ?? false;
+    prevTardyCountRef.current = targetRun?.gradeState.campus?.tardiesThisGrade ?? 0;
+    setWilmaQueue([]);
+  }, []);
 
   const triggerReaction = useCallback(
     (payload: {
@@ -224,9 +243,12 @@ export function App() {
     void requestPersistentStorage();
     void hydrateFromBackupIfNeeded().then(({ meta: bMeta, run: bRun }) => {
       if (bMeta) setMeta(bMeta);
-      if (bRun) setRun(bRun);
+      if (bRun) {
+        syncRunTrackingRefs(bRun);
+        setRun(bRun);
+      }
     });
-  }, []);
+  }, [syncRunTrackingRefs]);
 
   useEffect(() => {
     const flush = () => {
@@ -406,10 +428,18 @@ export function App() {
     }
   }, [run, screen, meta.language, triggerReaction]);
 
+  const activeWilma = screen === 'play' ? (wilmaQueue[0] ?? null) : null;
+
+  useEffect(() => {
+    if (!activeWilma) return;
+    const timer = window.setTimeout(() => {
+      setWilmaQueue((curr) => (curr[0]?.id === activeWilma.id ? curr.slice(1) : curr));
+    }, WILMA_TOAST_DURATION_MS);
+    return () => window.clearTimeout(timer);
+  }, [activeWilma?.id]);
+
   useEffect(() => {
     if (!run || screen !== 'play') return;
-    let key = '';
-    let msg = '';
 
     const hustle = run.gradeState.lastHustleOutcome;
     if (hustle) {
@@ -423,47 +453,23 @@ export function App() {
       lastHustleSoundKeyRef.current = '';
     }
 
-    const roomOutcome = run.gradeState.campus.lastRoomActionOutcome;
-    if (run.phase === 'MINIGAME_RESULT' && run.gradeState.lastMiniGameResult) {
-      const res = run.gradeState.lastMiniGameResult;
-      if (res.wasCaughtCheating) {
-        key = `cheat-${run.grade}-${run.gradeState.campus.activeClassIndex}`;
-        msg = translate(meta.language, 'ui.wilmaCheating');
-      } else if (res.gearCaughtItemId) {
-        key = `gear-${run.grade}-${run.gradeState.campus.activeClassIndex}`;
-        msg = translate(meta.language, 'ui.wilmaConfiscated', {
-          item: translate(meta.language, `items.${res.gearCaughtItemId}.name`),
-        });
-      } else if (res.wasTardy) {
-        key = `tardy-${run.grade}-${run.gradeState.campus.activeClassIndex}`;
-        msg = translate(meta.language, 'ui.wilmaTardy');
-      }
-    } else if (hustle?.busted) {
-      key = `recess-${run.grade}-${hustle.hustleId}-${hustle.doubledDown}`;
-      msg = translate(meta.language, 'ui.wilmaBusted');
-    } else if (run.phase === 'ROOM_VIEW' && run.gradeState.lastShopFeedback?.confiscated) {
-      key = `shop-${run.grade}-${run.credits}-${run.gradeState.lastShopFeedback.itemId}`;
-      msg = translate(meta.language, 'ui.wilmaConfiscated', {
-        item: translate(meta.language, `items.${run.gradeState.lastShopFeedback.itemId}.name`),
-      });
-    } else if (run.phase === 'ROOM_VIEW' && roomOutcome?.busted) {
-      const actDef = getRoomActionById(roomOutcome.actionId);
-      if (actDef?.bustEffect?.wilmaKey) {
-        key = `roomact-${run.grade}-${roomOutcome.actionId}`;
-        msg = translate(meta.language, actDef.bustEffect.wilmaKey);
-      }
-    }
+    const { events, nextTracker } = detectWilmaNotifications(run, wilmaTrackerRef.current);
+    wilmaTrackerRef.current = nextTracker;
 
-    if (key && key !== lastWilmaKeyRef.current) {
-      lastWilmaKeyRef.current = key;
-      const id = Date.now();
-      setWilmaToast({ id, message: msg });
-      const timer = window.setTimeout(() => {
-        setWilmaToast((curr) => (curr?.id === id ? null : curr));
-      }, 3200);
-      return () => window.clearTimeout(timer);
+    if (events.length > 0) {
+      const additions: WilmaNotification[] = [];
+      for (const ev of events) {
+        if (!seenWilmaKeysRef.current.has(ev.dedupeKey)) {
+          seenWilmaKeysRef.current.add(ev.dedupeKey);
+          wilmaIdSeqRef.current += 1;
+          additions.push({ id: wilmaIdSeqRef.current, ...ev });
+        }
+      }
+      if (additions.length > 0) {
+        setWilmaQueue((prev) => [...prev, ...additions]);
+      }
     }
-  }, [run, screen, meta.language]);
+  }, [run, screen]);
 
   // Auto-advance MINIGAME_RESULT after a clear feedback pause
   useEffect(() => {
@@ -568,19 +574,12 @@ export function App() {
   ]);
 
   const startNewRun = () => {
-    lastWilmaKeyRef.current = '';
-    lastHustleSoundKeyRef.current = '';
-    prevEventOutcomeRef.current = undefined;
-    prevHustleOutcomeRef.current = undefined;
-    prevCheatCountRef.current = 0;
-    prevCaughtLessonRef.current = false;
-    prevTardyCountRef.current = 0;
+    const fresh = createNewRun();
+    syncRunTrackingRefs(fresh);
     setReaction(null);
-    setWilmaToast(null);
     setIsPaused(false);
     setMapOpen(false);
     soundFx.bell();
-    const fresh = createNewRun();
     saveRunState(fresh);
     setRun(fresh);
     setScreen('play');
@@ -961,6 +960,7 @@ export function App() {
                 setIsPaused(false);
                 setMapOpen(false);
                 setReaction(null);
+                setWilmaQueue([]);
                 setScreen('menu');
               }}
             />
@@ -968,11 +968,17 @@ export function App() {
         </CollapsePresence>
       }
     >
-      {wilmaToast && (
+      {activeWilma && (
         <WilmaToast
-          key={wilmaToast.id}
+          key={activeWilma.id}
           title={translate(meta.language, 'ui.wilmaPrefix')}
-          message={wilmaToast.message}
+          message={
+            activeWilma.itemId
+              ? translate(meta.language, activeWilma.msgKey, {
+                  item: translate(meta.language, `items.${activeWilma.itemId}.name`),
+                })
+              : translate(meta.language, activeWilma.msgKey)
+          }
         />
       )}
 
@@ -1115,9 +1121,9 @@ export function App() {
             setPatchNotesOpen(true);
           }}
           onResetRun={() => {
+            syncRunTrackingRefs(null);
             setRun(null);
             setReaction(null);
-            setWilmaToast(null);
             setIsPaused(false);
             setMapOpen(false);
             setSettingsOpen(false);
@@ -1128,12 +1134,18 @@ export function App() {
             const imported = importDeviceSaveCode(code);
             if (!imported) return false;
             if (imported.meta) setMeta(imported.meta);
-            if (imported.run) setRun(imported.run);
+            if (imported.run) {
+              syncRunTrackingRefs(imported.run);
+              setReaction(null);
+              setRun(imported.run);
+            }
             return true;
           }}
           onClearAllData={() => {
             clearAllDeviceData();
+            syncRunTrackingRefs(null);
             setRun(null);
+            setReaction(null);
             setMeta(createDefaultMetaState());
             setIsPaused(false);
             setMapOpen(false);
