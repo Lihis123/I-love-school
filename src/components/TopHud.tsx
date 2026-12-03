@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
+import { moodToExpression } from '../engine/character';
+import type { PlayerMood } from '../engine/environments';
 import { getSchoolPhase, getSubjectAssetId } from '../engine/grading';
 import { translate } from '../engine/i18n';
 import type {
+  CharacterProfile,
   GamePhase,
   GradeLevel,
   GradeStep,
@@ -10,6 +13,7 @@ import type {
   SubjectId,
 } from '../engine/types';
 import { AssetIcon } from './AssetIcon';
+import { CharacterAvatar } from './CharacterAvatar';
 import styles from './TopHud.module.css';
 
 interface TopHudProps {
@@ -19,6 +23,8 @@ interface TopHudProps {
   classRep: number;
   behaviorDelta?: number;
   language: Language;
+  character?: CharacterProfile;
+  playerMood?: PlayerMood;
   steps?: GradeStep[];
   currentStepIndex?: number;
   scheduledClasses?: import('../engine/types').ScheduledClassSlot[];
@@ -46,6 +52,8 @@ export function TopHud({
   classRep,
   behaviorDelta = 0,
   language,
+  character,
+  playerMood = 'focus',
   steps,
   currentStepIndex = 0,
   scheduledClasses,
@@ -135,7 +143,15 @@ export function TopHud({
     <header className={styles.hud}>
       <div className={styles.topRow}>
         <div className={styles.gradeBadge}>
-          <AssetIcon id={`phase_${phase}`} size="sm" />
+          {character ? (
+            <CharacterAvatar
+              character={character}
+              expression={moodToExpression(playerMood)}
+              size="xs"
+            />
+          ) : (
+            <AssetIcon id={`phase_${phase}`} size="sm" />
+          )}
           <span>{translate(language, 'ui.gradeLabel', { grade })}</span>
           <span className={styles.phasePill}>{translate(language, `ui.${phase}`)}</span>
           {(showDayTimeline || showStepper) && (

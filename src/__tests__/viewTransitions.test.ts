@@ -134,7 +134,9 @@ describe('View & overlay transitions', () => {
     });
     expect(screen.queryByRole('dialog')).toBeNull();
 
-    // Start game -> Grade Intro -> Pause & Resume -> Campus Roam
+    // Start game -> Character Creator -> Grade Intro -> Pause & Resume -> Campus Roam
+    fireEvent.click(screen.getByRole('button', { name: /Aloita 1\. luokka/i }));
+    expect(screen.getByText(/Luo oma oppilas/i)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Aloita 1\. luokka/i }));
     expect(screen.getByRole('button', { name: /Aloita lukuvuosi/i })).toBeTruthy();
 

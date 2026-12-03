@@ -1,3 +1,4 @@
+import type { CharacterProfile } from '../engine/types';
 import { FunnyScene, type FunnySceneId } from './FunnyScene';
 import styles from './ReactionBanner.module.css';
 
@@ -8,6 +9,7 @@ export interface ReactionDelta {
 
 export interface ReactionBannerProps {
   scene: FunnySceneId;
+  character?: CharacterProfile;
   title: string;
   subtitle?: string;
   tone: 'pos' | 'neg' | 'warn';
@@ -17,6 +19,7 @@ export interface ReactionBannerProps {
 
 export function ReactionBanner({
   scene,
+  character,
   title,
   subtitle,
   tone,
@@ -30,7 +33,7 @@ export function ReactionBanner({
       aria-live="polite"
       onClick={onDismiss}
     >
-      <FunnyScene scene={scene} size="sm" />
+      <FunnyScene scene={scene} character={character} size="sm" />
       <div className={styles.body}>
         <div className={styles.title}>{title}</div>
         {subtitle && <div className={styles.subtitle}>{subtitle}</div>}

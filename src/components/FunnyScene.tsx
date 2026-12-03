@@ -1,3 +1,6 @@
+import { resolveCharacterVisuals } from '../engine/character';
+import type { CharacterProfile, GearItemId } from '../engine/types';
+import { CharacterFigureSvg } from './CharacterAvatar';
 import styles from './FunnyScene.module.css';
 
 export type FunnySceneId =
@@ -15,6 +18,8 @@ export type FunnySceneId =
 interface FunnySceneProps {
   scene: FunnySceneId;
   size?: 'sm' | 'md' | 'lg';
+  character?: CharacterProfile;
+  ownedGear?: GearItemId[];
   label?: string;
   className?: string;
 }
@@ -22,9 +27,12 @@ interface FunnySceneProps {
 export function FunnyScene({
   scene,
   size = 'md',
+  character,
+  ownedGear,
   label,
   className,
 }: FunnySceneProps) {
+  const visuals = resolveCharacterVisuals(character);
   const renderArtwork = () => {
     switch (scene) {
       case 'teacher_angry':
@@ -101,6 +109,19 @@ export function FunnyScene({
               <path d="M82 24 Q86 28 90 24" stroke="#DC2626" strokeWidth="3" strokeLinecap="round" />
               <path d="M82 40 Q86 36 90 40" stroke="#DC2626" strokeWidth="3" strokeLinecap="round" />
             </g>
+
+            {/* Confrontation foreground: startled player bust when character is provided */}
+            {character && (
+              <g transform="translate(24, 96) scale(0.75)">
+                <CharacterFigureSvg
+                  character={character}
+                  ownedGear={ownedGear}
+                  variant="stage"
+                  expression="shocked"
+                  facing="right"
+                />
+              </g>
+            )}
           </svg>
         );
 
@@ -125,31 +146,21 @@ export function FunnyScene({
             </g>
 
             {/* Cheeky bouncing prankster */}
-            <g className={styles.prankBounce}>
-              {/* Hoodie */}
-              <path d="M30 105 C33 88, 83 88, 86 105" fill="#2563EB" stroke="#1E293B" strokeWidth="2.5" strokeLinecap="round" />
-              {/* Messy hair */}
-              <path d="M35 48 C34 28, 52 22, 62 28 C70 21, 86 29, 85 48 L78 44 L66 39 L52 44 Z" fill="#F59E0B" stroke="#1E293B" strokeWidth="2.5" strokeLinejoin="round" />
-              {/* Face */}
-              <rect x="37" y="40" width="46" height="48" rx="21" fill="#FDE68A" stroke="#1E293B" strokeWidth="2.8" />
-              {/* Cheeky smirk */}
-              <path d="M49 72 Q62 81 74 69" stroke="#1E293B" strokeWidth="3" strokeLinecap="round" />
-              <path d="M72 67 L76 71" stroke="#1E293B" strokeWidth="2.5" strokeLinecap="round" />
-
-              {/* Deal-With-It Sunglasses dropping onto eyes */}
-              <g className={styles.shadesDrop}>
-                <rect x="38" y="51" width="20" height="12" rx="3" fill="#0F172A" stroke="#0F172A" strokeWidth="2" />
-                <rect x="62" y="51" width="20" height="12" rx="3" fill="#0F172A" stroke="#0F172A" strokeWidth="2" />
-                <line x1="58" y1="54" x2="62" y2="54" stroke="#0F172A" strokeWidth="3" />
-                <line x1="42" y1="59" x2="48" y2="53" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" />
-                <line x1="66" y1="59" x2="72" y2="53" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" />
-              </g>
+            <g className={styles.prankBounce} transform="translate(58, 60)">
+              <CharacterFigureSvg
+                character={character}
+                ownedGear={ownedGear}
+                variant="bust"
+                expression="smirk"
+                shades
+                shadesClassName={styles.shadesDrop}
+              />
             </g>
 
             {/* Bouncing thumbs-up */}
             <g className={styles.thumbBounce}>
-              <rect x="86" y="70" width="17" height="15" rx="5" fill="#FDE68A" stroke="#1E293B" strokeWidth="2.5" />
-              <path d="M90 70 L90 59 C90 55, 97 55, 97 60 L97 70" fill="#FDE68A" stroke="#1E293B" strokeWidth="2.5" strokeLinejoin="round" />
+              <rect x="86" y="70" width="17" height="15" rx="5" fill={visuals.skin.fill} stroke="#1E293B" strokeWidth="2.5" />
+              <path d="M90 70 L90 59 C90 55, 97 55, 97 60 L97 70" fill={visuals.skin.fill} stroke="#1E293B" strokeWidth="2.5" strokeLinejoin="round" />
             </g>
           </svg>
         );
@@ -164,20 +175,15 @@ export function FunnyScene({
             </g>
 
             {/* Startled student */}
-            <path d="M32 104 C35 88, 85 88, 88 104" fill="#DC2626" stroke="#0F172A" strokeWidth="2.5" strokeLinecap="round" />
-            <rect x="38" y="42" width="44" height="46" rx="20" fill="#FDE68A" stroke="#0F172A" strokeWidth="2.8" />
-            <path d="M38 48 C40 31, 80 31, 82 48 L70 42 L56 44 L45 41 Z" fill="#475569" stroke="#0F172A" strokeWidth="2.5" />
-            {/* Huge shocked eyes */}
-            <circle cx="50" cy="59" r="6" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
-            <circle cx="70" cy="59" r="6" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
-            <circle cx="50" cy="59" r="2" fill="#0F172A" />
-            <circle cx="70" cy="59" r="2" fill="#0F172A" />
-            {/* Shocked O mouth */}
-            <ellipse cx="60" cy="75" rx="5.5" ry="7" fill="#7F1D1D" stroke="#0F172A" strokeWidth="2" />
-
-            {/* Hands up */}
-            <circle cx="27" cy="74" r="6.5" fill="#FDE68A" stroke="#0F172A" strokeWidth="2.2" />
-            <circle cx="93" cy="74" r="6.5" fill="#FDE68A" stroke="#0F172A" strokeWidth="2.2" />
+            <g transform="translate(60, 60)">
+              <CharacterFigureSvg
+                character={character}
+                ownedGear={ownedGear}
+                variant="bust"
+                expression="busted"
+                handsUp
+              />
+            </g>
 
             {/* Sweat drop */}
             <path
@@ -208,19 +214,22 @@ export function FunnyScene({
             <line x1="31" y1="34" x2="54" y2="34" stroke="#CBD5E1" strokeWidth="2.5" strokeLinecap="round" />
             <line x1="31" y1="41" x2="54" y2="41" stroke="#CBD5E1" strokeWidth="2.5" strokeLinecap="round" />
 
+            {/* Hair tuft peeking above eyes */}
+            <path d="M64 44 C68 34, 88 34, 92 44 L82 41 L72 42 Z" fill={visuals.hair.fill} />
+
             {/* Peeking eyes inside gap */}
             <ellipse cx="70" cy="54" rx="7" ry="8" fill="#FFFFFF" />
             <ellipse cx="86" cy="54" rx="7" ry="8" fill="#FFFFFF" />
             <g className={styles.eyeDart}>
-              <circle cx="70" cy="54" r="3.4" fill="#0F172A" />
-              <circle cx="86" cy="54" r="3.4" fill="#0F172A" />
+              <circle cx="70" cy="54" r="3.4" fill={visuals.eye.fill} />
+              <circle cx="86" cy="54" r="3.4" fill={visuals.eye.fill} />
               <circle cx="71.5" cy="52.5" r="1.2" fill="#FFFFFF" />
               <circle cx="87.5" cy="52.5" r="1.2" fill="#FFFFFF" />
             </g>
 
             {/* Little sneaky fingers gripping door edge */}
-            <ellipse cx="62" cy="66" rx="4.5" ry="3.2" fill="#FDE68A" stroke="#1E293B" strokeWidth="2" />
-            <ellipse cx="62" cy="73" rx="4.5" ry="3.2" fill="#FDE68A" stroke="#1E293B" strokeWidth="2" />
+            <ellipse cx="62" cy="66" rx="4.5" ry="3.2" fill={visuals.skin.fill} stroke="#1E293B" strokeWidth="2" />
+            <ellipse cx="62" cy="73" rx="4.5" ry="3.2" fill={visuals.skin.fill} stroke="#1E293B" strokeWidth="2" />
           </svg>
         );
 
@@ -280,15 +289,13 @@ export function FunnyScene({
               <path d="M24 34 L26 39 L31 41 L26 43 L24 48 L22 43 L17 41 L22 39 Z" fill="#F59E0B" />
               <path d="M96 34 L98 39 L103 41 L98 43 L96 48 L94 43 L89 41 L94 39 Z" fill="#F59E0B" />
             </g>
-            <g className={styles.cheerJump}>
-              <path d="M32 104 C35 88, 85 88, 88 104" fill="#16A34A" stroke="#1E293B" strokeWidth="2.5" strokeLinecap="round" />
-              <rect x="38" y="44" width="44" height="46" rx="20" fill="#FDE68A" stroke="#1E293B" strokeWidth="2.8" />
-              <path d="M38 51 C41 34, 79 34, 82 51 L68 44 L50 47 Z" fill="#92400E" stroke="#1E293B" strokeWidth="2.5" />
-              {/* Happy curved eyes */}
-              <path d="M45 61 Q50 55 55 61" stroke="#1E293B" strokeWidth="3" strokeLinecap="round" />
-              <path d="M65 61 Q70 55 75 61" stroke="#1E293B" strokeWidth="3" strokeLinecap="round" />
-              {/* Big cheerful open smile */}
-              <path d="M48 70 Q60 84 72 70 Z" fill="#EF4444" stroke="#1E293B" strokeWidth="2.5" strokeLinejoin="round" />
+            <g className={styles.cheerJump} transform="translate(60, 62)">
+              <CharacterFigureSvg
+                character={character}
+                ownedGear={ownedGear}
+                variant="bust"
+                expression="happy"
+              />
             </g>
           </svg>
         );
@@ -312,13 +319,14 @@ export function FunnyScene({
             </g>
 
             {/* Deflated student */}
-            <path d="M34 104 C37 90, 83 90, 86 104" fill="#64748B" stroke="#1E293B" strokeWidth="2.5" strokeLinecap="round" />
-            <rect x="38" y="50" width="44" height="44" rx="20" fill="#FDE68A" stroke="#1E293B" strokeWidth="2.8" />
-            {/* X_X dizzy eyes */}
-            <path d="M46 63 L53 70 M53 63 L46 70" stroke="#1E293B" strokeWidth="2.6" strokeLinecap="round" />
-            <path d="M67 63 L74 70 M74 63 L67 70" stroke="#1E293B" strokeWidth="2.6" strokeLinecap="round" />
-            {/* Squiggly mouth */}
-            <path d="M48 80 Q54 75 60 80 Q66 85 72 80" stroke="#1E293B" strokeWidth="2.6" strokeLinecap="round" />
+            <g transform="translate(60, 66)">
+              <CharacterFigureSvg
+                character={character}
+                ownedGear={ownedGear}
+                variant="bust"
+                expression="dizzy"
+              />
+            </g>
           </svg>
         );
 
@@ -330,15 +338,13 @@ export function FunnyScene({
               <polygon points="26,26 18,44 27,44 21,60 36,39 27,39" fill="#FACC15" stroke="#CA8A04" strokeWidth="1.6" strokeLinejoin="round" />
               <polygon points="94,24 86,42 95,42 89,58 104,37 95,37" fill="#FACC15" stroke="#CA8A04" strokeWidth="1.6" strokeLinejoin="round" />
             </g>
-            <g className={styles.buzzVibe}>
-              <path d="M32 104 C35 88, 85 88, 88 104" fill="#06B6D4" stroke="#1E293B" strokeWidth="2.5" strokeLinecap="round" />
-              <rect x="38" y="42" width="44" height="46" rx="20" fill="#FDE68A" stroke="#1E293B" strokeWidth="2.8" />
-              <path d="M37 46 L46 28 L57 40 L65 25 L75 39 L84 32 L82 48 Z" fill="#0F172A" stroke="#1E293B" strokeWidth="2" strokeLinejoin="round" />
-              <circle cx="50" cy="60" r="6.5" fill="#FFFFFF" stroke="#1E293B" strokeWidth="2" />
-              <circle cx="70" cy="60" r="6.5" fill="#FFFFFF" stroke="#1E293B" strokeWidth="2" />
-              <circle cx="50" cy="60" r="3" fill="#0284C7" />
-              <circle cx="70" cy="60" r="3" fill="#0284C7" />
-              <path d="M47 73 L53 77 L60 72 L67 77 L73 73" stroke="#1E293B" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+            <g className={styles.buzzVibe} transform="translate(60, 62)">
+              <CharacterFigureSvg
+                character={character}
+                ownedGear={ownedGear}
+                variant="bust"
+                expression="boosted"
+              />
             </g>
           </svg>
         );
@@ -355,12 +361,14 @@ export function FunnyScene({
             <text className={styles.floatZ} x="83" y="42" fill="#6D28D9" fontSize="16" fontWeight="900">Z</text>
 
             {/* Sleepy student */}
-            <path d="M32 104 C35 90, 85 90, 88 104" fill="#8B5CF6" stroke="#1E293B" strokeWidth="2.5" strokeLinecap="round" />
-            <rect x="38" y="46" width="44" height="46" rx="20" fill="#FDE68A" stroke="#1E293B" strokeWidth="2.8" />
-            {/* Half-lidded droopy eyes */}
-            <path d="M44 63 Q50 67 56 63" stroke="#1E293B" strokeWidth="2.8" strokeLinecap="round" />
-            <path d="M64 63 Q70 67 76 63" stroke="#1E293B" strokeWidth="2.8" strokeLinecap="round" />
-            <ellipse cx="60" cy="77" rx="4" ry="2.5" fill="#1E293B" />
+            <g transform="translate(60, 64)">
+              <CharacterFigureSvg
+                character={character}
+                ownedGear={ownedGear}
+                variant="bust"
+                expression="tired"
+              />
+            </g>
           </svg>
         );
     }

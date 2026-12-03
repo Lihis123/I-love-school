@@ -4,6 +4,7 @@ import { getSubjectAssetId } from '../engine/grading';
 import { translate } from '../engine/i18n';
 import type { ConsumableItemId, Language, RunState } from '../engine/types';
 import { AssetIcon } from './AssetIcon';
+import { CharacterAvatar } from './CharacterAvatar';
 import styles from './GradeIntroView.module.css';
 
 interface GradeIntroViewProps {
@@ -26,6 +27,26 @@ export function GradeIntroView({
 
   return (
     <div className={styles.wrap}>
+      <div
+        className="card card-rise"
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 10,
+          padding: '8px 12px',
+        }}
+      >
+        <CharacterAvatar character={run.character} expression="happy" size="sm" />
+        <div style={{ minWidth: 0 }}>
+          <div style={{ fontWeight: 800, fontSize: '0.95rem', lineHeight: 1.2 }}>
+            {run.character.name || translate(language, 'character.defaultName')}
+          </div>
+          <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+            {translate(language, 'ui.gradeLabel', { grade: run.grade })}
+          </div>
+        </div>
+      </div>
+
       {run.grade === 7 && (
         <div className={`${styles.ylakouluAlert} pop-in`}>
           {translate(language, 'ui.ylakouluUnlocked')}

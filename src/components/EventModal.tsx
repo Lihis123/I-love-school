@@ -1,8 +1,9 @@
 import { soundFx } from '../engine/audio';
+import { getEventConfrontationNpc } from '../engine/character';
 import { getEventEnvironment } from '../engine/environments';
 import { translate } from '../engine/i18n';
 import { getEventById } from '../engine/schedule';
-import type { EventOutcomeSummary, Language } from '../engine/types';
+import type { CharacterProfile, EventOutcomeSummary, GearItemId, Language } from '../engine/types';
 import { AssetIcon } from './AssetIcon';
 import { EnvironmentStage } from './EnvironmentStage';
 import styles from './EventModal.module.css';
@@ -10,6 +11,8 @@ import styles from './EventModal.module.css';
 interface EventModalProps {
   eventId: string;
   language: Language;
+  character?: CharacterProfile;
+  ownedGear?: GearItemId[];
   outcome?: EventOutcomeSummary;
   onChoose: (choiceIndex: number) => void;
   onContinue: () => void;
@@ -36,6 +39,8 @@ function getOutcomeTone(outcome: EventOutcomeSummary): 'pos' | 'neg' | 'mixed' {
 export function EventModal({
   eventId,
   language,
+  character,
+  ownedGear,
   outcome,
   onChoose,
   onContinue,
@@ -77,6 +82,12 @@ export function EventModal({
       <EnvironmentStage
         environment={getEventEnvironment(evt.assetId)}
         playerMood={outcome ? (tone === 'neg' ? 'stressed' : 'happy') : 'focus'}
+        character={character}
+        ownedGear={ownedGear}
+        confrontation={{
+          npc: getEventConfrontationNpc(evt.assetId),
+          mood: outcome ? (tone === 'neg' ? 'angry' : 'happy') : 'neutral',
+        }}
         compact
       />
       <div className="card">

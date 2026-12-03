@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Lautasen värit">
+  <rect x="16" y="16" width="480" height="480" rx="96" fill="#FCE7F3" stroke="#1E293B" stroke-width="12"/>
+  <g stroke="#1E293B" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <!-- plate -->
+    <circle cx="256" cy="270" r="154" fill="#FFFFFF"/>
+    <circle cx="256" cy="270" r="126" fill="#FFF7ED"/>
+    <path d="M256 144v252M130 270h252" fill="none" stroke-width="6"/>
+    <!-- green section: broccoli -->
+    <circle cx="184" cy="210" r="18" fill="#4ADE80"/>
+    <circle cx="156" cy="192" r="16" fill="#22C55E"/>
+    <circle cx="210" cy="190" r="16" fill="#22C55E"/>
+    <path d="M184 228v34" fill="none" stroke="#15803D" stroke-width="12"/>
+    <!-- red section: apple -->
+    <circle cx="330" cy="208" r="34" fill="#EF4444"/>
+    <path d="M330 174q-4-20 14-28M330 174q26-10 34 8" fill="none"/>
+    <path d="M318 196q12 16 24 0" fill="none" stroke="#FCA5A5" stroke-width="7"/>
+    <!-- yellow section: grain -->
+    <path d="M168 330q-10-42 26-58 30 22 14 58-22 12-40 0z" fill="#FBBF24"/>
+    <path d="M186 278v56M186 302l-16-14M186 322l16-14" fill="none"/>
+    <!-- white section: milk -->
+    <path d="M302 318h58l-8 54h-42z" fill="#E0F2FE"/>
+    <path d="M310 318v-18h42v18" fill="#FFFFFF"/>
+    <path d="M318 342h26" fill="none" stroke="#60A5FA"/>
+    <!-- fork and spoon -->
+    <path d="M74 150v116q0 18 18 18t18-18V150M92 150v58" fill="none"/>
+    <path d="M92 284v88" fill="none"/>
+    <ellipse cx="438" cy="176" rx="28" ry="40" fill="#E2E8F0"/>
+    <path d="M438 216v156" fill="none"/>
+    <!-- sparkle -->
+    <path d="M400 86l8 20 20 8-20 8-8 20-8-20-20-8 20-8z" fill="#FDE68A"/>
+  </g>
+</svg>

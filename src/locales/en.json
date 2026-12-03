@@ -1224,5 +1224,93 @@
         { "word": "goverment", "isCorrect": false }
       ]
     }
+  },
+  "character": {
+    "title": "Create Your Student",
+    "subtitle": "Your look follows you through hallways, classes, and confrontations.",
+    "nameLabel": "Student Name",
+    "namePlaceholder": "Enter name (optional)...",
+    "defaultName": "New Student",
+    "randomize": "Randomize",
+    "confirmBtn": "Start Grade 1",
+    "portraitLabel": "Portrait",
+    "hallwayLabel": "Hallway",
+    "tabs": {
+      "basics": "Face",
+      "hair": "Hair",
+      "outfit": "Style"
+    },
+    "fields": {
+      "skinTone": "Skin Tone",
+      "eyeColor": "Eye Color",
+      "accessory": "Accessory",
+      "hairStyle": "Hair Style",
+      "hairColor": "Hair Color",
+      "outfitStyle": "Outfit",
+      "outfitColor": "Outfit Color",
+      "backpackColor": "Backpack"
+    },
+    "skinTones": {
+      "fair": "Fair",
+      "light": "Light",
+      "warm": "Warm",
+      "tan": "Tan",
+      "brown": "Brown",
+      "deep": "Deep"
+    },
+    "hairStyles": {
+      "short": "Short",
+      "spiky": "Spiky",
+      "bob": "Bob",
+      "long": "Long",
+      "curly": "Curly",
+      "ponytail": "Ponytail"
+    },
+    "hairColors": {
+      "brown": "Brown",
+      "blonde": "Blonde",
+      "black": "Black",
+      "auburn": "Auburn",
+      "dark_brown": "Dark Brown",
+      "pink": "Pink",
+      "blue": "Blue"
+    },
+    "eyeColors": {
+      "dark": "Dark",
+      "blue": "Blue",
+      "green": "Green",
+      "hazel": "Hazel",
+      "violet": "Violet"
+    },
+    "outfitStyles": {
+      "tshirt": "T-Shirt",
+      "hoodie": "Hoodie",
+      "sweater": "Sweater",
+      "jacket": "Jacket"
+    },
+    "outfitColors": {
+      "blue": "Blue",
+      "red": "Red",
+      "green": "Green",
+      "purple": "Purple",
+      "amber": "Amber",
+      "teal": "Teal",
+      "charcoal": "Charcoal"
+    },
+    "accessories": {
+      "none": "None",
+      "glasses": "Glasses",
+      "round_glasses": "Round",
+      "cap": "Cap",
+      "beanie": "Beanie",
+      "freckles": "Freckles"
+    },
+    "backpackColors": {
+      "amber": "Amber",
+      "navy": "Navy",
+      "crimson": "Crimson",
+      "mint": "Mint",
+      "charcoal": "Charcoal"
+    }
   }
 }

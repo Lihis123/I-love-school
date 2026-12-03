@@ -13,6 +13,7 @@ import {
 import { formatDecimal, translate } from '../engine/i18n';
 import type { GradeValue, Language, RunState, SubjectId } from '../engine/types';
 import { AssetIcon } from './AssetIcon';
+import { CharacterAvatar } from './CharacterAvatar';
 import { ConfettiBurst } from './ConfettiBurst';
 import { JohnPorkAttack } from './JohnPorkAttack';
 import styles from './DiplomaView.module.css';
@@ -95,12 +96,23 @@ export function DiplomaView({
         {isGraduation && summaryReady && <ConfettiBurst />}
 
         <div className={styles.header}>
-          <AssetIcon id="diploma_doc" size="md" />
-          <h2>
-            {isGraduation
-              ? translate(language, 'ui.graduationDiplomaTitle')
-              : translate(language, 'ui.diplomaTitle', { grade: run.grade })}
-          </h2>
+          <CharacterAvatar
+            character={run.character}
+            expression={johnPorkActive ? 'shocked' : 'happy'}
+            size="sm"
+          />
+          <div style={{ minWidth: 0 }}>
+            <h2 style={{ margin: 0 }}>
+              {isGraduation
+                ? translate(language, 'ui.graduationDiplomaTitle')
+                : translate(language, 'ui.diplomaTitle', { grade: run.grade })}
+            </h2>
+            {run.character.name && (
+              <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', fontWeight: 700 }}>
+                {run.character.name}
+              </div>
+            )}
+          </div>
         </div>
 
         {johnPorkActive && (

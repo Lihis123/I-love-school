@@ -1,0 +1,218 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.headerCard {
+  text-align: center;
+  padding: 10px 14px;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 900;
+}
+
+.subtitle {
+  margin: 2px 0 0;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+.previewCard {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 14px;
+}
+
+.portraitSide {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.portraitMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.previewCaption {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.moodRow {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.moodBtn {
+  min-width: 34px;
+  min-height: 34px;
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.moodBtnActive {
+  border-color: var(--accent-primary);
+  background: var(--accent-warning-bg);
+  box-shadow: 0 0 0 1px var(--accent-primary);
+}
+
+.hallwaySide {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.hallwayCanvas {
+  width: 88px;
+  height: 88px;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--border-strong);
+  background: #FEF9E7;
+  display: block;
+}
+
+.nameRow {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+}
+
+.nameField {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.fieldLabel {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--text-secondary);
+}
+
+.nameInput {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.nameInput:focus {
+  outline: none;
+  border-color: var(--accent-primary);
+}
+
+.randomBtn {
+  min-height: 44px;
+  padding: 8px 12px;
+  white-space: nowrap;
+}
+
+.tabRow {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.tabBtn {
+  min-height: 40px;
+  padding: 6px 8px;
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  border: 1.5px solid var(--border-color);
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+
+.tabBtnActive {
+  background: var(--accent-primary);
+  color: var(--accent-primary-fg);
+  border-color: var(--accent-primary);
+}
+
+.optionsCard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.swatchRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.swatchBtn {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2.5px solid #FFFFFF;
+  box-shadow: 0 0 0 1.5px var(--border-strong);
+}
+
+.swatchBtnActive {
+  transform: scale(1.1);
+  box-shadow: 0 0 0 2.5px var(--accent-primary);
+}
+
+.pillGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.pillBtn {
+  min-height: 38px;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  border: 1.5px solid var(--border-color);
+  color: var(--text-primary);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.pillBtnActive {
+  background: var(--accent-warning-bg);
+  border-color: var(--accent-primary);
+  color: var(--accent-primary-hover);
+  font-weight: 800;
+}
+
+.footerRow {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px;
+}

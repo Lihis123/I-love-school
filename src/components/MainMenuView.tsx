@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ALL_ENDINGS } from '../engine/endingMatcher';
 import { translate } from '../engine/i18n';
 import { APP_VERSION } from '../engine/pwaUpdate';
-import type { Language } from '../engine/types';
+import type { CharacterProfile, Language } from '../engine/types';
 import { AssetIcon } from './AssetIcon';
 import { EnvironmentStage } from './EnvironmentStage';
 import styles from './MainMenuView.module.css';
@@ -11,6 +11,7 @@ interface MainMenuViewProps {
   language: Language;
   hasSavedRun: boolean;
   savedGrade?: number;
+  character?: CharacterProfile;
   unlockedCount: number;
   onStartNew: () => void;
   onContinue: () => void;
@@ -23,6 +24,7 @@ export function MainMenuView({
   language,
   hasSavedRun,
   savedGrade,
+  character,
   unlockedCount,
   onStartNew,
   onContinue,
@@ -43,7 +45,7 @@ export function MainMenuView({
   return (
     <div className={styles.menu}>
       <div className={`card card-rise ${styles.hero}`}>
-        <EnvironmentStage environment="school_exterior" playerMood="happy" />
+        <EnvironmentStage environment="school_exterior" playerMood="happy" character={character} />
         <h1 className={styles.title}>{translate(language, 'ui.appTitle')}</h1>
         <p className={styles.subtitle}>{translate(language, 'ui.appSubtitle')}</p>
       </div>

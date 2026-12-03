@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppShell } from './components/AppShell';
 import { CampusMapView } from './components/CampusMapView';
+import { CharacterCreatorView } from './components/CharacterCreatorView';
 import { CollectionView } from './components/CollectionView';
 import { DiplomaView } from './components/DiplomaView';
 import { EndingView } from './components/EndingView';
@@ -52,7 +53,8 @@ import {
   saveMetaState,
   saveRunState,
 } from './engine/storage';
-import type { Language, MetaState, RunState } from './engine/types';
+import { DEFAULT_CHARACTER, sanitizeCharacterProfile } from './engine/character';
+import type { CharacterProfile, Language, MetaState, RunState } from './engine/types';
 import {
   createWilmaTracker,
   detectWilmaNotifications,
@@ -61,13 +63,14 @@ import {
 } from './engine/wilmaQueue';
 import { MiniGameHost } from './minigames/MiniGameHost';
 
-type Screen = 'menu' | 'collection' | 'play';
+type Screen = 'menu' | 'character_create' | 'collection' | 'play';
 
 function getViewDescriptor(
   screen: Screen,
   run: RunState | null
 ): { key: string; group: string } {
   if (screen === 'menu') return { key: 'menu', group: 'menu' };
+  if (screen === 'character_create') return { key: 'character_create', group: 'character_create' };
   if (screen === 'collection') return { key: 'collection', group: 'collection' };
   if (!run) return { key: 'play-empty', group: 'menu' };
 
@@ -104,9 +107,9 @@ function getViewDescriptor(
 
 function getTransitionKind(prevGroup: string, nextGroup: string): TransitionKind {
   if (prevGroup === nextGroup) return 'fade-slide';
-  if (nextGroup === 'collection') return 'slide-left';
-  if (prevGroup === 'collection' && nextGroup === 'menu') return 'slide-right';
-  if (prevGroup === 'menu') return 'zoom-in';
+  if (nextGroup === 'collection' || nextGroup === 'character_create') return 'slide-left';
+  if ((prevGroup === 'collection' || prevGroup === 'character_create') && nextGroup === 'menu') return 'slide-right';
+  if (prevGroup === 'menu' || prevGroup === 'character_create') return 'zoom-in';
   if (nextGroup === 'menu') return 'zoom-out';
 
   if (
@@ -573,13 +576,22 @@ export function App() {
     dispatch,
   ]);
 
-  const startNewRun = () => {
-    const fresh = createNewRun();
+  const openCharacterCreator = () => {
+    setIsPaused(false);
+    setMapOpen(false);
+    setReaction(null);
+    setScreen('character_create');
+  };
+
+  const confirmNewRun = (character: CharacterProfile) => {
+    const cleanCharacter = sanitizeCharacterProfile(character);
+    const fresh = createNewRun(Date.now(), cleanCharacter);
     syncRunTrackingRefs(fresh);
     setReaction(null);
     setIsPaused(false);
     setMapOpen(false);
     soundFx.bell();
+    setMeta((prev) => ({ ...prev, lastCharacter: cleanCharacter }));
     saveRunState(fresh);
     setRun(fresh);
     setScreen('play');
@@ -793,6 +805,8 @@ export function App() {
             result={res}
             grade={activeRun.grade}
             language={meta.language}
+            character={activeRun.character}
+            ownedGear={activeRun.ownedGear}
             onContinue={() => dispatch({ type: 'CONTINUE_AFTER_MINIGAME' })}
           />
         );
@@ -809,6 +823,8 @@ export function App() {
           <EventModal
             eventId={eventId}
             language={meta.language}
+            character={activeRun.character}
+            ownedGear={activeRun.ownedGear}
             outcome={
               activeRun.phase === 'EVENT_OUTCOME'
                 ? activeRun.gradeState.lastEventOutcome
@@ -828,6 +844,7 @@ export function App() {
           <RecessHustleView
             classRep={activeRun.classRep}
             ownedGear={activeRun.ownedGear}
+            character={activeRun.character}
             seating={activeRun.gradeState.seating}
             seed={activeRun.rngSeed + activeRun.grade * 31 + campus.activeClassIndex}
             language={meta.language}
@@ -860,6 +877,7 @@ export function App() {
             grade={activeRun.grade}
             subject={activeRun.gradeState.summerSchoolSubject}
             language={meta.language}
+            character={activeRun.character}
             paused={effectivePaused}
             onTogglePause={() => setIsPaused((p) => !p)}
             onResolveSummer={(score) =>
@@ -875,6 +893,7 @@ export function App() {
             mode="held_back"
             grade={activeRun.grade}
             language={meta.language}
+            character={activeRun.character}
             onResolveSummer={(score) =>
               dispatch({ type: 'RESOLVE_SUMMER_SCHOOL', score })
             }
@@ -898,7 +917,7 @@ export function App() {
             run={activeRun}
             endingId={activeRun.finalEndingId ?? 'ending_lottery_winner'}
             language={meta.language}
-            onPlayAgain={startNewRun}
+            onPlayAgain={openCharacterCreator}
             onOpenCollection={() => setScreen('collection')}
           />
         );
@@ -944,6 +963,8 @@ export function App() {
               classRep={run.classRep}
               behaviorDelta={run.gradeState.behaviorDelta}
               language={meta.language}
+              character={run.character}
+              playerMood={envCtx.playerMood}
               scheduledClasses={run.gradeState.campus.scheduledClasses}
               schoolPeriod={run.gradeState.campus.period}
               gamePhase={run.phase}
@@ -973,6 +994,7 @@ export function App() {
           {activeWilma && (
             <WilmaToast
               key={activeWilma.id}
+              character={run?.character}
               title={translate(meta.language, 'ui.wilmaPrefix')}
               message={
                 activeWilma.itemId
@@ -988,6 +1010,7 @@ export function App() {
             <ReactionBanner
               key={reaction.id}
               scene={reaction.scene}
+              character={run?.character}
               title={reaction.title}
               subtitle={reaction.subtitle}
               tone={reaction.tone}
@@ -1034,8 +1057,9 @@ export function App() {
             language={meta.language}
             hasSavedRun={Boolean(run && run.phase !== 'ENDING_REVEAL')}
             savedGrade={run?.grade}
+            character={run?.character ?? meta.lastCharacter}
             unlockedCount={Object.keys(meta.unlockedEndings).length}
-            onStartNew={startNewRun}
+            onStartNew={openCharacterCreator}
             onContinue={() => {
               setIsPaused(false);
               setMapOpen(false);
@@ -1044,6 +1068,15 @@ export function App() {
             onOpenCollection={() => setScreen('collection')}
             onOpenSettings={() => setSettingsOpen(true)}
             onOpenPatchNotes={() => setPatchNotesOpen(true)}
+          />
+        )}
+
+        {screen === 'character_create' && (
+          <CharacterCreatorView
+            initialCharacter={meta.lastCharacter ?? DEFAULT_CHARACTER}
+            language={meta.language}
+            onConfirm={confirmNewRun}
+            onBack={() => setScreen('menu')}
           />
         )}
 

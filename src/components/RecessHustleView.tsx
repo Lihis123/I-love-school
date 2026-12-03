@@ -4,6 +4,7 @@ import { HUSTLES } from '../engine/economy';
 import { translate } from '../engine/i18n';
 import { randomInt, shuffleWithSeed } from '../engine/prng';
 import type {
+  CharacterProfile,
   GearItemId,
   HustleDefinition,
   HustleId,
@@ -18,6 +19,7 @@ import styles from './RecessHustleView.module.css';
 interface RecessHustleViewProps {
   classRep: number;
   ownedGear: GearItemId[];
+  character?: CharacterProfile;
   seating?: SeatingPosition;
   seed?: number;
   language: Language;
@@ -58,6 +60,8 @@ export function selectRecessChoices(
 
 export function RecessHustleView({
   classRep,
+  ownedGear,
+  character,
   seed = 0,
   language,
   outcome,
@@ -123,7 +127,7 @@ export function RecessHustleView({
 
       {rolling ? (
         <div key="rolling" className={`card pop-in ${styles.rollingCard}`}>
-          <FunnyScene scene="sneaky_peek" size="md" />
+          <FunnyScene scene="sneaky_peek" character={character} ownedGear={ownedGear} size="md" />
           <p className={styles.rollingText}>
             {translate(language, 'ui.recessCheckingHallway')}
           </p>
@@ -165,6 +169,8 @@ export function RecessHustleView({
                     ? 'prank_success'
                     : 'grade_ace'
               }
+              character={character}
+              ownedGear={ownedGear}
               size="md"
             />
           </div>

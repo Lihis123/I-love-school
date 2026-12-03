@@ -1,5 +1,46 @@
 export type Language = string;
 
+export type SkinToneId = 'fair' | 'light' | 'warm' | 'tan' | 'brown' | 'deep';
+export type HairStyleId = 'short' | 'spiky' | 'bob' | 'long' | 'curly' | 'ponytail';
+export type HairColorId = 'brown' | 'blonde' | 'black' | 'auburn' | 'dark_brown' | 'pink' | 'blue';
+export type EyeColorId = 'dark' | 'blue' | 'green' | 'hazel' | 'violet';
+export type OutfitStyleId = 'tshirt' | 'hoodie' | 'sweater' | 'jacket';
+export type OutfitColorId = 'blue' | 'red' | 'green' | 'purple' | 'amber' | 'teal' | 'charcoal';
+export type AccessoryId = 'none' | 'glasses' | 'round_glasses' | 'cap' | 'beanie' | 'freckles';
+export type BackpackColorId = 'amber' | 'navy' | 'crimson' | 'mint' | 'charcoal';
+
+export type CharacterExpression =
+  | 'neutral'
+  | 'happy'
+  | 'smirk'
+  | 'stressed'
+  | 'shocked'
+  | 'tired'
+  | 'boosted'
+  | 'sneaky'
+  | 'dizzy'
+  | 'busted';
+
+export type ConfrontationNpcId =
+  | 'teacher'
+  | 'principal'
+  | 'shady'
+  | 'classmate'
+  | 'monitor'
+  | 'lunch_staff';
+
+export interface CharacterProfile {
+  name: string;
+  skinTone: SkinToneId;
+  hairStyle: HairStyleId;
+  hairColor: HairColorId;
+  eyeColor: EyeColorId;
+  outfitStyle: OutfitStyleId;
+  outfitColor: OutfitColorId;
+  accessory: AccessoryId;
+  backpackColor: BackpackColorId;
+}
+
 export type GradeLevel = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 
 export type GradeValue = 4 | 5 | 6 | 7 | 8 | 9 | 10;
@@ -420,6 +461,7 @@ export interface RunState {
   rngSeed: number;
   grade: GradeLevel;
   phase: GamePhase;
+  character: CharacterProfile;
   credits: number;
   totalCreditsEarned: number;
   teacherRep: number;
@@ -449,6 +491,7 @@ export interface MetaState {
   soundEnabled: boolean;
   totalRunsCompleted: number;
   unlockedEndings: Record<string, UnlockedEndingEntry>;
+  lastCharacter?: CharacterProfile;
 }
 
 export interface AssetEntry {

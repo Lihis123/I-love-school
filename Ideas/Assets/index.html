@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="fi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>I Love School — Game Assets</title>
+  <style>
+    :root {
+      --ink: #1E293B;
+      --cream: #FFFDF7;
+      --paper: #FFF4DC;
+      --line: #E2D5BE;
+      --math: #FFE5E5;
+      --finnish: #FEF3C7;
+      --pe: #DCFCE7;
+      --env: #E0F2FE;
+      --home: #FCE7F3;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px 20px 64px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--ink);
+      background:
+        repeating-linear-gradient(to bottom, transparent, transparent 27px, rgba(99,138,196,.14) 28px),
+        var(--cream);
+    }
+    header { max-width: 1100px; margin: 0 auto 28px; }
+    h1 { margin: 0 0 8px; font-size: clamp(26px, 4vw, 40px); letter-spacing: -0.02em; }
+    p { margin: 0; color: #475569; line-height: 1.5; }
+    .badge {
+      display: inline-block; margin-top: 14px; padding: 7px 14px;
+      border: 2px solid var(--ink); border-radius: 999px;
+      background: var(--paper); font-weight: 700; font-size: 13px;
+    }
+    section { max-width: 1100px; margin: 32px auto 0; }
+    h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; font-size: 20px; }
+    h2::before { content: ""; width: 14px; height: 14px; border-radius: 4px; background: var(--dot); border: 2px solid var(--ink); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; }
+    .card {
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      padding: 14px 12px 16px; background: #fff;
+      border: 2px solid var(--line); border-radius: 20px;
+      box-shadow: 0 3px 0 rgba(30,41,59,.06);
+    }
+    .card svg, .card img { width: 100%; max-width: 180px; height: auto; border-radius: 18px; }
+    .num { font-size: 12px; font-weight: 800; color: #64748B; letter-spacing: .08em; }
+    .name { font-size: 14px; font-weight: 750; text-align: center; line-height: 1.25; }
+    .subject { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: var(--pill); border: 1px solid rgba(30,41,59,.15); }
+    .math { --dot: var(--math); --pill: var(--math); }
+    .finnish { --dot: var(--finnish); --pill: var(--finnish); }
+    .pe { --dot: var(--pe); --pill: var(--pe); }
+    .env { --dot: var(--env); --pill: var(--env); }
+    .home { --dot: var(--home); --pill: var(--home); }
+    footer { max-width: 1100px; margin: 40px auto 0; color: #64748B; font-size: 13px; line-height: 1.6; }
+    code { background: var(--paper); padding: 2px 6px; border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>I Love School — Game Asset Pack</h1>
+    <p>Flat SVG icons for the 135 game ideas. Style: thick navy outlines, pastel subject colours, simple sticker-like shapes.</p>
+    <span class="badge">Grade 1 batch · 15 / 135 icons</span>
+  </header>
+
+  <section class="math">
+    <h2>Matematiikka</h2>
+    <div class="grid">
+      <article class="card"><span class="num">001</span><img src="games/001-karkkikouru.svg" alt="Karkkikouru"><span class="name">Karkkikouru</span><span class="subject">Matematiikka</span></article>
+      <article class="card"><span class="num">002</span><img src="games/002-kymmenen-kananlento.svg" alt="Kymmenen kananlento"><span class="name">Kymmenen kananlento</span><span class="subject">Matematiikka</span></article>
+      <article class="card"><span class="num">003</span><img src="games/003-muotopuutarha.svg" alt="Muotopuutarha"><span class="name">Muotopuutarha</span><span class="subject">Matematiikka</span></article>
+    </div>
+  </section>
+
+  <section class="finnish">
+    <h2>Äidinkieli</h2>
+    <div class="grid">
+      <article class="card"><span class="num">004</span><img src="games/004-kirjainkala.svg" alt="Kirjainkala"><span class="name">Kirjainkala</span><span class="subject">Äidinkieli</span></article>
+      <article class="card"><span class="num">005</span><img src="games/005-tavupomppu.svg" alt="Tavupomppu"><span class="name">Tavupomppu</span><span class="subject">Äidinkieli</span></article>
+      <article class="card"><span class="num">006</span><img src="games/006-riimipollo.svg" alt="Riimipöllö"><span class="name">Riimipöllö</span><span class="subject">Äidinkieli</span></article>
+    </div>
+  </section>
+
+  <section class="pe">
+    <h2>Liikunta</h2>
+    <div class="grid">
+      <article class="card"><span class="num">007</span><img src="games/007-hyppyhalo.svg" alt="Hyppyhalo"><span class="name">Hyppyhalo</span><span class="subject">Liikunta</span></article>
+      <article class="card"><span class="num">008</span><img src="games/008-pallopesu.svg" alt="Pallopesu"><span class="name">Pallopesu</span><span class="subject">Liikunta</span></article>
+      <article class="card"><span class="num">009</span><img src="games/009-jaatynyt-kasi.svg" alt="Jäätynyt käsi"><span class="name">Jäätynyt käsi</span><span class="subject">Liikunta</span></article>
+    </div>
+  </section>
+
+  <section class="env">
+    <h2>Ympäristöoppi / Kuvis</h2>
+    <div class="grid">
+      <article class="card"><span class="num">010</span><img src="games/010-vuodenaikapyora.svg" alt="Vuodenaikapyörä"><span class="name">Vuodenaikapyörä</span><span class="subject">Ympäristöoppi / Kuvis</span></article>
+      <article class="card"><span class="num">011</span><img src="games/011-lehtisafari.svg" alt="Lehtisafari"><span class="name">Lehtisafari</span><span class="subject">Ympäristöoppi / Kuvis</span></article>
+      <article class="card"><span class="num">012</span><img src="games/012-varikattila.svg" alt="Värikattila"><span class="name">Värikattila</span><span class="subject">Ympäristöoppi / Kuvis</span></article>
+    </div>
+  </section>
+
+  <section class="home">
+    <h2>Kotitalous / Kemia</h2>
+    <div class="grid">
+      <article class="card"><span class="num">013</span><img src="games/013-kasienpesu-hata.svg" alt="Käsienpesu-hätä"><span class="name">Käsienpesu-hätä</span><span class="subject">Kotitalous / Kemia</span></article>
+      <article class="card"><span class="num">014</span><img src="games/014-turvakeittio.svg" alt="Turvakeittiö"><span class="name">Turvakeittiö</span><span class="subject">Kotitalous / Kemia</span></article>
+      <article class="card"><span class="num">015</span><img src="games/015-lautasen-varit.svg" alt="Lautasen värit"><span class="name">Lautasen värit</span><span class="subject">Kotitalous / Kemia</span></article>
+    </div>
+  </section>
+
+  <footer>
+    Source files are in <code>games/</code>. Each icon is a standalone 512×512 SVG. See <code>README.md</code> for the palette and naming convention.
+  </footer>
+</body>
+</html>

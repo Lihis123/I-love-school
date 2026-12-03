@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Jäätynyt käsi">
+  <rect x="16" y="16" width="480" height="480" rx="96" fill="#DCFCE7" stroke="#1E293B" stroke-width="12"/>
+  <g stroke="#1E293B" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <!-- ice block -->
+    <rect x="132" y="142" width="248" height="264" rx="38" fill="#BAE6FD"/>
+    <path d="M164 178q40-18 70 0M300 178q22-12 44 0M164 350q30 14 58 0" fill="none" stroke="#7DD3FC" stroke-width="8"/>
+    <!-- kid inside -->
+    <circle cx="256" cy="238" r="48" fill="#FDE68A"/>
+    <path d="M232 224q6-8 14 0M266 224q6-8 14 0" fill="none"/>
+    <circle cx="240" cy="244" r="6" fill="#1E293B" stroke="none"/>
+    <circle cx="272" cy="244" r="6" fill="#1E293B" stroke="none"/>
+    <path d="M244 266q12 10 24 0" fill="none"/>
+    <path d="M198 334q22-44 58-44t58 44" fill="#F87171"/>
+    <path d="M200 300q-18 14-8 34M312 300q18 14 8 34" fill="#FDE68A"/>
+    <!-- snowflakes -->
+    <path d="M92 120v56M68 134l48 28M116 134l-48 28" fill="none" stroke="#60A5FA"/>
+    <path d="M420 116v56M396 130l48 28M444 130l-48 28" fill="none" stroke="#60A5FA"/>
+    <path d="M402 384v50M380 396l44 26M424 396l-44 26" fill="none" stroke="#60A5FA"/>
+    <!-- mitten -->
+    <path d="M76 288q0-24 24-24h10v-18q0-18 16-18t16 18v18h10q24 0 24 24v34q0 24-24 24h-52q-24 0-24-24z" fill="#F87171"/>
+    <path d="M88 340q20 12 40 0" fill="none"/>
+  </g>
+</svg>

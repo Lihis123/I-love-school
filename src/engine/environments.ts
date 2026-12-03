@@ -164,7 +164,7 @@ export function getPlayerMoodFromRun(run: RunState): PlayerMood {
 }
 
 export function resolveEnvironment(
-  screen: 'menu' | 'collection' | 'play',
+  screen: 'menu' | 'character_create' | 'collection' | 'play',
   run: RunState | null
 ): EnvironmentContext {
   if (screen !== 'play' || !run) {

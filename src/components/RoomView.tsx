@@ -61,6 +61,9 @@ export function RoomView({
           environment={activeVendor === 'shady' ? 'recess_yard' : 'kiosk_shop'}
           season={season}
           playerMood={run.gradeState.lastShopFeedback?.confiscated ? 'busted' : 'happy'}
+          character={run.character}
+          ownedGear={run.ownedGear}
+          confrontation={activeVendor === 'shady' ? { npc: 'shady', mood: 'sneaky' } : undefined}
           compact
         />
         <ShopView
@@ -103,6 +106,13 @@ export function RoomView({
         environment={roomId}
         season={season}
         playerMood={outcome?.busted ? 'busted' : 'focus'}
+        character={run.character}
+        ownedGear={run.ownedGear}
+        confrontation={
+          roomId === 'principals_office'
+            ? { npc: 'principal', mood: outcome?.busted ? 'angry' : 'neutral' }
+            : undefined
+        }
         compact
       />
 

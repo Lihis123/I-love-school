@@ -1224,5 +1224,93 @@
         { "word": "mahdolisimman", "isCorrect": false }
       ]
     }
+  },
+  "character": {
+    "title": "Luo oma oppilas",
+    "subtitle": "Tyylisi näkyy käytävillä, tunneilla ja kohtaamisissa.",
+    "nameLabel": "Oppilaan nimi",
+    "namePlaceholder": "Kirjoita nimi (valinnainen)...",
+    "defaultName": "Uusi oppilas",
+    "randomize": "Arvo",
+    "confirmBtn": "Aloita 1. luokka",
+    "portraitLabel": "Muotokuva",
+    "hallwayLabel": "Käytävä",
+    "tabs": {
+      "basics": "Kasvot",
+      "hair": "Hiukset",
+      "outfit": "Tyyli"
+    },
+    "fields": {
+      "skinTone": "Ihon sävy",
+      "eyeColor": "Silmien väri",
+      "accessory": "Asuste",
+      "hairStyle": "Hiustyyli",
+      "hairColor": "Hiusten väri",
+      "outfitStyle": "Vaatetus",
+      "outfitColor": "Vaatteen väri",
+      "backpackColor": "Reppu"
+    },
+    "skinTones": {
+      "fair": "Vaalea",
+      "light": "Keskivaalea",
+      "warm": "Lämmin",
+      "tan": "Päivettynyt",
+      "brown": "Ruskea",
+      "deep": "Tumma"
+    },
+    "hairStyles": {
+      "short": "Lyhyt",
+      "spiky": "Piikikäs",
+      "bob": "Polkka",
+      "long": "Pitkä",
+      "curly": "Kihara",
+      "ponytail": "Ponnari"
+    },
+    "hairColors": {
+      "brown": "Ruskea",
+      "blonde": "Vaalea",
+      "black": "Musta",
+      "auburn": "Punertava",
+      "dark_brown": "Tummanruskea",
+      "pink": "Pinkki",
+      "blue": "Sininen"
+    },
+    "eyeColors": {
+      "dark": "Tummat",
+      "blue": "Siniset",
+      "green": "Vihreät",
+      "hazel": "Pähkinä",
+      "violet": "Violetit"
+    },
+    "outfitStyles": {
+      "tshirt": "T-paita",
+      "hoodie": "Huppari",
+      "sweater": "Neule",
+      "jacket": "Takki"
+    },
+    "outfitColors": {
+      "blue": "Sininen",
+      "red": "Punainen",
+      "green": "Vihreä",
+      "purple": "Violetti",
+      "amber": "Keltainen",
+      "teal": "Turkoosi",
+      "charcoal": "Hiili"
+    },
+    "accessories": {
+      "none": "Ei mitään",
+      "glasses": "Lasit",
+      "round_glasses": "Pyöreät",
+      "cap": "Lippis",
+      "beanie": "Pipo",
+      "freckles": "Pisamat"
+    },
+    "backpackColors": {
+      "amber": "Keltainen",
+      "navy": "Laivasto",
+      "crimson": "Punainen",
+      "mint": "Minttu",
+      "charcoal": "Tumma"
+    }
   }
 }

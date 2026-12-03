@@ -23,6 +23,7 @@ import {
   worldToTile,
   type PatrolAgentState,
 } from '../engine/campusPhysics';
+import { drawTopDownCharacter } from '../engine/characterCanvas';
 import {
   getCampusSpeedMultiplier,
   getPreGameBoostConsumables,
@@ -115,6 +116,8 @@ export function CampusMapView({
 
   const posRef = useRef({ ...campus.playerPos });
   const headingRef = useRef(0);
+  const walkPhaseRef = useRef(0);
+  const isMovingRef = useRef(false);
   const staminaRef = useRef(campus.stamina);
   const remainingMsRef = useRef(campus.periodRemainingMs);
   const cameraRef = useRef({ x: 0, y: 0, viewW: 360, viewH: 360 });
@@ -189,6 +192,7 @@ export function CampusMapView({
     stealthMult,
     radarActive,
     ownedGear: run.ownedGear,
+    character: run.character,
     hungryDebuff: campus.hungryDebuff,
     campusSprintBoostActive: campus.campusSprintBoostActive,
     shadySpawnSpotId: activeShadySpotId,
@@ -204,6 +208,7 @@ export function CampusMapView({
     stealthMult,
     radarActive,
     ownedGear: run.ownedGear,
+    character: run.character,
     hungryDebuff: campus.hungryDebuff,
     campusSprintBoostActive: campus.campusSprintBoostActive,
     shadySpawnSpotId: activeShadySpotId,
@@ -679,34 +684,21 @@ export function CampusMapView({
         ctx.fillText(agent.def.role === 'yard_monitor' ? '🦺' : '👩‍🏫', agent.x, agent.y + 1);
       }
 
-      // 6. Player Token + Direction Dot
+      // 6. Dynamic Top-Down Player Character
       const px = posRef.current.x;
       const py = posRef.current.y;
-      if (sprintingRef.current || lp.campusSprintBoostActive) {
-        ctx.fillStyle = 'rgba(14, 165, 233, 0.25)';
-        ctx.beginPath();
-        ctx.arc(px, py, PLAYER_RADIUS_PX + 5, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.fillStyle = lp.ownedGear.includes('item_hoodie') ? '#6D28D9' : '#2563EB';
-      ctx.beginPath();
-      ctx.arc(px, py, PLAYER_RADIUS_PX, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = '#FFFFFF';
-      ctx.lineWidth = 2.2;
-      ctx.stroke();
-
-      // Subtle facing pip on player token
-      ctx.fillStyle = '#FFFFFF';
-      ctx.beginPath();
-      ctx.arc(
-        px + Math.cos(headingRef.current) * 4.5,
-        py + Math.sin(headingRef.current) * 4.5,
-        2,
-        0,
-        Math.PI * 2
-      );
-      ctx.fill();
+      drawTopDownCharacter(ctx, {
+        x: px,
+        y: py,
+        headingRad: headingRef.current,
+        radius: PLAYER_RADIUS_PX,
+        walkPhase: walkPhaseRef.current,
+        isMoving: isMovingRef.current,
+        isSprinting: sprintingRef.current,
+        sprintBoostActive: lp.campusSprintBoostActive,
+        character: lp.character,
+        ownedGear: lp.ownedGear,
+      });
 
       ctx.restore();
     };
@@ -752,6 +744,10 @@ export function CampusMapView({
         const canSprint =
           lp.campusSprintBoostActive || staminaRef.current > 2;
         const isSprintingNow = activeSprint && canSprint;
+        isMovingRef.current = moving;
+        if (moving) {
+          walkPhaseRef.current += dtSec * (isSprintingNow ? 14 : 9);
+        }
         const moveSpeed =
           (isSprintingNow ? BASE_SPRINT_SPEED_PX : BASE_WALK_SPEED_PX) *
           lp.speedMult *

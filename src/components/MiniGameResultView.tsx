@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { soundFx } from '../engine/audio';
 import { getSubjectAssetId } from '../engine/grading';
 import { translate } from '../engine/i18n';
-import type { GradeLevel, Language, LastMiniGameResult } from '../engine/types';
+import type { CharacterProfile, GearItemId, GradeLevel, Language, LastMiniGameResult } from '../engine/types';
 import { AssetIcon } from './AssetIcon';
 import { ConfettiBurst } from './ConfettiBurst';
 import { FunnyScene } from './FunnyScene';
@@ -12,6 +12,8 @@ interface MiniGameResultViewProps {
   result: LastMiniGameResult;
   grade: GradeLevel;
   language: Language;
+  character?: CharacterProfile;
+  ownedGear?: GearItemId[];
   onContinue: () => void;
 }
 
@@ -19,6 +21,8 @@ export function MiniGameResultView({
   result,
   grade,
   language,
+  character,
+  ownedGear,
   onContinue,
 }: MiniGameResultViewProps) {
   const isFail = result.grade <= 4 || result.wasCaughtCheating;
@@ -68,11 +72,11 @@ export function MiniGameResultView({
         </div>
 
         {result.wasCaughtCheating || result.gearCaughtItemId ? (
-          <FunnyScene scene="teacher_angry" size="md" />
+          <FunnyScene scene="teacher_angry" character={character} ownedGear={ownedGear} size="md" />
         ) : result.grade <= 4 ? (
-          <FunnyScene scene="grade_fail" size="md" />
+          <FunnyScene scene="grade_fail" character={character} ownedGear={ownedGear} size="md" />
         ) : isAce ? (
-          <FunnyScene scene="grade_ace" size="md" />
+          <FunnyScene scene="grade_ace" character={character} ownedGear={ownedGear} size="md" />
         ) : (
           <AssetIcon id={getSubjectAssetId(result.subject, grade)} size="md" />
         )}

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Käsienpesu-hätä">
+  <rect x="16" y="16" width="480" height="480" rx="96" fill="#FCE7F3" stroke="#1E293B" stroke-width="12"/>
+  <g stroke="#1E293B" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <!-- hands -->
+    <path d="M150 300q-20-54 16-64 18-4 24 22l8 30 4-76q2-22 20-20t18 24v60l10-52q6-20 24-14t14 24l-8 66 14-30q10-18 26-8t8 28l-26 62q-18 44-64 44h-46q-46 0-66-40z" fill="#FDE68A"/>
+    <path d="M186 270q20 10 38 0M240 258q22 12 40 0M292 252q20 10 36-2" fill="none"/>
+    <!-- soap -->
+    <rect x="70" y="120" width="104" height="56" rx="26" fill="#60A5FA"/>
+    <path d="M96 148h52" fill="none" stroke="#DBEAFE" stroke-width="8"/>
+    <!-- bubbles -->
+    <circle cx="212" cy="140" r="28" fill="#E0F2FE"/>
+    <circle cx="260" cy="108" r="18" fill="#E0F2FE"/>
+    <circle cx="310" cy="138" r="24" fill="#E0F2FE"/>
+    <circle cx="360" cy="104" r="14" fill="#E0F2FE"/>
+    <!-- germs fleeing -->
+    <circle cx="400" cy="300" r="26" fill="#A78BFA"/>
+    <circle cx="392" cy="294" r="5" fill="#FFFFFF" stroke="none"/>
+    <circle cx="408" cy="294" r="5" fill="#FFFFFF" stroke="none"/>
+    <path d="M390 312q10 8 20 0" fill="none"/>
+    <path d="M376 276l-14-12M424 276l14-12M376 324l-14 12M424 324l14 12" fill="none"/>
+    <circle cx="446" cy="386" r="18" fill="#4ADE80"/>
+    <circle cx="440" cy="382" r="4" fill="#FFFFFF" stroke="none"/>
+    <circle cx="452" cy="382" r="4" fill="#FFFFFF" stroke="none"/>
+    <!-- droplets -->
+    <path d="M112 384q-14 22 0 34 14-12 0-34M408 214q-12 18 0 28 12-10 0-28" fill="#60A5FA"/>
+  </g>
+</svg>

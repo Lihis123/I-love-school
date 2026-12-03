@@ -3,6 +3,7 @@ import { buildRunSummary, getEndingStoryVars } from '../engine/endingMatcher';
 import { translate } from '../engine/i18n';
 import type { Language, RunState } from '../engine/types';
 import { AssetIcon } from './AssetIcon';
+import { CharacterAvatar } from './CharacterAvatar';
 import { ConfettiBurst } from './ConfettiBurst';
 import { usePresence } from './ViewTransition';
 import styles from './EndingView.module.css';
@@ -31,7 +32,8 @@ export function EndingView({
   const story = translate(language, `endings.${endingId}.story`, vars);
 
   const handleShare = async () => {
-    const shareText = `${translate(language, 'ui.appTitle')} — ${title} (${translate(language, 'ui.gpa')}: ${vars.finalGPA})`;
+    const prefix = run.character.name ? `${run.character.name} — ` : '';
+    const shareText = `${translate(language, 'ui.appTitle')} — ${prefix}${title} (${translate(language, 'ui.gpa')}: ${vars.finalGPA})`;
     try {
       await navigator.clipboard.writeText(shareText);
       setCopied(true);
@@ -45,8 +47,15 @@ export function EndingView({
     <div className={styles.wrap}>
       <div className={`card pop-in ${styles.hero}`} style={{ position: 'relative', overflow: 'hidden' }}>
         <ConfettiBurst />
-        <AssetIcon id={endingId} size="lg" />
-        <span className={styles.kicker}>{translate(language, 'ui.yourCareer')}</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <CharacterAvatar character={run.character} expression="happy" size="md" />
+          <AssetIcon id={endingId} size="lg" />
+        </div>
+        <span className={styles.kicker}>
+          {run.character.name
+            ? `${run.character.name} · ${translate(language, 'ui.yourCareer')}`
+            : translate(language, 'ui.yourCareer')}
+        </span>
         <h2 className={styles.title}>{title}</h2>
       </div>
 

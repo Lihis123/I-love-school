@@ -130,7 +130,7 @@ export function PreMiniGameView({
 
       {run.pendingCrash && (
         <div className={`card ${styles.compactRow}`}>
-          <FunnyScene scene="sugar_crash" size="sm" />
+          <FunnyScene scene="sugar_crash" character={run.character} ownedGear={run.ownedGear} size="sm" />
           <p className={styles.warn}>{translate(language, 'ui.sugarCrashWarning')}</p>
         </div>
       )}
@@ -176,6 +176,8 @@ export function PreMiniGameView({
         <div className={`card ${styles.compactRow}`}>
           <FunnyScene
             scene={run.activeBoostNext.visualStyle === 'energy' ? 'sugar_rush' : 'grade_ace'}
+            character={run.character}
+            ownedGear={run.ownedGear}
             size="sm"
           />
           <p className={styles.safe}>

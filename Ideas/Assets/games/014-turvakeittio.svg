@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Turvakeittiö">
+  <rect x="16" y="16" width="480" height="480" rx="96" fill="#FCE7F3" stroke="#1E293B" stroke-width="12"/>
+  <g stroke="#1E293B" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <!-- stove -->
+    <rect x="76" y="250" width="252" height="172" rx="28" fill="#CBD5E1"/>
+    <rect x="100" y="274" width="204" height="52" rx="18" fill="#94A3B8"/>
+    <circle cx="132" cy="300" r="12" fill="#F87171"/>
+    <circle cx="172" cy="300" r="12" fill="#FBBF24"/>
+    <circle cx="212" cy="300" r="12" fill="#4ADE80"/>
+    <circle cx="252" cy="300" r="12" fill="#60A5FA"/>
+    <!-- pot -->
+    <path d="M116 250h172l-16-58H132z" fill="#F87171"/>
+    <path d="M108 192h188" fill="none" stroke-width="16"/>
+    <path d="M152 176q-12-28 6-42M210 176q-12-28 6-42" fill="none"/>
+    <!-- flame -->
+    <path d="M190 250q-22-30 6-52 6 18 22 22 10-22 28-26 18 38-8 56z" fill="#FB923C"/>
+    <!-- warning triangle -->
+    <path d="M372 132l74 128h-148z" fill="#FBBF24"/>
+    <path d="M372 184v34" fill="none" stroke-width="14"/>
+    <circle cx="372" cy="236" r="8" fill="#1E293B" stroke="none"/>
+    <!-- knife -->
+    <path d="M392 330l68-108q10-16 22-8t2 24l-56 112z" fill="#E2E8F0"/>
+    <path d="M402 344l-26 48" fill="none" stroke-width="18"/>
+    <!-- cutting board -->
+    <rect x="322" y="382" width="128" height="34" rx="17" fill="#B45309"/>
+  </g>
+</svg>

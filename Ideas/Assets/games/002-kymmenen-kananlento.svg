@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Kymmenen kananlento">
+  <rect x="16" y="16" width="480" height="480" rx="96" fill="#FFE5E5" stroke="#1E293B" stroke-width="12"/>
+  <g stroke="#1E293B" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <!-- perch -->
+    <rect x="78" y="344" width="340" height="22" rx="11" fill="#B45309"/>
+    <path d="M118 366v58M378 366v58" fill="none"/>
+    <!-- chicken -->
+    <ellipse cx="244" cy="268" rx="74" ry="58" fill="#FDE68A"/>
+    <circle cx="296" cy="210" r="42" fill="#FDE68A"/>
+    <path d="M270 178q8-30 26-12 10-30 24-4" fill="#EF4444"/>
+    <path d="M332 214l34 12-34 12z" fill="#F97316"/>
+    <circle cx="308" cy="202" r="7" fill="#1E293B" stroke="none"/>
+    <path d="M190 250q-34 10-42 44 34 4 54-18" fill="#FCD34D"/>
+    <path d="M222 322v34M266 322v34M212 356h20M256 356h20" fill="none"/>
+    <!-- feathers -->
+    <path d="M96 178q22-18 38 2-22 18-38-2z" fill="#FFFFFF"/>
+    <path d="M390 190q22-18 38 2-22 18-38-2z" fill="#FFFFFF"/>
+    <path d="M136 244q20-16 34 2-20 16-34-2z" fill="#FFFFFF"/>
+    <!-- flight arc -->
+    <path d="M118 286q42-52 98-40" fill="none" stroke-dasharray="2 18"/>
+    <path d="M210 238l14 8-16 12z" fill="#1E293B"/>
+  </g>
+</svg>

@@ -1,3 +1,4 @@
+import { sanitizeCharacterProfile } from './character';
 import {
   CAMPUS_MAP,
   getRoomDefinition,
@@ -53,6 +54,7 @@ import {
 } from './schedule';
 import type {
   CampusState,
+  CharacterProfile,
   ConsumableItemId,
   CurrentGradeState,
   GearItemId,
@@ -175,7 +177,10 @@ function createGradeState(
   };
 }
 
-export function createNewRun(seed = Date.now()): RunState {
+export function createNewRun(
+  seed = Date.now(),
+  character?: CharacterProfile
+): RunState {
   const { gradeState, nextSeed } = createGradeState(1, [], [], 0, [], seed);
 
   return {
@@ -183,6 +188,7 @@ export function createNewRun(seed = Date.now()): RunState {
     rngSeed: nextSeed,
     grade: 1,
     phase: 'GRADE_INTRO',
+    character: sanitizeCharacterProfile(character),
     credits: 8,
     totalCreditsEarned: 0,
     teacherRep: 50,
@@ -216,6 +222,7 @@ export function createNewRun(seed = Date.now()): RunState {
 
 export type GameAction =
   | { type: 'BEGIN_GRADE_YEAR' }
+  | { type: 'UPDATE_CHARACTER'; character: CharacterProfile }
   | {
       type: 'SYNC_CAMPUS_SNAPSHOT';
       playerPos: { x: number; y: number };
@@ -717,6 +724,13 @@ function finishLunchPeriod(state: RunState): RunState {
 
 export function gameReducer(state: RunState, action: GameAction): RunState {
   switch (action.type) {
+    case 'UPDATE_CHARACTER': {
+      return {
+        ...state,
+        character: sanitizeCharacterProfile(action.character),
+      };
+    }
+
     case 'BEGIN_GRADE_YEAR': {
       const duration = getPeriodDurationMs('PASSING_1');
       const { seating, nextSeed } = rollRandomSeating(state.rngSeed);

@@ -1,7 +1,21 @@
+import { moodToExpression } from '../engine/character';
 import type { EnvironmentId, PlayerMood, SeasonId, TeacherState } from '../engine/environments';
-import type { LessonMutatorId, SchoolPhase, SeatingPosition } from '../engine/types';
+import type {
+  CharacterProfile,
+  ConfrontationNpcId,
+  GearItemId,
+  LessonMutatorId,
+  SchoolPhase,
+  SeatingPosition,
+} from '../engine/types';
 import type { ActionFeedbackKind } from '../minigames/types';
+import { CharacterFigureSvg, ConfrontationNpcSvg } from './CharacterAvatar';
 import styles from './EnvironmentStage.module.css';
+
+export interface ConfrontationInfo {
+  npc: ConfrontationNpcId;
+  mood?: 'neutral' | 'angry' | 'happy' | 'sneaky';
+}
 
 export interface EnvironmentStageProps {
   environment: EnvironmentId;
@@ -12,6 +26,9 @@ export interface EnvironmentStageProps {
   playerMood?: PlayerMood;
   actionPulse?: ActionFeedbackKind | null;
   teacherState?: TeacherState;
+  character?: CharacterProfile;
+  ownedGear?: GearItemId[];
+  confrontation?: ConfrontationInfo;
   compact?: boolean;
   label?: string;
   className?: string;
@@ -51,7 +68,9 @@ function PlayerFigure({
   y,
   mood = 'focus',
   actionPulse,
-  shirtColor = '#2563EB',
+  character,
+  ownedGear,
+  facing = 'front',
   goggles = false,
   withBackpack = false,
   sitting = false,
@@ -60,84 +79,48 @@ function PlayerFigure({
   y: number;
   mood?: PlayerMood;
   actionPulse?: ActionFeedbackKind | null;
-  shirtColor?: string;
+  character?: CharacterProfile;
+  ownedGear?: GearItemId[];
+  facing?: 'front' | 'left' | 'right';
   goggles?: boolean;
   withBackpack?: boolean;
   sitting?: boolean;
 }) {
   const isErr = actionPulse === 'err' || mood === 'busted' || mood === 'stressed';
   const isHappy = actionPulse === 'ok' || actionPulse === 'perfect' || mood === 'happy';
-  const isBoosted = mood === 'boosted';
+  const effectiveMood: PlayerMood = isErr
+    ? mood === 'busted'
+      ? 'busted'
+      : 'stressed'
+    : isHappy
+      ? 'happy'
+      : mood;
+  const expression = moodToExpression(effectiveMood);
 
   return (
-    <g
+    <CharacterFigureSvg
       transform={`translate(${x}, ${y})`}
       className={mood === 'boosted' ? styles.sprint : styles.playerBob}
-    >
-      {isBoosted && (
-        <circle cx="0" cy="-20" r="24" fill="#06B6D4" opacity="0.18" />
-      )}
-      {withBackpack && (
-        <rect x="-18" y="-22" width="10" height="18" rx="4" fill="#D97706" stroke="#1E293B" strokeWidth="2" />
-      )}
-      {/* Torso */}
-      <path
-        d={sitting ? 'M-13 -4 C-11 -18, 11 -18, 13 -4 Z' : 'M-13 6 C-11 -18, 11 -18, 13 6 Z'}
-        fill={shirtColor}
-        stroke="#1E293B"
-        strokeWidth="2.2"
-        strokeLinejoin="round"
-      />
-      {/* Head */}
-      <circle cx="0" cy="-26" r="13.5" fill="#FDE68A" stroke="#1E293B" strokeWidth="2.3" />
-      {/* Hair */}
-      <path
-        d="M-13.5 -27 C-13 -40, 13 -40, 13.5 -27 L7 -31 L-2 -29 L-9 -32 Z"
-        fill="#92400E"
-        stroke="#1E293B"
-        strokeWidth="2"
-        strokeLinejoin="round"
-      />
-      {/* Safety goggles or eyes */}
-      {goggles ? (
-        <g>
-          <rect x="-11" y="-31" width="10" height="7.5" rx="2.5" fill="#BAE6FD" stroke="#0F172A" strokeWidth="1.8" />
-          <rect x="1" y="-31" width="10" height="7.5" rx="2.5" fill="#BAE6FD" stroke="#0F172A" strokeWidth="1.8" />
-          <line x1="-1" y1="-27.5" x2="1" y2="-27.5" stroke="#0F172A" strokeWidth="2" />
-        </g>
-      ) : mood === 'sneaky' ? (
-        <g>
-          <rect x="-11" y="-30" width="9.5" height="6" rx="2" fill="#0F172A" />
-          <rect x="1.5" y="-30" width="9.5" height="6" rx="2" fill="#0F172A" />
-          <line x1="-1.5" y1="-28" x2="1.5" y2="-28" stroke="#0F172A" strokeWidth="2" />
-        </g>
-      ) : mood === 'tired' ? (
-        <g>
-          <path d="M-8 -27 Q-5 -24 -2 -27" stroke="#1E293B" strokeWidth="2" strokeLinecap="round" />
-          <path d="M2 -27 Q5 -24 8 -27" stroke="#1E293B" strokeWidth="2" strokeLinecap="round" />
-        </g>
-      ) : (
-        <g>
-          <circle cx="-5" cy="-27" r="1.9" fill="#1E293B" />
-          <circle cx="5" cy="-27" r="1.9" fill="#1E293B" />
-        </g>
-      )}
-      {/* Mouth */}
-      {isErr ? (
-        <ellipse cx="0" cy="-19" rx="3" ry="2.6" fill="#7F1D1D" />
-      ) : isHappy ? (
-        <path d="M-5 -20 Q0 -15 5 -20" stroke="#1E293B" strokeWidth="2.1" strokeLinecap="round" fill="none" />
-      ) : (
-        <line x1="-4" y1="-19" x2="4" y2="-19" stroke="#1E293B" strokeWidth="2" strokeLinecap="round" />
-      )}
-      {/* Sweat drop when stressed/err */}
-      {isErr && (
-        <path
-          className={styles.sweat}
-          d="M12 -33 C14 -29, 15 -26, 12 -25 C9 -26, 10 -29, 12 -33 Z"
-          fill="#38BDF8"
-        />
-      )}
+      character={character}
+      ownedGear={ownedGear}
+      variant="stage"
+      expression={expression}
+      facing={facing}
+      sitting={sitting}
+      withBackpack={withBackpack}
+      goggles={goggles}
+    />
+  );
+}
+
+function ConfrontationBadge({ x, y, mood }: { x: number; y: number; mood?: ConfrontationInfo['mood'] }) {
+  const glyph = mood === 'angry' ? '💢' : mood === 'sneaky' ? '🕶️' : mood === 'happy' ? '✨' : '💬';
+  return (
+    <g transform={`translate(${x}, ${y})`}>
+      <circle cx="0" cy="0" r="11" fill="#FFFFFF" stroke="#1E293B" strokeWidth="2" />
+      <text x="0" y="4" textAnchor="middle" fontSize="11" fontWeight="900">
+        {glyph}
+      </text>
     </g>
   );
 }
@@ -151,6 +134,9 @@ export function EnvironmentStage({
   playerMood = 'focus',
   actionPulse,
   teacherState = 'none',
+  character,
+  ownedGear,
+  confrontation,
   compact = false,
   label,
   className,
@@ -195,7 +181,7 @@ export function EnvironmentStage({
             {/* Trees */}
             <rect x="52" y="64" width="8" height="22" fill="#78350F" />
             <circle cx="56" cy="54" r="16" fill={season === 'autumn' ? '#F97316' : '#22C55E'} stroke="#1E293B" strokeWidth="2" />
-            <PlayerFigure x={105} y={84} mood={playerMood} withBackpack />
+            <PlayerFigure x={105} y={84} mood={playerMood} character={character} ownedGear={ownedGear} withBackpack />
           </svg>
         );
       }
@@ -219,7 +205,15 @@ export function EnvironmentStage({
             <rect x="163" y="22" width="28" height="20" fill="#FFFFFF" stroke="#94A3B8" strokeWidth="1.5" />
             <rect x="198" y="24" width="24" height="22" fill="#FEF08A" stroke="#CA8A04" strokeWidth="1.5" />
             <rect x="230" y="22" width="26" height="18" fill="#DBEAFE" stroke="#60A5FA" strokeWidth="1.5" />
-            <PlayerFigure x={210} y={86} mood={playerMood} withBackpack />
+            {confrontation ? (
+              <>
+                <PlayerFigure x={156} y={86} mood={playerMood} character={character} ownedGear={ownedGear} facing="right" withBackpack />
+                <ConfrontationBadge x={210} y={48} mood={confrontation.mood} />
+                <ConfrontationNpcSvg x={264} y={86} npc={confrontation.npc} mood={confrontation.mood} />
+              </>
+            ) : (
+              <PlayerFigure x={210} y={86} mood={playerMood} character={character} ownedGear={ownedGear} withBackpack />
+            )}
           </svg>
         );
 
@@ -261,7 +255,13 @@ export function EnvironmentStage({
             <rect x="86" y="76" width="44" height="10" rx="2" fill="#D97706" stroke="#1E293B" strokeWidth="1.8" />
             <rect x="320" y="76" width="44" height="10" rx="2" fill="#D97706" stroke="#1E293B" strokeWidth="1.8" />
             {/* Player seated at their exam desk */}
-            <PlayerFigure x={deskX} y={82} mood={playerMood} actionPulse={actionPulse} sitting />
+            <PlayerFigure x={deskX} y={82} mood={playerMood} actionPulse={actionPulse} character={character} ownedGear={ownedGear} sitting />
+            {confrontation && (
+              <>
+                <ConfrontationBadge x={deskX + 46} y={48} mood={confrontation.mood} />
+                <ConfrontationNpcSvg x={Math.min(358, deskX + 86)} y={84} npc={confrontation.npc} mood={confrontation.mood} />
+              </>
+            )}
             <rect x={deskX - 28} y="75" width="56" height="12" rx="3" fill="#B45309" stroke="#1E293B" strokeWidth="2.2" />
             {/* Exam paper & pencil */}
             <rect x={deskX - 12} y="69" width="22" height="6" rx="1" fill="#FFFFFF" stroke="#64748B" strokeWidth="1.3" />
@@ -296,7 +296,7 @@ export function EnvironmentStage({
             <polygon points="354,86 376,86 372,70 358,70" fill="#C2410C" stroke="#1E293B" strokeWidth="1.8" />
             <circle cx="365" cy="60" r="11" fill="#16A34A" stroke="#1E293B" strokeWidth="1.8" />
             {/* Player at craft/science table */}
-            <PlayerFigure x={210} y={82} mood={playerMood} actionPulse={actionPulse} shirtColor="#059669" sitting />
+            <PlayerFigure x={210} y={82} mood={playerMood} actionPulse={actionPulse} character={character} ownedGear={ownedGear} sitting />
             <rect x="166" y="75" width="88" height="12" rx="3" fill="#A16207" stroke="#1E293B" strokeWidth="2.2" />
             <rect x="178" y="65" width="9" height="10" rx="2" fill="#EC4899" stroke="#1E293B" strokeWidth="1.6" />
             <rect x="232" y="65" width="9" height="10" rx="2" fill="#3B82F6" stroke="#1E293B" strokeWidth="1.6" />
@@ -316,7 +316,7 @@ export function EnvironmentStage({
             <rect x="116" y="18" width="10" height="34" rx="2" fill="#FBBF24" stroke="#1E293B" strokeWidth="1.8" />
             <SeasonWindow x={340} y={14} season={season} />
             {/* Player with safety goggles at workbench */}
-            <PlayerFigure x={210} y={82} mood={playerMood} actionPulse={actionPulse} shirtColor="#B45309" goggles sitting />
+            <PlayerFigure x={210} y={82} mood={playerMood} actionPulse={actionPulse} character={character} ownedGear={ownedGear} goggles sitting />
             {/* Workbench */}
             <rect x="140" y="75" width="140" height="14" rx="3" fill="#92400E" stroke="#1E293B" strokeWidth="2.4" />
             <rect x="155" y="68" width="38" height="7" rx="2" fill="#FDE68A" stroke="#78350F" strokeWidth="1.8" />
@@ -346,7 +346,15 @@ export function EnvironmentStage({
             <rect x="184" y="12" width="52" height="34" rx="3" fill="#FFFFFF" stroke="#1E293B" strokeWidth="2.2" />
             <rect x="198" y="22" width="24" height="16" fill="none" stroke="#EF4444" strokeWidth="2" />
             <ellipse cx="210" cy="44" rx="12" ry="4" fill="none" stroke="#EA580C" strokeWidth="2.5" />
-            <PlayerFigure x={210} y={84} mood="boosted" actionPulse={actionPulse} shirtColor="#DC2626" />
+            {confrontation ? (
+              <>
+                <PlayerFigure x={156} y={84} mood="boosted" actionPulse={actionPulse} character={character} ownedGear={ownedGear} facing="right" />
+                <ConfrontationBadge x={210} y={48} mood={confrontation.mood} />
+                <ConfrontationNpcSvg x={264} y={84} npc={confrontation.npc} mood={confrontation.mood} />
+              </>
+            ) : (
+              <PlayerFigure x={210} y={84} mood="boosted" actionPulse={actionPulse} character={character} ownedGear={ownedGear} />
+            )}
           </svg>
         );
 
@@ -368,7 +376,13 @@ export function EnvironmentStage({
             <text x="290" y="34" fill="#7C3AED" fontSize="18" fontWeight="900" className={styles.noteFloat}>♪</text>
             <text x="372" y="28" fill="#EC4899" fontSize="16" fontWeight="900" className={styles.noteFloat}>♫</text>
             {/* Player sorting between Bio & Music */}
-            <PlayerFigure x={210} y={84} mood={playerMood} actionPulse={actionPulse} shirtColor="#7C3AED" />
+            <PlayerFigure x={210} y={84} mood={playerMood} actionPulse={actionPulse} character={character} ownedGear={ownedGear} />
+            {confrontation && (
+              <>
+                <ConfrontationBadge x={252} y={48} mood={confrontation.mood} />
+                <ConfrontationNpcSvg x={288} y={84} npc={confrontation.npc} mood={confrontation.mood} />
+              </>
+            )}
           </svg>
         );
 
@@ -392,7 +406,13 @@ export function EnvironmentStage({
             <circle cx="28" cy="20" r="3" fill="#22C55E" className={styles.flicker} />
             <circle cx="40" cy="20" r="3" fill="#38BDF8" className={styles.flicker} />
             {/* Player at center terminal */}
-            <PlayerFigure x={210} y={82} mood={playerMood} actionPulse={actionPulse} shirtColor="#0284C7" sitting />
+            <PlayerFigure x={210} y={82} mood={playerMood} actionPulse={actionPulse} character={character} ownedGear={ownedGear} sitting />
+            {confrontation && (
+              <>
+                <ConfrontationBadge x={254} y={48} mood={confrontation.mood} />
+                <ConfrontationNpcSvg x={294} y={84} npc={confrontation.npc} mood={confrontation.mood} />
+              </>
+            )}
             <rect x="150" y="75" width="120" height="12" rx="3" fill="#475569" stroke="#0F172A" strokeWidth="2" />
             <rect x="180" y="42" width="60" height="32" rx="4" fill="#0F172A" stroke="#94A3B8" strokeWidth="2.2" />
             <rect x="185" y="47" width="50" height="22" rx="2" fill={screenColor} className={styles.flicker} />
@@ -418,7 +438,15 @@ export function EnvironmentStage({
             {/* Snowball / bush */}
             <circle cx="62" cy="78" r="14" fill={season === 'winter' ? '#FFFFFF' : '#22C55E'} stroke="#1E293B" strokeWidth="2" />
             {/* Player sneaking / trading */}
-            <PlayerFigure x={210} y={84} mood={playerMood} withBackpack />
+            {confrontation ? (
+              <>
+                <PlayerFigure x={156} y={84} mood={playerMood} character={character} ownedGear={ownedGear} facing="right" withBackpack />
+                <ConfrontationBadge x={210} y={48} mood={confrontation.mood} />
+                <ConfrontationNpcSvg x={264} y={84} npc={confrontation.npc} mood={confrontation.mood} />
+              </>
+            ) : (
+              <PlayerFigure x={210} y={84} mood={playerMood} character={character} ownedGear={ownedGear} withBackpack />
+            )}
             {/* Yard monitor silhouette in distance */}
             <circle cx="350" cy="64" r="7" fill="#FDE68A" stroke="#1E293B" strokeWidth="1.8" />
             <path d="M341 82 C343 72, 357 72, 359 82 Z" fill="#334155" stroke="#1E293B" strokeWidth="1.8" />
@@ -439,9 +467,17 @@ export function EnvironmentStage({
             {/* Serving counter */}
             <rect x="24" y="64" width="120" height="22" rx="3" fill="#CBD5E1" stroke="#475569" strokeWidth="2" />
             <rect x="276" y="64" width="120" height="22" rx="3" fill="#CBD5E1" stroke="#475569" strokeWidth="2" />
-            <PlayerFigure x={210} y={84} mood={playerMood} shirtColor="#EA580C" />
+            {confrontation ? (
+              <>
+                <PlayerFigure x={156} y={84} mood={playerMood} character={character} ownedGear={ownedGear} facing="right" />
+                <ConfrontationBadge x={210} y={48} mood={confrontation.mood} />
+                <ConfrontationNpcSvg x={264} y={84} npc={confrontation.npc} mood={confrontation.mood} />
+              </>
+            ) : (
+              <PlayerFigure x={210} y={84} mood={playerMood} character={character} ownedGear={ownedGear} />
+            )}
             {/* Lunch tray */}
-            <rect x="190" y="68" width="40" height="7" rx="2" fill="#3B82F6" stroke="#1E293B" strokeWidth="1.8" />
+            <rect x={confrontation ? 136 : 190} y="68" width="40" height="7" rx="2" fill="#3B82F6" stroke="#1E293B" strokeWidth="1.8" />
           </svg>
         );
 
@@ -459,7 +495,7 @@ export function EnvironmentStage({
             <rect x="100" y="66" width="220" height="22" rx="4" fill="#B45309" stroke="#1E293B" strokeWidth="2.4" />
             <circle cx="140" cy="60" r="6" fill="#FACC15" stroke="#B45309" strokeWidth="1.8" />
             <rect x="266" y="52" width="14" height="14" rx="2" fill="#06B6D4" stroke="#1E293B" strokeWidth="1.8" />
-            <PlayerFigure x={210} y={84} mood={playerMood} withBackpack />
+            <PlayerFigure x={210} y={84} mood={playerMood} character={character} ownedGear={ownedGear} withBackpack />
           </svg>
         );
 
@@ -473,7 +509,7 @@ export function EnvironmentStage({
             <rect x="199" y="27" width="22" height="10" rx="2" fill="#EF4444" />
             <rect x="28" y="66" width="110" height="20" rx="4" fill="#FFFFFF" stroke="#475569" strokeWidth="2" />
             <rect x="30" y="60" width="28" height="8" rx="3" fill="#FCA5A5" stroke="#475569" strokeWidth="1.6" />
-            <PlayerFigure x={210} y={84} mood={playerMood} shirtColor="#0EA5E9" />
+            <PlayerFigure x={210} y={84} mood={playerMood} character={character} ownedGear={ownedGear} />
           </svg>
         );
 
@@ -492,7 +528,7 @@ export function EnvironmentStage({
                 <line x1={bx} y1="46" x2={bx + 76} y2="46" stroke="#78350F" strokeWidth="3" />
               </g>
             ))}
-            <PlayerFigure x={210} y={82} mood={playerMood} shirtColor="#4F46E5" sitting />
+            <PlayerFigure x={210} y={82} mood={playerMood} character={character} ownedGear={ownedGear} sitting />
             <rect x="166" y="75" width="88" height="12" rx="3" fill="#B45309" stroke="#1E293B" strokeWidth="2.2" />
             <rect x="192" y="68" width="36" height="7" rx="2" fill="#FFFFFF" stroke="#475569" strokeWidth="1.5" />
           </svg>
@@ -506,7 +542,18 @@ export function EnvironmentStage({
             <rect x="165" y="14" width="90" height="36" rx="4" fill="#FFFFFF" stroke="#475569" strokeWidth="2.2" />
             <circle cx="210" cy="32" r="10" fill="#FDE047" stroke="#92400E" strokeWidth="2" />
             <rect x="290" y="64" width="90" height="24" rx="4" fill="#78350F" stroke="#1E293B" strokeWidth="2.2" />
-            <PlayerFigure x={210} y={84} mood={playerMood} shirtColor="#334155" />
+            {confrontation ? (
+              <>
+                <PlayerFigure x={156} y={84} mood={playerMood} character={character} ownedGear={ownedGear} facing="right" />
+                <ConfrontationBadge x={210} y={48} mood={confrontation.mood} />
+                <ConfrontationNpcSvg x={264} y={84} npc={confrontation.npc} mood={confrontation.mood} />
+              </>
+            ) : (
+              <>
+                <PlayerFigure x={180} y={84} mood={playerMood} character={character} ownedGear={ownedGear} facing="right" />
+                <ConfrontationNpcSvg x={335} y={64} npc="principal" mood="neutral" />
+              </>
+            )}
           </svg>
         );
 
@@ -526,7 +573,7 @@ export function EnvironmentStage({
             <rect x="98" y="76" width="42" height="10" rx="2" fill="#D97706" opacity="0.45" />
             <rect x="290" y="76" width="42" height="10" rx="2" fill="#D97706" opacity="0.45" />
             {/* Sweating player alone at desk */}
-            <PlayerFigure x={210} y={82} mood="stressed" shirtColor="#EA580C" sitting />
+            <PlayerFigure x={210} y={82} mood="stressed" character={character} ownedGear={ownedGear} sitting />
             <rect x="182" y="75" width="56" height="12" rx="3" fill="#B45309" stroke="#1E293B" strokeWidth="2.2" />
           </svg>
         );
@@ -545,7 +592,15 @@ export function EnvironmentStage({
             {/* Birch branches (Finnish kevätjuhla) */}
             <circle cx="112" cy="54" r="14" fill="#22C55E" stroke="#1E293B" strokeWidth="2" />
             <circle cx="308" cy="54" r="14" fill="#22C55E" stroke="#1E293B" strokeWidth="2" />
-            <PlayerFigure x={210} y={84} mood="happy" shirtColor="#1E293B" />
+            {confrontation ? (
+              <>
+                <PlayerFigure x={156} y={84} mood="happy" character={character} ownedGear={ownedGear} facing="right" />
+                <ConfrontationBadge x={210} y={48} mood={confrontation.mood} />
+                <ConfrontationNpcSvg x={264} y={84} npc={confrontation.npc} mood={confrontation.mood} />
+              </>
+            ) : (
+              <PlayerFigure x={210} y={84} mood="happy" character={character} ownedGear={ownedGear} />
+            )}
             {/* Diploma scroll */}
             <rect x="224" y="64" width="16" height="6" rx="2" fill="#FEF9C3" stroke="#D97706" strokeWidth="1.6" />
           </svg>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Karkkikouru">
+  <rect x="16" y="16" width="480" height="480" rx="96" fill="#FFE5E5" stroke="#1E293B" stroke-width="12"/>
+  <g stroke="#1E293B" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <!-- conveyor -->
+    <rect x="64" y="320" width="300" height="58" rx="29" fill="#CBD5E1"/>
+    <circle cx="94" cy="349" r="20" fill="#94A3B8"/>
+    <circle cx="334" cy="349" r="20" fill="#94A3B8"/>
+    <path d="M96 349h236" fill="none" stroke-width="7"/>
+    <!-- candies -->
+    <g>
+      <circle cx="128" cy="286" r="30" fill="#F472B6"/>
+      <path d="M98 278l-18-14v44l18-14M158 278l18-14v44l-18-14" fill="#F9A8D4"/>
+    </g>
+    <g>
+      <circle cx="222" cy="272" r="32" fill="#FBBF24"/>
+      <path d="M190 264l-18-14v44l18-14M254 264l18-14v44l-18-14" fill="#FDE68A"/>
+    </g>
+    <g>
+      <circle cx="314" cy="288" r="28" fill="#60A5FA"/>
+      <path d="M286 280l-16-12v40l16-12M342 280l16-12v40l-16-12" fill="#93C5FD"/>
+    </g>
+    <!-- box creature -->
+    <rect x="358" y="246" width="104" height="132" rx="28" fill="#A78BFA"/>
+    <circle cx="390" cy="296" r="12" fill="#FFFFFF"/>
+    <circle cx="432" cy="296" r="12" fill="#FFFFFF"/>
+    <circle cx="390" cy="298" r="5" fill="#1E293B" stroke="none"/>
+    <circle cx="432" cy="298" r="5" fill="#1E293B" stroke="none"/>
+    <path d="M390 334q20 18 40 0" fill="none"/>
+    <path d="M376 246l8-24M446 246l-8-24" fill="none"/>
+  </g>
+</svg>

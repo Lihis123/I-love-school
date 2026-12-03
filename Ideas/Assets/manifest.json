@@ -1,0 +1,1223 @@
+{
+  "generatedFrom": "i-love-school-135-pelikatalogi.md",
+  "style": "flat SVG, 512x512, thick #1E293B outlines, pastel subject backgrounds",
+  "total": 135,
+  "done": 15,
+  "games": [
+    {
+      "id": 1,
+      "grade": 1,
+      "subject": "Matematiikka",
+      "name": "Karkkikouru",
+      "mechanic": "napautus",
+      "asset": "games/001-karkkikouru.svg",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "grade": 1,
+      "subject": "Matematiikka",
+      "name": "Kymmenen kananlento",
+      "mechanic": "pyyhkäisy",
+      "asset": "games/002-kymmenen-kananlento.svg",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "grade": 1,
+      "subject": "Matematiikka",
+      "name": "Muotopuutarha",
+      "mechanic": "raahaus",
+      "asset": "games/003-muotopuutarha.svg",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "grade": 1,
+      "subject": "Äidinkieli",
+      "name": "Kirjainkala",
+      "mechanic": "napautus",
+      "asset": "games/004-kirjainkala.svg",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "grade": 1,
+      "subject": "Äidinkieli",
+      "name": "Tavupomppu",
+      "mechanic": "rytmi",
+      "asset": "games/005-tavupomppu.svg",
+      "status": "done"
+    },
+    {
+      "id": 6,
+      "grade": 1,
+      "subject": "Äidinkieli",
+      "name": "Riimipöllö",
+      "mechanic": "yhdistäminen",
+      "asset": "games/006-riimipollo.svg",
+      "status": "done"
+    },
+    {
+      "id": 7,
+      "grade": 1,
+      "subject": "Liikunta",
+      "name": "Hyppyhalo",
+      "mechanic": "ajoitus",
+      "asset": "games/007-hyppyhalo.svg",
+      "status": "done"
+    },
+    {
+      "id": 8,
+      "grade": 1,
+      "subject": "Liikunta",
+      "name": "Pallopesu",
+      "mechanic": "pyyhkäisy",
+      "asset": "games/008-pallopesu.svg",
+      "status": "done"
+    },
+    {
+      "id": 9,
+      "grade": 1,
+      "subject": "Liikunta",
+      "name": "Jäätynyt käsi",
+      "mechanic": "napautusjärjestys",
+      "asset": "games/009-jaatynyt-kasi.svg",
+      "status": "done"
+    },
+    {
+      "id": 10,
+      "grade": 1,
+      "subject": "Ympäristöoppi/Kuvis",
+      "name": "Vuodenaikapyörä",
+      "mechanic": "lajittelu",
+      "asset": "games/010-vuodenaikapyora.svg",
+      "status": "done"
+    },
+    {
+      "id": 11,
+      "grade": 1,
+      "subject": "Ympäristöoppi/Kuvis",
+      "name": "Lehtisafari",
+      "mechanic": "etsintä",
+      "asset": "games/011-lehtisafari.svg",
+      "status": "done"
+    },
+    {
+      "id": 12,
+      "grade": 1,
+      "subject": "Ympäristöoppi/Kuvis",
+      "name": "Värikattila",
+      "mechanic": "sekoitus",
+      "asset": "games/012-varikattila.svg",
+      "status": "done"
+    },
+    {
+      "id": 13,
+      "grade": 1,
+      "subject": "Kotitalous/Kemia",
+      "name": "Käsienpesu-hätä",
+      "mechanic": "pyyhkäisy",
+      "asset": "games/013-kasienpesu-hata.svg",
+      "status": "done"
+    },
+    {
+      "id": 14,
+      "grade": 1,
+      "subject": "Kotitalous/Kemia",
+      "name": "Turvakeittiö",
+      "mechanic": "napautus",
+      "asset": "games/014-turvakeittio.svg",
+      "status": "done"
+    },
+    {
+      "id": 15,
+      "grade": 1,
+      "subject": "Kotitalous/Kemia",
+      "name": "Lautasen värit",
+      "mechanic": "raahaus",
+      "asset": "games/015-lautasen-varit.svg",
+      "status": "done"
+    },
+    {
+      "id": 16,
+      "grade": 2,
+      "subject": "Matematiikka",
+      "name": "Satapääkäärme",
+      "mechanic": "järjestys",
+      "asset": "games/016-satapaakaarme.svg",
+      "status": "planned"
+    },
+    {
+      "id": 17,
+      "grade": 2,
+      "subject": "Matematiikka",
+      "name": "Kaksospallot",
+      "mechanic": "lajittelu",
+      "asset": "games/017-kaksospallot.svg",
+      "status": "planned"
+    },
+    {
+      "id": 18,
+      "grade": 2,
+      "subject": "Matematiikka",
+      "name": "Kolikkokauppa",
+      "mechanic": "raahaus",
+      "asset": "games/018-kolikkokauppa.svg",
+      "status": "planned"
+    },
+    {
+      "id": 19,
+      "grade": 2,
+      "subject": "Äidinkieli",
+      "name": "Iso alkukirjain",
+      "mechanic": "napautus",
+      "asset": "games/019-iso-alkukirjain.svg",
+      "status": "planned"
+    },
+    {
+      "id": 20,
+      "grade": 2,
+      "subject": "Äidinkieli",
+      "name": "Välimerkkiputiikki",
+      "mechanic": "raahaus",
+      "asset": "games/020-valimerkkiputiikki.svg",
+      "status": "planned"
+    },
+    {
+      "id": 21,
+      "grade": 2,
+      "subject": "Äidinkieli",
+      "name": "Vastakohtakanguru",
+      "mechanic": "yhdistäminen",
+      "asset": "games/021-vastakohtakanguru.svg",
+      "status": "planned"
+    },
+    {
+      "id": 22,
+      "grade": 2,
+      "subject": "Liikunta",
+      "name": "Viivajuoksu",
+      "mechanic": "rytmi",
+      "asset": "games/022-viivajuoksu.svg",
+      "status": "planned"
+    },
+    {
+      "id": 23,
+      "grade": 2,
+      "subject": "Liikunta",
+      "name": "Korikuhina",
+      "mechanic": "pyyhkäisy",
+      "asset": "games/023-korikuhina.svg",
+      "status": "planned"
+    },
+    {
+      "id": 24,
+      "grade": 2,
+      "subject": "Liikunta",
+      "name": "Joukkuejono",
+      "mechanic": "raahaus",
+      "asset": "games/024-joukkuejono.svg",
+      "status": "planned"
+    },
+    {
+      "id": 25,
+      "grade": 2,
+      "subject": "Ympäristöoppi/Kuvis",
+      "name": "Eläinnaamiaiset",
+      "mechanic": "yhdistäminen",
+      "asset": "games/025-elainnaamiaiset.svg",
+      "status": "planned"
+    },
+    {
+      "id": 26,
+      "grade": 2,
+      "subject": "Ympäristöoppi/Kuvis",
+      "name": "Kasvin palat",
+      "mechanic": "raahaus",
+      "asset": "games/026-kasvin-palat.svg",
+      "status": "planned"
+    },
+    {
+      "id": 27,
+      "grade": 2,
+      "subject": "Ympäristöoppi/Kuvis",
+      "name": "Kierrätyskaruselli",
+      "mechanic": "pyyhkäisy",
+      "asset": "games/027-kierratyskaruselli.svg",
+      "status": "planned"
+    },
+    {
+      "id": 28,
+      "grade": 2,
+      "subject": "Kotitalous/Kemia",
+      "name": "Välipalavisa",
+      "mechanic": "valinta",
+      "asset": "games/028-valipalavisa.svg",
+      "status": "planned"
+    },
+    {
+      "id": 29,
+      "grade": 2,
+      "subject": "Kotitalous/Kemia",
+      "name": "Kuppi nurin",
+      "mechanic": "ajoitus",
+      "asset": "games/029-kuppi-nurin.svg",
+      "status": "planned"
+    },
+    {
+      "id": 30,
+      "grade": 2,
+      "subject": "Kotitalous/Kemia",
+      "name": "Haarukan asento",
+      "mechanic": "raahaus",
+      "asset": "games/030-haarukan-asento.svg",
+      "status": "planned"
+    },
+    {
+      "id": 31,
+      "grade": 3,
+      "subject": "Matematiikka",
+      "name": "Kertotaulukosto",
+      "mechanic": "napautus",
+      "asset": "games/031-kertotaulukosto.svg",
+      "status": "planned"
+    },
+    {
+      "id": 32,
+      "grade": 3,
+      "subject": "Matematiikka",
+      "name": "Jakosuklaa",
+      "mechanic": "piirtäminen",
+      "asset": "games/032-jakosuklaa.svg",
+      "status": "planned"
+    },
+    {
+      "id": 33,
+      "grade": 3,
+      "subject": "Matematiikka",
+      "name": "Kellokettu",
+      "mechanic": "raahaus",
+      "asset": "games/033-kellokettu.svg",
+      "status": "planned"
+    },
+    {
+      "id": 34,
+      "grade": 3,
+      "subject": "Äidinkieli",
+      "name": "Tuplakirjain-duo",
+      "mechanic": "valinta",
+      "asset": "games/034-tuplakirjain-duo.svg",
+      "status": "planned"
+    },
+    {
+      "id": 35,
+      "grade": 3,
+      "subject": "Äidinkieli",
+      "name": "Lauserobotti",
+      "mechanic": "raahaus",
+      "asset": "games/035-lauserobotti.svg",
+      "status": "planned"
+    },
+    {
+      "id": 36,
+      "grade": 3,
+      "subject": "Äidinkieli",
+      "name": "Kappalekone",
+      "mechanic": "lajittelu",
+      "asset": "games/036-kappalekone.svg",
+      "status": "planned"
+    },
+    {
+      "id": 37,
+      "grade": 3,
+      "subject": "Liikunta",
+      "name": "Suunnistus-Sami",
+      "mechanic": "järjestys",
+      "asset": "games/037-suunnistus-sami.svg",
+      "status": "planned"
+    },
+    {
+      "id": 38,
+      "grade": 3,
+      "subject": "Liikunta",
+      "name": "Palloputki",
+      "mechanic": "pyyhkäisy",
+      "asset": "games/038-palloputki.svg",
+      "status": "planned"
+    },
+    {
+      "id": 39,
+      "grade": 3,
+      "subject": "Liikunta",
+      "name": "Reilupeli",
+      "mechanic": "valinta",
+      "asset": "games/039-reilupeli.svg",
+      "status": "planned"
+    },
+    {
+      "id": 40,
+      "grade": 3,
+      "subject": "Ympäristöoppi/Kuvis",
+      "name": "Elämänkierto",
+      "mechanic": "järjestys",
+      "asset": "games/040-elamankierto.svg",
+      "status": "planned"
+    },
+    {
+      "id": 41,
+      "grade": 3,
+      "subject": "Ympäristöoppi/Kuvis",
+      "name": "Kivikerros",
+      "mechanic": "napautus",
+      "asset": "games/041-kivikerros.svg",
+      "status": "planned"
+    },
+    {
+      "id": 42,
+      "grade": 3,
+      "subject": "Ympäristöoppi/Kuvis",
+      "name": "Sateenkaari-sekametka",
+      "mechanic": "sekoitus",
+      "asset": "games/042-sateenkaari-sekametka.svg",
+      "status": "planned"
+    },
+    {
+      "id": 43,
+      "grade": 3,
+      "subject": "Kotitalous/Kemia",
+      "name": "Ruokapyramidi",
+      "mechanic": "raahaus",
+      "asset": "games/043-ruokapyramidi.svg",
+      "status": "planned"
+    },
+    {
+      "id": 44,
+      "grade": 3,
+      "subject": "Kotitalous/Kemia",
+      "name": "Reseptirata",
+      "mechanic": "järjestys",
+      "asset": "games/044-reseptirata.svg",
+      "status": "planned"
+    },
+    {
+      "id": 45,
+      "grade": 3,
+      "subject": "Kotitalous/Kemia",
+      "name": "Tiskivuori",
+      "mechanic": "lajittelu",
+      "asset": "games/045-tiskivuori.svg",
+      "status": "planned"
+    },
+    {
+      "id": 46,
+      "grade": 4,
+      "subject": "Matematiikka",
+      "name": "Desimaaliduuni",
+      "mechanic": "järjestys",
+      "asset": "games/046-desimaaliduuni.svg",
+      "status": "planned"
+    },
+    {
+      "id": 47,
+      "grade": 4,
+      "subject": "Matematiikka",
+      "name": "Murtolukupitsa",
+      "mechanic": "piirtäminen",
+      "asset": "games/047-murtolukupitsa.svg",
+      "status": "planned"
+    },
+    {
+      "id": 48,
+      "grade": 4,
+      "subject": "Matematiikka",
+      "name": "Piiripiha",
+      "mechanic": "raahaus",
+      "asset": "games/048-piiripiha.svg",
+      "status": "planned"
+    },
+    {
+      "id": 49,
+      "grade": 4,
+      "subject": "Äidinkieli",
+      "name": "Sanaluokka-show",
+      "mechanic": "lajittelu",
+      "asset": "games/049-sanaluokka-show.svg",
+      "status": "planned"
+    },
+    {
+      "id": 50,
+      "grade": 4,
+      "subject": "Äidinkieli",
+      "name": "Sijapeli",
+      "mechanic": "valinta",
+      "asset": "games/050-sijapeli.svg",
+      "status": "planned"
+    },
+    {
+      "id": 51,
+      "grade": 4,
+      "subject": "Äidinkieli",
+      "name": "Kirjoituskorjaamo",
+      "mechanic": "napautus",
+      "asset": "games/051-kirjoituskorjaamo.svg",
+      "status": "planned"
+    },
+    {
+      "id": 52,
+      "grade": 4,
+      "subject": "Liikunta",
+      "name": "Kestävyyskaruselli",
+      "mechanic": "rytmi",
+      "asset": "games/052-kestavyyskaruselli.svg",
+      "status": "planned"
+    },
+    {
+      "id": 53,
+      "grade": 4,
+      "subject": "Liikunta",
+      "name": "Syöttösuora",
+      "mechanic": "ajoitus",
+      "asset": "games/053-syottosuora.svg",
+      "status": "planned"
+    },
+    {
+      "id": 54,
+      "grade": 4,
+      "subject": "Liikunta",
+      "name": "Taktiikkataulu",
+      "mechanic": "raahaus",
+      "asset": "games/054-taktiikkataulu.svg",
+      "status": "planned"
+    },
+    {
+      "id": 55,
+      "grade": 4,
+      "subject": "Ympäristöoppi/Kuvis",
+      "name": "Suomen suunnistus",
+      "mechanic": "raahaus",
+      "asset": "games/055-suomen-suunnistus.svg",
+      "status": "planned"
+    },
+    {
+      "id": 56,
+      "grade": 4,
+      "subject": "Ympäristöoppi/Kuvis",
+      "name": "Energia-Esa",
+      "mechanic": "lajittelu",
+      "asset": "games/056-energia-esa.svg",
+      "status": "planned"
+    },
+    {
+      "id": 57,
+      "grade": 4,
+      "subject": "Ympäristöoppi/Kuvis",
+      "name": "Vesiväripaja",
+      "mechanic": "sekoitus",
+      "asset": "games/057-vesivaripaja.svg",
+      "status": "planned"
+    },
+    {
+      "id": 58,
+      "grade": 4,
+      "subject": "Kotitalous/Kemia",
+      "name": "Hiivapallo",
+      "mechanic": "järjestys ja ajoitus",
+      "asset": "games/058-hiivapallo.svg",
+      "status": "planned"
+    },
+    {
+      "id": 59,
+      "grade": 4,
+      "subject": "Kotitalous/Kemia",
+      "name": "Turvakemisti",
+      "mechanic": "lajittelu",
+      "asset": "games/059-turvakemisti.svg",
+      "status": "planned"
+    },
+    {
+      "id": 60,
+      "grade": 4,
+      "subject": "Kotitalous/Kemia",
+      "name": "Kauppakassi",
+      "mechanic": "valinta",
+      "asset": "games/060-kauppakassi.svg",
+      "status": "planned"
+    },
+    {
+      "id": 61,
+      "grade": 5,
+      "subject": "Matematiikka",
+      "name": "Prosenttipopcorn",
+      "mechanic": "napautus",
+      "asset": "games/061-prosenttipopcorn.svg",
+      "status": "planned"
+    },
+    {
+      "id": 62,
+      "grade": 5,
+      "subject": "Matematiikka",
+      "name": "Tilavuusastia",
+      "mechanic": "ajoitus",
+      "asset": "games/062-tilavuusastia.svg",
+      "status": "planned"
+    },
+    {
+      "id": 63,
+      "grade": 5,
+      "subject": "Matematiikka",
+      "name": "Koordinaattikartta",
+      "mechanic": "raahaus",
+      "asset": "games/063-koordinaattikartta.svg",
+      "status": "planned"
+    },
+    {
+      "id": 64,
+      "grade": 5,
+      "subject": "Äidinkieli",
+      "name": "Aikamuotojuna",
+      "mechanic": "lajittelu",
+      "asset": "games/064-aikamuotojuna.svg",
+      "status": "planned"
+    },
+    {
+      "id": 65,
+      "grade": 5,
+      "subject": "Äidinkieli",
+      "name": "Lausetyyppiloikka",
+      "mechanic": "valinta",
+      "asset": "games/065-lausetyyppiloikka.svg",
+      "status": "planned"
+    },
+    {
+      "id": 66,
+      "grade": 5,
+      "subject": "Äidinkieli",
+      "name": "Tekstilajiseikkailu",
+      "mechanic": "yhdistäminen",
+      "asset": "games/066-tekstilajiseikkailu.svg",
+      "status": "planned"
+    },
+    {
+      "id": 67,
+      "grade": 5,
+      "subject": "Liikunta",
+      "name": "Cooper-kello",
+      "mechanic": "rytmi",
+      "asset": "games/067-cooper-kello.svg",
+      "status": "planned"
+    },
+    {
+      "id": 68,
+      "grade": 5,
+      "subject": "Liikunta",
+      "name": "Korikuningas",
+      "mechanic": "ajoitus ja tähtäys",
+      "asset": "games/068-korikuningas.svg",
+      "status": "planned"
+    },
+    {
+      "id": 69,
+      "grade": 5,
+      "subject": "Liikunta",
+      "name": "Voimapyörä",
+      "mechanic": "pito ja vapautus",
+      "asset": "games/069-voimapyora.svg",
+      "status": "planned"
+    },
+    {
+      "id": 70,
+      "grade": 5,
+      "subject": "Ympäristöoppi/Kuvis",
+      "name": "Vesikierto",
+      "mechanic": "järjestys",
+      "asset": "games/070-vesikierto.svg",
+      "status": "planned"
+    },
+    {
+      "id": 71,
+      "grade": 5,
+      "subject": "Ympäristöoppi/Kuvis",
+      "name": "Avaruusasema",
+      "mechanic": "raahaus",
+      "asset": "games/071-avaruusasema.svg",
+      "status": "planned"
+    },
+    {
+      "id": 72,
+      "grade": 5,
+      "subject": "Ympäristöoppi/Kuvis",
+      "name": "Maisemamaalari",
+      "mechanic": "sommittelu",
+      "asset": "games/072-maisemamaalari.svg",
+      "status": "planned"
+    },
+    {
+      "id": 73,
+      "grade": 5,
+      "subject": "Kotitalous/Kemia",
+      "name": "Aamiaisaikataulu",
+      "mechanic": "aikataulu",
+      "asset": "games/073-aamiaisaikataulu.svg",
+      "status": "planned"
+    },
+    {
+      "id": 74,
+      "grade": 5,
+      "subject": "Kotitalous/Kemia",
+      "name": "Ruokaturva",
+      "mechanic": "lajittelu",
+      "asset": "games/074-ruokaturva.svg",
+      "status": "planned"
+    },
+    {
+      "id": 75,
+      "grade": 5,
+      "subject": "Kotitalous/Kemia",
+      "name": "Leivontanero",
+      "mechanic": "mittaus ja järjestys",
+      "asset": "games/075-leivontanero.svg",
+      "status": "planned"
+    },
+    {
+      "id": 76,
+      "grade": 6,
+      "subject": "Matematiikka",
+      "name": "Prosentin pyörre",
+      "mechanic": "laskenta",
+      "asset": "games/076-prosentin-pyorre.svg",
+      "status": "planned"
+    },
+    {
+      "id": 77,
+      "grade": 6,
+      "subject": "Matematiikka",
+      "name": "Miinusmiina",
+      "mechanic": "reitti",
+      "asset": "games/077-miinusmiina.svg",
+      "status": "planned"
+    },
+    {
+      "id": 78,
+      "grade": 6,
+      "subject": "Matematiikka",
+      "name": "Algebran alkemia",
+      "mechanic": "tasapainotus",
+      "asset": "games/078-algebran-alkemia.svg",
+      "status": "planned"
+    },
+    {
+      "id": 79,
+      "grade": 6,
+      "subject": "Äidinkieli",
+      "name": "Median metsästäjä",
+      "mechanic": "napautus",
+      "asset": "games/079-median-metsastaja.svg",
+      "status": "planned"
+    },
+    {
+      "id": 80,
+      "grade": 6,
+      "subject": "Äidinkieli",
+      "name": "Runon rytmi",
+      "mechanic": "rytmi",
+      "asset": "games/080-runon-rytmi.svg",
+      "status": "planned"
+    },
+    {
+      "id": 81,
+      "grade": 6,
+      "subject": "Äidinkieli",
+      "name": "Kirjallisuuskaruselli",
+      "mechanic": "yhdistäminen",
+      "asset": "games/081-kirjallisuuskaruselli.svg",
+      "status": "planned"
+    },
+    {
+      "id": 82,
+      "grade": 6,
+      "subject": "Liikunta",
+      "name": "Taktiikkashakki",
+      "mechanic": "raahaus",
+      "asset": "games/082-taktiikkashakki.svg",
+      "status": "planned"
+    },
+    {
+      "id": 83,
+      "grade": 6,
+      "subject": "Liikunta",
+      "name": "Kestävyyskapula",
+      "mechanic": "ajoitus",
+      "asset": "games/083-kestavyyskapula.svg",
+      "status": "planned"
+    },
+    {
+      "id": 84,
+      "grade": 6,
+      "subject": "Liikunta",
+      "name": "Kehonhuolto",
+      "mechanic": "järjestys ja pito",
+      "asset": "games/084-kehonhuolto.svg",
+      "status": "planned"
+    },
+    {
+      "id": 85,
+      "grade": 6,
+      "subject": "Ympäristöoppi/Kuvis",
+      "name": "Eliöverkko",
+      "mechanic": "yhdistäminen",
+      "asset": "games/085-elioverkko.svg",
+      "status": "planned"
+    },
+    {
+      "id": 86,
+      "grade": 6,
+      "subject": "Ympäristöoppi/Kuvis",
+      "name": "Ihmiskeho",
+      "mechanic": "raahaus",
+      "asset": "games/086-ihmiskeho.svg",
+      "status": "planned"
+    },
+    {
+      "id": 87,
+      "grade": 6,
+      "subject": "Ympäristöoppi/Kuvis",
+      "name": "Fysiikan paja",
+      "mechanic": "valinta",
+      "asset": "games/087-fysiikan-paja.svg",
+      "status": "planned"
+    },
+    {
+      "id": 88,
+      "grade": 6,
+      "subject": "Kotitalous/Kemia",
+      "name": "Kokkauskaksintaistelu",
+      "mechanic": "aikapaine",
+      "asset": "games/088-kokkauskaksintaistelu.svg",
+      "status": "planned"
+    },
+    {
+      "id": 89,
+      "grade": 6,
+      "subject": "Kotitalous/Kemia",
+      "name": "Kemian keittiö",
+      "mechanic": "ennustaminen",
+      "asset": "games/089-kemian-keittio.svg",
+      "status": "planned"
+    },
+    {
+      "id": 90,
+      "grade": 6,
+      "subject": "Kotitalous/Kemia",
+      "name": "Kuluttajakompassi",
+      "mechanic": "vertailu",
+      "asset": "games/090-kuluttajakompassi.svg",
+      "status": "planned"
+    },
+    {
+      "id": 91,
+      "grade": 7,
+      "subject": "Matematiikka",
+      "name": "Negatiivinen hissi",
+      "mechanic": "järjestys",
+      "asset": "games/091-negatiivinen-hissi.svg",
+      "status": "planned"
+    },
+    {
+      "id": 92,
+      "grade": 7,
+      "subject": "Matematiikka",
+      "name": "Yhtälöputki",
+      "mechanic": "operaatiovalinta",
+      "asset": "games/092-yhtaloputki.svg",
+      "status": "planned"
+    },
+    {
+      "id": 93,
+      "grade": 7,
+      "subject": "Matematiikka",
+      "name": "Geometriapaja",
+      "mechanic": "rakentaminen",
+      "asset": "games/093-geometriapaja.svg",
+      "status": "planned"
+    },
+    {
+      "id": 94,
+      "grade": 7,
+      "subject": "Äidinkieli",
+      "name": "Lauseenpurkamo",
+      "mechanic": "merkintä",
+      "asset": "games/094-lauseenpurkamo.svg",
+      "status": "planned"
+    },
+    {
+      "id": 95,
+      "grade": 7,
+      "subject": "Äidinkieli",
+      "name": "Tekstianalyysi",
+      "mechanic": "etsintä",
+      "asset": "games/095-tekstianalyysi.svg",
+      "status": "planned"
+    },
+    {
+      "id": 96,
+      "grade": 7,
+      "subject": "Äidinkieli",
+      "name": "Väittelyareena",
+      "mechanic": "argumentin rakentaminen",
+      "asset": "games/096-vaittelyareena.svg",
+      "status": "planned"
+    },
+    {
+      "id": 97,
+      "grade": 7,
+      "subject": "Liikunta",
+      "name": "Pallopeli-taktiikka",
+      "mechanic": "sijoittelu ja syöttö",
+      "asset": "games/097-pallopeli-taktiikka.svg",
+      "status": "planned"
+    },
+    {
+      "id": 98,
+      "grade": 7,
+      "subject": "Liikunta",
+      "name": "Kuntopiiri",
+      "mechanic": "rytmi",
+      "asset": "games/098-kuntopiiri.svg",
+      "status": "planned"
+    },
+    {
+      "id": 99,
+      "grade": 7,
+      "subject": "Liikunta",
+      "name": "Suunnistusyö",
+      "mechanic": "navigointi",
+      "asset": "games/099-suunnistusyo.svg",
+      "status": "planned"
+    },
+    {
+      "id": 100,
+      "grade": 7,
+      "subject": "Ympäristöoppi/Kuvis",
+      "name": "Soluseikkailu",
+      "mechanic": "raahaus",
+      "asset": "games/100-soluseikkailu.svg",
+      "status": "planned"
+    },
+    {
+      "id": 101,
+      "grade": 7,
+      "subject": "Ympäristöoppi/Kuvis",
+      "name": "Ekosysteemivaaka",
+      "mechanic": "tasapainotus",
+      "asset": "games/101-ekosysteemivaaka.svg",
+      "status": "planned"
+    },
+    {
+      "id": 102,
+      "grade": 7,
+      "subject": "Ympäristöoppi/Kuvis",
+      "name": "Kemian laboratorio",
+      "mechanic": "sekoitus ja ennuste",
+      "asset": "games/102-kemian-laboratorio.svg",
+      "status": "planned"
+    },
+    {
+      "id": 103,
+      "grade": 7,
+      "subject": "Kotitalous/Kemia",
+      "name": "Laboratoriokeittiö",
+      "mechanic": "mittaus",
+      "asset": "games/103-laboratoriokeittio.svg",
+      "status": "planned"
+    },
+    {
+      "id": 104,
+      "grade": 7,
+      "subject": "Kotitalous/Kemia",
+      "name": "Ravintolautanen",
+      "mechanic": "rakentaminen",
+      "asset": "games/104-ravintolautanen.svg",
+      "status": "planned"
+    },
+    {
+      "id": 105,
+      "grade": 7,
+      "subject": "Kotitalous/Kemia",
+      "name": "Ruokabudjetti",
+      "mechanic": "suunnittelu",
+      "asset": "games/105-ruokabudjetti.svg",
+      "status": "planned"
+    },
+    {
+      "id": 106,
+      "grade": 8,
+      "subject": "Matematiikka",
+      "name": "Funktiotehdas",
+      "mechanic": "valinta",
+      "asset": "games/106-funktiotehdas.svg",
+      "status": "planned"
+    },
+    {
+      "id": 107,
+      "grade": 8,
+      "subject": "Matematiikka",
+      "name": "Lineaarinen luotirata",
+      "mechanic": "tähtäys ja laskenta",
+      "asset": "games/107-lineaarinen-luotirata.svg",
+      "status": "planned"
+    },
+    {
+      "id": 108,
+      "grade": 8,
+      "subject": "Matematiikka",
+      "name": "Todennäköisyyspaja",
+      "mechanic": "panostus",
+      "asset": "games/108-todennakoisyyspaja.svg",
+      "status": "planned"
+    },
+    {
+      "id": 109,
+      "grade": 8,
+      "subject": "Äidinkieli",
+      "name": "Kirjallisuuden kenttä",
+      "mechanic": "yhdistäminen",
+      "asset": "games/109-kirjallisuuden-kentta.svg",
+      "status": "planned"
+    },
+    {
+      "id": 110,
+      "grade": 8,
+      "subject": "Äidinkieli",
+      "name": "Argumentaatiopeli",
+      "mechanic": "vastaväite",
+      "asset": "games/110-argumentaatiopeli.svg",
+      "status": "planned"
+    },
+    {
+      "id": 111,
+      "grade": 8,
+      "subject": "Äidinkieli",
+      "name": "Median manipulointi",
+      "mechanic": "tunnistus",
+      "asset": "games/111-median-manipulointi.svg",
+      "status": "planned"
+    },
+    {
+      "id": 112,
+      "grade": 8,
+      "subject": "Liikunta",
+      "name": "Joukkupeli",
+      "mechanic": "pelikuvio",
+      "asset": "games/112-joukkupeli.svg",
+      "status": "planned"
+    },
+    {
+      "id": 113,
+      "grade": 8,
+      "subject": "Liikunta",
+      "name": "Kestävyysstrategia",
+      "mechanic": "vauhdin säätö",
+      "asset": "games/113-kestavyysstrategia.svg",
+      "status": "planned"
+    },
+    {
+      "id": 114,
+      "grade": 8,
+      "subject": "Liikunta",
+      "name": "Voima ja liikkuvuus",
+      "mechanic": "järjestys",
+      "asset": "games/114-voima-ja-liikkuvuus.svg",
+      "status": "planned"
+    },
+    {
+      "id": 115,
+      "grade": 8,
+      "subject": "Ympäristöoppi/Kuvis",
+      "name": "Genetiikan laboratorio",
+      "mechanic": "risteytys",
+      "asset": "games/115-genetiikan-laboratorio.svg",
+      "status": "planned"
+    },
+    {
+      "id": 116,
+      "grade": 8,
+      "subject": "Ympäristöoppi/Kuvis",
+      "name": "Evoluutiopeli",
+      "mechanic": "sopeutuminen",
+      "asset": "games/116-evoluutiopeli.svg",
+      "status": "planned"
+    },
+    {
+      "id": 117,
+      "grade": 8,
+      "subject": "Ympäristöoppi/Kuvis",
+      "name": "Kemiallinen tasapaino",
+      "mechanic": "tasapainotus",
+      "asset": "games/117-kemiallinen-tasapaino.svg",
+      "status": "planned"
+    },
+    {
+      "id": 118,
+      "grade": 8,
+      "subject": "Kotitalous/Kemia",
+      "name": "Happo-emäs-keittiö",
+      "mechanic": "lajittelu",
+      "asset": "games/118-happo-emas-keittio.svg",
+      "status": "planned"
+    },
+    {
+      "id": 119,
+      "grade": 8,
+      "subject": "Kotitalous/Kemia",
+      "name": "Säilöntäpaja",
+      "mechanic": "menetelmän valinta",
+      "asset": "games/119-sailontapaja.svg",
+      "status": "planned"
+    },
+    {
+      "id": 120,
+      "grade": 8,
+      "subject": "Kotitalous/Kemia",
+      "name": "Kestävä koti",
+      "mechanic": "optimointi",
+      "asset": "games/120-kestava-koti.svg",
+      "status": "planned"
+    },
+    {
+      "id": 121,
+      "grade": 9,
+      "subject": "Matematiikka",
+      "name": "Yhtälötaistelu",
+      "mechanic": "nopeus",
+      "asset": "games/121-yhtalotaistelu.svg",
+      "status": "planned"
+    },
+    {
+      "id": 122,
+      "grade": 9,
+      "subject": "Matematiikka",
+      "name": "Trigonometrinen torni",
+      "mechanic": "laskenta ja rakentaminen",
+      "asset": "games/122-trigonometrinen-torni.svg",
+      "status": "planned"
+    },
+    {
+      "id": 123,
+      "grade": 9,
+      "subject": "Matematiikka",
+      "name": "Tilastotutkija",
+      "mechanic": "analyysi",
+      "asset": "games/123-tilastotutkija.svg",
+      "status": "planned"
+    },
+    {
+      "id": 124,
+      "grade": 9,
+      "subject": "Äidinkieli",
+      "name": "Esseepaja",
+      "mechanic": "rakenne",
+      "asset": "games/124-esseepaja.svg",
+      "status": "planned"
+    },
+    {
+      "id": 125,
+      "grade": 9,
+      "subject": "Äidinkieli",
+      "name": "Säkeen sepittäjä",
+      "mechanic": "rytmi ja riimi",
+      "asset": "games/125-sakeen-sepittaja.svg",
+      "status": "planned"
+    },
+    {
+      "id": 126,
+      "grade": 9,
+      "subject": "Äidinkieli",
+      "name": "Puheenvuoro",
+      "mechanic": "esityksen rakenne",
+      "asset": "games/126-puheenvuoro.svg",
+      "status": "planned"
+    },
+    {
+      "id": 127,
+      "grade": 9,
+      "subject": "Liikunta",
+      "name": "Finaalitaktiikka",
+      "mechanic": "taktiikan säätö",
+      "asset": "games/127-finaalitaktiikka.svg",
+      "status": "planned"
+    },
+    {
+      "id": 128,
+      "grade": 9,
+      "subject": "Liikunta",
+      "name": "Maratonmieli",
+      "mechanic": "vauhdin säätö",
+      "asset": "games/128-maratonmieli.svg",
+      "status": "planned"
+    },
+    {
+      "id": 129,
+      "grade": 9,
+      "subject": "Liikunta",
+      "name": "Urheiluhenki",
+      "mechanic": "eettinen valinta",
+      "asset": "games/129-urheiluhenki.svg",
+      "status": "planned"
+    },
+    {
+      "id": 130,
+      "grade": 9,
+      "subject": "Ympäristöoppi/Kuvis",
+      "name": "Ilmastonmuutos",
+      "mechanic": "tasapainotus",
+      "asset": "games/130-ilmastonmuutos.svg",
+      "status": "planned"
+    },
+    {
+      "id": 131,
+      "grade": 9,
+      "subject": "Ympäristöoppi/Kuvis",
+      "name": "Solun säätöpaneeli",
+      "mechanic": "säätäminen",
+      "asset": "games/131-solun-saatopaneeli.svg",
+      "status": "planned"
+    },
+    {
+      "id": 132,
+      "grade": 9,
+      "subject": "Ympäristöoppi/Kuvis",
+      "name": "Voimavektori",
+      "mechanic": "vektorien yhdistäminen",
+      "asset": "games/132-voimavektori.svg",
+      "status": "planned"
+    },
+    {
+      "id": 133,
+      "grade": 9,
+      "subject": "Kotitalous/Kemia",
+      "name": "Reaktiokeittiö",
+      "mechanic": "turvallinen koe",
+      "asset": "games/133-reaktiokeittio.svg",
+      "status": "planned"
+    },
+    {
+      "id": 134,
+      "grade": 9,
+      "subject": "Kotitalous/Kemia",
+      "name": "Ravitsemusvalmentaja",
+      "mechanic": "suunnittelu",
+      "asset": "games/134-ravitsemusvalmentaja.svg",
+      "status": "planned"
+    },
+    {
+      "id": 135,
+      "grade": 9,
+      "subject": "Kotitalous/Kemia",
+      "name": "Itsenäinen koti",
+      "mechanic": "resurssien hallinta",
+      "asset": "games/135-itsenainen-koti.svg",
+      "status": "planned"
+    }
+  ]
+}

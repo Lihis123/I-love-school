@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Värikattila">
+  <rect x="16" y="16" width="480" height="480" rx="96" fill="#E0F2FE" stroke="#1E293B" stroke-width="12"/>
+  <g stroke="#1E293B" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <!-- cauldron -->
+    <path d="M116 236h280l-24 146q-8 42-50 42h-132q-42 0-50-42z" fill="#334155"/>
+    <path d="M98 236h316" fill="none" stroke-width="18"/>
+    <path d="M160 236q-30-46 6-62M352 236q30-46-6-62" fill="none"/>
+    <!-- paint swirl -->
+    <path d="M158 226q18-48 66-26 22-44 64-18 34-22 58 18 18 34-16 48-42 18-74-10-36 26-74 2-28-14-24-34z" fill="#F472B6"/>
+    <path d="M180 218q30-26 58 2 24-34 54-4 22-10 34 12" fill="none" stroke="#FDE68A" stroke-width="8"/>
+    <path d="M214 204q18 10 8 28M286 198q-14 16 2 30" fill="none" stroke="#60A5FA" stroke-width="8"/>
+    <!-- drips -->
+    <path d="M170 300q-12 22 0 34 12-12 0-34M342 300q12 22 0 34-12-12 0-34M256 326q-10 18 0 28 10-10 0-28" fill="#FDE68A"/>
+    <!-- brush -->
+    <path d="M366 92l46 46-74 74-46-46z" fill="#F87171"/>
+    <path d="M338 166l30 30-40 40-30-30z" fill="#FBBF24"/>
+    <path d="M196 414q-16 30 10 42 26-6 20-38" fill="#60A5FA"/>
+  </g>
+</svg>

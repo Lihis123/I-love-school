@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { soundFx } from '../engine/audio';
 import { translate } from '../engine/i18n';
-import type { GradeLevel, Language, SubjectId } from '../engine/types';
+import type { CharacterProfile, GradeLevel, Language, SubjectId } from '../engine/types';
 import { MiniGameHost } from '../minigames/MiniGameHost';
 import { AssetIcon } from './AssetIcon';
 import { FunnyScene } from './FunnyScene';
@@ -13,6 +13,7 @@ interface SummerSchoolViewProps {
   grade: GradeLevel;
   subject?: SubjectId;
   language: Language;
+  character?: CharacterProfile;
   paused?: boolean;
   onTogglePause?: () => void;
   onResolveSummer: (score: number) => void;
@@ -24,6 +25,7 @@ export function SummerSchoolView({
   grade,
   subject = 'math_early',
   language,
+  character,
   paused = false,
   onTogglePause,
   onResolveSummer,
@@ -56,7 +58,7 @@ export function SummerSchoolView({
       {mode === 'held_back' ? (
         <div className={styles.wrap}>
           <div className={`card pop-in ${styles.cardBox}`}>
-            <FunnyScene scene="grade_fail" size="md" />
+            <FunnyScene scene="grade_fail" character={character} size="md" />
             <h2>{translate(language, 'ui.heldBackTitle')}</h2>
             <p>{translate(language, 'ui.heldBackDesc', { grade })}</p>
           </div>

@@ -1,3 +1,4 @@
+import { sanitizeCharacterProfile } from './character';
 import { gameReducer } from './gameState';
 import { DEFAULT_LANGUAGE, isSupportedLanguage } from './i18n';
 import type { MetaState, RunState } from './types';
@@ -23,6 +24,10 @@ export function createDefaultMetaState(): MetaState {
 
 function parseMetaObject(parsed: Record<string, unknown>): MetaState | null {
   if (parsed.version !== 1 && parsed.version !== 2) return null;
+  const lastCharacter =
+    parsed.lastCharacter && typeof parsed.lastCharacter === 'object'
+      ? sanitizeCharacterProfile(parsed.lastCharacter)
+      : undefined;
   return {
     version: 2,
     language: isSupportedLanguage(parsed.language)
@@ -38,6 +43,7 @@ function parseMetaObject(parsed: Record<string, unknown>): MetaState | null {
       parsed.unlockedEndings && typeof parsed.unlockedEndings === 'object'
         ? (parsed.unlockedEndings as MetaState['unlockedEndings'])
         : {},
+    ...(lastCharacter ? { lastCharacter } : {}),
   };
 }
 
@@ -138,7 +144,10 @@ export function parseRunState(raw: string): RunState | null {
     ) {
       return null;
     }
-    let run = parsed as RunState;
+    let run: RunState = {
+      ...(parsed as RunState),
+      character: sanitizeCharacterProfile(parsed.character),
+    };
     if (run.phase === 'EVENT_OUTCOME') {
       run = gameReducer(run, { type: 'CONTINUE_AFTER_EVENT' });
     } else if (

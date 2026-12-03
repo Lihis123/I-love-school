@@ -1,5 +1,25 @@
 [
   {
+    "version": "2.1.0",
+    "date": "2026-12-03",
+    "en": {
+      "title": "Character Creation & Dynamic Student Look",
+      "items": [
+        "Added a Character Creation screen before starting Grade 1 with student name, 6 skin tones, 6 hairstyles, 7 hair colors, 5 eye colors, 4 outfit styles, 7 outfit colors, 6 accessories, 5 backpack colors, expression tester, and Randomize button.",
+        "Built a unified character rendering architecture so your chosen style dynamically appears in the top-down hallway/campus map (with animated walking, backpack, hair, and headwear), TopHud, Grade Intro, Report Cards, and Career Ending.",
+        "Updated all 16 room dioramas and reaction/confrontation scenes (EventModal two-character confrontations with teachers, monitors, classmates, lunch staff, Shady Student, and the Principal, plus FunnyScene banners and Wilma alerts) to dynamically reflect your student's appearance."
+      ]
+    },
+    "fi": {
+      "title": "Hahmonluonti & dynaaminen oppilaan ulkonäkö",
+      "items": [
+        "Lisätty 1. luokan alkuun hahmonluontiruutu, jossa voit valita oppilaan nimen, 6 ihonsävyä, 6 hiustyyliä, 7 hiusväriä, 5 silmien väriä, 4 vaatetyyliä, 7 vaatteen väriä, 6 asustetta, 5 repun väriä sekä testata ilmeitä tai arpoa tyylin.",
+        "Rakennettu yhtenäinen hahmorenderöinti, jonka ansiosta valitsemasi tyyli näkyy dynaamisesti ylhäältä kuvatulla koulukartalla (kävelyanimaatio, reppu, hiukset ja päähineet), yläpalkissa, lukuvuoden alussa, todistuksissa ja uran paljastuksessa.",
+        "Päivitetty kaikki 16 huonedioraamaa ja reaktio-/kohtaamiskuvaa (EventModalin kahden hahmon kohtaamiset opettajien, valvojien, luokkakavereiden, keittiöhenkilökunnan, Hämäräoppilaan ja rehtorin kanssa sekä FunnyScene-bannerit ja Wilma-ilmoitukset) heijastamaan oppilaasi ulkonäköä."
+      ]
+    }
+  },
+  {
     "version": "2.0.8",
     "date": "2026-12-03",
     "en": {

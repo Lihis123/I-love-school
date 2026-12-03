@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Lehtisafari">
+  <rect x="16" y="16" width="480" height="480" rx="96" fill="#E0F2FE" stroke="#1E293B" stroke-width="12"/>
+  <g stroke="#1E293B" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <!-- big leaf -->
+    <path d="M92 384q-30-154 128-224 114-52 190 44-112 154-250 144z" fill="#4ADE80"/>
+    <path d="M116 368q86-104 218-156M166 340l-14-42M214 306l-8-50M262 270l-2-48M310 238l10-44M164 340l46 2M212 306l46 0M262 270l44-4M312 238l42-10" fill="none" stroke="#15803D" stroke-width="8"/>
+    <!-- magnifying glass -->
+    <circle cx="330" cy="214" r="82" fill="#FFFFFF" fill-opacity="0.35"/>
+    <circle cx="330" cy="214" r="82" fill="none" stroke-width="16"/>
+    <path d="M388 274l58 66" fill="none" stroke-width="22"/>
+    <!-- ladybug in lens -->
+    <ellipse cx="330" cy="218" rx="34" ry="28" fill="#EF4444"/>
+    <path d="M330 190v56" fill="none"/>
+    <circle cx="316" cy="206" r="5" fill="#1E293B" stroke="none"/>
+    <circle cx="344" cy="206" r="5" fill="#1E293B" stroke="none"/>
+    <circle cx="314" cy="230" r="4" fill="#1E293B" stroke="none"/>
+    <circle cx="346" cy="230" r="4" fill="#1E293B" stroke="none"/>
+    <circle cx="330" cy="190" r="12" fill="#1E293B"/>
+    <!-- ant -->
+    <circle cx="108" cy="136" r="12" fill="#1E293B" stroke="none"/>
+    <circle cx="130" cy="124" r="10" fill="#1E293B" stroke="none"/>
+    <circle cx="150" cy="112" r="8" fill="#1E293B" stroke="none"/>
+    <path d="M98 146l-14 12M120 136l-8 16M142 124l-4 16" fill="none"/>
+  </g>
+</svg>

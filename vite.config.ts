@@ -46,4 +46,12 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
   },
+  build: {
+    rollupOptions: {
+      input: {
+        main: 'index.html',
+        prototype: 'prototype.html',
+      },
+    },
+  },
 });
