@@ -1,5 +1,25 @@
 [
   {
+    "version": "2.1.2",
+    "date": "2026-12-03",
+    "en": {
+      "title": "Compact Minigame Arenas & Hint Fix",
+      "items": [
+        "Compactified minigame prompt and stage heights across all 9 subjects so answer buttons and action controls stay visible without scrolling on mobile screens.",
+        "Fixed mobile viewport height overshooting the visible screen area above the system navigation bar.",
+        "Fixed missing localized hint texts in Arithmetic, Reading & Spelling, and Art & Nature."
+      ]
+    },
+    "fi": {
+      "title": "Tiiviimmät minipelikentät & vihjetekstien korjaus",
+      "items": [
+        "Tiivistetty kaikkien 9 oppiaineen minipelikenttien korkeutta, jotta kaikki vastauspainikkeet ja toiminnot näkyvät mobiiliruudulla ilman turhaa vierittämistä.",
+        "Korjattu mobiilinäkymän korkeus niin, ettei sivu veny järjestelmän navigointipalkin alle.",
+        "Korjattu puuttuneet suomen- ja englanninkieliset vihjetekstit Laskennossa, Lukemisessa & Oikeinkirjoituksessa sekä Kuviksessa & Luonnossa."
+      ]
+    }
+  },
+  {
     "version": "2.1.1",
     "date": "2026-12-03",
     "en": {

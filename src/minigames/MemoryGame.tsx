@@ -236,7 +236,7 @@ export function MemoryGame({
             total: cfg.waveLengths.length,
           })}
         </span>
-        <span>{translate(language, 'subjects.memory.hint')}</span>
+        <span>{translate(language, 'subjects.memory_early.hint')}</span>
       </div>
 
       <div className={`${styles.banner} ${waveClearedBanner ? styles.bannerOk : ''}`}>

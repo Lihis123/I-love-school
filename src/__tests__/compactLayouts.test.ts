@@ -6,11 +6,30 @@ import { GradeIntroView } from '../components/GradeIntroView';
 import { RecessHustleView, selectRecessChoices } from '../components/RecessHustleView';
 import { ShopView } from '../components/ShopView';
 import { TopHud } from '../components/TopHud';
+import subjectsData from '../data/subjects.json';
 import { createNewRun } from '../engine/gameState';
+import type { GradeLevel, SubjectId } from '../engine/types';
+import { MiniGameHost } from '../minigames/MiniGameHost';
+import { MINIGAME_REGISTRY } from '../minigames/registry';
 
 afterEach(() => {
   cleanup();
 });
+
+function extractCssRuleBodies(cssText: string): Map<string, string> {
+  const withoutComments = cssText.replace(/\/\*[\s\S]*?\*\//g, '');
+  const rules = new Map<string, string>();
+  const ruleRegex = /([^{}@]+)\{([^{}]*)\}/g;
+  let match: RegExpExecArray | null;
+  while ((match = ruleRegex.exec(withoutComments)) !== null) {
+    const selector = match[1].trim();
+    const body = match[2].trim();
+    if (!selector) continue;
+    const prev = rules.get(selector);
+    rules.set(selector, prev ? `${prev}\n${body}` : body);
+  }
+  return rules;
+}
 
 describe('Compact vertical layouts & reduced selections', () => {
   it('omits empty gear/belt sections and manual seating in GradeIntroView and renders timetable', () => {
@@ -186,5 +205,99 @@ describe('Compact vertical layouts & reduced selections', () => {
       })
     );
     expect(screen.getByText('Final Graduation Diploma')).toBeTruthy();
+  });
+
+  it('keeps MiniGameHost and all 9 minigame CSS arenas compact without flex: 1 stretching', async () => {
+    const fsModuleName = 'node:fs';
+    const pathModuleName = 'node:path';
+    const { readFileSync } = (await import(/* @vite-ignore */ fsModuleName)) as {
+      readFileSync: (path: string, encoding: 'utf8') => string;
+    };
+    const { resolve } = (await import(/* @vite-ignore */ pathModuleName)) as {
+      resolve: (...segments: string[]) => string;
+    };
+    const cwd = (globalThis as unknown as { process: { cwd: () => string } }).process.cwd();
+    const readMinigameCss = (file: string) =>
+      readFileSync(resolve(cwd, 'src/minigames', file), 'utf8');
+
+    const hostRules = extractCssRuleBodies(readMinigameCss('MiniGameHost.module.css'));
+    const hostBody = hostRules.get('.host') ?? '';
+    const arenaBody = hostRules.get('.arena') ?? '';
+    expect(hostBody, 'MiniGameHost.module.css .host rule must exist').toBeTruthy();
+    expect(arenaBody, 'MiniGameHost.module.css .arena rule must exist').toBeTruthy();
+    expect(hostBody).not.toMatch(/\bflex:\s*1\b/);
+    expect(arenaBody).not.toMatch(/\bflex:\s*1\b/);
+
+    const minigameCssSpecs: Array<{ file: string; stageSelector?: string }> = [
+      { file: 'MathGame.module.css', stageSelector: '.promptBox' },
+      { file: 'VocabMatchGame.module.css', stageSelector: '.promptCard' },
+      { file: 'LanguageGame.module.css', stageSelector: '.wordCard' },
+      { file: 'OperatorBlitzGame.module.css', stageSelector: '.promptBox' },
+      { file: 'BioMusicSortGame.module.css', stageSelector: '.itemStage' },
+      { file: 'PeGame.module.css', stageSelector: '.trackArea' },
+      { file: 'CraftsHammerGame.module.css' },
+      { file: 'MemoryGame.module.css' },
+      { file: 'OddOneOutGame.module.css' },
+    ];
+
+    for (const spec of minigameCssSpecs) {
+      const rules = extractCssRuleBodies(readMinigameCss(spec.file));
+      const wrapBody = rules.get('.wrap') ?? '';
+      expect(wrapBody, `${spec.file} .wrap rule must exist`).toBeTruthy();
+      expect(wrapBody, `${spec.file} .wrap must not use flex: 1`).not.toMatch(/\bflex:\s*1\b/);
+      expect(wrapBody, `${spec.file} .wrap must not use justify-content: space-between`).not.toMatch(
+        /\bjustify-content:\s*space-between\b/
+      );
+
+      if (spec.stageSelector) {
+        const stageBody = rules.get(spec.stageSelector) ?? '';
+        expect(stageBody, `${spec.file} ${spec.stageSelector} rule must exist`).toBeTruthy();
+        expect(stageBody, `${spec.file} ${spec.stageSelector} must not use flex: 1`).not.toMatch(
+          /\bflex:\s*1\b/
+        );
+        expect(
+          stageBody,
+          `${spec.file} ${spec.stageSelector} must declare bounded min-height: clamp(...)`
+        ).toMatch(/\bmin-height:\s*clamp\(/);
+      }
+    }
+  });
+
+  it('renders every minigame in MiniGameHost without raw subjects.* translation keys in fi or en', () => {
+    const subjects = Object.keys(MINIGAME_REGISTRY) as SubjectId[];
+    const minGradeBySubject = new Map<SubjectId, GradeLevel>(
+      subjectsData.map((s) => [s.id as SubjectId, s.minGrade as GradeLevel])
+    );
+
+    for (const language of ['fi', 'en'] as const) {
+      for (const subject of subjects) {
+        const grade = minGradeBySubject.get(subject) ?? 1;
+        const { container, unmount } = render(
+          createElement(MiniGameHost, {
+            subject,
+            grade,
+            language,
+            modifiers: {
+              timeMultiplier: 1,
+              zoneMultiplier: 1,
+              mistakeShields: 0,
+              scoreBonus: 0,
+              sugarCrashActive: false,
+            },
+            cheatSheetsOwned: 0,
+            cheatSuccessCount: 0,
+            caughtCheatingThisLesson: false,
+            onUseCheatSheet: vi.fn(),
+            onComplete: vi.fn(),
+          })
+        );
+
+        expect(
+          container.textContent ?? '',
+          `${subject} (${language}) leaked raw subjects.* key`
+        ).not.toContain('subjects.');
+        unmount();
+      }
+    }
   });
 });

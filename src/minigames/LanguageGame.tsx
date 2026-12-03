@@ -140,7 +140,7 @@ export function LanguageGame({
             🔥 {translate(language, 'ui.comboLabel', { combo })}
           </span>
         ) : (
-          <span>{translate(language, 'subjects.language.hint')}</span>
+          <span>{translate(language, 'subjects.language_early.hint')}</span>
         )}
       </div>
 

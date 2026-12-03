@@ -279,7 +279,7 @@ export function MathGame({
             🔥 {translate(language, 'ui.comboLabel', { combo })}
           </span>
         ) : (
-          <span>{translate(language, 'subjects.math.hint')}</span>
+          <span>{translate(language, 'subjects.math_early.hint')}</span>
         )}
       </div>
 
