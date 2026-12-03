@@ -200,17 +200,25 @@ describe('gameState full RunState v3 simulation', () => {
     expect(loaded).toEqual(run);
   });
 
-  it('supports universal recess actions and double-down hustles from Recess Yard', () => {
+  it('supports universal recess actions (once per grade) and double-down hustles from Recess Yard', () => {
     let run = createNewRun(321);
     run = gameReducer(run, { type: 'BEGIN_GRADE_YEAR' });
     run = { ...run, pendingCrash: { timeMultiplier: 0.85, zoneMultiplier: 0.85 } };
     run = gameReducer(run, { type: 'CHOOSE_RECESS_HUSTLE', hustleId: 'recess_hangout' });
     expect(run.pendingCrash).toBeNull();
     expect(run.gradeState.lastHustleOutcome?.clearsCrash).toBe(true);
+    expect(run.gradeState.campus.recessUsedThisGrade).toBe(true);
 
-    run = gameReducer(run, { type: 'CHOOSE_RECESS_HUSTLE', hustleId: 'recess_study' });
-    expect(run.activeBoostNext?.itemId).toBe('recess_study');
-    expect(run.activeBoostNext?.crashTimeMultiplier).toBe(1);
+    // Selecting a second recess option in the same grade is blocked
+    const secondTry = gameReducer(run, { type: 'CHOOSE_RECESS_HUSTLE', hustleId: 'recess_study' });
+    expect(secondTry).toBe(run);
+    const reopenTry = gameReducer(run, { type: 'OPEN_RECESS_HUSTLE' });
+    expect(reopenTry).toBe(run);
+
+    let studyRun = gameReducer(createNewRun(321), { type: 'BEGIN_GRADE_YEAR' });
+    studyRun = gameReducer(studyRun, { type: 'CHOOSE_RECESS_HUSTLE', hustleId: 'recess_study' });
+    expect(studyRun.activeBoostNext?.itemId).toBe('recess_study');
+    expect(studyRun.activeBoostNext?.crashTimeMultiplier).toBe(1);
 
     let foundDouble = false;
     for (let s = 1; s <= 40 && !foundDouble; s++) {

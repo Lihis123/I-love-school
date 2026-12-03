@@ -121,6 +121,7 @@ function createCampusState(
       libraryUsedThisGrade: false,
       gymWarmupUsedThisGrade: false,
       principalUsedThisGrade: false,
+      recessUsedThisGrade: false,
       reactiveEventFiredThisBreak: false,
       pendingEventId: null,
       pendingEventReturnPhase: 'CAMPUS_ROAM',
@@ -604,6 +605,33 @@ export function getScheduledTargetDestination(state: RunState): RoomId {
   if (period === 'LUNCH') return 'cafeteria';
   if (period === 'DISMISSAL') return 'auditorium_ceremony';
   return getScheduledClassRoom(state);
+}
+
+export function hasUsedRoomOption(state: RunState, roomId: RoomId): boolean {
+  const campus = state.gradeState.campus;
+  if (campus.triggeredActionIds.some((id) => getRoomActionById(id)?.roomId === roomId)) {
+    return true;
+  }
+  switch (roomId) {
+    case 'nurse_office':
+      return Boolean(campus.nurseUsedThisGrade);
+    case 'library_study':
+      return Boolean(campus.libraryUsedThisGrade);
+    case 'gym_track':
+      return Boolean(campus.gymWarmupUsedThisGrade);
+    case 'principals_office':
+      return Boolean(campus.principalUsedThisGrade);
+    case 'cafeteria':
+      return Boolean(campus.ateLunch);
+    case 'recess_yard':
+      return Boolean(
+        campus.recessUsedThisGrade ||
+          state.gradeState.hustledThisGrade ||
+          state.gradeState.lastHustleOutcome
+      );
+    default:
+      return false;
+  }
 }
 
 export function gameReducer(state: RunState, action: GameAction): RunState {
@@ -1436,6 +1464,7 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
     }
 
     case 'OPEN_RECESS_HUSTLE': {
+      if (hasUsedRoomOption(state, 'recess_yard')) return state;
       return {
         ...state,
         phase: 'RECESS_HUSTLE',
@@ -1453,6 +1482,7 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
     }
 
     case 'CHOOSE_RECESS_HUSTLE': {
+      if (hasUsedRoomOption(state, 'recess_yard')) return state;
       const monitorNearby =
         action.monitorNearby ?? state.gradeState.campus.patrolSpottedOnEntry;
       const { outcome, nextSeed } = resolveRecessHustle(
@@ -1505,6 +1535,7 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
           campus: {
             ...state.gradeState.campus,
             activeRoomId: 'recess_yard',
+            recessUsedThisGrade: true,
           },
         },
         history: {
@@ -1604,7 +1635,7 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
       const def = getRoomActionById(action.actionId);
       if (!def) return state;
       const campus = state.gradeState.campus;
-      if (def.oncePerGrade && campus.triggeredActionIds.includes(def.id)) {
+      if (hasUsedRoomOption(state, def.roomId)) {
         return state;
       }
 

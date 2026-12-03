@@ -1,5 +1,23 @@
 [
   {
+    "version": "2.0.2",
+    "date": "2026-12-03",
+    "en": {
+      "title": "Single-Choice Room & Recess Options",
+      "items": [
+        "Enforced selecting only one option per room or recess menu (Cafeteria, Library, Nurse's Office, and Recess Yard), locking remaining options once one is chosen.",
+        "Purchases at the School Kiosk and Shady Student remain unrestricted so you can still buy multiple items."
+      ]
+    },
+    "fi": {
+      "title": "Yhden valinnan sääntö huoneissa ja välitunnilla",
+      "items": [
+        "Huoneissa ja välitunnilla (Ruokala, Kirjasto, Terkkari ja Välituntipiha) voi nyt valita vain yhden toiminnon luokkaa kohden, minkä jälkeen muut vaihtoehdot lukittuvat.",
+        "Ostokset koulun kioskissa ja hämäräoppilaalla säilyvät vapaina — voit edelleen ostaa useita tavaroita."
+      ]
+    }
+  },
+  {
     "version": "2.0.1",
     "date": "2026-12-03",
     "en": {

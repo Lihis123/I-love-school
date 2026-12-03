@@ -116,7 +116,7 @@ describe('In-school vendors, locker, lunch/recess & room interactions', () => {
     expect(afterLunchBell.history.lunchesEaten).toBe(1);
   });
 
-  it('handles Nurse recovery, Library syllabus/cram, Principal cleanup, and caused stealth mischief', () => {
+  it('handles Nurse recovery, Library syllabus/cram (one option per room), Principal cleanup, and caused stealth mischief', () => {
     let run = createNewRun(88);
     run = gameReducer(run, { type: 'BEGIN_GRADE_YEAR' });
     run = {
@@ -132,13 +132,33 @@ describe('In-school vendors, locker, lunch/recess & room interactions', () => {
     expect(run.pendingCrash).toBeNull();
     expect(run.gradeState.campus.hungryDebuff).toBe(false);
     expect(run.gradeState.campus.stamina).toBe(100);
+    // Second Nurse option is blocked in the same grade
+    const secondNurse = gameReducer(run, {
+      type: 'TRIGGER_ROOM_HOTSPOT',
+      actionId: 'nurse_fake_stomachache',
+    });
+    expect(secondNurse).toBe(run);
 
     const startCredits = run.credits;
     run = gameReducer(run, { type: 'TRIGGER_ROOM_HOTSPOT', actionId: 'library_shelve_books' });
     expect(run.credits).toBe(startCredits + 5);
 
-    run = gameReducer(run, { type: 'TRIGGER_ROOM_HOTSPOT', actionId: 'library_check_syllabus' });
-    expect(run.gradeState.campus.scheduledClasses.every((c) => c.mutatorRevealed)).toBe(true);
+    // Second Library option is blocked in the same grade
+    const secondLibrary = gameReducer(run, {
+      type: 'TRIGGER_ROOM_HOTSPOT',
+      actionId: 'library_check_syllabus',
+    });
+    expect(secondLibrary).toBe(run);
+
+    // Separate run verifies library_check_syllabus reveals mutators
+    let syllabusRun = gameReducer(createNewRun(88), { type: 'BEGIN_GRADE_YEAR' });
+    syllabusRun = gameReducer(syllabusRun, {
+      type: 'TRIGGER_ROOM_HOTSPOT',
+      actionId: 'library_check_syllabus',
+    });
+    expect(
+      syllabusRun.gradeState.campus.scheduledClasses.every((c) => c.mutatorRevealed)
+    ).toBe(true);
 
     run = gameReducer(run, {
       type: 'TRIGGER_ROOM_HOTSPOT',
@@ -412,5 +432,146 @@ describe('In-school vendors, locker, lunch/recess & room interactions', () => {
     });
     expect(afterExit.phase).toBe('CAMPUS_ROAM');
     expect(afterExit.gradeState.campus.periodRemainingMs).toBe(8200);
+  });
+
+  it('allows only one non-purchase option per room in Cafeteria, Library, and Recess Yard while keeping Shady Student purchases available', () => {
+    // 1. Cafeteria: 4 options, picking one locks all 4 in UI and reducer
+    let lunchRun = gameReducer(createNewRun(42), { type: 'BEGIN_GRADE_YEAR' });
+    lunchRun = {
+      ...lunchRun,
+      phase: 'ROOM_VIEW',
+      gradeState: {
+        ...lunchRun.gradeState,
+        campus: {
+          ...lunchRun.gradeState.campus,
+          period: 'LUNCH',
+          activeRoomId: 'cafeteria',
+        },
+      },
+    };
+    const afterLunch = gameReducer(lunchRun, {
+      type: 'TRIGGER_ROOM_HOTSPOT',
+      actionId: 'cafeteria_eat_lunch',
+    });
+    expect(
+      gameReducer(afterLunch, { type: 'TRIGGER_ROOM_HOTSPOT', actionId: 'cafeteria_cut_queue' })
+    ).toBe(afterLunch);
+
+    const { unmount: uCaf } = render(
+      createElement(RoomView, {
+        run: afterLunch,
+        language: 'en',
+        season: 'autumn',
+        onExitRoom: vi.fn(),
+        onCloseVendor: vi.fn(),
+        onBuyVendorItem: vi.fn(),
+        onSwapLockerItem: vi.fn(),
+        onUseConsumable: vi.fn(),
+        onTriggerRoomHotspot: vi.fn(),
+        onOpenRecessHustle: vi.fn(),
+        onOpenShadyDealer: vi.fn(),
+      })
+    );
+    expect(
+      (screen.getByRole('button', { name: /Eat School Lunch/ }) as HTMLButtonElement).disabled
+    ).toBe(true);
+    expect(
+      (screen.getByRole('button', { name: /Cut in the Lunch Queue/ }) as HTMLButtonElement).disabled
+    ).toBe(true);
+    expect(
+      (screen.getByRole('button', { name: /Help Stack Lunch Trays/ }) as HTMLButtonElement).disabled
+    ).toBe(true);
+    expect(
+      (screen.getByRole('button', { name: /Toss a Pea Distraction/ }) as HTMLButtonElement).disabled
+    ).toBe(true);
+    uCaf();
+
+    // 2. Recess Yard: picking a safe Bike Racks choice locks Bike Racks AND yard actions, but NOT Shady Student
+    let recessRun = gameReducer(createNewRun(42), { type: 'BEGIN_GRADE_YEAR' });
+    recessRun = {
+      ...recessRun,
+      phase: 'ROOM_VIEW',
+      gradeState: {
+        ...recessRun.gradeState,
+        campus: {
+          ...recessRun.gradeState.campus,
+          period: 'RECESS',
+          activeRoomId: 'recess_yard',
+          shadySpawnSpotId: 'shady_yard_bikerack',
+        },
+      },
+    };
+    const afterSafeHustle = gameReducer(recessRun, {
+      type: 'CHOOSE_RECESS_HUSTLE',
+      hustleId: 'hustle_skip',
+    });
+    expect(afterSafeHustle.gradeState.campus.recessUsedThisGrade).toBe(true);
+    expect(
+      gameReducer(afterSafeHustle, {
+        type: 'TRIGGER_ROOM_HOTSPOT',
+        actionId: 'recess_snowball_tag',
+      })
+    ).toBe(afterSafeHustle);
+
+    const { unmount: uRec1 } = render(
+      createElement(RoomView, {
+        run: afterSafeHustle,
+        language: 'en',
+        season: 'autumn',
+        onExitRoom: vi.fn(),
+        onCloseVendor: vi.fn(),
+        onBuyVendorItem: vi.fn(),
+        onSwapLockerItem: vi.fn(),
+        onUseConsumable: vi.fn(),
+        onTriggerRoomHotspot: vi.fn(),
+        onOpenRecessHustle: vi.fn(),
+        onOpenShadyDealer: vi.fn(),
+      })
+    );
+    expect(
+      (screen.getByRole('button', { name: /Bike Racks/ }) as HTMLButtonElement).disabled
+    ).toBe(true);
+    expect(
+      (screen.getByRole('button', { name: /Snowball/ }) as HTMLButtonElement).disabled
+    ).toBe(true);
+    expect(
+      (screen.getByRole('button', { name: /Cram on Yard Bench/ }) as HTMLButtonElement).disabled
+    ).toBe(true);
+    expect(
+      (screen.getByRole('button', { name: /Shady Student/ }) as HTMLButtonElement).disabled
+    ).toBe(false);
+    uRec1();
+
+    // 3. Recess Yard: picking a room hotspot locks Bike Racks AND other yard action, but NOT Shady Student
+    const afterSnowball = gameReducer(recessRun, {
+      type: 'TRIGGER_ROOM_HOTSPOT',
+      actionId: 'recess_snowball_tag',
+    });
+    expect(gameReducer(afterSnowball, { type: 'OPEN_RECESS_HUSTLE' })).toBe(afterSnowball);
+
+    render(
+      createElement(RoomView, {
+        run: afterSnowball,
+        language: 'en',
+        season: 'autumn',
+        onExitRoom: vi.fn(),
+        onCloseVendor: vi.fn(),
+        onBuyVendorItem: vi.fn(),
+        onSwapLockerItem: vi.fn(),
+        onUseConsumable: vi.fn(),
+        onTriggerRoomHotspot: vi.fn(),
+        onOpenRecessHustle: vi.fn(),
+        onOpenShadyDealer: vi.fn(),
+      })
+    );
+    expect(
+      (screen.getByRole('button', { name: /Bike Racks/ }) as HTMLButtonElement).disabled
+    ).toBe(true);
+    expect(
+      (screen.getByRole('button', { name: /Cram on Yard Bench/ }) as HTMLButtonElement).disabled
+    ).toBe(true);
+    expect(
+      (screen.getByRole('button', { name: /Shady Student/ }) as HTMLButtonElement).disabled
+    ).toBe(false);
   });
 });

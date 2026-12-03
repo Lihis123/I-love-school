@@ -6,6 +6,7 @@ import {
   isInstantConsumable,
 } from '../engine/economy';
 import type { SeasonId } from '../engine/environments';
+import { hasUsedRoomOption } from '../engine/gameState';
 import { translate } from '../engine/i18n';
 import { getRoomActionsForRoom } from '../engine/schedule';
 import type {
@@ -76,6 +77,13 @@ export function RoomView({
   const actions = getRoomActionsForRoom(roomId, run.grade, campus.period);
   const outcome = campus.lastRoomActionOutcome;
   const maxBelt = getMaxConsumables(run.ownedGear);
+  const roomUsed = hasUsedRoomOption(run, roomId);
+  const hustlePicked = Boolean(
+    campus.recessUsedThisGrade ||
+      run.gradeState.hustledThisGrade ||
+      run.gradeState.lastHustleOutcome
+  );
+  const hustleLockedOut = !hustlePicked && roomUsed;
 
   const scheduledHere = campus.scheduledClasses.filter(
     (c) => c.roomId === roomId && !c.completed
@@ -177,26 +185,29 @@ export function RoomView({
 
       {roomId === 'recess_yard' && (
         <div className={styles.actionList}>
-          {!run.gradeState.hustledThisGrade && (
-            <button
-              type="button"
-              className={`${styles.actionBtn} ${styles.actionBtnHighlight}`}
-              onClick={() => {
-                soundFx.click();
-                onOpenRecessHustle();
-              }}
-            >
-              <div className={styles.actionMeta}>
-                <span className={styles.actionTitle}>
-                  🤝 {translate(language, 'ui.recessBikeRacksBtn')}
-                </span>
-                <span className={styles.actionDesc}>
-                  {translate(language, 'ui.recessSubtitle')}
-                </span>
-              </div>
-              <span className={styles.costBadge}>➜</span>
-            </button>
-          )}
+          <button
+            type="button"
+            disabled={hustlePicked || hustleLockedOut}
+            className={`${styles.actionBtn} ${
+              hustlePicked || hustleLockedOut ? '' : styles.actionBtnHighlight
+            }`}
+            onClick={() => {
+              soundFx.click();
+              onOpenRecessHustle();
+            }}
+          >
+            <div className={styles.actionMeta}>
+              <span className={styles.actionTitle}>
+                🤝 {translate(language, 'ui.recessBikeRacksBtn')}
+              </span>
+              <span className={styles.actionDesc}>
+                {translate(language, 'ui.recessSubtitle')}
+              </span>
+            </div>
+            <span className={styles.costBadge}>
+              {hustlePicked ? '✓' : hustleLockedOut ? '🔒' : '➜'}
+            </span>
+          </button>
 
           {shadyInYard && (
             <button
@@ -313,11 +324,12 @@ export function RoomView({
         <div className={styles.actionList}>
           {actions.map((act) => {
             const done = act.oncePerGrade && campus.triggeredActionIds.includes(act.id);
+            const lockedOut = !done && roomUsed;
             return (
               <button
                 key={act.id}
                 type="button"
-                disabled={done}
+                disabled={done || lockedOut}
                 className={styles.actionBtn}
                 onClick={() => {
                   soundFx.click();
@@ -335,11 +347,13 @@ export function RoomView({
                 <span className={styles.costBadge}>
                   {done
                     ? '✓'
-                    : act.timeCostSec > 0
-                      ? `⏱️ ${act.timeCostSec}s`
-                      : act.requiresStealth
-                        ? '👀'
-                        : '➜'}
+                    : lockedOut
+                      ? '🔒'
+                      : act.timeCostSec > 0
+                        ? `⏱️ ${act.timeCostSec}s`
+                        : act.requiresStealth
+                          ? '👀'
+                          : '➜'}
                 </span>
               </button>
             );
