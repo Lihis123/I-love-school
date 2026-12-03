@@ -289,6 +289,50 @@ export function MiniGameHost({
 
   return (
     <div className={`${styles.host} no-select`}>
+      {interruptPresence.shouldRender && displayedInterrupt && (
+        <div
+          className={`${styles.interruptBanner} ${
+            displayedInterrupt === 'announcement' ? styles.interruptPassive : ''
+          } ${interruptPresence.stage === 'exit' ? 'pop-out' : 'pop-in'}`}
+        >
+          {displayedInterrupt === 'note' ? (
+            <>
+              <span className={styles.interruptText}>
+                📩 {translate(language, 'ui.interruptNote')}
+              </span>
+              <div className={styles.interruptActions}>
+                <button
+                  type="button"
+                  className={styles.interruptBtn}
+                  onClick={() => {
+                    soundFx.click();
+                    setInterrupt(null);
+                    onClassroomInterrupt?.('peek');
+                  }}
+                >
+                  {translate(language, 'ui.interruptPeek')}
+                </button>
+                <button
+                  type="button"
+                  className={styles.interruptBtnGhost}
+                  onClick={() => {
+                    soundFx.tap();
+                    setInterrupt(null);
+                    onClassroomInterrupt?.('ignore');
+                  }}
+                >
+                  {translate(language, 'ui.interruptIgnore')}
+                </button>
+              </div>
+            </>
+          ) : (
+            <span className={styles.interruptText}>
+              📢 {translate(language, 'ui.interruptAnnouncement')}
+            </span>
+          )}
+        </div>
+      )}
+
       <div className={styles.topBar}>
         <div className={styles.subjectTitle}>
           <AssetIcon id={getSubjectAssetId(subject, grade)} size="sm" />
@@ -403,50 +447,6 @@ export function MiniGameHost({
                 : actionFeedback === 'shield'
                   ? '🛡️'
                   : '✗'}
-          </div>
-        )}
-
-        {interruptPresence.shouldRender && displayedInterrupt && (
-          <div
-            className={`${styles.interruptBanner} ${
-              interruptPresence.stage === 'exit' ? 'pop-out' : 'pop-in'
-            }`}
-          >
-            {displayedInterrupt === 'note' ? (
-              <>
-                <span className={styles.interruptText}>
-                  📩 {translate(language, 'ui.interruptNote')}
-                </span>
-                <div className={styles.interruptActions}>
-                  <button
-                    type="button"
-                    className={styles.interruptBtn}
-                    onClick={() => {
-                      soundFx.click();
-                      setInterrupt(null);
-                      onClassroomInterrupt?.('peek');
-                    }}
-                  >
-                    {translate(language, 'ui.interruptPeek')}
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.interruptBtnGhost}
-                    onClick={() => {
-                      soundFx.tap();
-                      setInterrupt(null);
-                      onClassroomInterrupt?.('ignore');
-                    }}
-                  >
-                    {translate(language, 'ui.interruptIgnore')}
-                  </button>
-                </div>
-              </>
-            ) : (
-              <span className={styles.interruptText}>
-                📢 {translate(language, 'ui.interruptAnnouncement')}
-              </span>
-            )}
           </div>
         )}
 

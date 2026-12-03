@@ -35,9 +35,9 @@ describe('FunnyScene & ReactionBanner graphics', () => {
     }
   });
 
-  it('renders ReactionBanner with title, subtitle, deltas, and dismiss callback', () => {
+  it('renders ReactionBanner with compact sm scene, title, subtitle, deltas, and dismiss callback', () => {
     const onDismiss = vi.fn();
-    render(
+    const { container } = render(
       createElement(ReactionBanner, {
         scene: 'prank_success',
         title: 'Prank Succeeded!',
@@ -55,6 +55,9 @@ describe('FunnyScene & ReactionBanner graphics', () => {
     expect(screen.getByText('Class loved it — the teacher is fuming!')).toBeTruthy();
     expect(screen.getByText('Class +15')).toBeTruthy();
     expect(screen.getByText('Teacher -12')).toBeTruthy();
+
+    const sceneEl = container.querySelector('span[aria-hidden="true"]');
+    expect(sceneEl?.className).toContain('sm');
 
     fireEvent.click(screen.getByRole('status'));
     expect(onDismiss).toHaveBeenCalledTimes(1);

@@ -30,7 +30,7 @@ export function ReactionBanner({
       aria-live="polite"
       onClick={onDismiss}
     >
-      <FunnyScene scene={scene} size="md" />
+      <FunnyScene scene={scene} size="sm" />
       <div className={styles.body}>
         <div className={styles.title}>{title}</div>
         {subtitle && <div className={styles.subtitle}>{subtitle}</div>}

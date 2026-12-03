@@ -1,4 +1,5 @@
 .host {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -291,17 +292,26 @@
 }
 
 .interruptBanner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 8;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 8px 10px;
-  margin-bottom: 10px;
+  padding: 7px 10px;
   border-radius: var(--radius-md);
   background: var(--accent-warning-bg);
-  border: 1px solid var(--accent-warning);
-  font-size: 0.82rem;
+  border: 2px solid var(--accent-warning);
+  box-shadow: var(--shadow-md);
+  font-size: 0.8rem;
   font-weight: 700;
+}
+
+.interruptPassive {
+  pointer-events: none;
 }
 
 .interruptText {

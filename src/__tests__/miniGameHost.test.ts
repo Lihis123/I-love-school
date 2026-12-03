@@ -7,6 +7,7 @@ import { MiniGameHost } from '../minigames/MiniGameHost';
 
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
   vi.useRealTimers();
 });
 
@@ -86,5 +87,86 @@ describe('MiniGameHost pause preservation', () => {
       });
     }
     expect(onStart).toHaveBeenCalledTimes(1);
+  });
+
+  it('renders classroom secret note interrupts outside the minigame arena so they never block the game field', () => {
+    vi.useFakeTimers();
+    vi.spyOn(performance, 'now').mockImplementation(() => Date.now());
+    const onClassroomInterrupt = vi.fn();
+
+    const { container } = render(
+      createElement(MiniGameHost, {
+        subject: 'language_early',
+        grade: 2,
+        language: 'en',
+        modifiers: {
+          timeMultiplier: 1,
+          zoneMultiplier: 1,
+          mistakeShields: 0,
+          scoreBonus: 0,
+          sugarCrashActive: false,
+        },
+        cheatSheetsOwned: 0,
+        cheatSuccessCount: 0,
+        caughtCheatingThisLesson: false,
+        onUseCheatSheet: vi.fn(),
+        onClassroomInterrupt,
+        onComplete: vi.fn(),
+      })
+    );
+
+    // Advance past 45% of the 15s lesson (6.75s -> 7.2s = 90 ticks of 80ms)
+    act(() => {
+      vi.advanceTimersByTime(7200);
+    });
+
+    const noteText = screen.getByText(/A classmate slides you a secret note!/i);
+    expect(noteText).toBeTruthy();
+
+    // The note banner must live outside the game arena (.card) so the game field never shifts or gets blocked
+    const arena = container.querySelector('.card');
+    expect(arena).toBeTruthy();
+    expect(arena?.contains(noteText)).toBe(false);
+
+    // Minigame controls inside the arena remain present and interactive
+    const correctBtn = screen.getByRole('button', { name: 'Correct' });
+    expect(arena?.contains(correctBtn)).toBe(true);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Peek' }));
+    expect(onClassroomInterrupt).toHaveBeenCalledWith('peek');
+  });
+
+  it('marks announcement interrupts as passive and keeps them outside the minigame arena', () => {
+    vi.useFakeTimers();
+    vi.spyOn(performance, 'now').mockImplementation(() => Date.now());
+
+    const { container } = render(
+      createElement(MiniGameHost, {
+        subject: 'language_early',
+        grade: 1,
+        language: 'en',
+        modifiers: {
+          timeMultiplier: 1,
+          zoneMultiplier: 1,
+          mistakeShields: 0,
+          scoreBonus: 0,
+          sugarCrashActive: false,
+        },
+        cheatSheetsOwned: 0,
+        cheatSuccessCount: 0,
+        caughtCheatingThisLesson: false,
+        onUseCheatSheet: vi.fn(),
+        onComplete: vi.fn(),
+      })
+    );
+
+    act(() => {
+      vi.advanceTimersByTime(7600);
+    });
+
+    const announcementEl = screen.getByText(/Principal announcement/i);
+    const arena = container.querySelector('.card');
+    expect(arena?.contains(announcementEl)).toBe(false);
+    expect(announcementEl.parentElement?.className).toContain('interruptPassive');
   });
 });

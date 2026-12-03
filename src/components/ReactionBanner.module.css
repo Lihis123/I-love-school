@@ -1,11 +1,11 @@
 @keyframes reactionPopIn {
   0% {
     opacity: 0;
-    transform: translateY(20px) scale(0.9);
+    transform: translateY(-16px) scale(0.94);
   }
   16% {
     opacity: 1;
-    transform: translateY(-3px) scale(1.02);
+    transform: translateY(2px) scale(1.01);
   }
   24%, 84% {
     opacity: 1;
@@ -13,21 +13,21 @@
   }
   100% {
     opacity: 0;
-    transform: translateY(12px) scale(0.97);
+    transform: translateY(-10px) scale(0.97);
   }
 }
 
 @keyframes reactionAngry {
   0% {
     opacity: 0;
-    transform: translateY(20px) scale(0.9);
+    transform: translateY(-16px) scale(0.94);
   }
   12% {
     opacity: 1;
-    transform: translateY(0) translateX(-6px) scale(1.02);
+    transform: translateY(0) translateX(-6px) scale(1.01);
   }
   18% {
-    transform: translateY(0) translateX(6px) scale(1.02);
+    transform: translateY(0) translateX(6px) scale(1.01);
   }
   24% {
     transform: translateY(0) translateX(-4px) scale(1);
@@ -38,28 +38,34 @@
   }
   100% {
     opacity: 0;
-    transform: translateY(12px) scale(0.97);
+    transform: translateY(-10px) scale(0.97);
   }
 }
 
 .banner {
   position: fixed;
-  bottom: calc(14px + env(safe-area-inset-bottom));
+  top: calc(10px + env(safe-area-inset-top));
   left: 0;
   right: 0;
   margin-inline: auto;
   width: min(440px, calc(100vw - 24px));
-  border-radius: 16px;
-  padding: 10px 14px;
+  border-radius: 14px;
+  padding: 8px 12px;
   display: flex;
   align-items: center;
-  gap: 12px;
-  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.24);
+  gap: 10px;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22);
   z-index: 55;
-  cursor: pointer;
+  pointer-events: none;
   border: 2px solid var(--border-strong);
   background: var(--bg-card);
   color: var(--text-primary);
+}
+
+:global(.top-toast-stack) > .banner {
+  position: static;
+  width: 100%;
+  margin: 0;
 }
 
 .pos {
@@ -83,22 +89,22 @@
 .body {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
   min-width: 0;
   flex: 1;
 }
 
 .title {
-  font-size: 0.92rem;
+  font-size: 0.86rem;
   font-weight: 900;
   line-height: 1.2;
 }
 
 .subtitle {
-  font-size: 0.8rem;
+  font-size: 0.76rem;
   font-weight: 600;
   color: var(--text-secondary);
-  line-height: 1.25;
+  line-height: 1.22;
 }
 
 .deltas {

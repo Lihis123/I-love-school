@@ -1,5 +1,23 @@
 [
   {
+    "version": "2.0.5",
+    "date": "2026-12-03",
+    "en": {
+      "title": "Non-Blocking Notifications & Exam Notes",
+      "items": [
+        "Moved reaction banners (such as successful pranks, secret notes, cheat sheets, and hustles) to a compact top notification stack with click-through enabled so they never cover or block the game field.",
+        "Moved mid-lesson secret note prompts and principal announcements outside the minigame arena onto the top status strip so the game board never shifts or gets obstructed during exams."
+      ]
+    },
+    "fi": {
+      "title": "Häiritsemättömät ilmoitukset & koelaput",
+      "items": [
+        "Siirretty reaktiobannerit (kuten onnistuneet jekut, salaiset laput, lunttaukset ja bisnekset) tiiviiksi yläreunan läpiklikattavaksi ilmoitukseksi, jotta ne eivät koskaan peitä tai estä pelikenttää.",
+        "Siirretty oppitunnin aikaiset salaiset lappu-ilmoitukset ja kuulutukset peliareenan yläpuolelle statuspalkkiin, jolloin koekenttä ei hypähdä eikä peity kesken pelin."
+      ]
+    }
+  },
+  {
     "version": "2.0.4",
     "date": "2026-12-03",
     "en": {

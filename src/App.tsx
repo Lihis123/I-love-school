@@ -968,30 +968,34 @@ export function App() {
         </CollapsePresence>
       }
     >
-      {activeWilma && (
-        <WilmaToast
-          key={activeWilma.id}
-          title={translate(meta.language, 'ui.wilmaPrefix')}
-          message={
-            activeWilma.itemId
-              ? translate(meta.language, activeWilma.msgKey, {
-                  item: translate(meta.language, `items.${activeWilma.itemId}.name`),
-                })
-              : translate(meta.language, activeWilma.msgKey)
-          }
-        />
-      )}
+      {(activeWilma || (screen === 'play' && reaction)) && (
+        <div className="top-toast-stack">
+          {activeWilma && (
+            <WilmaToast
+              key={activeWilma.id}
+              title={translate(meta.language, 'ui.wilmaPrefix')}
+              message={
+                activeWilma.itemId
+                  ? translate(meta.language, activeWilma.msgKey, {
+                      item: translate(meta.language, `items.${activeWilma.itemId}.name`),
+                    })
+                  : translate(meta.language, activeWilma.msgKey)
+              }
+            />
+          )}
 
-      {screen === 'play' && reaction && (
-        <ReactionBanner
-          key={reaction.id}
-          scene={reaction.scene}
-          title={reaction.title}
-          subtitle={reaction.subtitle}
-          tone={reaction.tone}
-          deltas={reaction.deltas}
-          onDismiss={() => setReaction(null)}
-        />
+          {screen === 'play' && reaction && (
+            <ReactionBanner
+              key={reaction.id}
+              scene={reaction.scene}
+              title={reaction.title}
+              subtitle={reaction.subtitle}
+              tone={reaction.tone}
+              deltas={reaction.deltas}
+              onDismiss={() => setReaction(null)}
+            />
+          )}
+        </div>
       )}
 
       <CollapsePresence show={showClockBar} durationMs={230}>

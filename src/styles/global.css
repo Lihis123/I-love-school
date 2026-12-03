@@ -111,6 +111,20 @@ button:disabled {
   border: 0;
 }
 
+.top-toast-stack {
+  position: fixed;
+  top: calc(10px + env(safe-area-inset-top));
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  width: min(440px, calc(100vw - 24px));
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 60;
+  pointer-events: none;
+}
+
 @keyframes ilsScreenEnter {
   from {
     opacity: 0;

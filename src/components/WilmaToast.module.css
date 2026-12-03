@@ -15,13 +15,11 @@
 
 .toast {
   position: fixed;
-  top: calc(12px + env(safe-area-inset-top));
-  left: 50%;
-  transform: translateX(-50%);
+  top: calc(10px + env(safe-area-inset-top));
+  left: 0;
+  right: 0;
+  margin-inline: auto;
   width: min(440px, calc(100vw - 24px));
-  margin-left: calc(-0.5 * min(440px, calc(100vw - 24px)));
-  left: 50%;
-  transform: none;
   background: #1E293B;
   color: #F8FAFC;
   border: 2px solid #F59E0B;
@@ -34,6 +32,12 @@
   z-index: 60;
   pointer-events: none;
   animation: wilmaSlide 3.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+:global(.top-toast-stack) > .toast {
+  position: static;
+  width: 100%;
+  margin: 0;
 }
 
 .bell {
