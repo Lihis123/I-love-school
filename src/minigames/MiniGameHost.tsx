@@ -1,15 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AssetIcon } from '../components/AssetIcon';
-import { EnvironmentStage } from '../components/EnvironmentStage';
 import { FunnyScene } from '../components/FunnyScene';
 import { soundFx } from '../engine/audio';
-import {
-  getSubjectEnvironment,
-  type PlayerMood,
-  type SeasonId,
-  type TeacherState,
-} from '../engine/environments';
-import { clamp, getSchoolPhase, getSubjectAssetId, scoreToGrade } from '../engine/grading';
+import type { SeasonId } from '../engine/environments';
+import { clamp, getSubjectAssetId, scoreToGrade } from '../engine/grading';
 import { translate } from '../engine/i18n';
 import type {
   GradeLevel,
@@ -56,8 +50,6 @@ export function MiniGameHost({
   grade,
   language,
   mutator,
-  seating = 'middle',
-  season = 'autumn',
   isSummerSchool = false,
   externalPaused,
   onTogglePause,
@@ -279,22 +271,13 @@ export function MiniGameHost({
           ? styles.arenaShield
           : '';
 
-  const envId = isSummerSchool ? 'summer_classroom' : getSubjectEnvironment(subject);
-  const schoolPhase = getSchoolPhase(grade);
-  const playerMood: PlayerMood = caughtCheatingThisLesson
-    ? 'busted'
-    : modifiers.sugarCrashActive
-      ? 'tired'
-      : isEnergyBoost
-        ? 'boosted'
-        : 'focus';
-  const teacherState: TeacherState = caughtCheatingThisLesson
-    ? 'angry'
-    : !isSummerSchool && availableActionItems.length > 0 && !usedCheatHere
-      ? teacherLooking
-        ? 'watching'
-        : 'writing'
-      : 'none';
+  const hasPills = Boolean(
+    mutator ||
+      shieldsLeft > 0 ||
+      modifiers.boostActiveItemId ||
+      modifiers.sugarCrashActive ||
+      caughtCheatingThisLesson
+  );
 
   return (
     <div className={`${styles.host} no-select`}>
@@ -359,51 +342,41 @@ export function MiniGameHost({
         })}
       </div>
 
-      <div className={styles.pills}>
-        {mutator && (
-          <span className={`${styles.pill} ${styles.pillWarn}`}>
-            {translate(language, `mutators.${mutator}.title`)}
-          </span>
-        )}
-        {shieldsLeft > 0 && (
-          <span className={styles.pill}>
-            {translate(language, 'ui.mistakeShieldActive')}
-          </span>
-        )}
-        {modifiers.boostActiveItemId && (
-          <span className={styles.pill}>
-            {translate(language, 'ui.boostArmed', { item: boostLabel })}
-          </span>
-        )}
-        {modifiers.sugarCrashActive && (
-          <span className={`${styles.pill} ${styles.pillWarn}`}>
-            💤 {translate(language, 'ui.sugarCrashWarning')}
-          </span>
-        )}
-        {caughtCheatingThisLesson && (
-          <span className={`${styles.pill} ${styles.pillDanger}`}>
-            {translate(language, 'ui.caughtCheatingAlert')}
-          </span>
-        )}
-      </div>
+      {hasPills && (
+        <div className={styles.pills}>
+          {mutator && (
+            <span className={`${styles.pill} ${styles.pillWarn}`}>
+              {translate(language, `mutators.${mutator}.title`)}
+            </span>
+          )}
+          {shieldsLeft > 0 && (
+            <span className={styles.pill}>
+              {translate(language, 'ui.mistakeShieldActive')}
+            </span>
+          )}
+          {modifiers.boostActiveItemId && (
+            <span className={styles.pill}>
+              {translate(language, 'ui.boostArmed', { item: boostLabel })}
+            </span>
+          )}
+          {modifiers.sugarCrashActive && (
+            <span className={`${styles.pill} ${styles.pillWarn}`}>
+              💤 {translate(language, 'ui.sugarCrashWarning')}
+            </span>
+          )}
+          {caughtCheatingThisLesson && (
+            <span className={`${styles.pill} ${styles.pillDanger}`}>
+              {translate(language, 'ui.caughtCheatingAlert')}
+            </span>
+          )}
+        </div>
+      )}
 
       <div
         className={`card ${styles.arena} ${isEnergyBoost ? styles.arenaBoosted : ''} ${
           modifiers.sugarCrashActive ? styles.arenaCrashed : ''
         } ${arenaFeedbackClass}`}
       >
-        <EnvironmentStage
-          environment={envId}
-          schoolPhase={schoolPhase}
-          season={season}
-          seating={seating}
-          mutator={mutator}
-          playerMood={playerMood}
-          actionPulse={actionFeedback}
-          teacherState={teacherState}
-          compact
-          className={styles.envStrip}
-        />
         {actionFeedback && !paused && (
           <div
             className={`${styles.feedbackBadge} ${

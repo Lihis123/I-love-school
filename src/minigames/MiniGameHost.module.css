@@ -1,7 +1,7 @@
 .host {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 6px;
   flex: 1;
 }
 
@@ -9,22 +9,22 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
 }
 
 .subjectTitle {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   font-weight: 800;
-  font-size: 1rem;
+  font-size: 0.95rem;
 }
 
 .timerPill {
   font-family: var(--font-mono);
   font-weight: 800;
-  font-size: 1rem;
-  padding: 6px 10px;
+  font-size: 0.92rem;
+  padding: 4px 10px;
   border-radius: var(--radius-pill);
   background: var(--bg-subtle);
 }
@@ -35,7 +35,7 @@
 }
 
 .progressTrack {
-  height: 8px;
+  height: 6px;
   border-radius: var(--radius-pill);
   background: var(--bg-subtle);
   overflow: hidden;
@@ -50,13 +50,13 @@
 .pills {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 4px;
 }
 
 .pill {
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 700;
-  padding: 4px 10px;
+  padding: 2px 8px;
   border-radius: var(--radius-pill);
   background: var(--accent-success-bg);
   color: var(--accent-success);
@@ -77,11 +77,8 @@
   display: flex;
   flex-direction: column;
   position: relative;
-  min-height: 320px;
-}
-
-.envStrip {
-  margin-bottom: 10px;
+  min-height: 0;
+  padding: 12px;
 }
 
 .gameLayer {
@@ -101,20 +98,23 @@
   align-items: center;
   justify-content: center;
   text-align: center;
-  gap: 12px;
+  gap: 10px;
 }
 
 .footerActions {
   display: flex;
-  gap: 10px;
+  gap: 8px;
 }
 
 .cheatBtn {
   flex: 1;
+  min-height: 40px;
+  padding: 4px 12px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
+  font-size: 0.9rem;
   background: var(--accent-warning-bg);
   color: var(--accent-warning);
   border-color: var(--accent-warning);
@@ -129,7 +129,7 @@
 .topRight {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .gazePill {
@@ -164,9 +164,9 @@
 .thermoStep {
   text-align: center;
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 800;
-  padding: 3px 0;
+  padding: 2px 0;
   border-radius: var(--radius-sm);
   background: var(--bg-subtle);
   color: var(--text-muted);

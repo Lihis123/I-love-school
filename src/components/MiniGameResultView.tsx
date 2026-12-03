@@ -68,13 +68,13 @@ export function MiniGameResultView({
         </div>
 
         {result.wasCaughtCheating || result.gearCaughtItemId ? (
-          <FunnyScene scene="teacher_angry" size="lg" />
+          <FunnyScene scene="teacher_angry" size="md" />
         ) : result.grade <= 4 ? (
-          <FunnyScene scene="grade_fail" size="lg" />
+          <FunnyScene scene="grade_fail" size="md" />
         ) : isAce ? (
-          <FunnyScene scene="grade_ace" size="lg" />
+          <FunnyScene scene="grade_ace" size="md" />
         ) : (
-          <AssetIcon id={getSubjectAssetId(result.subject, grade)} size="lg" />
+          <AssetIcon id={getSubjectAssetId(result.subject, grade)} size="md" />
         )}
 
         <div className={styles.scoreWrap}>

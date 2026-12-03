@@ -4,7 +4,6 @@ import { translate } from '../engine/i18n';
 import type { Language, RunState } from '../engine/types';
 import { AssetIcon } from './AssetIcon';
 import { ConfettiBurst } from './ConfettiBurst';
-import { EnvironmentStage } from './EnvironmentStage';
 import styles from './EndingView.module.css';
 
 interface EndingViewProps {
@@ -42,10 +41,9 @@ export function EndingView({
 
   return (
     <div className={styles.wrap}>
-      <EnvironmentStage environment="auditorium_ceremony" playerMood="happy" />
       <div className={`card ${styles.hero}`} style={{ position: 'relative', overflow: 'hidden' }}>
         <ConfettiBurst />
-        <AssetIcon id={endingId} size="xl" />
+        <AssetIcon id={endingId} size="lg" />
         <span className={styles.kicker}>{translate(language, 'ui.yourCareer')}</span>
         <h2 className={styles.title}>{title}</h2>
       </div>
@@ -54,14 +52,15 @@ export function EndingView({
         <p className={styles.story}>{story}</p>
       </div>
 
-      <button type="button" className="btn-secondary" onClick={handleShare}>
-        {translate(language, 'ui.shareResult')}
-      </button>
+      <div className={styles.actionRow}>
+        <button type="button" className="btn-secondary" onClick={handleShare}>
+          {translate(language, 'ui.shareResult')}
+        </button>
+        <button type="button" className="btn-secondary" onClick={onOpenCollection}>
+          {translate(language, 'ui.collection')}
+        </button>
+      </div>
       {copied && <div className={styles.copiedNote}>{translate(language, 'ui.copiedResult')}</div>}
-
-      <button type="button" className="btn-secondary" onClick={onOpenCollection}>
-        {translate(language, 'ui.collection')}
-      </button>
 
       <button type="button" className="btn-primary" onClick={onPlayAgain}>
         {translate(language, 'ui.playAgain')}

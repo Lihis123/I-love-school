@@ -1,16 +1,17 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { soundFx } from '../engine/audio';
 import { HUSTLES } from '../engine/economy';
 import { translate } from '../engine/i18n';
+import { randomInt, shuffleWithSeed } from '../engine/prng';
 import type {
   GearItemId,
+  HustleDefinition,
   HustleId,
   HustleOutcomeSummary,
   Language,
   SeatingPosition,
 } from '../engine/types';
 import { AssetIcon } from './AssetIcon';
-import { EnvironmentStage } from './EnvironmentStage';
 import { FunnyScene } from './FunnyScene';
 import styles from './RecessHustleView.module.css';
 
@@ -18,6 +19,7 @@ interface RecessHustleViewProps {
   classRep: number;
   ownedGear: GearItemId[];
   seating?: SeatingPosition;
+  seed?: number;
   language: Language;
   outcome?: HustleOutcomeSummary;
   onSelectHustle: (id: HustleId) => void;
@@ -25,8 +27,38 @@ interface RecessHustleViewProps {
   onContinue: () => void;
 }
 
+export function selectRecessChoices(
+  classRep: number,
+  seed: number
+): HustleDefinition[] {
+  const unlocked = HUSTLES.filter((h) => classRep >= h.minClassRep);
+  const { value: desiredCount, nextSeed: s1 } = randomInt(seed, 2, 4);
+  const targetCount = Math.min(unlocked.length, desiredCount);
+
+  const risky = unlocked.filter((h) => h.riskChance > 0);
+  const safe = unlocked.filter((h) => h.riskChance === 0);
+
+  let chosen: HustleDefinition[];
+  if (risky.length > 0) {
+    const rPick = shuffleWithSeed(risky, s1);
+    const sPick = shuffleWithSeed(safe, rPick.nextSeed);
+    const riskyCount = Math.min(rPick.items.length, targetCount >= 3 ? 2 : 1);
+    const safeCount = targetCount - riskyCount;
+    const combined = [
+      ...rPick.items.slice(0, riskyCount),
+      ...sPick.items.slice(0, safeCount),
+    ];
+    chosen = shuffleWithSeed(combined, sPick.nextSeed).items;
+  } else {
+    chosen = shuffleWithSeed(safe, s1).items.slice(0, targetCount);
+  }
+
+  return chosen;
+}
+
 export function RecessHustleView({
   classRep,
+  seed = 0,
   language,
   outcome,
   onSelectHustle,
@@ -72,50 +104,47 @@ export function RecessHustleView({
     }
   };
 
+  const visibleHustles = useMemo(
+    () => selectRecessChoices(classRep, seed),
+    [classRep, seed]
+  );
+
   return (
     <div className={styles.wrap}>
-      <EnvironmentStage
-        environment="recess_yard"
-        playerMood={outcome ? (outcome.busted ? 'busted' : 'happy') : 'sneaky'}
-      />
-
-      <div className="card">
+      <div className={`card ${styles.headerCard}`}>
         <div className={styles.header}>
-          <AssetIcon id="hustle_recess" size="lg" />
+          <AssetIcon id="hustle_recess" size="md" />
           <div>
             <h2>{translate(language, 'ui.recessTitle')}</h2>
+            <p className={styles.sub}>{translate(language, 'ui.recessSubtitle')}</p>
           </div>
         </div>
-        <p className={styles.sub}>{translate(language, 'ui.recessSubtitle')}</p>
       </div>
 
       {rolling ? (
         <div className={`card ${styles.rollingCard}`}>
-          <FunnyScene scene="sneaky_peek" size="lg" />
+          <FunnyScene scene="sneaky_peek" size="md" />
           <p className={styles.rollingText}>
             {translate(language, 'ui.recessCheckingHallway')}
           </p>
         </div>
       ) : !outcome ? (
         <div className={styles.list}>
-          {HUSTLES.map((hustle) => {
-            const unlocked = classRep >= hustle.minClassRep;
-
+          {visibleHustles.map((hustle, idx) => {
+            const spanFull =
+              visibleHustles.length === 3 && idx === visibleHustles.length - 1;
             return (
               <button
                 key={hustle.id}
                 type="button"
-                className={styles.hustleBtn}
-                disabled={!unlocked}
+                className={`${styles.hustleBtn} ${spanFull ? styles.hustleSpan : ''}`}
                 onClick={() => handlePickHustle(hustle.id, hustle.riskChance)}
               >
                 <span className={styles.hustleTitle}>
                   {translate(language, `hustles.${hustle.id}.title`)}
                 </span>
                 <span className={styles.hustleDesc}>
-                  {unlocked
-                    ? translate(language, `hustles.${hustle.id}.desc`)
-                    : translate(language, `hustles.${hustle.id}.lockedDesc`)}
+                  {translate(language, `hustles.${hustle.id}.desc`)}
                 </span>
               </button>
             );
@@ -135,7 +164,7 @@ export function RecessHustleView({
                     ? 'prank_success'
                     : 'grade_ace'
               }
-              size="lg"
+              size="md"
             />
           </div>
           <p className={`${styles.outcomeTitle} ${outcome.busted ? styles.outcomeDanger : styles.outcomeSuccess}`}>

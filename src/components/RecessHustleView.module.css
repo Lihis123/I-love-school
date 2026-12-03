@@ -1,67 +1,71 @@
 .wrap {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
+}
+
+.headerCard {
+  padding: 10px 12px;
 }
 
 .header {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 
 .header h2 {
   margin: 0;
-  font-size: 1.25rem;
+  font-size: 1.12rem;
 }
 
 .sub {
-  margin: 8px 0 0;
+  margin: 2px 0 0;
   color: var(--text-secondary);
-  font-size: 0.92rem;
-}
-
-.bonus {
-  margin: 8px 0 0;
-  font-size: 0.85rem;
-  font-weight: 800;
-  color: var(--accent-success);
+  font-size: 0.82rem;
 }
 
 .list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
 }
 
 .hustleBtn {
   text-align: left;
-  padding: 14px;
+  padding: 10px;
   background: var(--bg-card);
   border: 2px solid var(--border-strong);
   color: var(--text-primary);
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  justify-content: flex-start;
+  gap: 3px;
+}
+
+.hustleSpan {
+  grid-column: 1 / -1;
 }
 
 .hustleTitle {
   font-weight: 800;
-  font-size: 1rem;
+  font-size: 0.88rem;
+  line-height: 1.2;
 }
 
 .hustleDesc {
   font-weight: 500;
-  font-size: 0.84rem;
+  font-size: 0.75rem;
   color: var(--text-secondary);
+  line-height: 1.25;
 }
 
 .rollingCard {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
-  padding: 24px;
+  gap: 8px;
+  padding: 16px;
   text-align: center;
 }
 

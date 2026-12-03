@@ -3,13 +3,13 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 16px;
+  gap: 10px;
 }
 
 .statusRow {
   display: flex;
   justify-content: space-between;
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   font-weight: 700;
   color: var(--text-secondary);
 }
@@ -19,12 +19,12 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 18px;
+  gap: 10px;
 }
 
 .track {
   position: relative;
-  height: 52px;
+  height: 44px;
   border-radius: var(--radius-pill);
   background: var(--bg-subtle);
   border: 2px solid var(--border-strong);
@@ -84,8 +84,8 @@
 .feedback {
   text-align: center;
   font-weight: 800;
-  min-height: 24px;
-  font-size: 1.05rem;
+  min-height: 22px;
+  font-size: 1rem;
 }
 
 .ok {
@@ -97,14 +97,14 @@
 }
 
 .tapBtn {
-  min-height: 76px;
-  font-size: 1.3rem;
+  min-height: 56px;
+  font-size: 1.15rem;
   font-weight: 900;
 }
 
 .stageTrack {
   position: relative;
-  height: 36px;
+  height: 30px;
   border-radius: var(--radius-md);
   background: var(--bg-subtle);
   border: 1px solid var(--border-color);

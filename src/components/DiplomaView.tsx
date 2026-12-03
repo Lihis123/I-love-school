@@ -14,7 +14,6 @@ import { formatDecimal, translate } from '../engine/i18n';
 import type { GradeValue, Language, RunState, SubjectId } from '../engine/types';
 import { AssetIcon } from './AssetIcon';
 import { ConfettiBurst } from './ConfettiBurst';
-import { EnvironmentStage } from './EnvironmentStage';
 import { JohnPorkAttack } from './JohnPorkAttack';
 import styles from './DiplomaView.module.css';
 
@@ -89,10 +88,6 @@ export function DiplomaView({
 
   return (
     <div className={styles.wrap}>
-      <EnvironmentStage
-        environment="auditorium_ceremony"
-        playerMood={johnPorkActive ? 'busted' : 'happy'}
-      />
       <div
         className={`card ${run.grade >= 7 ? styles.cardFormal : ''} ${johnPorkActive ? 'shake-x' : ''}`}
         style={{ position: 'relative', overflow: 'hidden' }}
@@ -100,7 +95,7 @@ export function DiplomaView({
         {isGraduation && summaryReady && <ConfettiBurst />}
 
         <div className={styles.header}>
-          <AssetIcon id="diploma_doc" size="lg" />
+          <AssetIcon id="diploma_doc" size="md" />
           <h2>
             {isGraduation
               ? translate(language, 'ui.graduationDiplomaTitle')
@@ -109,7 +104,7 @@ export function DiplomaView({
         </div>
 
         {johnPorkActive && (
-          <div style={{ marginTop: 12 }}>
+          <div style={{ marginTop: 8 }}>
             <JohnPorkAttack badgeText={translate(language, 'ui.johnPorkBadge')} />
             <div className={`${styles.johnPorkAlert} pop-in`}>
               <h3>{translate(language, 'ui.johnPorkTitle')}</h3>
@@ -118,7 +113,7 @@ export function DiplomaView({
           </div>
         )}
 
-        <div className={styles.rows}>
+        <div className={`${styles.rows} ${activeSubjects.length > 4 ? styles.rowsGrid : ''}`}>
           {activeSubjects.map((sub, idx) => {
             const val = subjectGrades[sub] ?? 4;
             const display = isGraduation ? formatDecimal(val, language, 2) : String(val);

@@ -3,13 +3,13 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px;
 }
 
 .statusRow {
   display: flex;
   justify-content: space-between;
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   font-weight: 700;
   color: var(--text-secondary);
 }
@@ -22,8 +22,8 @@
 .grid3 {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-  max-width: 280px;
+  gap: 8px;
+  max-width: 228px;
   width: 100%;
   margin: auto;
 }
@@ -31,19 +31,19 @@
 .grid4 {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-  max-width: 310px;
+  gap: 6px;
+  max-width: 256px;
   width: 100%;
   margin: auto;
 }
 
 .cell {
   aspect-ratio: 1;
-  min-height: 62px;
+  min-height: 50px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.75rem;
+  font-size: 1.45rem;
   background: var(--bg-card);
   border: 2px solid var(--border-strong);
   border-radius: var(--radius-md);

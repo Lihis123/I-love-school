@@ -6,8 +6,7 @@ import {
   getToggleableGearForSubject,
   isGearActiveForSubject,
 } from '../engine/economy';
-import { getSeasonFromRun, getSubjectEnvironment } from '../engine/environments';
-import { getSchoolPhase, getSubjectAssetId } from '../engine/grading';
+import { getSubjectAssetId } from '../engine/grading';
 import { translate } from '../engine/i18n';
 import type {
   ConsumableItemId,
@@ -18,7 +17,6 @@ import type {
   SubjectId,
 } from '../engine/types';
 import { AssetIcon } from './AssetIcon';
-import { EnvironmentStage } from './EnvironmentStage';
 import { FunnyScene } from './FunnyScene';
 import styles from './PreMiniGameView.module.css';
 
@@ -71,17 +69,8 @@ export function PreMiniGameView({
 
   return (
     <div className={styles.wrap}>
-      <EnvironmentStage
-        environment={getSubjectEnvironment(subject)}
-        schoolPhase={getSchoolPhase(run.grade)}
-        season={getSeasonFromRun(run)}
-        seating={run.gradeState.seating ?? 'middle'}
-        mutator={mutator}
-        playerMood={run.pendingCrash ? 'tired' : run.activeBoostNext ? 'boosted' : 'focus'}
-      />
-
       <div className={`card ${styles.subjectCard}`}>
-        <AssetIcon id={getSubjectAssetId(subject, run.grade)} size="lg" />
+        <AssetIcon id={getSubjectAssetId(subject, run.grade)} size="md" />
         <div className={styles.subjectText}>
           <h2>{translate(language, `subjects.${subject}.name`)}</h2>
           <p>{translate(language, `subjects.${subject}.hint`)}</p>
@@ -97,11 +86,13 @@ export function PreMiniGameView({
         }}
         aria-label={translate(language, 'ui.startingIn', { seconds: Math.max(1, countdown) })}
       >
-        <div className={styles.countdownLabel}>
-          {translate(language, 'ui.lessonStartingLabel')}
-        </div>
-        <div key={countdown} className={`${styles.countdownNum} pop-in`}>
-          {Math.max(1, countdown)}
+        <div className={styles.countdownRow}>
+          <span className={styles.countdownLabel}>
+            {translate(language, 'ui.lessonStartingLabel')}
+          </span>
+          <span key={countdown} className={`${styles.countdownNum} pop-in`}>
+            {Math.max(1, countdown)}
+          </span>
         </div>
         <div className={styles.countdownTrack}>
           <div
@@ -123,7 +114,7 @@ export function PreMiniGameView({
       )}
 
       {momentum && (
-        <div className="card">
+        <div className={`card ${styles.compactBanner}`}>
           <p className={momentum === 'star' ? styles.safe : styles.warn}>
             {translate(language, `ui.momentum.${momentum}`)}
           </p>
@@ -131,7 +122,7 @@ export function PreMiniGameView({
       )}
 
       {run.pendingCrash && (
-        <div className="card" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div className={`card ${styles.compactRow}`}>
           <FunnyScene scene="sugar_crash" size="sm" />
           <p className={styles.warn}>{translate(language, 'ui.sugarCrashWarning')}</p>
         </div>
@@ -146,13 +137,22 @@ export function PreMiniGameView({
         return (
           <div key={item.id} className={`card ${styles.optionBox}`}>
             <div className={styles.toggleRow}>
-              <span className={styles.itemLabel}>
-                {translate(language, 'ui.gearToggleLabel', { item: itemName })}
-              </span>
+              <div>
+                <span className={styles.itemLabel}>
+                  {translate(language, 'ui.gearToggleLabel', { item: itemName })}
+                </span>
+                <p className={isRisky ? styles.warn : styles.safe}>
+                  {isRisky
+                    ? translate(language, 'ui.gearRiskWarning', {
+                        maxGrade: maxRiskGrade,
+                      })
+                    : translate(language, 'ui.gearSafeNote')}
+                </p>
+              </div>
               {isRisky ? (
                 <button
                   type="button"
-                  className={isOn ? 'btn-primary' : 'btn-secondary'}
+                  className={`${isOn ? 'btn-primary' : 'btn-secondary'} ${styles.toggleBtn}`}
                   onClick={() => onToggleGear(item.id)}
                 >
                   {isOn ? translate(language, 'ui.on') : translate(language, 'ui.off')}
@@ -161,19 +161,12 @@ export function PreMiniGameView({
                 <span className={styles.safe}>{translate(language, 'ui.on')}</span>
               )}
             </div>
-            <p className={isRisky ? styles.warn : styles.safe}>
-              {isRisky
-                ? translate(language, 'ui.gearRiskWarning', {
-                    maxGrade: maxRiskGrade,
-                  })
-                : translate(language, 'ui.gearSafeNote')}
-            </p>
           </div>
         );
       })}
 
       {run.activeBoostNext ? (
-        <div className="card" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div className={`card ${styles.compactRow}`}>
           <FunnyScene
             scene={run.activeBoostNext.visualStyle === 'energy' ? 'sugar_rush' : 'grade_ace'}
             size="sm"
@@ -185,18 +178,22 @@ export function PreMiniGameView({
           </p>
         </div>
       ) : (
-        boostConsumables.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            className="btn-secondary"
-            onClick={() => onUseConsumable(item.id)}
-          >
-            {translate(language, 'ui.activateBoost', {
-              item: translate(language, `items.${item.id}.name`),
-            })}
-          </button>
-        ))
+        boostConsumables.length > 0 && (
+          <div className={styles.boostRow}>
+            {boostConsumables.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className={`btn-secondary ${styles.boostBtn}`}
+                onClick={() => onUseConsumable(item.id)}
+              >
+                {translate(language, 'ui.activateBoost', {
+                  item: translate(language, `items.${item.id}.name`),
+                })}
+              </button>
+            ))}
+          </div>
+        )
       )}
     </div>
   );

@@ -1,10 +1,13 @@
 .hud {
+  position: sticky;
+  top: 0;
+  z-index: 20;
   background-color: var(--bg-header);
   border-bottom: 1px solid var(--border-strong);
-  padding: 10px 14px;
+  padding: 7px 12px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 [data-school-phase="ylakoulu"] .hud {
@@ -15,23 +18,23 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
 }
 
 .gradeBadge {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   font-weight: 800;
-  font-size: 1rem;
+  font-size: 0.95rem;
 }
 
 .phasePill {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  padding: 2px 8px;
+  padding: 2px 7px;
   border-radius: var(--radius-pill);
   background: rgba(255, 255, 255, 0.75);
   color: #0F172A;
@@ -40,23 +43,23 @@
 .actions {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
 }
 
 .iconBtn {
-  min-width: 44px;
-  min-height: 44px;
-  padding: 6px 10px;
+  min-width: 38px;
+  min-height: 38px;
+  padding: 4px 8px;
   background: rgba(255, 255, 255, 0.8);
   color: #0F172A;
   border-radius: var(--radius-sm);
-  font-size: 0.85rem;
+  font-size: 0.82rem;
 }
 
 .statsRow {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
+  gap: 6px;
 }
 
 .statBox {
@@ -64,10 +67,10 @@
   background: rgba(255, 255, 255, 0.88);
   color: #0F172A;
   border-radius: var(--radius-sm);
-  padding: 6px 8px;
+  padding: 4px 8px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -176,8 +179,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 4px;
-  padding: 4px 2px;
+  gap: 3px;
+  padding: 2px 0;
   overflow-x: auto;
   overflow-y: hidden;
   scrollbar-width: none;
@@ -190,8 +193,8 @@
 .stepNode {
   flex: 1;
   min-width: 24px;
-  height: 26px;
-  border-radius: 8px;
+  height: 22px;
+  border-radius: 6px;
   background: rgba(255, 255, 255, 0.55);
   border: 1px solid rgba(15, 23, 42, 0.12);
   display: flex;

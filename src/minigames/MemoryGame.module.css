@@ -3,13 +3,13 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px;
 }
 
 .statusRow {
   display: flex;
   justify-content: space-between;
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   font-weight: 700;
   color: var(--text-secondary);
 }
@@ -17,8 +17,8 @@
 .banner {
   text-align: center;
   font-weight: 800;
-  font-size: 1rem;
-  padding: 8px;
+  font-size: 0.9rem;
+  padding: 6px 8px;
   border-radius: var(--radius-sm);
   background: var(--bg-subtle);
   transition: background-color 0.15s ease, color 0.15s ease;
@@ -31,7 +31,7 @@
 
 .decoyNote {
   color: var(--accent-danger);
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 700;
   text-align: center;
 }
@@ -39,8 +39,8 @@
 .grid2 {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
-  max-width: 260px;
+  gap: 8px;
+  max-width: 200px;
   width: 100%;
   margin: auto;
 }
@@ -48,15 +48,15 @@
 .grid3 {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-  max-width: 300px;
+  gap: 8px;
+  max-width: 234px;
   width: 100%;
   margin: auto;
 }
 
 .tile {
   aspect-ratio: 1;
-  min-height: 74px;
+  min-height: 60px;
   display: flex;
   align-items: center;
   justify-content: center;

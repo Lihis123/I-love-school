@@ -3,13 +3,13 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 14px;
+  gap: 10px;
 }
 
 .statusRow {
   display: flex;
   justify-content: space-between;
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   font-weight: 700;
   color: var(--text-secondary);
 }
@@ -27,8 +27,8 @@
   background: var(--bg-subtle);
   border: 2px solid var(--border-color);
   border-radius: var(--radius-lg);
-  padding: 20px;
-  font-size: 1.95rem;
+  padding: 14px;
+  font-size: 1.7rem;
   font-weight: 900;
   font-family: var(--font-mono);
   text-align: center;
@@ -48,12 +48,12 @@
 .opRow {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
+  gap: 8px;
 }
 
 .opBtn {
-  min-height: 64px;
-  font-size: 1.6rem;
+  min-height: 54px;
+  font-size: 1.5rem;
   font-weight: 900;
   font-family: var(--font-mono);
   background: var(--bg-card);

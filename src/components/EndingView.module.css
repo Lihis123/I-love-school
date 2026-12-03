@@ -1,7 +1,7 @@
 .wrap {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
 }
 
 .hero {
@@ -9,12 +9,12 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 10px;
-  padding: 20px 16px;
+  gap: 6px;
+  padding: 14px;
 }
 
 .kicker {
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -23,20 +23,27 @@
 
 .title {
   margin: 0;
-  font-size: 1.5rem;
+  font-size: 1.35rem;
   font-weight: 900;
 }
 
 .story {
   white-space: pre-line;
-  line-height: 1.55;
+  line-height: 1.45;
+  font-size: 0.92rem;
   color: var(--text-primary);
   margin: 0;
 }
 
+.actionRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
 .copiedNote {
   text-align: center;
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   font-weight: 700;
   color: var(--accent-success);
 }

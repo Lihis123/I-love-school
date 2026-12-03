@@ -9,7 +9,6 @@ import {
 import { translate } from '../engine/i18n';
 import type { Language, RunState, ShopItemId } from '../engine/types';
 import { AssetIcon } from './AssetIcon';
-import { EnvironmentStage } from './EnvironmentStage';
 import { FunnyScene } from './FunnyScene';
 import styles from './ShopView.module.css';
 
@@ -40,31 +39,23 @@ export function ShopView({ run, language, onBuy, onNextGrade }: ShopViewProps) {
 
   return (
     <div className={styles.wrap}>
-      <EnvironmentStage
-        environment="kiosk_shop"
-        playerMood={feedback?.confiscated ? 'busted' : 'happy'}
-      />
-
-      <div className="card">
+      <div className={styles.headerBar}>
         <div className={styles.header}>
-          <AssetIcon id="shop_cart" size="lg" />
-          <div>
-            <h2>{translate(language, 'ui.shopTitle')}</h2>
-            <p>{translate(language, 'ui.shopSubtitle')}</p>
-          </div>
+          <AssetIcon id="shop_cart" size="sm" />
+          <h2>{translate(language, 'ui.shopTitle')}</h2>
         </div>
-        <div className={styles.beltInfo}>
+        <span className={styles.beltInfo}>
           {translate(language, 'ui.consumableBelt', {
             count: run.consumables.length,
             max: maxBelt,
           })}
-        </div>
+        </span>
       </div>
 
       {feedback && (
         <div
           key={`${feedback.itemId}-${run.credits}`}
-          className={`card ${feedback.confiscated ? 'shake-x' : 'pop-in'}`}
+          className={`card ${styles.feedbackCard} ${feedback.confiscated ? 'shake-x' : 'pop-in'}`}
           style={{
             background: feedback.confiscated
               ? 'var(--accent-danger-bg)'
@@ -72,10 +63,6 @@ export function ShopView({ run, language, onBuy, onNextGrade }: ShopViewProps) {
             color: feedback.confiscated
               ? 'var(--accent-danger)'
               : 'var(--accent-success)',
-            fontWeight: 700,
-            display: 'flex',
-            alignItems: 'center',
-            gap: 12,
           }}
         >
           <FunnyScene
@@ -88,7 +75,7 @@ export function ShopView({ run, language, onBuy, onNextGrade }: ShopViewProps) {
                     ? 'sneaky_peek'
                     : 'grade_ace'
             }
-            size="md"
+            size="sm"
           />
           <span>
             {feedback.confiscated
@@ -123,7 +110,7 @@ export function ShopView({ run, language, onBuy, onNextGrade }: ShopViewProps) {
           return (
             <div key={`${item.id}-${idx}`} className={`card ${styles.itemCard}`}>
               <div className={styles.itemTop}>
-                <AssetIcon id={item.assetId} size="md" />
+                <AssetIcon id={item.assetId} size="sm" />
                 <div className={styles.itemMeta}>
                   <h3>{translate(language, `items.${item.id}.name`)}</h3>
                   <p>{translate(language, `items.${item.id}.desc`)}</p>
@@ -131,11 +118,11 @@ export function ShopView({ run, language, onBuy, onNextGrade }: ShopViewProps) {
               </div>
               <button
                 type="button"
-                className={
+                className={`${
                   isOwned || isSold || isBeltBlocked || !canAfford
                     ? 'btn-secondary'
                     : 'btn-primary'
-                }
+                } ${styles.buyBtn}`}
                 disabled={isOwned || isSold || isBeltBlocked || !canAfford}
                 onClick={() => onBuy(item.id)}
               >
@@ -148,7 +135,7 @@ export function ShopView({ run, language, onBuy, onNextGrade }: ShopViewProps) {
 
       <button
         type="button"
-        className="btn-primary"
+        className={`btn-primary ${styles.nextBtn}`}
         onClick={() => {
           soundFx.bell();
           onNextGrade();

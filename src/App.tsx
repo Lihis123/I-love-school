@@ -538,6 +538,7 @@ export function App() {
             classRep={activeRun.classRep}
             ownedGear={activeRun.ownedGear}
             seating={activeRun.gradeState.seating}
+            seed={activeRun.rngSeed + activeRun.grade * 31 + activeRun.gradeState.currentStepIndex}
             language={meta.language}
             outcome={
               activeRun.phase === 'RECESS_OUTCOME'

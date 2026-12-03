@@ -77,13 +77,14 @@ export function EventModal({
       <EnvironmentStage
         environment={getEventEnvironment(evt.assetId)}
         playerMood={outcome ? (tone === 'neg' ? 'stressed' : 'happy') : 'focus'}
+        compact
       />
       <div className="card">
         <div className={styles.header}>
-          <AssetIcon id={evt.assetId} size="lg" />
+          <AssetIcon id={evt.assetId} size="md" />
           <h2>{translate(language, `events.${eventId}.title`)}</h2>
         </div>
-        <p className={styles.desc} style={{ marginTop: 12 }}>
+        <p className={styles.desc} style={{ marginTop: 8 }}>
           {translate(language, `events.${eventId}.desc`)}
         </p>
       </div>
