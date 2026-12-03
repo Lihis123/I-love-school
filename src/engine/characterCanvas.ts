@@ -14,6 +14,28 @@ export interface TopDownCharacterOptions {
   ownedGear?: GearItemId[];
 }
 
+function traceRoundedRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number
+): void {
+  const radius = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + radius, y);
+  ctx.lineTo(x + w - radius, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+  ctx.lineTo(x + w, y + h - radius);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+  ctx.lineTo(x + radius, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+  ctx.lineTo(x, y + radius);
+  ctx.quadraticCurveTo(x, y, x + radius, y);
+  ctx.closePath();
+}
+
 /**
  * Draws the customized student character from a top-down perspective on a 2D canvas.
  * Used by both the live hallway/campus map and the Character Creator hallway preview.
@@ -70,8 +92,7 @@ export function drawTopDownCharacter(
   ctx.fillStyle = backpack.fill;
   ctx.strokeStyle = '#1E293B';
   ctx.lineWidth = 1.4 * scale;
-  ctx.beginPath();
-  ctx.roundRect(-10.5 * scale, -5.5 * scale, 5.5 * scale, 11 * scale, 2 * scale);
+  traceRoundedRect(ctx, -10.5 * scale, -5.5 * scale, 5.5 * scale, 11 * scale, 2 * scale);
   ctx.fill();
   ctx.stroke();
 

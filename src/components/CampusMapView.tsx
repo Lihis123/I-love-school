@@ -410,6 +410,7 @@ export function CampusMapView({
 
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (livePropsRef.current.paused || livePropsRef.current.mapOpen) return;
+    e.preventDefault();
     const pt = clientToWorld(e.clientX, e.clientY);
     if (!pt) return;
 

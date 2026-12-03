@@ -9,6 +9,10 @@
   border: 2px solid var(--border-strong);
   background: #CBD5E1;
   box-shadow: var(--shadow-sm);
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .canvas {
@@ -17,7 +21,16 @@
   flex: 1;
   display: block;
   touch-action: none;
-  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .canvas {
+    cursor: pointer;
+  }
 }
 
 .hintPill {

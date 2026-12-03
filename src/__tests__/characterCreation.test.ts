@@ -167,6 +167,7 @@ describe('Character creation & dynamic rendering', () => {
       arc: vi.fn(),
       ellipse: vi.fn(),
       roundRect: vi.fn(),
+      quadraticCurveTo: vi.fn(),
       moveTo: vi.fn(),
       lineTo: vi.fn(),
       fill: vi.fn(),

@@ -1,5 +1,23 @@
 [
   {
+    "version": "2.1.1",
+    "date": "2026-12-03",
+    "en": {
+      "title": "Fix Blue Tap-Highlight Flash on Campus Map",
+      "items": [
+        "Removed the mobile browser blue tap-highlight flash across the screen when tapping the campus map to walk.",
+        "Added a cross-browser rounded-rect fallback for the top-down character backpack renderer."
+      ]
+    },
+    "fi": {
+      "title": "Sinisen kosketusvälähdyksen korjaus koulukartalla",
+      "items": [
+        "Poistettu mobiiliselaimen sininen kosketuskorostusvälähdys, joka näkyi koulukarttaa napauttaessa.",
+        "Lisätty selainyhteensopiva pyöristetyn suorakulmion piirto ylhäältä kuvatun hahmon repulle."
+      ]
+    }
+  },
+  {
     "version": "2.1.0",
     "date": "2026-12-03",
     "en": {
