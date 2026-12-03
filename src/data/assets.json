@@ -29,37 +29,12 @@
   "subject_pe_t2": { "type": "emoji", "value": "🏐", "bg": "#FFEDD5" },
   "subject_pe_t3": { "type": "emoji", "value": "⏱️", "bg": "#E0F2FE" },
 
-  "subject_memory_t1": { "type": "emoji", "value": "🍃", "bg": "#DCFCE7" },
+  "subject_memory_t1": { "type": "emoji", "value": "🎨", "bg": "#FCE7F3" },
   "subject_memory_t2": { "type": "emoji", "value": "🪐", "bg": "#EDE9FE" },
   "subject_memory_t3": { "type": "emoji", "value": "⚛️", "bg": "#E0F2FE" },
 
   "subject_bio_music_t3": { "type": "emoji", "value": "🧬", "bg": "#FCE7F3" },
   "subject_it_t3": { "type": "emoji", "value": "💻", "bg": "#E0F2FE" },
-
-  "memory_t1_0": { "type": "emoji", "value": "🍃", "bg": "#DCFCE7" },
-  "memory_t1_1": { "type": "emoji", "value": "🖍️", "bg": "#FEE2E2" },
-  "memory_t1_2": { "type": "emoji", "value": "🐞", "bg": "#FEF3C7" },
-  "memory_t1_3": { "type": "emoji", "value": "🌼", "bg": "#FEF9C3" },
-
-  "memory_t2_0": { "type": "emoji", "value": "🪐", "bg": "#EDE9FE" },
-  "memory_t2_1": { "type": "emoji", "value": "🖌️", "bg": "#FFEDD5" },
-  "memory_t2_2": { "type": "emoji", "value": "🔭", "bg": "#DBEAFE" },
-  "memory_t2_3": { "type": "emoji", "value": "🌿", "bg": "#DCFCE7" },
-  "memory_t2_4": { "type": "emoji", "value": "🎨", "bg": "#FCE7F3" },
-  "memory_t2_5": { "type": "emoji", "value": "🌍", "bg": "#E0F2FE" },
-  "memory_t2_6": { "type": "emoji", "value": "🦋", "bg": "#FEF3C7" },
-  "memory_t2_7": { "type": "emoji", "value": "🍄", "bg": "#FEE2E2" },
-  "memory_t2_8": { "type": "emoji", "value": "☀️", "bg": "#FEF9C3" },
-
-  "memory_t3_0": { "type": "emoji", "value": "⚛️", "bg": "#E0F2FE" },
-  "memory_t3_1": { "type": "emoji", "value": "🔬", "bg": "#EDE9FE" },
-  "memory_t3_2": { "type": "emoji", "value": "🧬", "bg": "#DCFCE7" },
-  "memory_t3_3": { "type": "emoji", "value": "🧪", "bg": "#FCE7F3" },
-  "memory_t3_4": { "type": "emoji", "value": "🧲", "bg": "#FEE2E2" },
-  "memory_t3_5": { "type": "emoji", "value": "📐", "bg": "#FEF3C7" },
-  "memory_t3_6": { "type": "emoji", "value": "🔋", "bg": "#DCFCE7" },
-  "memory_t3_7": { "type": "emoji", "value": "🌡️", "bg": "#FFEDD5" },
-  "memory_t3_8": { "type": "emoji", "value": "🛰️", "bg": "#DBEAFE" },
 
   "sort_bio_0": { "type": "emoji", "value": "🐸", "bg": "#DCFCE7" },
   "sort_bio_1": { "type": "emoji", "value": "🦉", "bg": "#FEF3C7" },

@@ -110,9 +110,6 @@
     "timeLeft": "Time",
     "comboLabel": "Streak ×{{combo}}",
     "waveLabel": "Wave {{current}}/{{total}}",
-    "watchPattern": "Watch the pattern...",
-    "repeatPattern": "Repeat the pattern!",
-    "decoyWarning": "Ignore the red decoy!",
     "tapInZone": "Tap inside the green zone!",
     "sortBio": "Biology",
     "sortMusic": "Music",
@@ -236,7 +233,7 @@
     "art_science_room": {
       "name": "Art & Science Room",
       "short": "Art/Sci",
-      "desc": "Paints, nature posters, and memory drills."
+      "desc": "Paints, color palettes, and nature sketches."
     },
     "woodshop_workshop": {
       "name": "Woodshop Workshop",
@@ -509,7 +506,7 @@
     },
     "memory_early": {
       "name": "Art & Nature",
-      "hint": "Memorize and repeat the tile sequence in order!"
+      "hint": "Mix the right paint colors to match the swatch!"
     },
     "pe_mid": {
       "name": "Physical Education",
@@ -1120,6 +1117,34 @@
     }
   },
   "minigames": {
+    "colorMix": {
+      "mixCount": "Mix {{count}} colors",
+      "pigments": {
+        "red": "Red",
+        "yellow": "Yellow",
+        "blue": "Blue",
+        "white": "White",
+        "black": "Black"
+      },
+      "recipes": {
+        "orange": "Orange",
+        "green": "Green",
+        "purple": "Purple",
+        "pink": "Pink",
+        "sky_blue": "Sky Blue",
+        "pale_yellow": "Cream Yellow",
+        "gray": "Gray",
+        "dark_red": "Dark Red",
+        "dark_blue": "Navy Blue",
+        "dark_yellow": "Ochre",
+        "brown": "Brown",
+        "light_orange": "Peach",
+        "light_green": "Mint Green",
+        "light_purple": "Lavender",
+        "dark_green": "Forest Green",
+        "dark_purple": "Plum"
+      }
+    },
     "language": {
       "tier1": [
         { "word": "apple", "isCorrect": true },
@@ -1148,7 +1173,7 @@
         { "word": "techer", "isCorrect": false },
         { "word": "windo", "isCorrect": false },
         { "word": "wintter", "isCorrect": false },
-        { "word": "sumer", "isCorrect": false },
+        { "word": "summmer", "isCorrect": false },
         { "word": "yelow", "isCorrect": false },
         { "word": "kiten", "isCorrect": false },
         { "word": "buter", "isCorrect": false },
@@ -1174,7 +1199,7 @@
         { "word": "question", "isCorrect": true },
         { "word": "becuase", "isCorrect": false },
         { "word": "libary", "isCorrect": false },
-        { "word": "calender", "isCorrect": false },
+        { "word": "calandar", "isCorrect": false },
         { "word": "bycicle", "isCorrect": false },
         { "word": "diferent", "isCorrect": false },
         { "word": "seperate", "isCorrect": false },

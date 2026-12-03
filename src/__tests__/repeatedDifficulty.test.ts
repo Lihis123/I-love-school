@@ -5,10 +5,10 @@ import { getAllLocaleDictionaries } from '../engine/i18n';
 import { getActiveSubjects } from '../engine/grading';
 import type { GradeLevel } from '../engine/types';
 import { BioMusicSortGame, getSortConfig } from '../minigames/BioMusicSortGame';
+import { ColorMixGame, getColorMixConfig } from '../minigames/ColorMixGame';
 import { CraftsHammerGame, getCraftsConfig } from '../minigames/CraftsHammerGame';
 import { LanguageGame, getLanguageConfig } from '../minigames/LanguageGame';
 import { MathGame, getMathConfig } from '../minigames/MathGame';
-import { MemoryGame, getMemoryConfig } from '../minigames/MemoryGame';
 import { OddOneOutGame, getItConfig } from '../minigames/OddOneOutGame';
 import { OperatorBlitzGame, getOpConfig } from '../minigames/OperatorBlitzGame';
 import { PeGame, getPeConfig } from '../minigames/PeGame';
@@ -66,18 +66,23 @@ describe('Repeated minigame difficulty progression across each 3-grade band', ()
     expect(l2).toEqual({ target: 11, bankTier: 'tier2', mistakePenalty: 3 });
     expect(l3).toEqual({ target: 15, bankTier: 'tier3', mistakePenalty: 5 });
 
-    const mem1 = getMemoryConfig(1);
-    const mem2 = getMemoryConfig(2);
-    const mem3 = getMemoryConfig(3);
-    expect(mem1.gridSize).toBe(4);
-    expect(mem2.gridSize).toBe(9);
-    expect(mem3.gridSize).toBe(9);
-    expect(mem1.decoysPerWave).toBe(0);
-    expect(mem2.decoysPerWave).toBe(1);
-    expect(mem3.decoysPerWave).toBe(2);
-    expect(mem3.flashMs).toBeLessThan(mem2.flashMs);
-    expect(mem2.flashMs).toBeLessThan(mem1.flashMs);
-    expect(mem3.waveLengths[2]).toBeGreaterThan(mem2.waveLengths[2]);
+    const cm1 = getColorMixConfig(1);
+    const cm2 = getColorMixConfig(2);
+    const cm3 = getColorMixConfig(3);
+    expect(cm1.target).toBe(6);
+    expect(cm2.target).toBe(9);
+    expect(cm3.target).toBe(10);
+    expect(cm1.palette).toHaveLength(4);
+    expect(cm2.palette).toHaveLength(5);
+    expect(cm3.palette).toHaveLength(5);
+    expect(cm1.maxDrops).toBe(2);
+    expect(cm2.maxDrops).toBe(2);
+    expect(cm3.maxDrops).toBe(3);
+    expect(cm1.minTier3Rounds).toBe(0);
+    expect(cm2.minTier3Rounds).toBe(0);
+    expect(cm3.minTier3Rounds).toBe(6);
+    expect(cm3.mistakePenalty).toBeGreaterThan(cm2.mistakePenalty);
+    expect(cm2.mistakePenalty).toBeGreaterThan(cm1.mistakePenalty);
   });
 
   it('scales Band 2 (Grades 4 -> 5 -> 6) significantly harder each time', () => {
@@ -207,7 +212,7 @@ describe('Repeated minigame difficulty progression across each 3-grade band', ()
     // Verify all other minigames mount cleanly at their hardest tier
     for (const [Comp, grade] of [
       [MathGame, 3],
-      [MemoryGame, 3],
+      [ColorMixGame, 3],
       [PeGame, 6],
       [CraftsHammerGame, 6],
       [BioMusicSortGame, 9],

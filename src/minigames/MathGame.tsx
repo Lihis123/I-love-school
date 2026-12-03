@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { soundFx } from '../engine/audio';
 import { translate } from '../engine/i18n';
+import { shuffleArray } from '../engine/prng';
 import type { GradeLevel } from '../engine/types';
 import styles from './MathGame.module.css';
 import type { MiniGameProps } from './types';
@@ -156,7 +157,7 @@ function generateQuestion(grade: GradeLevel): MathQuestion {
     distractors.add(answer + distractors.size + 1);
   }
 
-  const options = Array.from(distractors).sort(() => Math.random() - 0.5);
+  const options = shuffleArray(Array.from(distractors));
   return { prompt, answer, options };
 }
 

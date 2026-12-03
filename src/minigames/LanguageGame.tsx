@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { soundFx } from '../engine/audio';
-import { getWordBank, translate } from '../engine/i18n';
+import { getWordBank, translate, type WordBankEntry } from '../engine/i18n';
+import { shuffleArray } from '../engine/prng';
 import type { GradeLevel } from '../engine/types';
 import styles from './LanguageGame.module.css';
 import type { MiniGameProps } from './types';
@@ -15,9 +16,67 @@ export function getLanguageConfig(grade: GradeLevel) {
   return { target: 15, bankTier: 'tier3' as const, mistakePenalty: 5 };
 }
 
+export function buildBalancedLanguageDeck(
+  bank: readonly WordBankEntry[],
+  count: number,
+  rng: () => number = Math.random
+): WordBankEntry[] {
+  const truePool = shuffleArray(
+    bank.filter((w) => w.isCorrect),
+    rng
+  );
+  const falsePool = shuffleArray(
+    bank.filter((w) => !w.isCorrect),
+    rng
+  );
+
+  const extraTrue = count % 2 === 1 && rng() < 0.5 ? 1 : 0;
+  const wantTrue = Math.min(truePool.length, Math.floor(count / 2) + extraTrue);
+  const wantFalse = Math.min(falsePool.length, count - wantTrue);
+  const finalTrue = Math.min(
+    truePool.length,
+    wantTrue + Math.max(0, count - wantTrue - wantFalse)
+  );
+
+  const pickedTrue = truePool.slice(0, finalTrue);
+  const pickedFalse = falsePool.slice(0, wantFalse);
+
+  const deck: WordBankEntry[] = [];
+  let ti = 0;
+  let fi = 0;
+  while (ti < pickedTrue.length || fi < pickedFalse.length) {
+    const remT = pickedTrue.length - ti;
+    const remF = pickedFalse.length - fi;
+    let pickTrue: boolean;
+    if (remT === 0) {
+      pickTrue = false;
+    } else if (remF === 0) {
+      pickTrue = true;
+    } else {
+      const len = deck.length;
+      const lastTwoTrue = len >= 2 && deck[len - 1].isCorrect && deck[len - 2].isCorrect;
+      const lastTwoFalse = len >= 2 && !deck[len - 1].isCorrect && !deck[len - 2].isCorrect;
+      if (lastTwoTrue) {
+        pickTrue = false;
+      } else if (lastTwoFalse) {
+        pickTrue = true;
+      } else if (remT - remF >= 2) {
+        pickTrue = true;
+      } else if (remF - remT >= 2) {
+        pickTrue = false;
+      } else {
+        pickTrue = rng() < remT / (remT + remF);
+      }
+    }
+    deck.push(pickTrue ? pickedTrue[ti++] : pickedFalse[fi++]);
+  }
+  return deck;
+}
+
 export function LanguageGame({
   grade,
   language,
+  paused,
   modifiers,
   cheatSignal,
   onConsumeShield,
@@ -30,7 +89,7 @@ export function LanguageGame({
 
   const deck = useMemo(() => {
     const bank = getWordBank(language, cfg.bankTier);
-    return [...bank].sort(() => Math.random() - 0.5).slice(0, target + 2);
+    return buildBalancedLanguageDeck(bank, target);
   }, [language, cfg.bankTier, target]);
 
   const [index, setIndex] = useState(0);
@@ -61,7 +120,7 @@ export function LanguageGame({
     };
   }, []);
 
-  const currentCard = deck[index % deck.length];
+  const currentCard = deck[Math.min(index, deck.length - 1)];
 
   const advance = useCallback(
     (wasCorrect: boolean) => {
@@ -97,6 +156,7 @@ export function LanguageGame({
   }, [cheatSignal, advance, triggerFlash, onActionFeedback]);
 
   const handleChoice = (claimedCorrect: boolean) => {
+    if (paused) return;
     const isHit = claimedCorrect === currentCard.isCorrect;
     if (isHit) {
       const nextCombo = combo + 1;
@@ -150,10 +210,11 @@ export function LanguageGame({
         }`}
         style={dragStyle}
         onTouchStart={(e) => {
+          if (paused) return;
           touchStartX.current = e.touches[0]?.clientX ?? null;
         }}
         onTouchMove={(e) => {
-          if (touchStartX.current === null) return;
+          if (paused || touchStartX.current === null) return;
           const x = e.touches[0]?.clientX ?? touchStartX.current;
           setDragX(Math.max(-90, Math.min(90, x - touchStartX.current)));
         }}
@@ -163,6 +224,7 @@ export function LanguageGame({
           const dx = endX - touchStartX.current;
           touchStartX.current = null;
           setDragX(0);
+          if (paused) return;
           if (dx > 45) handleChoice(true);
           else if (dx < -45) handleChoice(false);
         }}

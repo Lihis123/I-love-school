@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { soundFx } from '../engine/audio';
 import { translate } from '../engine/i18n';
+import { shuffleArray } from '../engine/prng';
 import type { GradeLevel } from '../engine/types';
 import styles from './VocabMatchGame.module.css';
 import type { MiniGameProps } from './types';
@@ -90,6 +91,7 @@ export function getVocabConfig(grade: GradeLevel) {
 export function VocabMatchGame({
   grade,
   language,
+  paused,
   modifiers,
   cheatSignal,
   onConsumeShield,
@@ -103,7 +105,7 @@ export function VocabMatchGame({
   const questions = useMemo(() => {
     const bank =
       cfg.tier === 1 ? VOCAB_TIER1 : cfg.tier === 2 ? VOCAB_TIER2 : VOCAB_TIER3;
-    const shuffled = [...bank].sort(() => Math.random() - 0.5);
+    const shuffled = shuffleArray(bank);
     return Array.from({ length: target + 3 }, (_, i) => {
       const item = shuffled[i % shuffled.length];
       const promptWord = language === 'fi' ? item.en : item.fi;
@@ -113,13 +115,13 @@ export function VocabMatchGame({
         : [];
       const fallback = bank.filter((p) => p.fi !== item.fi && p.group !== item.group);
       const distractorPool = [
-        ...sameGroup.sort(() => Math.random() - 0.5),
-        ...fallback.sort(() => Math.random() - 0.5),
+        ...shuffleArray(sameGroup),
+        ...shuffleArray(fallback),
       ];
       const distractors = distractorPool
         .slice(0, 3)
         .map((p) => (language === 'fi' ? p.fi : p.en));
-      const options = [answerWord, ...distractors].sort(() => Math.random() - 0.5);
+      const options = shuffleArray([answerWord, ...distractors]);
       return { promptWord, answerWord, emoji: item.emoji, options };
     });
   }, [language, target, cfg.tier]);
@@ -183,6 +185,7 @@ export function VocabMatchGame({
   }, [cheatSignal, advance, triggerFlash, onActionFeedback]);
 
   const handlePick = (opt: string) => {
+    if (paused) return;
     if (opt === current.answerWord) {
       const nextCombo = combo + 1;
       if (nextCombo >= 2) soundFx.streak(nextCombo);

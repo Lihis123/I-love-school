@@ -110,9 +110,6 @@
     "timeLeft": "Aika",
     "comboLabel": "Putki ×{{combo}}",
     "waveLabel": "Kierros {{current}}/{{total}}",
-    "watchPattern": "Katso järjestys...",
-    "repeatPattern": "Toista järjestys!",
-    "decoyWarning": "Varo punaista harhautusta!",
     "tapInZone": "Napauta vihreällä alueella!",
     "sortBio": "Biologia",
     "sortMusic": "Musiikki",
@@ -236,7 +233,7 @@
     "art_science_room": {
       "name": "Kuvis & Luontoluokka",
       "short": "Kuvis",
-      "desc": "Maaleja, luontojulisteita ja muistiharjoituksia."
+      "desc": "Maaleja, väripaletteja ja luontoluonnoksia."
     },
     "woodshop_workshop": {
       "name": "Puukässäluokka",
@@ -509,7 +506,7 @@
     },
     "memory_early": {
       "name": "Kuvis & Luonto",
-      "hint": "Muista ruutujen syttymisjärjestys!"
+      "hint": "Sekoita oikeat värit tavoitesävyn luomiseksi!"
     },
     "pe_mid": {
       "name": "Liikunta",
@@ -1120,6 +1117,34 @@
     }
   },
   "minigames": {
+    "colorMix": {
+      "mixCount": "Sekoita {{count}} väriä",
+      "pigments": {
+        "red": "Punainen",
+        "yellow": "Keltainen",
+        "blue": "Sininen",
+        "white": "Valkoinen",
+        "black": "Musta"
+      },
+      "recipes": {
+        "orange": "Oranssi",
+        "green": "Vihreä",
+        "purple": "Violetti",
+        "pink": "Vaaleanpunainen",
+        "sky_blue": "Taivaansininen",
+        "pale_yellow": "Vaaleankeltainen",
+        "gray": "Harmaa",
+        "dark_red": "Tummanpunainen",
+        "dark_blue": "Tummansininen",
+        "dark_yellow": "Okra",
+        "brown": "Ruskea",
+        "light_orange": "Persikka",
+        "light_green": "Mintunvihreä",
+        "light_purple": "Laventeli",
+        "dark_green": "Metsänvihreä",
+        "dark_purple": "Luumu"
+      }
+    },
     "language": {
       "tier1": [
         { "word": "kissa", "isCorrect": true },
@@ -1140,30 +1165,29 @@
         { "word": "auto", "isCorrect": true },
         { "word": "kisssa", "isCorrect": false },
         { "word": "koirra", "isCorrect": false },
-        { "word": "taloo", "isCorrect": false },
-        { "word": "koulut", "isCorrect": true },
+        { "word": "taallo", "isCorrect": false },
+        { "word": "koullu", "isCorrect": false },
         { "word": "kirjja", "isCorrect": false },
-        { "word": "kynnä", "isCorrect": false },
+        { "word": "kynnnä", "isCorrect": false },
         { "word": "omeena", "isCorrect": false },
         { "word": "aurinkko", "isCorrect": false },
         { "word": "lummmi", "isCorrect": false },
-        { "word": "palo", "isCorrect": true },
+        { "word": "palllo", "isCorrect": false },
         { "word": "repu", "isCorrect": false },
         { "word": "opetaja", "isCorrect": false },
         { "word": "kavveri", "isCorrect": false },
         { "word": "mettsä", "isCorrect": false },
         { "word": "jäärvi", "isCorrect": false },
-        { "word": "autto", "isCorrect": false }
+        { "word": "auuto", "isCorrect": false }
       ],
       "tier2": [
-        { "word": "kukka", "isCorrect": true },
-        { "word": "kuka", "isCorrect": true },
-        { "word": "tuli", "isCorrect": true },
-        { "word": "tuuli", "isCorrect": true },
-        { "word": "tulli", "isCorrect": true },
-        { "word": "matto", "isCorrect": true },
-        { "word": "mato", "isCorrect": true },
-        { "word": "katto", "isCorrect": true },
+        { "word": "kuulostaa", "isCorrect": true },
+        { "word": "rehellinen", "isCorrect": true },
+        { "word": "kirjasto", "isCorrect": true },
+        { "word": "oppilas", "isCorrect": true },
+        { "word": "koulupiha", "isCorrect": true },
+        { "word": "sateenvarjo", "isCorrect": true },
+        { "word": "kännykkä", "isCorrect": true },
         { "word": "pöytä", "isCorrect": true },
         { "word": "välitunti", "isCorrect": true },
         { "word": "kotiläksy", "isCorrect": true },
@@ -1172,22 +1196,23 @@
         { "word": "sydän", "isCorrect": true },
         { "word": "päärynä", "isCorrect": true },
         { "word": "bussi", "isCorrect": true },
-        { "word": "matemaatikka", "isCorrect": false },
+        { "word": "olympialaiset", "isCorrect": true },
+        { "word": "kuullostaa", "isCorrect": false },
+        { "word": "rehelinen", "isCorrect": false },
+        { "word": "kirjassto", "isCorrect": false },
+        { "word": "opilas", "isCorrect": false },
+        { "word": "koulu piha", "isCorrect": false },
+        { "word": "sateen varjo", "isCorrect": false },
+        { "word": "känykkä", "isCorrect": false },
+        { "word": "pöyttä", "isCorrect": false },
         { "word": "väli tunti", "isCorrect": false },
         { "word": "koti läksy", "isCorrect": false },
         { "word": "likunta", "isCorrect": false },
+        { "word": "matemaatikka", "isCorrect": false },
         { "word": "sydänmen", "isCorrect": false },
-        { "word": "päärynää", "isCorrect": true },
+        { "word": "päärynnä", "isCorrect": false },
         { "word": "busi", "isCorrect": false },
-        { "word": "pöyttä", "isCorrect": false },
-        { "word": "kukkaa", "isCorrect": true },
-        { "word": "kattoja", "isCorrect": true },
-        { "word": "olympialaiset", "isCorrect": true },
-        { "word": "olumpialaiset", "isCorrect": false },
-        { "word": "kuulostaa", "isCorrect": true },
-        { "word": "kuullostaa", "isCorrect": false },
-        { "word": "rehellinen", "isCorrect": true },
-        { "word": "rehelinen", "isCorrect": false }
+        { "word": "olumpialaiset", "isCorrect": false }
       ],
       "tier3": [
         { "word": "jääkaappi", "isCorrect": true },

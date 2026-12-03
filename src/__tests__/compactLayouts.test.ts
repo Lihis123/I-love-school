@@ -236,7 +236,7 @@ describe('Compact vertical layouts & reduced selections', () => {
       { file: 'BioMusicSortGame.module.css', stageSelector: '.itemStage' },
       { file: 'PeGame.module.css', stageSelector: '.trackArea' },
       { file: 'CraftsHammerGame.module.css' },
-      { file: 'MemoryGame.module.css' },
+      { file: 'ColorMixGame.module.css', stageSelector: '.mixStage' },
       { file: 'OddOneOutGame.module.css' },
     ];
 

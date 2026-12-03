@@ -1,5 +1,25 @@
 [
   {
+    "version": "2.2.0",
+    "date": "2026-12-03",
+    "en": {
+      "title": "New Color Mix Studio Game & Language Balance Fix",
+      "items": [
+        "Replaced the old Art & Nature pattern-memory game with the brand-new Color Mix Studio minigame: mix 2 colors to match target swatches in Grade 1, unlock shade/tint mixes with Black in Grade 2, and master 3-color blends in Grade 3.",
+        "Fixed the Reading & Spelling (Language) minigame so Finnish and English word banks are evenly 50/50 split between correctly spelled and misspelled words across every tier, and every round guarantees a balanced mix with no more than 2 identical answers in a row.",
+        "Upgraded answer-option shuffling to unbiased Fisher-Yates across Reading & Spelling, English Vocabulary, and Arithmetic."
+      ]
+    },
+    "fi": {
+      "title": "Uusi Värisekoitus-peli & Äidinkielen tasapainokorjaus",
+      "items": [
+        "Korvattu Kuvis & Luonto -aineen vanha muistipeli upouudella Värisekoituspajalla: sekoita 2 väriä tavoitesävyn luomiseksi 1. luokalla, mustan varjostukset 2. luokalla ja haastavat 3 värin sekoitukset 3. luokalla.",
+        "Korjattu Lukeminen & Oikeinkirjoitus -minipelin sanalistat (tasan 50/50 oikein ja väärin kirjoitettuja sanoja joka tasolla) ja kierrospakan sekoitus niin, ettei yksipuolisia \"aina oikein\" -kierroksia tai pitkiä putkia enää synny.",
+        "Vaihdettu tasapuolinen Fisher-Yates-sekoitus käyttöön Lukemisen & Oikeinkirjoituksen, Englannin sanaston ja Laskennon vastausvaihtoehdoissa."
+      ]
+    }
+  },
+  {
     "version": "2.1.2",
     "date": "2026-12-03",
     "en": {

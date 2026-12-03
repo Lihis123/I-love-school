@@ -1,0 +1,358 @@
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { soundFx } from '../engine/audio';
+import { translate } from '../engine/i18n';
+import { shuffleArray } from '../engine/prng';
+import type { GradeLevel } from '../engine/types';
+import styles from './ColorMixGame.module.css';
+import type { MiniGameProps } from './types';
+
+export type PigmentId = 'red' | 'yellow' | 'blue' | 'white' | 'black';
+
+export interface PigmentDef {
+  id: PigmentId;
+  hex: string;
+  borderHex: string;
+  textHex: string;
+}
+
+export const PIGMENTS: Record<PigmentId, PigmentDef> = {
+  red: { id: 'red', hex: '#EF4444', borderHex: '#B91C1C', textHex: '#FFFFFF' },
+  yellow: { id: 'yellow', hex: '#FACC15', borderHex: '#CA8A04', textHex: '#1E293B' },
+  blue: { id: 'blue', hex: '#3B82F6', borderHex: '#1D4ED8', textHex: '#FFFFFF' },
+  white: { id: 'white', hex: '#FFFFFF', borderHex: '#94A3B8', textHex: '#1E293B' },
+  black: { id: 'black', hex: '#1E293B', borderHex: '#0F172A', textHex: '#FFFFFF' },
+};
+
+export type ColorRecipeId =
+  | 'orange'
+  | 'green'
+  | 'purple'
+  | 'pink'
+  | 'sky_blue'
+  | 'pale_yellow'
+  | 'gray'
+  | 'dark_red'
+  | 'dark_blue'
+  | 'dark_yellow'
+  | 'brown'
+  | 'light_orange'
+  | 'light_green'
+  | 'light_purple'
+  | 'dark_green'
+  | 'dark_purple';
+
+export interface ColorRecipe {
+  id: ColorRecipeId;
+  ingredients: readonly PigmentId[];
+  hex: string;
+  emoji: string;
+  tier: 1 | 2 | 3;
+}
+
+export const COLOR_RECIPES: readonly ColorRecipe[] = [
+  // Tier 1: 6 two-color mixes (Red, Yellow, Blue, White)
+  { id: 'orange', ingredients: ['red', 'yellow'], hex: '#F97316', emoji: '🍊', tier: 1 },
+  { id: 'green', ingredients: ['blue', 'yellow'], hex: '#22C55E', emoji: '🐸', tier: 1 },
+  { id: 'purple', ingredients: ['blue', 'red'], hex: '#9333EA', emoji: '🍇', tier: 1 },
+  { id: 'pink', ingredients: ['red', 'white'], hex: '#F472B6', emoji: '🌸', tier: 1 },
+  { id: 'sky_blue', ingredients: ['blue', 'white'], hex: '#7DD3FC', emoji: '☁️', tier: 1 },
+  { id: 'pale_yellow', ingredients: ['white', 'yellow'], hex: '#FEF08A', emoji: '🍦', tier: 1 },
+  // Tier 2: 4 two-color shade mixes adding Black
+  { id: 'gray', ingredients: ['black', 'white'], hex: '#94A3B8', emoji: '🪨', tier: 2 },
+  { id: 'dark_red', ingredients: ['black', 'red'], hex: '#7F1D1D', emoji: '🍒', tier: 2 },
+  { id: 'dark_blue', ingredients: ['black', 'blue'], hex: '#1E3A8A', emoji: '🌌', tier: 2 },
+  { id: 'dark_yellow', ingredients: ['black', 'yellow'], hex: '#856404', emoji: '🌻', tier: 2 },
+  // Tier 3: 6 three-color master mixes
+  { id: 'brown', ingredients: ['blue', 'red', 'yellow'], hex: '#92400E', emoji: '🐻', tier: 3 },
+  { id: 'light_orange', ingredients: ['red', 'white', 'yellow'], hex: '#FDBA74', emoji: '🍑', tier: 3 },
+  { id: 'light_green', ingredients: ['blue', 'white', 'yellow'], hex: '#86EFAC', emoji: '🌿', tier: 3 },
+  { id: 'light_purple', ingredients: ['blue', 'red', 'white'], hex: '#D8B4FE', emoji: '🪻', tier: 3 },
+  { id: 'dark_green', ingredients: ['black', 'blue', 'yellow'], hex: '#14532D', emoji: '🌲', tier: 3 },
+  { id: 'dark_purple', ingredients: ['black', 'blue', 'red'], hex: '#4C1D95', emoji: '🫐', tier: 3 },
+];
+
+export function getColorMixConfig(grade: GradeLevel) {
+  if (grade <= 1) {
+    return {
+      target: 6,
+      palette: ['red', 'yellow', 'blue', 'white'] as PigmentId[],
+      maxDrops: 2,
+      minTier3Rounds: 0,
+      mistakePenalty: 0,
+    };
+  }
+  if (grade === 2) {
+    return {
+      target: 9,
+      palette: ['red', 'yellow', 'blue', 'white', 'black'] as PigmentId[],
+      maxDrops: 2,
+      minTier3Rounds: 0,
+      mistakePenalty: 3,
+    };
+  }
+  return {
+    target: 10,
+    palette: ['red', 'yellow', 'blue', 'white', 'black'] as PigmentId[],
+    maxDrops: 3,
+    minTier3Rounds: 6,
+    mistakePenalty: 5,
+  };
+}
+
+export function buildColorMixDeck(
+  grade: GradeLevel,
+  rng: () => number = Math.random
+): ColorRecipe[] {
+  const tier1 = COLOR_RECIPES.filter((r) => r.tier === 1);
+  const tier2 = COLOR_RECIPES.filter((r) => r.tier === 2);
+  const tier3 = COLOR_RECIPES.filter((r) => r.tier === 3);
+
+  if (grade <= 1) {
+    return shuffleArray(tier1, rng);
+  }
+  if (grade === 2) {
+    return shuffleArray([...tier2, ...shuffleArray(tier1, rng).slice(0, 5)], rng);
+  }
+  return shuffleArray([...tier3, ...shuffleArray(tier2, rng).slice(0, 4)], rng);
+}
+
+export function isRecipeMatch(selected: readonly PigmentId[], recipe: ColorRecipe): boolean {
+  if (selected.length !== recipe.ingredients.length) return false;
+  const sortedSel = [...selected].sort();
+  const sortedTarget = [...recipe.ingredients].sort();
+  return sortedSel.every((p, idx) => p === sortedTarget[idx]);
+}
+
+export function ColorMixGame({
+  grade,
+  language,
+  paused,
+  modifiers,
+  cheatSignal,
+  onConsumeShield,
+  onActionFeedback,
+  onScoreChange,
+  onComplete,
+}: MiniGameProps) {
+  const cfg = getColorMixConfig(grade);
+  const target = cfg.target;
+
+  const deck = useMemo(() => buildColorMixDeck(grade), [grade]);
+
+  const [roundIdx, setRoundIdx] = useState(0);
+  const [correct, setCorrect] = useState(0);
+  const [mistakes, setMistakes] = useState(0);
+  const [combo, setCombo] = useState(0);
+  const [selected, setSelected] = useState<PigmentId[]>([]);
+  const [flash, setFlash] = useState<'ok' | 'err' | null>(null);
+  const prevCheatRef = useRef(cheatSignal);
+  const flashTimerRef = useRef<number | null>(null);
+
+  const recipe = deck[Math.min(roundIdx, deck.length - 1)];
+
+  const triggerFlash = useCallback((kind: 'ok' | 'err') => {
+    setFlash(kind);
+    if (flashTimerRef.current !== null) window.clearTimeout(flashTimerRef.current);
+    flashTimerRef.current = window.setTimeout(() => {
+      setFlash(null);
+      flashTimerRef.current = null;
+    }, 300);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (flashTimerRef.current !== null) window.clearTimeout(flashTimerRef.current);
+    };
+  }, []);
+
+  const advance = useCallback(
+    (wasCorrect: boolean) => {
+      const nextRound = roundIdx + 1;
+      const nextCorrect = correct + (wasCorrect ? 1 : 0);
+      const nextMistakes = mistakes + (wasCorrect ? 0 : 1);
+
+      setRoundIdx(nextRound);
+      setCorrect(nextCorrect);
+      setMistakes(nextMistakes);
+      setCombo((c) => (wasCorrect ? c + 1 : 0));
+      setSelected([]);
+
+      const score = Math.max(
+        0,
+        Math.round((nextCorrect / target) * 100 - nextMistakes * cfg.mistakePenalty)
+      );
+      onScoreChange(score);
+
+      if (nextRound >= target) {
+        onComplete(score);
+      }
+    },
+    [roundIdx, correct, mistakes, target, cfg.mistakePenalty, onScoreChange, onComplete]
+  );
+
+  useEffect(() => {
+    if (cheatSignal > prevCheatRef.current) {
+      prevCheatRef.current = cheatSignal;
+      soundFx.correct();
+      triggerFlash('ok');
+      onActionFeedback?.('ok');
+      advance(true);
+    }
+  }, [cheatSignal, advance, triggerFlash, onActionFeedback]);
+
+  const handleRemoveSlot = (slotIdx: number) => {
+    if (paused) return;
+    if (slotIdx >= selected.length) return;
+    soundFx.tap();
+    setSelected((prev) => prev.filter((_, i) => i !== slotIdx));
+  };
+
+  const handlePigmentTap = (pigmentId: PigmentId, paletteIdx: number) => {
+    if (paused) return;
+    if (selected.includes(pigmentId)) {
+      soundFx.tap();
+      setSelected((prev) => prev.filter((p) => p !== pigmentId));
+      return;
+    }
+
+    const nextSelected = [...selected, pigmentId];
+    if (nextSelected.length < recipe.ingredients.length) {
+      soundFx.note(paletteIdx);
+      setSelected(nextSelected);
+      return;
+    }
+
+    const matched = isRecipeMatch(nextSelected, recipe);
+    if (matched) {
+      const nextCombo = combo + 1;
+      if (nextCombo >= 2) soundFx.streak(nextCombo);
+      else soundFx.correct();
+      triggerFlash('ok');
+      onActionFeedback?.(recipe.ingredients.length === 3 ? 'perfect' : 'ok');
+      advance(true);
+    } else if (modifiers.mistakeShields > 0) {
+      onConsumeShield();
+      soundFx.tap();
+      triggerFlash('ok');
+      advance(true);
+    } else {
+      soundFx.wrong();
+      triggerFlash('err');
+      onActionFeedback?.('err');
+      advance(false);
+    }
+  };
+
+  return (
+    <div className={styles.wrap}>
+      <div className={styles.statusRow}>
+        <span>
+          {translate(language, 'ui.waveLabel', {
+            current: Math.min(target, roundIdx + 1),
+            total: target,
+          })}
+        </span>
+        {combo >= 2 ? (
+          <span className={styles.comboPill}>
+            🔥 {translate(language, 'ui.comboLabel', { combo })}
+          </span>
+        ) : (
+          <span>{translate(language, 'subjects.memory_early.hint')}</span>
+        )}
+      </div>
+
+      <div
+        className={`${styles.mixStage} ${
+          flash === 'ok' ? styles.flashOk : flash === 'err' ? styles.flashErr : ''
+        }`}
+      >
+        <div key={roundIdx} className={styles.targetRow}>
+          <span
+            className={styles.targetSwatch}
+            style={{ backgroundColor: recipe.hex }}
+            aria-hidden="true"
+          >
+            {recipe.emoji}
+          </span>
+          <div className={styles.targetMeta}>
+            <span className={styles.targetName}>
+              {translate(language, `minigames.colorMix.recipes.${recipe.id}`)}
+            </span>
+            <span className={styles.mixBadge}>
+              {translate(language, 'minigames.colorMix.mixCount', {
+                count: recipe.ingredients.length,
+              })}
+            </span>
+          </div>
+        </div>
+
+        <div className={styles.slotsRow}>
+          {Array.from({ length: recipe.ingredients.length }, (_, slotIdx) => {
+            const filledId = selected[slotIdx];
+            const pigment = filledId ? PIGMENTS[filledId] : null;
+            return (
+              <Fragment key={slotIdx}>
+                {slotIdx > 0 && (
+                  <span className={styles.plusSign} aria-hidden="true">
+                    +
+                  </span>
+                )}
+                {pigment ? (
+                  <button
+                    type="button"
+                    className={`${styles.dropSlot} ${styles.dropSlotFilled}`}
+                    style={{
+                      backgroundColor: pigment.hex,
+                      borderColor: pigment.borderHex,
+                      color: pigment.textHex,
+                    }}
+                    onClick={() => handleRemoveSlot(slotIdx)}
+                    aria-label={`${translate(
+                      language,
+                      `minigames.colorMix.pigments.${pigment.id}`
+                    )} ×`}
+                  >
+                    ●
+                  </button>
+                ) : (
+                  <span className={styles.dropSlot} aria-hidden="true">
+                    ?
+                  </span>
+                )}
+              </Fragment>
+            );
+          })}
+        </div>
+      </div>
+
+      <div
+        className={cfg.palette.length === 4 ? styles.paletteGrid4 : styles.paletteGrid5}
+      >
+        {cfg.palette.map((id, idx) => {
+          const def = PIGMENTS[id];
+          const isSelected = selected.includes(id);
+          return (
+            <button
+              key={id}
+              type="button"
+              data-pigment={id}
+              aria-pressed={isSelected}
+              className={`${styles.tubeBtn} ${isSelected ? styles.tubeSelected : ''}`}
+              onClick={() => handlePigmentTap(id, idx)}
+            >
+              <span
+                className={styles.tubeDot}
+                style={{
+                  backgroundColor: def.hex,
+                  borderColor: def.borderHex,
+                }}
+                aria-hidden="true"
+              />
+              <span>{translate(language, `minigames.colorMix.pigments.${id}`)}</span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
