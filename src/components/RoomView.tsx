@@ -79,11 +79,11 @@ export function RoomView({
   const maxBelt = getMaxConsumables(run.ownedGear);
   const roomUsed = hasUsedRoomOption(run, roomId);
   const hustlePicked = Boolean(
-    campus.recessUsedThisGrade ||
-      run.gradeState.hustledThisGrade ||
-      run.gradeState.lastHustleOutcome
+    run.gradeState.hustledThisGrade || run.gradeState.lastHustleOutcome
   );
   const hustleLockedOut = !hustlePicked && roomUsed;
+  const shadyPickedInRecess = Boolean(campus.shadyUsedInRecessThisGrade);
+  const shadyLockedOut = !shadyPickedInRecess && roomUsed;
 
   const scheduledHere = campus.scheduledClasses.filter(
     (c) => c.roomId === roomId && !c.completed
@@ -213,6 +213,7 @@ export function RoomView({
           {shadyInYard && (
             <button
               type="button"
+              disabled={shadyPickedInRecess || shadyLockedOut}
               className={styles.actionBtn}
               onClick={() => {
                 soundFx.tap();
@@ -227,7 +228,9 @@ export function RoomView({
                   {translate(language, 'vendors.shady.yardHint')}
                 </span>
               </div>
-              <span className={styles.costBadge}>➜</span>
+              <span className={styles.costBadge}>
+                {shadyPickedInRecess ? '✓' : shadyLockedOut ? '🔒' : '➜'}
+              </span>
             </button>
           )}
         </div>

@@ -1,5 +1,25 @@
 [
   {
+    "version": "2.0.8",
+    "date": "2026-12-03",
+    "en": {
+      "title": "Single Recess Activity Including Shady Student",
+      "items": [
+        "Fixed being able to do multiple recess activities after visiting the Shady Student during recess.",
+        "Buying from the Shady Student during recess (whether from the yard or the campus map) now counts as your single recess choice, locking Bike Racks, yard actions, and re-opening the Shady Student for that recess.",
+        "Choosing Bike Racks, Snowball/Tag, or Yard Bench Cramming first now also locks the Shady Student during recess; hallway Shady Student deals during passing periods remain unaffected."
+      ]
+    },
+    "fi": {
+      "title": "Vain yksi välituntitoiminto mukaan lukien Hämäräoppilas",
+      "items": [
+        "Korjattu bugi, jossa välitunnilla pystyi tekemään useita toimintoja vielä Hämäräoppilaan kanssa asioinnin jälkeen.",
+        "Hämäräoppilaalta ostaminen välitunnilla (joko välituntipihalta tai kartalta) lasketaan nyt yhdeksi välituntivalinnaksi ja lukitsee Pyörätelineet, pihan toiminnot sekä Hämäräoppilaan uudelleen avaamisen kyseiseltä välitunnilta.",
+        "Pyörätelineiden, lumisodan tai penkillä pänttäämisen valitseminen lukitsee nyt vastaavasti myös Hämäräoppilaan välitunnilla; oppituntien välisten siirtymien käytäväkaupat toimivat edelleen normaalisti."
+      ]
+    }
+  },
+  {
     "version": "2.0.7",
     "date": "2026-12-03",
     "en": {

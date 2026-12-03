@@ -450,7 +450,7 @@ describe('In-school vendors, locker, lunch/recess & room interactions', () => {
     expect(afterLunchExit.history.lunchesEaten).toBe(1);
   });
 
-  it('allows only one non-purchase option per room in Cafeteria, Library, and Recess Yard while keeping Shady Student purchases available', () => {
+  it('allows only one option per room in Cafeteria, Library, and Recess Yard including Shady Student during recess', () => {
     // 1. Cafeteria: 4 options, picking one locks all 4 in UI and reducer
     let lunchRun = gameReducer(createNewRun(42), { type: 'BEGIN_GRADE_YEAR' });
     lunchRun = {
@@ -502,10 +502,11 @@ describe('In-school vendors, locker, lunch/recess & room interactions', () => {
     ).toBe(true);
     uCaf();
 
-    // 2. Recess Yard: picking a safe Bike Racks choice locks Bike Racks AND yard actions, but NOT Shady Student
+    // 2. Recess Yard: picking a safe Bike Racks choice locks Bike Racks, yard actions, AND Shady Student
     let recessRun = gameReducer(createNewRun(42), { type: 'BEGIN_GRADE_YEAR' });
     recessRun = {
       ...recessRun,
+      credits: 100,
       phase: 'ROOM_VIEW',
       gradeState: {
         ...recessRun.gradeState,
@@ -514,6 +515,7 @@ describe('In-school vendors, locker, lunch/recess & room interactions', () => {
           period: 'RECESS',
           activeRoomId: 'recess_yard',
           shadySpawnSpotId: 'shady_yard_bikerack',
+          shadyOffers: [{ itemId: 'item_cheat_sheet', price: 16, discounted: false, sold: false }],
         },
       },
     };
@@ -528,6 +530,7 @@ describe('In-school vendors, locker, lunch/recess & room interactions', () => {
         actionId: 'recess_snowball_tag',
       })
     ).toBe(afterSafeHustle);
+    expect(gameReducer(afterSafeHustle, { type: 'OPEN_SHADY_DEALER' })).toBe(afterSafeHustle);
 
     const { unmount: uRec1 } = render(
       createElement(RoomView, {
@@ -555,17 +558,18 @@ describe('In-school vendors, locker, lunch/recess & room interactions', () => {
     ).toBe(true);
     expect(
       (screen.getByRole('button', { name: /Shady Student/ }) as HTMLButtonElement).disabled
-    ).toBe(false);
+    ).toBe(true);
     uRec1();
 
-    // 3. Recess Yard: picking a room hotspot locks Bike Racks AND other yard action, but NOT Shady Student
+    // 3. Recess Yard: picking a room hotspot locks Bike Racks, other yard action, AND Shady Student
     const afterSnowball = gameReducer(recessRun, {
       type: 'TRIGGER_ROOM_HOTSPOT',
       actionId: 'recess_snowball_tag',
     });
     expect(gameReducer(afterSnowball, { type: 'OPEN_RECESS_HUSTLE' })).toBe(afterSnowball);
+    expect(gameReducer(afterSnowball, { type: 'OPEN_SHADY_DEALER' })).toBe(afterSnowball);
 
-    render(
+    const { unmount: uRec2 } = render(
       createElement(RoomView, {
         run: afterSnowball,
         language: 'en',
@@ -588,6 +592,130 @@ describe('In-school vendors, locker, lunch/recess & room interactions', () => {
     ).toBe(true);
     expect(
       (screen.getByRole('button', { name: /Shady Student/ }) as HTMLButtonElement).disabled
-    ).toBe(false);
+    ).toBe(true);
+    uRec2();
+
+    // 4. Recess Yard: buying from Shady Student during recess locks Bike Racks, yard actions, AND re-opening Shady Student
+    let shadyRecess = gameReducer(recessRun, {
+      type: 'OPEN_SHADY_DEALER',
+      caughtByPatrol: false,
+    });
+    shadyRecess = gameReducer(shadyRecess, {
+      type: 'BUY_VENDOR_ITEM',
+      vendor: 'shady',
+      itemId: 'item_cheat_sheet',
+      caughtByPatrol: false,
+    });
+    shadyRecess = gameReducer(shadyRecess, { type: 'CLOSE_VENDOR_OVERLAY' });
+
+    expect(shadyRecess.gradeState.campus.recessUsedThisGrade).toBe(true);
+    expect(shadyRecess.gradeState.campus.shadyUsedInRecessThisGrade).toBe(true);
+    expect(gameReducer(shadyRecess, { type: 'OPEN_RECESS_HUSTLE' })).toBe(shadyRecess);
+    expect(
+      gameReducer(shadyRecess, {
+        type: 'TRIGGER_ROOM_HOTSPOT',
+        actionId: 'recess_snowball_tag',
+      })
+    ).toBe(shadyRecess);
+    expect(gameReducer(shadyRecess, { type: 'OPEN_SHADY_DEALER' })).toBe(shadyRecess);
+
+    const { unmount: uRec3 } = render(
+      createElement(RoomView, {
+        run: shadyRecess,
+        language: 'en',
+        season: 'autumn',
+        onExitRoom: vi.fn(),
+        onCloseVendor: vi.fn(),
+        onBuyVendorItem: vi.fn(),
+        onSwapLockerItem: vi.fn(),
+        onUseConsumable: vi.fn(),
+        onTriggerRoomHotspot: vi.fn(),
+        onOpenRecessHustle: vi.fn(),
+        onOpenShadyDealer: vi.fn(),
+      })
+    );
+    expect(
+      (screen.getByRole('button', { name: /Bike Racks/ }) as HTMLButtonElement).disabled
+    ).toBe(true);
+    expect(
+      (screen.getByRole('button', { name: /Snowball/ }) as HTMLButtonElement).disabled
+    ).toBe(true);
+    expect(
+      (screen.getByRole('button', { name: /Cram on Yard Bench/ }) as HTMLButtonElement).disabled
+    ).toBe(true);
+    expect(
+      (screen.getByRole('button', { name: /Shady Student/ }) as HTMLButtonElement).disabled
+    ).toBe(true);
+    uRec3();
+
+    // 5. Window-shopping Shady Student without buying keeps recess options unlocked,
+    // buying from Shady Student during passing periods does NOT lock recess later,
+    // and buying from Shady Student on the map during RECESS locks recess yard options
+    let windowShop = gameReducer(recessRun, {
+      type: 'OPEN_SHADY_DEALER',
+      caughtByPatrol: false,
+    });
+    windowShop = gameReducer(windowShop, { type: 'CLOSE_VENDOR_OVERLAY' });
+    expect(windowShop.gradeState.campus.recessUsedThisGrade).toBe(false);
+    expect(gameReducer(windowShop, { type: 'OPEN_RECESS_HUSTLE' }).phase).toBe('RECESS_HUSTLE');
+
+    let passingShady = gameReducer(createNewRun(42), { type: 'BEGIN_GRADE_YEAR' });
+    passingShady = {
+      ...passingShady,
+      credits: 100,
+      gradeState: {
+        ...passingShady.gradeState,
+        campus: {
+          ...passingShady.gradeState.campus,
+          period: 'PASSING_1',
+          shadySpawnSpotId: 'shady_alcove',
+          shadyOffers: [{ itemId: 'item_cheat_sheet', price: 16, discounted: false, sold: false }],
+        },
+      },
+    };
+    passingShady = gameReducer(passingShady, {
+      type: 'OPEN_SHADY_DEALER',
+      caughtByPatrol: false,
+    });
+    passingShady = gameReducer(passingShady, {
+      type: 'BUY_VENDOR_ITEM',
+      vendor: 'shady',
+      itemId: 'item_cheat_sheet',
+      caughtByPatrol: false,
+    });
+    passingShady = gameReducer(passingShady, { type: 'CLOSE_VENDOR_OVERLAY' });
+    expect(passingShady.gradeState.campus.recessUsedThisGrade).toBe(false);
+    expect(passingShady.gradeState.campus.shadyUsedInRecessThisGrade).toBe(false);
+
+    let mapRecessShady = gameReducer(createNewRun(42), { type: 'BEGIN_GRADE_YEAR' });
+    mapRecessShady = {
+      ...mapRecessShady,
+      credits: 100,
+      gradeState: {
+        ...mapRecessShady.gradeState,
+        campus: {
+          ...mapRecessShady.gradeState.campus,
+          period: 'RECESS',
+          reactiveEventFiredThisBreak: true,
+          shadySpawnSpotId: 'shady_yard_bikerack',
+          shadyOffers: [{ itemId: 'item_cheat_sheet', price: 16, discounted: false, sold: false }],
+        },
+      },
+    };
+    mapRecessShady = gameReducer(mapRecessShady, {
+      type: 'OPEN_SHADY_DEALER',
+      caughtByPatrol: false,
+    });
+    mapRecessShady = gameReducer(mapRecessShady, {
+      type: 'BUY_VENDOR_ITEM',
+      vendor: 'shady',
+      itemId: 'item_cheat_sheet',
+      caughtByPatrol: false,
+    });
+    mapRecessShady = gameReducer(mapRecessShady, { type: 'CLOSE_VENDOR_OVERLAY' });
+    mapRecessShady = gameReducer(mapRecessShady, { type: 'ENTER_ROOM', roomId: 'recess_yard' });
+    expect(mapRecessShady.gradeState.campus.recessUsedThisGrade).toBe(true);
+    expect(mapRecessShady.gradeState.campus.shadyUsedInRecessThisGrade).toBe(true);
+    expect(gameReducer(mapRecessShady, { type: 'OPEN_RECESS_HUSTLE' })).toBe(mapRecessShady);
   });
 });

@@ -30,6 +30,7 @@ import {
   hasPatrolRadar,
 } from '../engine/economy';
 import type { SeasonId } from '../engine/environments';
+import { hasUsedRoomOption } from '../engine/gameState';
 import { translate } from '../engine/i18n';
 import type { ConsumableItemId, Language, RoomId, RunState } from '../engine/types';
 import { usePresence } from './ViewTransition';
@@ -109,6 +110,8 @@ export function CampusMapView({
     [run.ownedGear]
   );
   const radarActive = useMemo(() => hasPatrolRadar(run.ownedGear), [run.ownedGear]);
+  const recessLocked = campus.period === 'RECESS' && hasUsedRoomOption(run, 'recess_yard');
+  const activeShadySpotId = recessLocked ? null : campus.shadySpawnSpotId;
 
   const posRef = useRef({ ...campus.playerPos });
   const headingRef = useRef(0);
@@ -188,7 +191,7 @@ export function CampusMapView({
     ownedGear: run.ownedGear,
     hungryDebuff: campus.hungryDebuff,
     campusSprintBoostActive: campus.campusSprintBoostActive,
-    shadySpawnSpotId: campus.shadySpawnSpotId,
+    shadySpawnSpotId: activeShadySpotId,
     visitedRecessYard: campus.visitedRecessYard,
   });
   livePropsRef.current = {
@@ -203,7 +206,7 @@ export function CampusMapView({
     ownedGear: run.ownedGear,
     hungryDebuff: campus.hungryDebuff,
     campusSprintBoostActive: campus.campusSprintBoostActive,
-    shadySpawnSpotId: campus.shadySpawnSpotId,
+    shadySpawnSpotId: activeShadySpotId,
     visitedRecessYard: campus.visitedRecessYard,
   };
 
@@ -1080,7 +1083,7 @@ export function CampusMapView({
             </div>
             <p style={{ margin: 0, fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
               {translate(language, 'ui.miniMapHint')}
-              {radarActive && campus.shadySpawnSpotId
+              {radarActive && activeShadySpotId
                 ? ` · 🕶️ ${translate(language, 'ui.shadyDetectedHint')}`
                 : ''}
             </p>
@@ -1089,8 +1092,8 @@ export function CampusMapView({
                 const locked = isRoomLocked(room, run.grade);
                 const isTarget = room.id === targetRoom;
                 const shadyHere =
-                  campus.shadySpawnSpotId &&
-                  CAMPUS_MAP.shadySpots.find((s) => s.id === campus.shadySpawnSpotId)
+                  activeShadySpotId &&
+                  CAMPUS_MAP.shadySpots.find((s) => s.id === activeShadySpotId)
                     ?.areaHintRoom === room.id;
 
                 return (

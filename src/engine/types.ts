@@ -358,6 +358,7 @@ export interface CampusState {
   gymWarmupUsedThisGrade: boolean;
   principalUsedThisGrade: boolean;
   recessUsedThisGrade?: boolean;
+  shadyUsedInRecessThisGrade?: boolean;
   reactiveEventFiredThisBreak: boolean;
   patrolSpottedOnEntry?: boolean;
   pendingEventId: string | null;

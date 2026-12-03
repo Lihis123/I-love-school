@@ -122,6 +122,7 @@ function createCampusState(
       gymWarmupUsedThisGrade: false,
       principalUsedThisGrade: false,
       recessUsedThisGrade: false,
+      shadyUsedInRecessThisGrade: false,
       reactiveEventFiredThisBreak: false,
       pendingEventId: null,
       pendingEventReturnPhase: 'CAMPUS_ROAM',
@@ -626,6 +627,7 @@ export function hasUsedRoomOption(state: RunState, roomId: RoomId): boolean {
     case 'recess_yard':
       return Boolean(
         campus.recessUsedThisGrade ||
+          campus.shadyUsedInRecessThisGrade ||
           state.gradeState.hustledThisGrade ||
           state.gradeState.lastHustleOutcome
       );
@@ -939,6 +941,12 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
     case 'OPEN_SHADY_DEALER': {
       const campus = state.gradeState.campus;
       if (!campus.shadySpawnSpotId) return state;
+      if (
+        (campus.period === 'RECESS' || campus.activeRoomId === 'recess_yard') &&
+        hasUsedRoomOption(state, 'recess_yard')
+      ) {
+        return state;
+      }
       return {
         ...state,
         phase: 'ROOM_VIEW',
@@ -1787,6 +1795,13 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
         );
       }
 
+      const isRecessShadyDeal =
+        action.vendor === 'shady' &&
+        (campus.period === 'RECESS' || campus.activeRoomId === 'recess_yard');
+      const nextRecessUsed = campus.recessUsedThisGrade || isRecessShadyDeal;
+      const nextShadyRecessUsed =
+        campus.shadyUsedInRecessThisGrade || isRecessShadyDeal;
+
       // Shady deal sight check
       let nextSeed = state.rngSeed;
       const shadyCaught = action.caughtByPatrol ?? campus.patrolSpottedOnEntry;
@@ -1812,6 +1827,8 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
                 ...campus,
                 kioskOffers: nextKioskOffers,
                 shadyOffers: nextShadyOffers,
+                recessUsedThisGrade: nextRecessUsed,
+                shadyUsedInRecessThisGrade: nextShadyRecessUsed,
               },
             },
           };
@@ -1849,6 +1866,8 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
               ...campus,
               kioskOffers: nextKioskOffers,
               shadyOffers: nextShadyOffers,
+              recessUsedThisGrade: nextRecessUsed,
+              shadyUsedInRecessThisGrade: nextShadyRecessUsed,
             },
           },
           history: {
@@ -1870,6 +1889,8 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
               ...used.gradeState.campus,
               kioskOffers: nextKioskOffers,
               shadyOffers: nextShadyOffers,
+              recessUsedThisGrade: nextRecessUsed,
+              shadyUsedInRecessThisGrade: nextShadyRecessUsed,
             },
           },
           history: {
@@ -1905,6 +1926,8 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
             ...campus,
             kioskOffers: nextKioskOffers,
             shadyOffers: nextShadyOffers,
+            recessUsedThisGrade: nextRecessUsed,
+            shadyUsedInRecessThisGrade: nextShadyRecessUsed,
           },
         },
         history: {
