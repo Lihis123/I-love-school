@@ -142,7 +142,10 @@ export function OddOneOutGame({
         )}
       </div>
 
-      <div className={round.cols === 3 ? styles.grid3 : styles.grid4}>
+      <div
+        key={roundIdx}
+        className={`${round.cols === 3 ? styles.grid3 : styles.grid4} ${styles.gridPop}`}
+      >
         {Array.from({ length: round.gridSize }, (_, idx) => {
           const isFlashed = cellFlash?.idx === idx;
           return (

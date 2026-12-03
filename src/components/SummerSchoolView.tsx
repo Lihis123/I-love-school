@@ -5,6 +5,7 @@ import type { GradeLevel, Language, SubjectId } from '../engine/types';
 import { MiniGameHost } from '../minigames/MiniGameHost';
 import { AssetIcon } from './AssetIcon';
 import { FunnyScene } from './FunnyScene';
+import { ViewTransition } from './ViewTransition';
 import styles from './SummerSchoolView.module.css';
 
 interface SummerSchoolViewProps {
@@ -43,77 +44,85 @@ export function SummerSchoolView({
     return () => window.clearTimeout(t);
   }, [mode, testing, paused, countdown]);
 
-  if (mode === 'held_back') {
-    return (
-      <div className={styles.wrap}>
-        <div className={`card ${styles.cardBox}`}>
-          <FunnyScene scene="grade_fail" size="md" />
-          <h2>{translate(language, 'ui.heldBackTitle')}</h2>
-          <p>{translate(language, 'ui.heldBackDesc', { grade })}</p>
-        </div>
-        <button type="button" className="btn-primary" onClick={onAcknowledgeHeldBack}>
-          {translate(language, 'ui.repeatGradeBtn', { grade })}
-        </button>
-      </div>
-    );
-  }
-
-  if (testing) {
-    return (
-      <MiniGameHost
-        subject={subject}
-        grade={grade}
-        language={language}
-        isSummerSchool
-        externalPaused={paused}
-        onTogglePause={onTogglePause}
-        modifiers={{
-          timeMultiplier: 1,
-          zoneMultiplier: 1,
-          mistakeShields: 0,
-          scoreBonus: 0,
-          sugarCrashActive: false,
-        }}
-        cheatSheetsOwned={0}
-        cheatSuccessCount={0}
-        caughtCheatingThisLesson={false}
-        onUseCheatSheet={() => {}}
-        onComplete={(score) => {
-          setTesting(false);
-          onResolveSummer(score);
-        }}
-      />
-    );
-  }
+  const subKey =
+    mode === 'held_back' ? 'held_back' : testing ? 'testing' : 'countdown';
 
   return (
-    <div className={styles.wrap}>
-      <div className={`card ${styles.cardBox}`}>
-        <AssetIcon id="summer_school" size="lg" />
-        <h2>{translate(language, 'ui.summerSchoolTitle')}</h2>
-        <p>
-          {translate(language, 'ui.summerSchoolDesc', {
-            subject: translate(language, `subjects.${subject}.name`),
-          })}
-        </p>
-      </div>
-      <button
-        type="button"
-        className={`card ${styles.countdownCard}`}
-        onClick={() => {
-          soundFx.bell();
-          setTesting(true);
-        }}
-      >
-        <div className={styles.countdownRow}>
-          <span className={styles.countdownLabel}>
-            {translate(language, 'ui.examStartingLabel')}
-          </span>
-          <span key={countdown} className={`${styles.countdownNum} pop-in`}>
-            {Math.max(1, countdown)}
-          </span>
+    <ViewTransition
+      transitionKey={subKey}
+      kind={testing ? 'zoom-in' : 'fade-slide'}
+      style={{ flex: 1, display: 'flex', flexDirection: 'column' }}
+    >
+      {mode === 'held_back' ? (
+        <div className={styles.wrap}>
+          <div className={`card pop-in ${styles.cardBox}`}>
+            <FunnyScene scene="grade_fail" size="md" />
+            <h2>{translate(language, 'ui.heldBackTitle')}</h2>
+            <p>{translate(language, 'ui.heldBackDesc', { grade })}</p>
+          </div>
+          <button
+            type="button"
+            className="btn-primary card-rise"
+            onClick={onAcknowledgeHeldBack}
+          >
+            {translate(language, 'ui.repeatGradeBtn', { grade })}
+          </button>
         </div>
-      </button>
-    </div>
+      ) : testing ? (
+        <MiniGameHost
+          subject={subject}
+          grade={grade}
+          language={language}
+          isSummerSchool
+          externalPaused={paused}
+          onTogglePause={onTogglePause}
+          modifiers={{
+            timeMultiplier: 1,
+            zoneMultiplier: 1,
+            mistakeShields: 0,
+            scoreBonus: 0,
+            sugarCrashActive: false,
+          }}
+          cheatSheetsOwned={0}
+          cheatSuccessCount={0}
+          caughtCheatingThisLesson={false}
+          onUseCheatSheet={() => {}}
+          onComplete={(score) => {
+            setTesting(false);
+            onResolveSummer(score);
+          }}
+        />
+      ) : (
+        <div className={styles.wrap}>
+          <div className={`card card-rise ${styles.cardBox}`}>
+            <AssetIcon id="summer_school" size="lg" />
+            <h2>{translate(language, 'ui.summerSchoolTitle')}</h2>
+            <p>
+              {translate(language, 'ui.summerSchoolDesc', {
+                subject: translate(language, `subjects.${subject}.name`),
+              })}
+            </p>
+          </div>
+          <button
+            type="button"
+            className={`card card-rise ${styles.countdownCard}`}
+            style={{ animationDelay: '70ms' }}
+            onClick={() => {
+              soundFx.bell();
+              setTesting(true);
+            }}
+          >
+            <div className={styles.countdownRow}>
+              <span className={styles.countdownLabel}>
+                {translate(language, 'ui.examStartingLabel')}
+              </span>
+              <span key={countdown} className={`${styles.countdownNum} pop-in`}>
+                {Math.max(1, countdown)}
+              </span>
+            </div>
+          </button>
+        </div>
+      )}
+    </ViewTransition>
   );
 }

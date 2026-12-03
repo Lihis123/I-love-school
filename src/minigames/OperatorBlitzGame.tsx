@@ -163,7 +163,9 @@ export function OperatorBlitzGame({
           flash === 'ok' ? styles.flashOk : flash === 'err' ? styles.flashErr : ''
         }`}
       >
-        <span key={answered}>{question.prompt}</span>
+        <span key={answered} className={styles.promptPop}>
+          {question.prompt}
+        </span>
       </div>
 
       <div className={styles.opRow}>

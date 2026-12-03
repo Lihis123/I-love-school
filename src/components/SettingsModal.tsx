@@ -8,6 +8,7 @@ interface SettingsModalProps {
   language: Language;
   soundEnabled: boolean;
   hasActiveRun: boolean;
+  exiting?: boolean;
   onChangeLanguage: (lang: Language) => void;
   onToggleSound: () => void;
   onOpenPatchNotes?: () => void;
@@ -22,6 +23,7 @@ export function SettingsModal({
   language,
   soundEnabled,
   hasActiveRun,
+  exiting = false,
   onChangeLanguage,
   onToggleSound,
   onOpenPatchNotes,
@@ -64,8 +66,12 @@ export function SettingsModal({
   };
 
   return (
-    <div className={styles.backdrop} role="dialog" aria-modal="true">
-      <div className={`card ${styles.modal}`}>
+    <div
+      className={`${styles.backdrop} ${exiting ? 'modal-backdrop-exit' : 'modal-backdrop-enter'}`}
+      role="dialog"
+      aria-modal="true"
+    >
+      <div className={`card ${styles.modal} ${exiting ? 'modal-card-exit' : 'modal-card-enter'}`}>
         <div className={styles.header}>
           <h2>{translate(language, 'ui.settings')}</h2>
           <button type="button" className="btn-ghost" onClick={onClose}>

@@ -5,6 +5,7 @@
   justify-content: center;
   align-items: stretch;
   padding: 0;
+  transition: background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .frame {
@@ -20,7 +21,8 @@
   padding-bottom: env(safe-area-inset-bottom);
   box-shadow: var(--shadow-md);
   position: relative;
-  transition: background-color 0.35s ease;
+  overflow-x: clip;
+  transition: background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease;
 }
 
 .outer[data-environment="classroom_desk"] .frame,
@@ -74,6 +76,7 @@
 }
 
 .main {
+  position: relative;
   flex: 1;
   display: flex;
   flex-direction: column;

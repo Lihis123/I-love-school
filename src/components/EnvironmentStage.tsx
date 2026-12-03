@@ -560,7 +560,9 @@ export function EnvironmentStage({
       aria-label={label}
       aria-hidden={label ? undefined : true}
     >
-      {renderScene()}
+      <div key={environment} className={styles.sceneWrap}>
+        {renderScene()}
+      </div>
     </div>
   );
 }

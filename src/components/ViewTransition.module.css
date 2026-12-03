@@ -1,0 +1,283 @@
+.stage {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.activeLayer {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.exitHost {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.exitClone {
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  pointer-events: none;
+  user-select: none;
+  will-change: transform, opacity;
+}
+
+/* --- Enter Animations --- */
+@keyframes vtEnterFadeSlide {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes vtEnterSlideLeft {
+  from {
+    opacity: 0;
+    transform: translateX(26px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes vtEnterSlideRight {
+  from {
+    opacity: 0;
+    transform: translateX(-26px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes vtEnterZoomIn {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes vtEnterZoomOut {
+  from {
+    opacity: 0;
+    transform: scale(1.045);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes vtEnterCeremony {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.955);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* --- Exit Animations --- */
+@keyframes vtExitFadeSlide {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.985);
+  }
+}
+
+@keyframes vtExitSlideLeft {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(-26px);
+  }
+}
+
+@keyframes vtExitSlideRight {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(26px);
+  }
+}
+
+@keyframes vtExitZoomIn {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.045);
+  }
+}
+
+@keyframes vtExitZoomOut {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+@keyframes vtExitCeremony {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-12px) scale(0.97);
+  }
+}
+
+.enterFadeSlide {
+  animation: vtEnterFadeSlide 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.enterSlideLeft {
+  animation: vtEnterSlideLeft 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.enterSlideRight {
+  animation: vtEnterSlideRight 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.enterZoomIn {
+  animation: vtEnterZoomIn 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.enterZoomOut {
+  animation: vtEnterZoomOut 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.enterCeremony {
+  animation: vtEnterCeremony 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.exitFadeSlide {
+  animation: vtExitFadeSlide 240ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+.exitSlideLeft {
+  animation: vtExitSlideLeft 240ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+.exitSlideRight {
+  animation: vtExitSlideRight 240ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+.exitZoomIn {
+  animation: vtExitZoomIn 240ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+.exitZoomOut {
+  animation: vtExitZoomOut 240ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+.exitCeremony {
+  animation: vtExitCeremony 260ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+/* --- Collapsible Bar Presence (TopHud / PeriodClockBar) --- */
+@keyframes vtCollapseIn {
+  0% {
+    max-height: 0;
+    opacity: 0;
+    transform: translateY(-8px);
+    overflow: hidden;
+  }
+  99% {
+    max-height: 260px;
+    opacity: 1;
+    transform: translateY(0);
+    overflow: hidden;
+  }
+  100% {
+    max-height: none;
+    opacity: 1;
+    transform: translateY(0);
+    overflow: visible;
+  }
+}
+
+@keyframes vtCollapseOut {
+  0% {
+    max-height: 240px;
+    opacity: 1;
+    transform: translateY(0);
+    overflow: hidden;
+  }
+  100% {
+    max-height: 0;
+    opacity: 0;
+    transform: translateY(-8px);
+    overflow: hidden;
+  }
+}
+
+.collapseEnter {
+  animation: vtCollapseIn 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.collapseExit {
+  pointer-events: none;
+  animation: vtCollapseOut 220ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enterFadeSlide,
+  .enterSlideLeft,
+  .enterSlideRight,
+  .enterZoomIn,
+  .enterZoomOut,
+  .enterCeremony,
+  .exitFadeSlide,
+  .exitSlideLeft,
+  .exitSlideRight,
+  .exitZoomIn,
+  .exitZoomOut,
+  .exitCeremony,
+  .collapseEnter,
+  .collapseExit {
+    animation: none !important;
+  }
+}

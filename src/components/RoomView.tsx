@@ -106,7 +106,7 @@ export function RoomView({
         compact
       />
 
-      <div className={`card ${styles.headerCard}`}>
+      <div className={`card card-rise ${styles.headerCard}`}>
         <div className={styles.headerLeft}>
           <AssetIcon id={roomDef?.assetId ?? 'room_lockers'} size="sm" />
           <div>
@@ -132,6 +132,7 @@ export function RoomView({
 
       {outcome && outcome.roomId === roomId && (
         <div
+          key={`${outcome.actionId}-${outcome.busted}-${outcome.creditsDelta}-${outcome.staminaDelta}`}
           className={`card ${styles.outcomeCard} ${
             outcome.busted ? `${styles.outcomeNeg} shake-x` : `${styles.outcomePos} pop-in`
           }`}
@@ -322,7 +323,7 @@ export function RoomView({
 
       {actions.length > 0 && (
         <div className={styles.actionList}>
-          {actions.map((act) => {
+          {actions.map((act, idx) => {
             const done = act.oncePerGrade && campus.triggeredActionIds.includes(act.id);
             const lockedOut = !done && roomUsed;
             return (
@@ -330,7 +331,8 @@ export function RoomView({
                 key={act.id}
                 type="button"
                 disabled={done || lockedOut}
-                className={styles.actionBtn}
+                className={`${styles.actionBtn} card-rise`}
+                style={{ animationDelay: `${45 + idx * 45}ms` }}
                 onClick={() => {
                   soundFx.click();
                   onTriggerRoomHotspot(act.id);

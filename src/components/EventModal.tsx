@@ -95,7 +95,8 @@ export function EventModal({
             <button
               key={idx}
               type="button"
-              className={styles.choiceBtn}
+              className={`${styles.choiceBtn} card-rise`}
+              style={{ animationDelay: `${60 + idx * 55}ms` }}
               onClick={() => handleChoiceClick(idx)}
             >
               {translate(language, `events.${eventId}.choices.${idx}`)}
@@ -104,6 +105,7 @@ export function EventModal({
         </div>
       ) : (
         <div
+          key={`outcome-${outcome.choiceIndex}`}
           className={`card ${tone === 'neg' ? 'shake-x' : 'pop-in'}`}
           style={{ display: 'flex', flexDirection: 'column', gap: 14 }}
         >

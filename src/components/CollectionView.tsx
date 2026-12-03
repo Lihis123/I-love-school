@@ -37,14 +37,15 @@ export function CollectionView({ meta, language, onBack }: CollectionViewProps) 
       </div>
 
       <div className={styles.list}>
-        {ALL_ENDINGS.map((ending) => {
+        {ALL_ENDINGS.map((ending, idx) => {
           const entry = meta.unlockedEndings[ending.id];
           const isUnlocked = Boolean(entry);
 
           return (
             <div
               key={ending.id}
-              className={`card ${styles.cardRow} ${isUnlocked ? '' : styles.locked}`}
+              className={`card card-rise ${styles.cardRow} ${isUnlocked ? '' : styles.locked}`}
+              style={{ animationDelay: `${Math.min(idx, 8) * 35}ms` }}
             >
               <AssetIcon
                 id={isUnlocked ? ending.assetId : 'locked_ending'}

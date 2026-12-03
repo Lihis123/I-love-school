@@ -42,14 +42,14 @@ export function MainMenuView({
 
   return (
     <div className={styles.menu}>
-      <div className={`card ${styles.hero}`}>
+      <div className={`card card-rise ${styles.hero}`}>
         <EnvironmentStage environment="school_exterior" playerMood="happy" />
         <h1 className={styles.title}>{translate(language, 'ui.appTitle')}</h1>
         <p className={styles.subtitle}>{translate(language, 'ui.appSubtitle')}</p>
       </div>
 
       {confirmingNew ? (
-        <div className={`card ${styles.confirmBox}`}>
+        <div key="confirm" className={`card pop-in ${styles.confirmBox}`}>
           <p className={styles.confirmText}>{translate(language, 'ui.confirmReset')}</p>
           <div className={styles.btnRow}>
             <button
@@ -72,7 +72,7 @@ export function MainMenuView({
           </div>
         </div>
       ) : (
-        <div className={styles.btnStack}>
+        <div key="actions" className={`${styles.btnStack} screen-enter`}>
           {hasSavedRun && savedGrade !== undefined && (
             <button type="button" className="btn-primary" onClick={onContinue}>
               {translate(language, 'ui.continueGame', { grade: savedGrade })}

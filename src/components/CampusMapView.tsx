@@ -32,6 +32,7 @@ import {
 import type { SeasonId } from '../engine/environments';
 import { translate } from '../engine/i18n';
 import type { ConsumableItemId, Language, RoomId, RunState } from '../engine/types';
+import { usePresence } from './ViewTransition';
 import styles from './CampusMapView.module.css';
 
 interface CampusMapViewProps {
@@ -983,6 +984,21 @@ export function CampusMapView({
   const sprintConsumables = getPreGameBoostConsumables(run.consumables).filter((item) =>
     Boolean(item.onUse?.tracksStat === 'energyDrinksConsumed')
   );
+  const showSprintBtn =
+    !campus.campusSprintBoostActive && sprintConsumables.length > 0;
+  const sprintPresence = usePresence(showSprintBtn, 200);
+  const lastSprintIdRef = useRef<ConsumableItemId | null>(null);
+  if (showSprintBtn && sprintConsumables[0]) {
+    lastSprintIdRef.current = sprintConsumables[0].id;
+  }
+  const activeSprintId = sprintConsumables[0]?.id ?? lastSprintIdRef.current;
+
+  const alertPresence = usePresence(Boolean(alertMsg), 220);
+  const lastAlertRef = useRef<string | null>(null);
+  if (alertMsg) lastAlertRef.current = alertMsg;
+  const displayedAlert = alertMsg ?? lastAlertRef.current;
+
+  const mapPresence = usePresence(mapOpen, 220);
 
   return (
     <div ref={wrapRef} className={`${styles.wrap} no-select`}>
@@ -999,7 +1015,15 @@ export function CampusMapView({
         {translate(language, 'ui.campusControlsHint')}
       </div>
 
-      {alertMsg && <div className={`${styles.alertToast} pop-in`}>{alertMsg}</div>}
+      {alertPresence.shouldRender && displayedAlert && (
+        <div
+          className={`${styles.alertToast} ${
+            alertPresence.stage === 'exit' ? styles.toastExit : styles.toastEnter
+          }`}
+        >
+          {displayedAlert}
+        </div>
+      )}
 
       <div className={styles.compassBadge}>
         <span
@@ -1014,27 +1038,36 @@ export function CampusMapView({
         </span>
       </div>
 
-      {!campus.campusSprintBoostActive && sprintConsumables.length > 0 && (
+      {sprintPresence.shouldRender && activeSprintId && (
         <button
           type="button"
-          className={styles.sprintConsumableBtn}
+          className={`${styles.sprintConsumableBtn} ${
+            sprintPresence.stage === 'exit' ? 'pop-out' : 'pop-in'
+          }`}
+          disabled={sprintPresence.stage === 'exit'}
           onClick={() => {
             soundFx.correct();
-            onUseCampusSprintItem(sprintConsumables[0].id);
+            onUseCampusSprintItem(activeSprintId);
           }}
         >
-          ⚡ {translate(language, `items.${sprintConsumables[0].id}.name`)}
+          ⚡ {translate(language, `items.${activeSprintId}.name`)}
         </button>
       )}
 
-      {mapOpen && (
+      {mapPresence.shouldRender && (
         <div
-          className={styles.minimapOverlay}
+          className={`${styles.minimapOverlay} ${
+            mapPresence.stage === 'exit' ? 'modal-backdrop-exit' : 'modal-backdrop-enter'
+          }`}
           role="dialog"
           aria-modal="true"
           aria-label={translate(language, 'ui.miniMapTitle')}
         >
-          <div className={styles.minimapCard}>
+          <div
+            className={`${styles.minimapCard} ${
+              mapPresence.stage === 'exit' ? 'modal-card-exit' : 'modal-card-enter'
+            }`}
+          >
             <div className={styles.minimapHeader}>
               <h3>🗺️ {translate(language, 'ui.miniMapTitle')}</h3>
               <button

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AssetIcon } from '../components/AssetIcon';
 import { FunnyScene } from '../components/FunnyScene';
+import { usePresence } from '../components/ViewTransition';
 import { soundFx } from '../engine/audio';
 import type { SeasonId } from '../engine/environments';
 import { clamp, getSubjectAssetId, scoreToGrade } from '../engine/grading';
@@ -279,6 +280,13 @@ export function MiniGameHost({
       caughtCheatingThisLesson
   );
 
+  const pausePresence = usePresence(paused, 220);
+  const showInterrupt = Boolean(interrupt) && !paused;
+  const interruptPresence = usePresence(showInterrupt, 210);
+  const lastInterruptRef = useRef<'note' | 'announcement' | null>(null);
+  if (interrupt) lastInterruptRef.current = interrupt;
+  const displayedInterrupt = interrupt ?? lastInterruptRef.current;
+
   return (
     <div className={`${styles.host} no-select`}>
       <div className={styles.topBar}>
@@ -345,27 +353,27 @@ export function MiniGameHost({
       {hasPills && (
         <div className={styles.pills}>
           {mutator && (
-            <span className={`${styles.pill} ${styles.pillWarn}`}>
+            <span className={`${styles.pill} ${styles.pillWarn} pop-in`}>
               {translate(language, `mutators.${mutator}.title`)}
             </span>
           )}
           {shieldsLeft > 0 && (
-            <span className={styles.pill}>
+            <span className={`${styles.pill} pop-in`}>
               {translate(language, 'ui.mistakeShieldActive')}
             </span>
           )}
           {modifiers.boostActiveItemId && (
-            <span className={styles.pill}>
+            <span className={`${styles.pill} pop-in`}>
               {translate(language, 'ui.boostArmed', { item: boostLabel })}
             </span>
           )}
           {modifiers.sugarCrashActive && (
-            <span className={`${styles.pill} ${styles.pillWarn}`}>
+            <span className={`${styles.pill} ${styles.pillWarn} pop-in`}>
               💤 {translate(language, 'ui.sugarCrashWarning')}
             </span>
           )}
           {caughtCheatingThisLesson && (
-            <span className={`${styles.pill} ${styles.pillDanger}`}>
+            <span className={`${styles.pill} ${styles.pillDanger} pop-in`}>
               {translate(language, 'ui.caughtCheatingAlert')}
             </span>
           )}
@@ -398,9 +406,13 @@ export function MiniGameHost({
           </div>
         )}
 
-        {interrupt && !paused && (
-          <div className={`${styles.interruptBanner} pop-in`}>
-            {interrupt === 'note' ? (
+        {interruptPresence.shouldRender && displayedInterrupt && (
+          <div
+            className={`${styles.interruptBanner} ${
+              interruptPresence.stage === 'exit' ? 'pop-out' : 'pop-in'
+            }`}
+          >
+            {displayedInterrupt === 'note' ? (
               <>
                 <span className={styles.interruptText}>
                   📩 {translate(language, 'ui.interruptNote')}
@@ -438,17 +450,30 @@ export function MiniGameHost({
           </div>
         )}
 
-        {paused && (
-          <div className={styles.pausedCard}>
-            <h3>{translate(language, 'ui.pausedTitle')}</h3>
-            <p>{translate(language, 'ui.pausedHint')}</p>
-            <button type="button" className="btn-primary" onClick={handleTogglePause}>
-              {translate(language, 'ui.resume')}
-            </button>
+        {pausePresence.shouldRender && (
+          <div
+            className={`${styles.pausedOverlay} ${
+              pausePresence.stage === 'exit' ? 'modal-backdrop-exit' : 'modal-backdrop-enter'
+            }`}
+          >
+            <div
+              className={`${styles.pausedCard} ${
+                pausePresence.stage === 'exit' ? 'modal-card-exit' : 'modal-card-enter'
+              }`}
+            >
+              <h3>{translate(language, 'ui.pausedTitle')}</h3>
+              <p>{translate(language, 'ui.pausedHint')}</p>
+              <button type="button" className="btn-primary" onClick={handleTogglePause}>
+                {translate(language, 'ui.resume')}
+              </button>
+            </div>
           </div>
         )}
 
-        <div className={`${styles.gameLayer} ${paused ? styles.hidden : ''}`}>
+        <div
+          className={`${styles.gameLayer} ${paused ? styles.gameLayerPaused : ''}`}
+          aria-hidden={paused ? true : undefined}
+        >
           <ActiveGame
             grade={grade}
             language={language}

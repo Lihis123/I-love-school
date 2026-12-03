@@ -18,6 +18,12 @@ import { RoomView } from './components/RoomView';
 import { SettingsModal } from './components/SettingsModal';
 import { SummerSchoolView } from './components/SummerSchoolView';
 import { TopHud } from './components/TopHud';
+import {
+  CollapsePresence,
+  usePresence,
+  ViewTransition,
+  type TransitionKind,
+} from './components/ViewTransition';
 import { WilmaToast } from './components/WilmaToast';
 import { setSoundEnabled, soundFx } from './engine/audio';
 import {
@@ -51,6 +57,88 @@ import type { Language, MetaState, RunState } from './engine/types';
 import { MiniGameHost } from './minigames/MiniGameHost';
 
 type Screen = 'menu' | 'collection' | 'play';
+
+function getViewDescriptor(
+  screen: Screen,
+  run: RunState | null
+): { key: string; group: string } {
+  if (screen === 'menu') return { key: 'menu', group: 'menu' };
+  if (screen === 'collection') return { key: 'collection', group: 'collection' };
+  if (!run) return { key: 'play-empty', group: 'menu' };
+
+  const campus = run.gradeState.campus;
+  switch (run.phase) {
+    case 'SCHOOL_EVENT':
+    case 'EVENT_OUTCOME': {
+      const eventId =
+        campus.pendingEventId ?? run.gradeState.lastEventOutcome?.eventId ?? 'evt';
+      return { key: `play-${run.grade}-EVENT-${eventId}`, group: 'EVENT' };
+    }
+    case 'RECESS_HUSTLE':
+    case 'RECESS_OUTCOME':
+      return { key: `play-${run.grade}-RECESS`, group: 'RECESS' };
+    case 'CAMPUS_ROAM':
+      return { key: `play-${run.grade}-CAMPUS_ROAM`, group: 'CAMPUS_ROAM' };
+    case 'ROOM_VIEW':
+      return {
+        key: `play-${run.grade}-ROOM_VIEW-${campus.activeRoomId ?? 'room'}-${campus.activeVendor ?? 'none'}`,
+        group: campus.activeVendor ? 'VENDOR' : 'ROOM_VIEW',
+      };
+    case 'SUMMER_SCHOOL':
+      return {
+        key: `play-${run.grade}-SUMMER_SCHOOL-${run.gradeState.summerSchoolSubject ?? 'sub'}`,
+        group: 'SUMMER_SCHOOL',
+      };
+    default:
+      return {
+        key: `play-${run.grade}-${run.phase}-${campus.activeClassIndex}`,
+        group: run.phase,
+      };
+  }
+}
+
+function getTransitionKind(prevGroup: string, nextGroup: string): TransitionKind {
+  if (prevGroup === nextGroup) return 'fade-slide';
+  if (nextGroup === 'collection') return 'slide-left';
+  if (prevGroup === 'collection' && nextGroup === 'menu') return 'slide-right';
+  if (prevGroup === 'menu') return 'zoom-in';
+  if (nextGroup === 'menu') return 'zoom-out';
+
+  if (
+    nextGroup === 'DIPLOMA' ||
+    nextGroup === 'GRADUATION_DIPLOMA' ||
+    nextGroup === 'ENDING_REVEAL' ||
+    nextGroup === 'GRADE_INTRO'
+  ) {
+    return 'ceremony';
+  }
+
+  if (
+    (prevGroup === 'GRADE_INTRO' && nextGroup === 'CAMPUS_ROAM') ||
+    (prevGroup === 'CAMPUS_ROAM' &&
+      (nextGroup === 'ROOM_VIEW' ||
+        nextGroup === 'VENDOR' ||
+        nextGroup === 'PRE_MINIGAME')) ||
+    (prevGroup === 'ROOM_VIEW' &&
+      (nextGroup === 'VENDOR' ||
+        nextGroup === 'PRE_MINIGAME' ||
+        nextGroup === 'RECESS')) ||
+    (prevGroup === 'PRE_MINIGAME' && nextGroup === 'MINIGAME')
+  ) {
+    return 'zoom-in';
+  }
+
+  if (
+    (prevGroup === 'ROOM_VIEW' && nextGroup === 'CAMPUS_ROAM') ||
+    (prevGroup === 'VENDOR' &&
+      (nextGroup === 'ROOM_VIEW' || nextGroup === 'CAMPUS_ROAM')) ||
+    (prevGroup === 'MINIGAME_RESULT' && nextGroup === 'CAMPUS_ROAM')
+  ) {
+    return 'zoom-out';
+  }
+
+  return 'fade-slide';
+}
 
 function getMoodEmoji(run: RunState): string {
   if (run.gradeState.caughtCheating || run.gradeState.caughtCheatingThisLesson) {
@@ -510,32 +598,6 @@ export function App() {
     const campus = activeRun.gradeState.campus;
     const activeClass = campus.scheduledClasses[campus.activeClassIndex];
     const targetRoom = getScheduledTargetDestination(activeRun);
-    const showClockBar =
-      activeRun.phase === 'CAMPUS_ROAM' || activeRun.phase === 'ROOM_VIEW';
-
-    const clockBar = showClockBar ? (
-      <PeriodClockBar
-        language={meta.language}
-        period={campus.period}
-        targetRoom={targetRoom}
-        targetSubject={activeClass?.subject}
-        remainingMs={liveHudClock.remainingMs}
-        stamina={liveHudClock.stamina}
-        hungryDebuff={campus.hungryDebuff}
-        campusSprintBoostActive={campus.campusSprintBoostActive}
-        mapOpen={mapOpen}
-        onToggleMap={
-          activeRun.phase === 'CAMPUS_ROAM'
-            ? () => setMapOpen((o) => !o)
-            : undefined
-        }
-        onGoToDiploma={
-          campus.period === 'DISMISSAL'
-            ? () => dispatch({ type: 'GO_TO_DIPLOMA_DIRECT' })
-            : undefined
-        }
-      />
-    ) : null;
 
     switch (activeRun.phase) {
       case 'GRADE_INTRO':
@@ -550,102 +612,96 @@ export function App() {
 
       case 'CAMPUS_ROAM':
         return (
-          <>
-            {clockBar}
-            <CampusMapView
-              run={activeRun}
-              language={meta.language}
-              season={envCtx.season}
-              targetRoom={targetRoom}
-              paused={effectivePaused}
-              mapOpen={mapOpen}
-              onCloseMap={() => setMapOpen(false)}
-              onToggleMap={() => setMapOpen((o) => !o)}
-              onLiveTimerTick={(remainingMs, stamina) =>
-                setLiveHudClock({ remainingMs, stamina })
-              }
-              onSyncSnapshot={(playerPos, stamina, periodRemainingMs) =>
-                dispatch({
-                  type: 'SYNC_CAMPUS_SNAPSHOT',
-                  playerPos,
-                  stamina,
-                  periodRemainingMs,
-                  period: campus.period,
-                })
-              }
-              onEnterRoom={(roomId, playerPos, stamina, periodRemainingMs, spottedByPatrol) =>
-                dispatch({
-                  type: 'ENTER_ROOM',
-                  roomId,
-                  playerPos,
-                  stamina,
-                  periodRemainingMs,
-                  spottedByPatrol,
-                })
-              }
-              onOpenShadyDealer={(caughtByPatrol, playerPos, stamina, periodRemainingMs) =>
-                dispatch({
-                  type: 'OPEN_SHADY_DEALER',
-                  caughtByPatrol,
-                  playerPos,
-                  stamina,
-                  periodRemainingMs,
-                })
-              }
-              onReportInfraction={(kind) =>
-                dispatch({ type: 'REPORT_PATROL_INFRACTION', kind })
-              }
-              onUseCampusSprintItem={(itemId) =>
-                dispatch({ type: 'USE_CAMPUS_SPRINT_ITEM', itemId })
-              }
-              onExpireBell={() => dispatch({ type: 'EXPIRE_PERIOD_BELL' })}
-            />
-          </>
+          <CampusMapView
+            run={activeRun}
+            language={meta.language}
+            season={envCtx.season}
+            targetRoom={targetRoom}
+            paused={effectivePaused}
+            mapOpen={mapOpen}
+            onCloseMap={() => setMapOpen(false)}
+            onToggleMap={() => setMapOpen((o) => !o)}
+            onLiveTimerTick={(remainingMs, stamina) =>
+              setLiveHudClock({ remainingMs, stamina })
+            }
+            onSyncSnapshot={(playerPos, stamina, periodRemainingMs) =>
+              dispatch({
+                type: 'SYNC_CAMPUS_SNAPSHOT',
+                playerPos,
+                stamina,
+                periodRemainingMs,
+                period: campus.period,
+              })
+            }
+            onEnterRoom={(roomId, playerPos, stamina, periodRemainingMs, spottedByPatrol) =>
+              dispatch({
+                type: 'ENTER_ROOM',
+                roomId,
+                playerPos,
+                stamina,
+                periodRemainingMs,
+                spottedByPatrol,
+              })
+            }
+            onOpenShadyDealer={(caughtByPatrol, playerPos, stamina, periodRemainingMs) =>
+              dispatch({
+                type: 'OPEN_SHADY_DEALER',
+                caughtByPatrol,
+                playerPos,
+                stamina,
+                periodRemainingMs,
+              })
+            }
+            onReportInfraction={(kind) =>
+              dispatch({ type: 'REPORT_PATROL_INFRACTION', kind })
+            }
+            onUseCampusSprintItem={(itemId) =>
+              dispatch({ type: 'USE_CAMPUS_SPRINT_ITEM', itemId })
+            }
+            onExpireBell={() => dispatch({ type: 'EXPIRE_PERIOD_BELL' })}
+          />
         );
 
       case 'ROOM_VIEW':
         return (
-          <>
-            {clockBar}
-            <RoomView
-              run={activeRun}
-              language={meta.language}
-              season={envCtx.season}
-              onExitRoom={() =>
-                dispatch({
-                  type: 'EXIT_ROOM',
-                  periodRemainingMs: roomRemainingRef.current,
-                })
-              }
-              onCloseVendor={() => dispatch({ type: 'CLOSE_VENDOR_OVERLAY' })}
-              onBuyVendorItem={(itemId, vendor) =>
-                dispatch({ type: 'BUY_VENDOR_ITEM', itemId, vendor })
-              }
-              onSwapLockerItem={(direction, itemId) =>
-                dispatch({ type: 'SWAP_LOCKER_ITEM', direction, itemId })
-              }
-              onUseConsumable={(itemId) => dispatch({ type: 'USE_CONSUMABLE', itemId })}
-              onTriggerRoomHotspot={(actionId) =>
-                dispatch({
-                  type: 'TRIGGER_ROOM_HOTSPOT',
-                  actionId,
-                  periodRemainingMs: roomRemainingRef.current,
-                })
-              }
-              onOpenRecessHustle={() =>
-                dispatch({
-                  type: 'OPEN_RECESS_HUSTLE',
-                  periodRemainingMs: roomRemainingRef.current,
-                })
-              }
-              onOpenShadyDealer={() =>
-                dispatch({
-                  type: 'OPEN_SHADY_DEALER',
-                  periodRemainingMs: roomRemainingRef.current,
-                })
-              }
-            />
-          </>
+          <RoomView
+            run={activeRun}
+            language={meta.language}
+            season={envCtx.season}
+            onExitRoom={() =>
+              dispatch({
+                type: 'EXIT_ROOM',
+                periodRemainingMs: roomRemainingRef.current,
+              })
+            }
+            onCloseVendor={() => dispatch({ type: 'CLOSE_VENDOR_OVERLAY' })}
+            onBuyVendorItem={(itemId, vendor) =>
+              dispatch({ type: 'BUY_VENDOR_ITEM', itemId, vendor })
+            }
+            onSwapLockerItem={(direction, itemId) =>
+              dispatch({ type: 'SWAP_LOCKER_ITEM', direction, itemId })
+            }
+            onUseConsumable={(itemId) => dispatch({ type: 'USE_CONSUMABLE', itemId })}
+            onTriggerRoomHotspot={(actionId) =>
+              dispatch({
+                type: 'TRIGGER_ROOM_HOTSPOT',
+                actionId,
+                periodRemainingMs: roomRemainingRef.current,
+              })
+            }
+            onOpenRecessHustle={() =>
+              dispatch({
+                type: 'OPEN_RECESS_HUSTLE',
+                periodRemainingMs: roomRemainingRef.current,
+              })
+            }
+            onOpenShadyDealer={() =>
+              dispatch({
+                type: 'OPEN_SHADY_DEALER',
+                periodRemainingMs: roomRemainingRef.current,
+              })
+            }
+          />
         );
 
       case 'PRE_MINIGAME': {
@@ -853,39 +909,63 @@ export function App() {
   const phaseHandlesOwnPause =
     run?.phase === 'MINIGAME' || run?.phase === 'SUMMER_SCHOOL';
 
+  const viewDesc = getViewDescriptor(screen, run);
+  const prevGroupRef = useRef<string>(viewDesc.group);
+  const transitionKind = getTransitionKind(prevGroupRef.current, viewDesc.group);
+  useEffect(() => {
+    prevGroupRef.current = viewDesc.group;
+  }, [viewDesc.group]);
+
+  const showClockBar =
+    screen === 'play' &&
+    Boolean(run) &&
+    (run?.phase === 'CAMPUS_ROAM' || run?.phase === 'ROOM_VIEW');
+
+  const showPauseOverlay =
+    screen === 'play' && Boolean(run) && isPaused && !phaseHandlesOwnPause;
+  const pausePresence = usePresence(showPauseOverlay, 220);
+  const settingsPresence = usePresence(settingsOpen, 220);
+  const patchNotesPresence = usePresence(patchNotesOpen, 220);
+
+  const activeCampus = run?.gradeState.campus;
+  const activeClass = activeCampus?.scheduledClasses[activeCampus.activeClassIndex];
+  const targetRoom = run ? getScheduledTargetDestination(run) : 'classroom_desk';
+
   return (
     <AppShell
       schoolPhase={schoolPhase}
       environmentId={envCtx.id}
       header={
-        screen === 'play' && run ? (
-          <TopHud
-            grade={run.grade}
-            credits={run.credits}
-            teacherRep={run.teacherRep}
-            classRep={run.classRep}
-            behaviorDelta={run.gradeState.behaviorDelta}
-            language={meta.language}
-            scheduledClasses={run.gradeState.campus.scheduledClasses}
-            schoolPeriod={run.gradeState.campus.period}
-            gamePhase={run.phase}
-            subjectGrades={run.gradeState.subjectGrades}
-            moodEmoji={getMoodEmoji(run)}
-            isPaused={isPaused}
-            onTogglePause={
-              run.phase !== 'ENDING_REVEAL'
-                ? () => setIsPaused((p) => !p)
-                : undefined
-            }
-            onOpenSettings={() => setSettingsOpen(true)}
-            onOpenMenu={() => {
-              setIsPaused(false);
-              setMapOpen(false);
-              setReaction(null);
-              setScreen('menu');
-            }}
-          />
-        ) : undefined
+        <CollapsePresence show={screen === 'play' && Boolean(run)} durationMs={230}>
+          {run ? (
+            <TopHud
+              grade={run.grade}
+              credits={run.credits}
+              teacherRep={run.teacherRep}
+              classRep={run.classRep}
+              behaviorDelta={run.gradeState.behaviorDelta}
+              language={meta.language}
+              scheduledClasses={run.gradeState.campus.scheduledClasses}
+              schoolPeriod={run.gradeState.campus.period}
+              gamePhase={run.phase}
+              subjectGrades={run.gradeState.subjectGrades}
+              moodEmoji={getMoodEmoji(run)}
+              isPaused={isPaused}
+              onTogglePause={
+                run.phase !== 'ENDING_REVEAL'
+                  ? () => setIsPaused((p) => !p)
+                  : undefined
+              }
+              onOpenSettings={() => setSettingsOpen(true)}
+              onOpenMenu={() => {
+                setIsPaused(false);
+                setMapOpen(false);
+                setReaction(null);
+                setScreen('menu');
+              }}
+            />
+          ) : null}
+        </CollapsePresence>
       }
     >
       {wilmaToast && (
@@ -908,8 +988,38 @@ export function App() {
         />
       )}
 
-      {screen === 'menu' && (
-        <div key="menu" className="screen-enter">
+      <CollapsePresence show={showClockBar} durationMs={230}>
+        {run && activeCampus ? (
+          <PeriodClockBar
+            language={meta.language}
+            period={activeCampus.period}
+            targetRoom={targetRoom}
+            targetSubject={activeClass?.subject}
+            remainingMs={liveHudClock.remainingMs}
+            stamina={liveHudClock.stamina}
+            hungryDebuff={activeCampus.hungryDebuff}
+            campusSprintBoostActive={activeCampus.campusSprintBoostActive}
+            mapOpen={mapOpen}
+            onToggleMap={
+              run.phase === 'CAMPUS_ROAM'
+                ? () => setMapOpen((o) => !o)
+                : undefined
+            }
+            onGoToDiploma={
+              activeCampus.period === 'DISMISSAL'
+                ? () => dispatch({ type: 'GO_TO_DIPLOMA_DIRECT' })
+                : undefined
+            }
+          />
+        ) : null}
+      </CollapsePresence>
+
+      <ViewTransition
+        transitionKey={viewDesc.key}
+        kind={transitionKind}
+        style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 8 }}
+      >
+        {screen === 'menu' && (
           <MainMenuView
             language={meta.language}
             hasSavedRun={Boolean(run && run.phase !== 'ENDING_REVEAL')}
@@ -925,22 +1035,56 @@ export function App() {
             onOpenSettings={() => setSettingsOpen(true)}
             onOpenPatchNotes={() => setPatchNotesOpen(true)}
           />
-        </div>
-      )}
+        )}
 
-      {screen === 'collection' && (
-        <div key="collection" className="screen-enter">
+        {screen === 'collection' && (
           <CollectionView
             meta={meta}
             language={meta.language}
             onBack={() => setScreen('menu')}
           />
-        </div>
-      )}
+        )}
 
-      {screen === 'play' && run && (
-        isPaused && !phaseHandlesOwnPause ? (
-          <div className="card pop-in" style={{ textAlign: 'center', padding: 28, display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'center' }}>
+        {screen === 'play' && run && (
+          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {renderPlayContent(run)}
+          </div>
+        )}
+      </ViewTransition>
+
+      {pausePresence.shouldRender && (
+        <div
+          className={
+            pausePresence.stage === 'exit' ? 'modal-backdrop-exit' : 'modal-backdrop-enter'
+          }
+          style={{
+            position: 'absolute',
+            inset: 0,
+            zIndex: 18,
+            background: 'rgba(15, 23, 42, 0.28)',
+            backdropFilter: 'blur(4px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 16,
+          }}
+        >
+          <div
+            className={`card ${
+              pausePresence.stage === 'exit' ? 'modal-card-exit' : 'modal-card-enter'
+            }`}
+            style={{
+              width: '100%',
+              maxWidth: 340,
+              textAlign: 'center',
+              padding: 24,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 12,
+              alignItems: 'center',
+              boxShadow: 'var(--shadow-md)',
+            }}
+          >
             <h2 style={{ margin: 0 }}>{translate(meta.language, 'ui.pausedTitle')}</h2>
             <p style={{ margin: 0, color: 'var(--text-secondary)' }}>
               {translate(meta.language, 'ui.pausedBreakHint')}
@@ -953,22 +1097,15 @@ export function App() {
               {translate(meta.language, 'ui.resume')}
             </button>
           </div>
-        ) : (
-          <div
-            key={`${run.grade}-${run.phase}-${run.gradeState.campus.period}-${run.gradeState.campus.activeRoomId ?? 'map'}`}
-            className="screen-enter"
-            style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 8 }}
-          >
-            {renderPlayContent(run)}
-          </div>
-        )
+        </div>
       )}
 
-      {settingsOpen && (
+      {settingsPresence.shouldRender && (
         <SettingsModal
           language={meta.language}
           soundEnabled={meta.soundEnabled}
           hasActiveRun={Boolean(run)}
+          exiting={settingsPresence.stage === 'exit'}
           onChangeLanguage={handleLanguageChange}
           onToggleSound={() =>
             setMeta((prev) => ({ ...prev, soundEnabled: !prev.soundEnabled }))
@@ -1007,9 +1144,10 @@ export function App() {
         />
       )}
 
-      {patchNotesOpen && (
+      {patchNotesPresence.shouldRender && (
         <PatchNotesModal
           language={meta.language}
+          exiting={patchNotesPresence.stage === 'exit'}
           onClose={() => setPatchNotesOpen(false)}
         />
       )}

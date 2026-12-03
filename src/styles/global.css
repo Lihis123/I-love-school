@@ -114,7 +114,7 @@ button:disabled {
 @keyframes ilsScreenEnter {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(0.985);
+    transform: translateY(12px) scale(0.985);
   }
   to {
     opacity: 1;
@@ -125,15 +125,77 @@ button:disabled {
 @keyframes ilsPopIn {
   0% {
     opacity: 0;
-    transform: scale(0.86);
+    transform: scale(0.88);
   }
   70% {
     opacity: 1;
-    transform: scale(1.03);
+    transform: scale(1.025);
   }
   100% {
     opacity: 1;
     transform: scale(1);
+  }
+}
+
+@keyframes ilsPopOut {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+
+@keyframes ilsBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ilsBackdropOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes ilsModalEnter {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ilsModalExit {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(12px) scale(0.95);
+  }
+}
+
+@keyframes ilsCardRise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
@@ -167,11 +229,36 @@ button:disabled {
 }
 
 .screen-enter {
-  animation: ilsScreenEnter 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: ilsScreenEnter 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .pop-in {
-  animation: ilsPopIn 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: ilsPopIn 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pop-out {
+  animation: ilsPopOut 200ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+.card-rise {
+  animation: ilsCardRise 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.modal-backdrop-enter {
+  animation: ilsBackdropIn 220ms ease-out both;
+}
+
+.modal-backdrop-exit {
+  pointer-events: none;
+  animation: ilsBackdropOut 210ms ease-in both;
+}
+
+.modal-card-enter {
+  animation: ilsModalEnter 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.modal-card-exit {
+  animation: ilsModalExit 210ms cubic-bezier(0.4, 0, 1, 1) both;
 }
 
 .stamp-slam {
@@ -189,6 +276,12 @@ button:disabled {
 @media (prefers-reduced-motion: reduce) {
   .screen-enter,
   .pop-in,
+  .pop-out,
+  .card-rise,
+  .modal-backdrop-enter,
+  .modal-backdrop-exit,
+  .modal-card-enter,
+  .modal-card-exit,
   .stamp-slam,
   .shake-x,
   .wobble {

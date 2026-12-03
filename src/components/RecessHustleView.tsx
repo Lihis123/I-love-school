@@ -122,14 +122,14 @@ export function RecessHustleView({
       </div>
 
       {rolling ? (
-        <div className={`card ${styles.rollingCard}`}>
+        <div key="rolling" className={`card pop-in ${styles.rollingCard}`}>
           <FunnyScene scene="sneaky_peek" size="md" />
           <p className={styles.rollingText}>
             {translate(language, 'ui.recessCheckingHallway')}
           </p>
         </div>
       ) : !outcome ? (
-        <div className={styles.list}>
+        <div key="list" className={styles.list}>
           {visibleHustles.map((hustle, idx) => {
             const spanFull =
               visibleHustles.length === 3 && idx === visibleHustles.length - 1;
@@ -137,7 +137,8 @@ export function RecessHustleView({
               <button
                 key={hustle.id}
                 type="button"
-                className={`${styles.hustleBtn} ${spanFull ? styles.hustleSpan : ''}`}
+                className={`${styles.hustleBtn} card-rise ${spanFull ? styles.hustleSpan : ''}`}
+                style={{ animationDelay: `${40 + idx * 50}ms` }}
                 onClick={() => handlePickHustle(hustle.id, hustle.riskChance)}
               >
                 <span className={styles.hustleTitle}>

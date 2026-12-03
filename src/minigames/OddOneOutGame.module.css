@@ -59,3 +59,24 @@
   background: var(--accent-danger-bg);
   border-color: var(--accent-danger);
 }
+
+@keyframes oddGridPop {
+  from {
+    opacity: 0.4;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.gridPop {
+  animation: oddGridPop 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gridPop {
+    animation: none;
+  }
+}

@@ -211,7 +211,12 @@ export function CraftsHammerGame({
               }`}
               onClick={() => handleTap(idx)}
             >
-              <span>{kind === 'nail' ? '🔩' : kind === 'hazard' ? '🖐️' : '🪵'}</span>
+              <span
+                key={kind !== 'empty' ? `${roundId}-${kind}` : 'empty'}
+                className={kind !== 'empty' ? styles.piecePop : undefined}
+              >
+                {kind === 'nail' ? '🔩' : kind === 'hazard' ? '🖐️' : '🪵'}
+              </span>
               {kind === 'nail' && !paused && (
                 <span
                   key={roundId}

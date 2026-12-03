@@ -145,7 +145,11 @@ export function ShopView({
           else if (routesToLocker) btnLabel = `${translate(language, 'ui.buy', { cost: slot.price })} 🗄️`;
 
           return (
-            <div key={`${item.id}-${idx}`} className={`card ${styles.itemCard}`}>
+            <div
+              key={`${item.id}-${idx}`}
+              className={`card card-rise ${styles.itemCard}`}
+              style={{ animationDelay: `${35 + idx * 45}ms` }}
+            >
               <div className={styles.itemTop}>
                 <AssetIcon id={item.assetId} size="sm" />
                 <div className={styles.itemMeta}>

@@ -4,6 +4,7 @@ import { translate } from '../engine/i18n';
 import type { Language, RunState } from '../engine/types';
 import { AssetIcon } from './AssetIcon';
 import { ConfettiBurst } from './ConfettiBurst';
+import { usePresence } from './ViewTransition';
 import styles from './EndingView.module.css';
 
 interface EndingViewProps {
@@ -22,6 +23,7 @@ export function EndingView({
   onOpenCollection,
 }: EndingViewProps) {
   const [copied, setCopied] = useState(false);
+  const copiedPresence = usePresence(copied, 200);
 
   const summary = buildRunSummary(run);
   const vars = getEndingStoryVars(summary, language);
@@ -41,18 +43,18 @@ export function EndingView({
 
   return (
     <div className={styles.wrap}>
-      <div className={`card ${styles.hero}`} style={{ position: 'relative', overflow: 'hidden' }}>
+      <div className={`card pop-in ${styles.hero}`} style={{ position: 'relative', overflow: 'hidden' }}>
         <ConfettiBurst />
         <AssetIcon id={endingId} size="lg" />
         <span className={styles.kicker}>{translate(language, 'ui.yourCareer')}</span>
         <h2 className={styles.title}>{title}</h2>
       </div>
 
-      <div className="card">
+      <div className="card card-rise" style={{ animationDelay: '90ms' }}>
         <p className={styles.story}>{story}</p>
       </div>
 
-      <div className={styles.actionRow}>
+      <div className={`${styles.actionRow} card-rise`} style={{ animationDelay: '150ms' }}>
         <button type="button" className="btn-secondary" onClick={handleShare}>
           {translate(language, 'ui.shareResult')}
         </button>
@@ -60,9 +62,22 @@ export function EndingView({
           {translate(language, 'ui.collection')}
         </button>
       </div>
-      {copied && <div className={styles.copiedNote}>{translate(language, 'ui.copiedResult')}</div>}
+      {copiedPresence.shouldRender && (
+        <div
+          className={`${styles.copiedNote} ${
+            copiedPresence.stage === 'exit' ? 'pop-out' : 'pop-in'
+          }`}
+        >
+          {translate(language, 'ui.copiedResult')}
+        </div>
+      )}
 
-      <button type="button" className="btn-primary" onClick={onPlayAgain}>
+      <button
+        type="button"
+        className="btn-primary card-rise"
+        style={{ animationDelay: '200ms' }}
+        onClick={onPlayAgain}
+      >
         {translate(language, 'ui.playAgain')}
       </button>
     </div>

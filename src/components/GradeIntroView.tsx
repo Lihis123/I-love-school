@@ -27,13 +27,13 @@ export function GradeIntroView({
   return (
     <div className={styles.wrap}>
       {run.grade === 7 && (
-        <div className={styles.ylakouluAlert}>
+        <div className={`${styles.ylakouluAlert} pop-in`}>
           {translate(language, 'ui.ylakouluUnlocked')}
         </div>
       )}
 
       {dareId && (
-        <div className={`card ${styles.dareCard}`}>
+        <div className={`card card-rise ${styles.dareCard}`}>
           <span className={styles.dareHeader}>
             🎯 {translate(language, 'ui.yearlyDareTitle')}:
           </span>{' '}
@@ -41,7 +41,7 @@ export function GradeIntroView({
         </div>
       )}
 
-      <div className="card">
+      <div className="card card-rise" style={{ animationDelay: '45ms' }}>
         <h3 className={styles.sectionTitle}>{translate(language, 'ui.timetableTitle')}</h3>
         <div className={styles.chipWrap}>
           {classes.map((cls, idx) => {
@@ -81,7 +81,10 @@ export function GradeIntroView({
       </div>
 
       {hasInventory && (
-        <div className={`card ${styles.inventoryCard}`}>
+        <div
+          className={`card card-rise ${styles.inventoryCard}`}
+          style={{ animationDelay: '90ms' }}
+        >
           {run.ownedGear.length > 0 && (
             <div className={styles.invGroup}>
               <h3 className={styles.sectionTitle}>{translate(language, 'ui.ownedGear')}</h3>

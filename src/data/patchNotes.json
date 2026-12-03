@@ -1,5 +1,25 @@
 [
   {
+    "version": "2.0.3",
+    "date": "2026-12-03",
+    "en": {
+      "title": "Smooth View & Overlay Transitions",
+      "items": [
+        "Added directional enter and exit cross-transitions between menus, collection, campus map, rooms, shops, pre-lesson, minigames, events, recess hustles, and diplomas.",
+        "Added smooth glide/fade animations for the top HUD, period clock bar, pause overlays, settings, patch notes, mini-map, and alert toasts.",
+        "Added staggered card entrances, animated score bar reveals, and minigame prompt/spawn animations while respecting reduced-motion preferences."
+      ]
+    },
+    "fi": {
+      "title": "Sujuvat näkymä- ja ikkunasiirtymät",
+      "items": [
+        "Lisätty suunnatut sisään- ja ulossiirtymät valikoiden, urakirjan, koulukartan, huoneiden, kauppojen, minipelien, tapahtumien, välituntien ja todistusten välille.",
+        "Lisätty pehmeät avautumis- ja sulkeutumisanimaatiot yläpalkille, tuntikellolle, taukoikkunoille, asetuksille, päivitystiedoille, pikakartalle ja ilmoituksille.",
+        "Lisätty porrastetut korttianimaatiot, täyttyvä pistepalkki sekä minipelien kysymys- ja naula-animaatiot (huomioiden myös vähennetyn liikkeen asetuksen)."
+      ]
+    }
+  },
+  {
     "version": "2.0.2",
     "date": "2026-12-03",
     "en": {

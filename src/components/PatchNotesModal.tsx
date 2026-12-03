@@ -6,10 +6,15 @@ import styles from './PatchNotesModal.module.css';
 
 interface PatchNotesModalProps {
   language: Language;
+  exiting?: boolean;
   onClose: () => void;
 }
 
-export function PatchNotesModal({ language, onClose }: PatchNotesModalProps) {
+export function PatchNotesModal({
+  language,
+  exiting = false,
+  onClose,
+}: PatchNotesModalProps) {
   const [updating, setUpdating] = useState(false);
 
   const handleForceUpdate = async () => {
@@ -19,8 +24,12 @@ export function PatchNotesModal({ language, onClose }: PatchNotesModalProps) {
   };
 
   return (
-    <div className={styles.backdrop} role="dialog" aria-modal="true">
-      <div className={`card pop-in ${styles.modal}`}>
+    <div
+      className={`${styles.backdrop} ${exiting ? 'modal-backdrop-exit' : 'modal-backdrop-enter'}`}
+      role="dialog"
+      aria-modal="true"
+    >
+      <div className={`card ${styles.modal} ${exiting ? 'modal-card-exit' : 'modal-card-enter'}`}>
         <div className={styles.header}>
           <h2>
             {translate(language, 'ui.patchNotesTitle')} (v{APP_VERSION})
@@ -31,18 +40,22 @@ export function PatchNotesModal({ language, onClose }: PatchNotesModalProps) {
         </div>
 
         <div className={styles.list}>
-          {PATCH_NOTES.map((entry) => {
+          {PATCH_NOTES.map((entry, idx) => {
             const loc = language === 'fi' ? entry.fi : entry.en;
             return (
-              <div key={entry.version} className={styles.entry}>
+              <div
+                key={entry.version}
+                className={`${styles.entry} card-rise`}
+                style={{ animationDelay: `${Math.min(idx, 5) * 45}ms` }}
+              >
                 <div className={styles.entryTop}>
                   <span className={styles.versionBadge}>v{entry.version}</span>
                   <span className={styles.date}>{entry.date}</span>
                 </div>
                 <h3 className={styles.entryTitle}>{loc.title}</h3>
                 <ul className={styles.items}>
-                  {loc.items.map((item, idx) => (
-                    <li key={idx}>{item}</li>
+                  {loc.items.map((item, i) => (
+                    <li key={i}>{item}</li>
                   ))}
                 </ul>
               </div>
