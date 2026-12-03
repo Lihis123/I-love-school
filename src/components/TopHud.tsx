@@ -21,6 +21,8 @@ interface TopHudProps {
   language: Language;
   steps?: GradeStep[];
   currentStepIndex?: number;
+  scheduledClasses?: import('../engine/types').ScheduledClassSlot[];
+  schoolPeriod?: import('../engine/types').SchoolPeriod;
   gamePhase?: GamePhase;
   subjectGrades?: Partial<Record<SubjectId, GradeValue>>;
   moodEmoji?: string;
@@ -46,6 +48,8 @@ export function TopHud({
   language,
   steps,
   currentStepIndex = 0,
+  scheduledClasses,
+  schoolPeriod,
   gamePhase,
   subjectGrades,
   moodEmoji = '🙂',
@@ -96,7 +100,13 @@ export function TopHud({
     };
   }, []);
 
+  const showDayTimeline =
+    Boolean(scheduledClasses && scheduledClasses.length > 0) &&
+    gamePhase !== 'GRADUATION_DIPLOMA' &&
+    gamePhase !== 'ENDING_REVEAL';
+
   const showStepper =
+    !showDayTimeline &&
     Boolean(steps && steps.length > 0) &&
     gamePhase !== 'GRADUATION_DIPLOMA' &&
     gamePhase !== 'ENDING_REVEAL';
@@ -105,10 +115,15 @@ export function TopHud({
     gamePhase === 'DIPLOMA' ||
     gamePhase === 'SUMMER_SCHOOL' ||
     gamePhase === 'HELD_BACK' ||
-    gamePhase === 'SHOP';
+    schoolPeriod === 'DISMISSAL';
 
-  const totalSteps = steps?.length ?? 1;
-  const progressRatio = isPostStepsPhase ? 1 : currentStepIndex / Math.max(1, totalSteps);
+  const completedCount = scheduledClasses
+    ? scheduledClasses.filter((c) => c.completed).length
+    : 0;
+  const totalSteps = scheduledClasses?.length ?? steps?.length ?? 1;
+  const progressRatio = isPostStepsPhase
+    ? 1
+    : (scheduledClasses ? completedCount : currentStepIndex) / Math.max(1, totalSteps);
   const seasonInfo =
     progressRatio < 0.34
       ? { icon: '🍂', key: 'ui.seasonAutumn' }
@@ -123,7 +138,7 @@ export function TopHud({
           <AssetIcon id={`phase_${phase}`} size="sm" />
           <span>{translate(language, 'ui.gradeLabel', { grade })}</span>
           <span className={styles.phasePill}>{translate(language, `ui.${phase}`)}</span>
-          {showStepper && (
+          {(showDayTimeline || showStepper) && (
             <span className={styles.seasonPill} title={translate(language, seasonInfo.key)}>
               {seasonInfo.icon}
             </span>
@@ -262,6 +277,107 @@ export function TopHud({
           </div>
         </div>
       </div>
+
+      {showDayTimeline && scheduledClasses && (
+        <div className={styles.stepper} aria-label={translate(language, 'ui.scheduleDiploma')}>
+          {scheduledClasses.map((cls, idx) => {
+            const isClassActive =
+              (idx === 0 && (schoolPeriod === 'PASSING_1' || schoolPeriod === 'CLASS_1')) ||
+              (idx === 1 && (schoolPeriod === 'PASSING_2' || schoolPeriod === 'CLASS_2')) ||
+              (idx === 2 && (schoolPeriod === 'PASSING_3' || schoolPeriod === 'CLASS_3')) ||
+              (idx === 3 && (schoolPeriod === 'PASSING_4' || schoolPeriod === 'CLASS_4')) ||
+              (idx === 4 && (schoolPeriod === 'PASSING_5' || schoolPeriod === 'CLASS_5'));
+
+            const classNode = (
+              <div
+                key={`cls-${idx}`}
+                className={`${styles.stepNode} ${cls.completed ? styles.stepDone : ''} ${
+                  isClassActive ? styles.stepActive : ''
+                }`}
+              >
+                {cls.completed && cls.score !== undefined ? (
+                  <span className={styles.stepGrade}>
+                    {cls.score <= 24
+                      ? 4
+                      : cls.score <= 39
+                        ? 5
+                        : cls.score <= 54
+                          ? 6
+                          : cls.score <= 69
+                            ? 7
+                            : cls.score <= 82
+                              ? 8
+                              : cls.score <= 92
+                                ? 9
+                                : 10}
+                  </span>
+                ) : (
+                  <AssetIcon id={getSubjectAssetId(cls.subject, grade)} size="sm" />
+                )}
+              </div>
+            );
+
+            if (idx === 1) {
+              const recessDone =
+                isPostStepsPhase ||
+                (scheduledClasses[2]?.completed ?? false) ||
+                schoolPeriod === 'PASSING_3' ||
+                schoolPeriod === 'CLASS_3' ||
+                schoolPeriod === 'LUNCH' ||
+                schoolPeriod === 'PASSING_4' ||
+                schoolPeriod === 'CLASS_4' ||
+                schoolPeriod === 'PASSING_5' ||
+                schoolPeriod === 'CLASS_5';
+              return [
+                classNode,
+                <div
+                  key="recess-slot"
+                  className={`${styles.stepNode} ${recessDone ? styles.stepDone : ''} ${
+                    schoolPeriod === 'RECESS' ? styles.stepActive : ''
+                  }`}
+                >
+                  <span className={styles.stepEmoji} aria-hidden="true">
+                    🌳
+                  </span>
+                </div>,
+              ];
+            }
+
+            if (idx === 2) {
+              const lunchDone =
+                isPostStepsPhase ||
+                (scheduledClasses[3]?.completed ?? false) ||
+                schoolPeriod === 'PASSING_4' ||
+                schoolPeriod === 'CLASS_4' ||
+                schoolPeriod === 'PASSING_5' ||
+                schoolPeriod === 'CLASS_5';
+              return [
+                classNode,
+                <div
+                  key="lunch-slot"
+                  className={`${styles.stepNode} ${lunchDone ? styles.stepDone : ''} ${
+                    schoolPeriod === 'LUNCH' ? styles.stepActive : ''
+                  }`}
+                >
+                  <span className={styles.stepEmoji} aria-hidden="true">
+                    🍽️
+                  </span>
+                </div>,
+              ];
+            }
+
+            return classNode;
+          })}
+          <div
+            className={`${styles.stepNode} ${isPostStepsPhase ? styles.stepActive : ''}`}
+            title={translate(language, 'ui.scheduleDiploma')}
+          >
+            <span className={styles.stepEmoji} aria-hidden="true">
+              📜
+            </span>
+          </div>
+        </div>
+      )}
 
       {showStepper && steps && (
         <div className={styles.stepper} aria-label={translate(language, 'ui.scheduleDiploma')}>

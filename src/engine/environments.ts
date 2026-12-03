@@ -2,6 +2,7 @@ import { getSchoolPhase } from './grading';
 import { getEventById } from './schedule';
 import type {
   LessonMutatorId,
+  RoomId,
   RunState,
   SchoolPhase,
   SeatingPosition,
@@ -20,6 +21,9 @@ export type EnvironmentId =
   | 'recess_yard'
   | 'cafeteria'
   | 'kiosk_shop'
+  | 'nurse_office'
+  | 'library_study'
+  | 'principals_office'
   | 'summer_classroom'
   | 'auditorium_ceremony';
 
@@ -57,11 +61,14 @@ export const ALL_ENVIRONMENT_IDS: EnvironmentId[] = [
   'recess_yard',
   'cafeteria',
   'kiosk_shop',
+  'nurse_office',
+  'library_study',
+  'principals_office',
   'summer_classroom',
   'auditorium_ceremony',
 ];
 
-export function getSubjectEnvironment(subject: SubjectId): EnvironmentId {
+export function getSubjectEnvironment(subject: SubjectId): RoomId {
   switch (subject) {
     case 'memory_early':
       return 'art_science_room';
@@ -82,7 +89,7 @@ export function getSubjectEnvironment(subject: SubjectId): EnvironmentId {
   }
 }
 
-export function getEventEnvironment(assetId: string): EnvironmentId {
+export function getEventEnvironment(assetId: string): RoomId {
   switch (assetId) {
     case 'event_food':
       return 'cafeteria';
@@ -107,15 +114,41 @@ export function getEventEnvironment(assetId: string): EnvironmentId {
 }
 
 export function getSeasonFromRun(run: RunState): SeasonId {
-  const isPostSteps =
+  const period = run.gradeState.campus?.period;
+  if (
     run.phase === 'DIPLOMA' ||
     run.phase === 'SUMMER_SCHOOL' ||
     run.phase === 'HELD_BACK' ||
-    run.phase === 'SHOP' ||
     run.phase === 'GRADUATION_DIPLOMA' ||
-    run.phase === 'ENDING_REVEAL';
+    run.phase === 'ENDING_REVEAL' ||
+    period === 'DISMISSAL'
+  ) {
+    return 'spring';
+  }
+
+  if (period) {
+    if (
+      period === 'MORNING_ARRIVAL' ||
+      period === 'PASSING_1' ||
+      period === 'CLASS_1' ||
+      period === 'PASSING_2' ||
+      period === 'CLASS_2'
+    ) {
+      return 'autumn';
+    }
+    if (
+      period === 'RECESS' ||
+      period === 'PASSING_3' ||
+      period === 'CLASS_3' ||
+      period === 'LUNCH'
+    ) {
+      return 'winter';
+    }
+    return 'spring';
+  }
+
   const totalSteps = Math.max(1, run.gradeState.steps.length);
-  const ratio = isPostSteps ? 1 : run.gradeState.currentStepIndex / totalSteps;
+  const ratio = run.gradeState.currentStepIndex / totalSteps;
   if (ratio < 0.34) return 'autumn';
   if (ratio < 0.72) return 'winter';
   return 'spring';
@@ -123,8 +156,8 @@ export function getSeasonFromRun(run: RunState): SeasonId {
 
 export function getPlayerMoodFromRun(run: RunState): PlayerMood {
   if (run.gradeState.caughtCheatingThisLesson) return 'busted';
-  if (run.pendingCrash) return 'tired';
-  if (run.activeBoostNext) return 'boosted';
+  if (run.pendingCrash || run.gradeState.campus?.hungryDebuff) return 'tired';
+  if (run.activeBoostNext || run.gradeState.campus?.campusSprintBoostActive) return 'boosted';
   if (run.gradeState.caughtCheating || run.teacherRep < 30) return 'stressed';
   if (run.classRep >= 75 || run.teacherRep >= 75) return 'happy';
   return 'focus';
@@ -148,10 +181,13 @@ export function resolveEnvironment(
   const season = getSeasonFromRun(run);
   const seating = run.gradeState.seating ?? 'middle';
   const playerMood = getPlayerMoodFromRun(run);
+  const campus = run.gradeState.campus;
+  const activeClass = campus?.scheduledClasses?.[campus.activeClassIndex];
   const step = run.gradeState.steps[run.gradeState.currentStepIndex];
 
   switch (run.phase) {
     case 'GRADE_INTRO':
+    case 'CAMPUS_ROAM':
       return {
         id: 'hallway_lockers',
         schoolPhase,
@@ -160,10 +196,27 @@ export function resolveEnvironment(
         playerMood,
       };
 
+    case 'ROOM_VIEW':
+      return {
+        id: campus?.activeRoomId ?? 'hallway_lockers',
+        schoolPhase,
+        season,
+        seating,
+        playerMood:
+          run.gradeState.lastShopFeedback?.confiscated ||
+          campus?.lastRoomActionOutcome?.busted
+            ? 'busted'
+            : playerMood,
+      };
+
     case 'PRE_MINIGAME':
     case 'MINIGAME': {
-      const subject = step && step.type === 'minigame' ? step.subject : 'math_early';
-      const mutator = step && step.type === 'minigame' ? step.mutator : undefined;
+      const subject =
+        activeClass?.subject ??
+        (step && step.type === 'minigame' ? step.subject : 'math_early');
+      const mutator =
+        activeClass?.mutator ??
+        (step && step.type === 'minigame' ? step.mutator : undefined);
       return {
         id: getSubjectEnvironment(subject),
         schoolPhase,
@@ -200,12 +253,10 @@ export function resolveEnvironment(
       const eventId =
         run.phase === 'EVENT_OUTCOME'
           ? run.gradeState.lastEventOutcome?.eventId
-          : step?.type === 'event'
-            ? step.eventId
-            : undefined;
+          : campus?.pendingEventId ?? (step?.type === 'event' ? step.eventId : undefined);
       const assetId = eventId ? getEventById(eventId).assetId : 'event_classroom';
       return {
-        id: getEventEnvironment(assetId),
+        id: campus?.activeRoomId ?? getEventEnvironment(assetId),
         schoolPhase,
         season,
         seating,
@@ -232,15 +283,6 @@ export function resolveEnvironment(
         playerMood: recessMood,
       };
     }
-
-    case 'SHOP':
-      return {
-        id: 'kiosk_shop',
-        schoolPhase,
-        season,
-        seating,
-        playerMood: run.gradeState.lastShopFeedback?.confiscated ? 'busted' : 'happy',
-      };
 
     case 'SUMMER_SCHOOL':
     case 'HELD_BACK':

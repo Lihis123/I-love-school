@@ -1,14 +1,19 @@
 import {
+  CAMPUS_MAP,
+  getRoomDefinition,
+  tileToWorldCenter,
+} from './campusPhysics';
+import {
   calculateDiplomaAllowance,
   computeMiniGameModifiers,
   getEffectiveGearCatchChance,
   getGearModifiersForSubject,
   getHustleById,
   getInGameActionConsumables,
+  getKioskRotation,
   getMaxConsumables,
-  getSeatingDefinition,
+  getShadyRotation,
   getShopItem,
-  getShopRotation,
   getSubjectMomentum,
   isGearActiveForSubject,
   isInstantConsumable,
@@ -31,76 +36,166 @@ import {
 } from './grading';
 import { nextRandom, randomInt } from './prng';
 import {
+  drawSpatialEventForRoom,
   drawYearlyDare,
+  generateFiveClassSchedule,
   generateGradeSchedule,
+  getClassIndexForPeriod,
   getDareById,
   getEventById,
   getMutatorById,
+  getNextPeriodAfterClass,
+  getPeriodDurationMs,
+  getRoomActionById,
+  isPassingPeriod,
+  rollRandomSeating,
+  rollShadySpawnSpot,
 } from './schedule';
 import type {
+  CampusState,
   ConsumableItemId,
   CurrentGradeState,
   GearItemId,
   GradeLevel,
   GradeRecord,
-  GradeStep,
   HustleId,
+  RoomId,
   RunState,
-  SeatingPosition,
+  ScheduledClassSlot,
+  SchoolPeriod,
   ShopItemDefinition,
   ShopItemId,
   SubjectId,
-  YearlyDareId,
+  VendorId,
 } from './types';
 
-function createGradeState(
-  steps: GradeStep[],
-  dareId?: YearlyDareId
-): CurrentGradeState {
+export const JOHN_PORK_CHANCE = 0.02;
+
+function toClassPeriod(classIndex: number): SchoolPeriod {
+  switch (classIndex) {
+    case 0:
+      return 'CLASS_1';
+    case 1:
+      return 'CLASS_2';
+    case 2:
+      return 'CLASS_3';
+    case 3:
+      return 'CLASS_4';
+    default:
+      return 'CLASS_5';
+  }
+}
+
+function createCampusState(
+  grade: GradeLevel,
+  ownedGear: GearItemId[],
+  seed: number
+): { campus: CampusState; nextSeed: number } {
+  const { scheduledClasses, nextSeed: s1 } = generateFiveClassSchedule(grade, seed);
+  const kioskRot = getKioskRotation(ownedGear, s1, grade);
+  const shadySpot = rollShadySpawnSpot(kioskRot.nextSeed, 'PASSING_1');
+  const shadyRot = getShadyRotation(ownedGear, shadySpot.nextSeed, grade);
+  const spawn = tileToWorldCenter(CAMPUS_MAP.spawnTile.tx, CAMPUS_MAP.spawnTile.ty);
+
   return {
-    steps,
-    currentStepIndex: 0,
-    seating: 'middle',
-    dareId,
-    dareCompleted: false,
-    consumablesUsedThisGrade: 0,
-    hustledThisGrade: false,
-    subjectScores: {},
-    subjectGrades: {},
-    behaviorDelta: 0,
-    caughtCheating: false,
-    caughtCheatingThisLesson: false,
-    cheatSuccessCount: 0,
-    extraTimeSecondsAdded: 0,
+    campus: {
+      period: 'MORNING_ARRIVAL',
+      periodDurationMs: 0,
+      periodRemainingMs: 0,
+      playerPos: spawn,
+      stamina: 100,
+      activeRoomId: null,
+      activeVendor: null,
+      campusSprintBoostActive: false,
+      scheduledClasses,
+      activeClassIndex: 0,
+      shadySpawnSpotId: shadySpot.spotId,
+      shadyOffers: shadyRot.offers,
+      kioskOffers: kioskRot.offers,
+      visitedRecessYard: false,
+      ateLunch: false,
+      hungryDebuff: false,
+      tardyPenaltyActive: false,
+      tardiesThisGrade: 0,
+      nurseUsedThisGrade: false,
+      libraryUsedThisGrade: false,
+      gymWarmupUsedThisGrade: false,
+      principalUsedThisGrade: false,
+      reactiveEventFiredThisBreak: false,
+      pendingEventId: null,
+      pendingEventReturnPhase: 'CAMPUS_ROAM',
+      triggeredActionIds: [],
+      hallwayRunWarnings: 0,
+    },
+    nextSeed: shadyRot.nextSeed,
+  };
+}
+
+function createGradeState(
+  grade: GradeLevel,
+  ownedGear: GearItemId[],
+  seenEventIds: string[],
+  timesRepeated: number,
+  unlockedTags: string[],
+  seed: number
+): { gradeState: CurrentGradeState; nextSeed: number } {
+  const { steps, nextSeed: s1 } = generateGradeSchedule(
+    grade,
+    seenEventIds,
+    timesRepeated,
+    seed,
+    unlockedTags
+  );
+  const { dareId, nextSeed: s2 } = drawYearlyDare(s1);
+  const { seating, nextSeed: s3 } = rollRandomSeating(s2);
+  const { campus, nextSeed } = createCampusState(grade, ownedGear, s3);
+
+  return {
+    gradeState: {
+      steps,
+      currentStepIndex: 0,
+      seating,
+      dareId,
+      dareCompleted: false,
+      consumablesUsedThisGrade: 0,
+      hustledThisGrade: false,
+      subjectScoreHistory: {},
+      subjectScores: {},
+      subjectGrades: {},
+      behaviorDelta: 0,
+      caughtCheating: false,
+      caughtCheatingThisLesson: false,
+      cheatSuccessCount: 0,
+      extraTimeSecondsAdded: 0,
+      campus,
+    },
+    nextSeed,
   };
 }
 
 export function createNewRun(seed = Date.now()): RunState {
-  const { steps, nextSeed: s1 } = generateGradeSchedule(1, [], 0, seed, []);
-  const { dareId, nextSeed } = drawYearlyDare(s1);
-  const newEventIds = steps
-    .filter((s): s is { type: 'event'; eventId: string } => s.type === 'event')
-    .map((s) => s.eventId);
+  const { gradeState, nextSeed } = createGradeState(1, [], [], 0, [], seed);
 
   return {
-    version: 2,
+    version: 3,
     rngSeed: nextSeed,
     grade: 1,
     phase: 'GRADE_INTRO',
-    credits: 5,
+    credits: 8,
     totalCreditsEarned: 0,
     teacherRep: 50,
     classRep: 50,
     ownedGear: [],
     consumables: [],
+    lockerConsumables: [],
     gearToggles: {},
     itemUseCounts: {},
     activeBoostNext: null,
     pendingCrash: null,
-    gradeState: createGradeState(steps, dareId),
+    gradeState,
     history: {
       gradeRecords: [],
-      seenEventIds: newEventIds,
+      seenEventIds: [],
       repeatedGrades: [],
       timesCaughtCheating: 0,
       cheatSheetsUsed: 0,
@@ -108,15 +203,41 @@ export function createNewRun(seed = Date.now()): RunState {
       hustlesSucceeded: 0,
       hustleCreditsEarned: 0,
       unlockedTags: [],
+      totalTardies: 0,
+      lunchesEaten: 0,
+      lunchesSkipped: 0,
+      mischiefPulled: 0,
+      shadyDealsMade: 0,
     },
   };
 }
 
 export type GameAction =
-  | { type: 'SET_SEATING'; seating: SeatingPosition }
   | { type: 'BEGIN_GRADE_YEAR' }
+  | {
+      type: 'SYNC_CAMPUS_SNAPSHOT';
+      playerPos: { x: number; y: number };
+      stamina: number;
+      periodRemainingMs: number;
+    }
+  | {
+      type: 'ENTER_ROOM';
+      roomId: RoomId;
+      playerPos?: { x: number; y: number };
+      stamina?: number;
+      periodRemainingMs?: number;
+      spottedByPatrol?: boolean;
+    }
+  | { type: 'EXIT_ROOM' }
+  | { type: 'OPEN_SHADY_DEALER'; caughtByPatrol?: boolean }
+  | { type: 'CLOSE_VENDOR_OVERLAY' }
+  | { type: 'EXPIRE_PERIOD_BELL' }
+  | { type: 'REPORT_PATROL_INFRACTION'; kind: 'hallway_run' | 'recess_loiter' }
+  | { type: 'GO_TO_DIPLOMA_DIRECT' }
   | { type: 'TOGGLE_GEAR'; itemId: GearItemId }
   | { type: 'USE_CONSUMABLE'; itemId: ConsumableItemId }
+  | { type: 'USE_CAMPUS_SPRINT_ITEM'; itemId: ConsumableItemId }
+  | { type: 'SWAP_LOCKER_ITEM'; direction: 'to_belt' | 'to_locker'; itemId: ConsumableItemId }
   | { type: 'START_MINIGAME' }
   | { type: 'USE_IN_GAME_ACTION_ITEM'; itemId?: ConsumableItemId; teacherLooking?: boolean }
   | { type: 'APPLY_CLASSROOM_INTERRUPT'; choice: 'peek' | 'ignore' }
@@ -124,14 +245,16 @@ export type GameAction =
   | { type: 'CONTINUE_AFTER_MINIGAME' }
   | { type: 'CHOOSE_EVENT_OPTION'; choiceIndex: number }
   | { type: 'CONTINUE_AFTER_EVENT' }
-  | { type: 'CHOOSE_RECESS_HUSTLE'; hustleId: HustleId }
+  | { type: 'OPEN_RECESS_HUSTLE' }
+  | { type: 'CHOOSE_RECESS_HUSTLE'; hustleId: HustleId; monitorNearby?: boolean }
   | { type: 'DOUBLE_DOWN_HUSTLE' }
   | { type: 'CONTINUE_AFTER_RECESS' }
+  | { type: 'TRIGGER_ROOM_HOTSPOT'; actionId: string; seenByPatrol?: boolean }
+  | { type: 'BUY_VENDOR_ITEM'; vendor: VendorId; itemId: ShopItemId; caughtByPatrol?: boolean }
+  | { type: 'BUY_SHOP_ITEM'; itemId: ShopItemId }
   | { type: 'CONTINUE_AFTER_DIPLOMA' }
   | { type: 'RESOLVE_SUMMER_SCHOOL'; score: number }
   | { type: 'ACKNOWLEDGE_HELD_BACK' }
-  | { type: 'BUY_SHOP_ITEM'; itemId: ShopItemId }
-  | { type: 'ADVANCE_TO_NEXT_GRADE' }
   | { type: 'CONTINUE_TO_ENDING_REVEAL' }
   | { type: 'MARK_ENDING_RECORDED' };
 
@@ -139,7 +262,8 @@ function applyConsumableUse(
   state: RunState,
   def: ShopItemDefinition,
   removeFromBeltIndex: number | null,
-  costPaid: number
+  costPaid: number,
+  vendor?: VendorId
 ): RunState {
   const effect = def.onUse;
   if (!effect) return state;
@@ -210,6 +334,7 @@ function applyConsumableUse(
         costPaid > 0
           ? {
               itemId: def.id,
+              vendor,
               confiscated,
               teacherRepDelta: teacherDelta,
               classRepDelta: classDelta,
@@ -253,33 +378,7 @@ function evaluateYearlyDare(state: RunState, gpa: number): boolean {
   return true;
 }
 
-export const JOHN_PORK_CHANCE = 0.02;
-
-function advanceFromStep(state: RunState, nextIndex: number): RunState {
-  const steps = state.gradeState.steps;
-  if (nextIndex < steps.length) {
-    const nextStep = steps[nextIndex];
-    if (nextStep.type === 'minigame') {
-      return {
-        ...state,
-        phase: 'PRE_MINIGAME',
-        gradeState: { ...state.gradeState, currentStepIndex: nextIndex },
-      };
-    }
-    if (nextStep.type === 'event') {
-      return {
-        ...state,
-        phase: 'SCHOOL_EVENT',
-        gradeState: { ...state.gradeState, currentStepIndex: nextIndex },
-      };
-    }
-    return {
-      ...state,
-      phase: 'RECESS_HUSTLE',
-      gradeState: { ...state.gradeState, currentStepIndex: nextIndex },
-    };
-  }
-
+function buildDiplomaState(state: RunState): RunState {
   const activeSubjects = getActiveSubjects(state.grade);
   const gpa = calculateGPA(state.gradeState.subjectGrades, activeSubjects);
   const behaviorGrade = calculateBehaviorGrade(
@@ -303,7 +402,6 @@ function advanceFromStep(state: RunState, nextIndex: number): RunState {
     summerSubject = failed[r.value];
   }
 
-  // 2% chance John Pork appears at the end of the year and eats the diploma
   const porkRoll = rollProbability(JOHN_PORK_CHANCE, nextSeed);
   nextSeed = porkRoll.nextSeed;
   const johnPorkAteDiploma = porkRoll.hit;
@@ -320,12 +418,35 @@ function advanceFromStep(state: RunState, nextIndex: number): RunState {
     phase: 'DIPLOMA',
     gradeState: {
       ...state.gradeState,
-      currentStepIndex: nextIndex,
       dareCompleted,
       summerSchoolSubject: johnPorkAteDiploma ? undefined : summerSubject,
       johnPorkAteDiploma: johnPorkAteDiploma || undefined,
       lastAllowanceEarned: allowance,
+      campus: {
+        ...state.gradeState.campus,
+        activeRoomId: 'auditorium_ceremony',
+        activeVendor: null,
+      },
     },
+  };
+}
+
+function setupGradeState(state: RunState, targetGrade: GradeLevel): RunState {
+  const { gradeState, nextSeed } = createGradeState(
+    targetGrade,
+    state.ownedGear,
+    state.history.seenEventIds,
+    state.history.repeatedGrades.length,
+    state.history.unlockedTags ?? [],
+    state.rngSeed
+  );
+
+  return {
+    ...state,
+    rngSeed: nextSeed,
+    grade: targetGrade,
+    phase: 'GRADE_INTRO',
+    gradeState,
   };
 }
 
@@ -361,20 +482,8 @@ function finalizePassingGrade(state: RunState, mercyPassed: boolean): RunState {
     mercyPassed,
   };
 
-  const nextPhase = state.grade === 9 ? 'GRADUATION_DIPLOMA' : 'SHOP';
-  let nextSeed = state.rngSeed;
-  let shopOffers = state.gradeState.shopOffers;
-
-  if (nextPhase === 'SHOP') {
-    const rot = getShopRotation(state.ownedGear, state.rngSeed, state.grade);
-    shopOffers = rot.offers;
-    nextSeed = rot.nextSeed;
-  }
-
-  return {
+  const creditedState: RunState = {
     ...state,
-    rngSeed: nextSeed,
-    phase: nextPhase,
     credits: state.credits + allowance + dareCredits,
     totalCreditsEarned: state.totalCreditsEarned + allowance + dareCredits,
     teacherRep: clamp(state.teacherRep + dareTeacherRep, 0, 100),
@@ -384,7 +493,6 @@ function finalizePassingGrade(state: RunState, mercyPassed: boolean): RunState {
       dareCompleted,
       subjectGrades: finalGrades,
       mercyPassed,
-      shopOffers,
       lastAllowanceEarned: allowance,
       lastShopFeedback: undefined,
     },
@@ -393,53 +501,515 @@ function finalizePassingGrade(state: RunState, mercyPassed: boolean): RunState {
       gradeRecords: [...state.history.gradeRecords, record],
     },
   };
+
+  if (state.grade === 9) {
+    return {
+      ...creditedState,
+      phase: 'GRADUATION_DIPLOMA',
+    };
+  }
+
+  return setupGradeState(creditedState, (state.grade + 1) as GradeLevel);
 }
 
-function setupGradeState(state: RunState, targetGrade: GradeLevel): RunState {
-  const { steps, nextSeed: s1 } = generateGradeSchedule(
-    targetGrade,
-    state.history.seenEventIds,
-    state.history.repeatedGrades.length,
-    state.rngSeed,
-    state.history.unlockedTags ?? []
-  );
-  const { dareId, nextSeed } = drawYearlyDare(s1);
-  const newEvents = steps
-    .filter((s): s is { type: 'event'; eventId: string } => s.type === 'event')
-    .map((s) => s.eventId);
+function rollRiskyGearAtExamStart(
+  state: RunState,
+  subject: SubjectId
+): {
+  nextSeed: number;
+  teacherRep: number;
+  behaviorDelta: number;
+  gearCaughtThisLesson?: GearItemId;
+} {
+  let nextSeed = state.rngSeed;
+  let teacherRep = state.teacherRep;
+  let behaviorDelta = state.gradeState.behaviorDelta;
+  let gearCaughtThisLesson: GearItemId | undefined;
+  const activeClass = state.gradeState.campus.scheduledClasses[state.gradeState.campus.activeClassIndex];
 
+  for (const gearId of state.ownedGear) {
+    const item = SHOP_ITEMS.find((i) => i.id === gearId);
+    if (!item) continue;
+    const mods = getGearModifiersForSubject(item, subject);
+    for (const mod of mods) {
+      const isRiskyGrade =
+        mod.toggleableUntilGrade !== undefined && state.grade <= mod.toggleableUntilGrade;
+      const isActive = isGearActiveForSubject(
+        gearId,
+        mod,
+        state.grade,
+        state.gearToggles
+      );
+
+      if (isRiskyGrade && isActive && mod.catchChance && mod.catchChance > 0) {
+        const effectiveChance = getEffectiveGearCatchChance(
+          mod.catchChance,
+          state.gradeState.seating,
+          activeClass?.mutator,
+          state.ownedGear
+        );
+        const roll = rollProbability(effectiveChance, nextSeed);
+        nextSeed = roll.nextSeed;
+        if (roll.hit) {
+          gearCaughtThisLesson = gearId;
+          teacherRep = clamp(teacherRep + (mod.catchTeacherRepDelta ?? 0), 0, 100);
+          behaviorDelta += mod.catchBehaviorDelta ?? 0;
+          break;
+        }
+      }
+    }
+  }
+
+  return { nextSeed, teacherRep, behaviorDelta, gearCaughtThisLesson };
+}
+
+function refreshShadyVendorForBreak(
+  state: RunState,
+  nextPeriod: SchoolPeriod,
+  seed: number
+): {
+  shadySpawnSpotId: string | null;
+  shadyOffers: CampusState['shadyOffers'];
+  nextSeed: number;
+} {
+  const spot = rollShadySpawnSpot(seed, nextPeriod);
+  const rot = getShadyRotation(state.ownedGear, spot.nextSeed, state.grade);
   return {
-    ...state,
-    rngSeed: nextSeed,
-    grade: targetGrade,
-    phase: 'GRADE_INTRO',
-    gradeState: createGradeState(steps, dareId),
-    history: {
-      ...state.history,
-      seenEventIds: [...state.history.seenEventIds, ...newEvents],
-    },
+    shadySpawnSpotId: spot.spotId,
+    shadyOffers: rot.offers,
+    nextSeed: rot.nextSeed,
   };
+}
+
+export function getScheduledClassRoom(state: RunState): RoomId {
+  const cls = state.gradeState.campus.scheduledClasses[state.gradeState.campus.activeClassIndex];
+  return cls?.roomId ?? 'classroom_desk';
+}
+
+export function getScheduledTargetDestination(state: RunState): RoomId {
+  const { period } = state.gradeState.campus;
+  if (period === 'RECESS') return 'recess_yard';
+  if (period === 'LUNCH') return 'cafeteria';
+  if (period === 'DISMISSAL') return 'auditorium_ceremony';
+  return getScheduledClassRoom(state);
 }
 
 export function gameReducer(state: RunState, action: GameAction): RunState {
   switch (action.type) {
-    case 'SET_SEATING': {
+    case 'BEGIN_GRADE_YEAR': {
+      const duration = getPeriodDurationMs('PASSING_1');
+      const { seating, nextSeed } = rollRandomSeating(state.rngSeed);
       return {
         ...state,
+        rngSeed: nextSeed,
+        phase: 'CAMPUS_ROAM',
         gradeState: {
           ...state.gradeState,
-          seating: action.seating,
+          seating,
+          campus: {
+            ...state.gradeState.campus,
+            period: 'PASSING_1',
+            periodDurationMs: duration,
+            periodRemainingMs: duration,
+            activeRoomId: null,
+            activeVendor: null,
+            tardyPenaltyActive: false,
+          },
         },
       };
     }
 
-    case 'BEGIN_GRADE_YEAR': {
-      const seatingDef = getSeatingDefinition(state.gradeState.seating);
-      const nextState: RunState = {
+    case 'SYNC_CAMPUS_SNAPSHOT': {
+      return {
         ...state,
-        teacherRep: clamp(state.teacherRep + seatingDef.teacherRepDelta, 0, 100),
+        gradeState: {
+          ...state.gradeState,
+          campus: {
+            ...state.gradeState.campus,
+            playerPos: action.playerPos,
+            stamina: clamp(action.stamina, 0, 100),
+            periodRemainingMs: Math.max(0, action.periodRemainingMs),
+          },
+        },
       };
-      return advanceFromStep(nextState, 0);
+    }
+
+    case 'ENTER_ROOM': {
+      const campus = state.gradeState.campus;
+      const syncedPos = action.playerPos ?? campus.playerPos;
+      const syncedStamina = action.stamina !== undefined ? clamp(action.stamina, 0, 100) : campus.stamina;
+      const syncedRemaining =
+        action.periodRemainingMs !== undefined
+          ? Math.max(0, action.periodRemainingMs)
+          : campus.periodRemainingMs;
+
+      const activeClass = campus.scheduledClasses[campus.activeClassIndex];
+      const isExamEntry =
+        isPassingPeriod(campus.period) &&
+        activeClass &&
+        !activeClass.completed &&
+        action.roomId === activeClass.roomId;
+
+      if (isExamEntry) {
+        const { seating, nextSeed } = rollRandomSeating(state.rngSeed);
+        return {
+          ...state,
+          rngSeed: nextSeed,
+          phase: 'PRE_MINIGAME',
+          gradeState: {
+            ...state.gradeState,
+            seating,
+            campus: {
+              ...campus,
+              period: toClassPeriod(campus.activeClassIndex),
+              playerPos: syncedPos,
+              stamina: syncedStamina,
+              periodRemainingMs: syncedRemaining,
+              activeRoomId: action.roomId,
+              activeVendor: null,
+              tardyPenaltyActive: false,
+            },
+          },
+        };
+      }
+
+      if (campus.period === 'DISMISSAL' && action.roomId === 'auditorium_ceremony') {
+        return buildDiplomaState({
+          ...state,
+          gradeState: {
+            ...state.gradeState,
+            campus: {
+              ...campus,
+              playerPos: syncedPos,
+              stamina: syncedStamina,
+              periodRemainingMs: syncedRemaining,
+            },
+          },
+        });
+      }
+
+      const visitedRecessYard =
+        campus.visitedRecessYard || (campus.period === 'RECESS' && action.roomId === 'recess_yard');
+
+      const canCheckReactiveEvent =
+        !campus.reactiveEventFiredThisBreak &&
+        (campus.period === 'RECESS' ||
+          campus.period === 'LUNCH' ||
+          action.roomId === 'cafeteria' ||
+          action.roomId === 'recess_yard');
+
+      if (canCheckReactiveEvent) {
+        const drawn = drawSpatialEventForRoom(
+          state.grade,
+          action.roomId,
+          state.history.seenEventIds,
+          state.history.repeatedGrades.length,
+          state.rngSeed,
+          state.history.unlockedTags ?? []
+        );
+        if (drawn.eventId) {
+          return {
+            ...state,
+            rngSeed: drawn.nextSeed,
+            phase: 'SCHOOL_EVENT',
+            gradeState: {
+              ...state.gradeState,
+              campus: {
+                ...campus,
+                playerPos: syncedPos,
+                stamina: syncedStamina,
+                periodRemainingMs: syncedRemaining,
+                activeRoomId: action.roomId,
+                activeVendor: null,
+                visitedRecessYard,
+                reactiveEventFiredThisBreak: true,
+                patrolSpottedOnEntry: Boolean(action.spottedByPatrol),
+                pendingEventId: drawn.eventId,
+                pendingEventReturnPhase: 'ROOM_VIEW',
+                lastRoomActionOutcome: undefined,
+              },
+            },
+            history: {
+              ...state.history,
+              seenEventIds: [...state.history.seenEventIds, drawn.eventId],
+            },
+          };
+        }
+        return {
+          ...state,
+          rngSeed: drawn.nextSeed,
+          phase: 'ROOM_VIEW',
+          gradeState: {
+            ...state.gradeState,
+            lastShopFeedback: undefined,
+            campus: {
+              ...campus,
+              playerPos: syncedPos,
+              stamina: syncedStamina,
+              periodRemainingMs: syncedRemaining,
+              activeRoomId: action.roomId,
+              activeVendor: action.roomId === 'kiosk_shop' ? 'kiosk' : null,
+              visitedRecessYard,
+              patrolSpottedOnEntry: Boolean(action.spottedByPatrol),
+              lastRoomActionOutcome: undefined,
+            },
+          },
+        };
+      }
+
+      return {
+        ...state,
+        phase: 'ROOM_VIEW',
+        gradeState: {
+          ...state.gradeState,
+          lastShopFeedback: undefined,
+          campus: {
+            ...campus,
+            playerPos: syncedPos,
+            stamina: syncedStamina,
+            periodRemainingMs: syncedRemaining,
+            activeRoomId: action.roomId,
+            activeVendor: action.roomId === 'kiosk_shop' ? 'kiosk' : null,
+            visitedRecessYard,
+            patrolSpottedOnEntry: Boolean(action.spottedByPatrol),
+            lastRoomActionOutcome: undefined,
+          },
+        },
+      };
+    }
+
+    case 'EXIT_ROOM': {
+      const campus = state.gradeState.campus;
+      const room = campus.activeRoomId ? getRoomDefinition(campus.activeRoomId) : undefined;
+      const exitPos = room
+        ? tileToWorldCenter(room.exitSpawn.tx, room.exitSpawn.ty)
+        : campus.playerPos;
+      return {
+        ...state,
+        phase: 'CAMPUS_ROAM',
+        gradeState: {
+          ...state.gradeState,
+          lastShopFeedback: undefined,
+          campus: {
+            ...campus,
+            playerPos: exitPos,
+            activeRoomId: null,
+            activeVendor: null,
+            patrolSpottedOnEntry: false,
+            lastRoomActionOutcome: undefined,
+          },
+        },
+      };
+    }
+
+    case 'OPEN_SHADY_DEALER': {
+      const campus = state.gradeState.campus;
+      if (!campus.shadySpawnSpotId) return state;
+      return {
+        ...state,
+        phase: 'ROOM_VIEW',
+        gradeState: {
+          ...state.gradeState,
+          lastShopFeedback: undefined,
+          campus: {
+            ...campus,
+            activeVendor: 'shady',
+            patrolSpottedOnEntry: Boolean(action.caughtByPatrol),
+          },
+        },
+      };
+    }
+
+    case 'CLOSE_VENDOR_OVERLAY': {
+      const campus = state.gradeState.campus;
+      if (campus.activeRoomId === 'recess_yard') {
+        return {
+          ...state,
+          phase: 'ROOM_VIEW',
+          gradeState: {
+            ...state.gradeState,
+            lastShopFeedback: undefined,
+            campus: {
+              ...campus,
+              activeVendor: null,
+            },
+          },
+        };
+      }
+      return {
+        ...state,
+        phase: 'CAMPUS_ROAM',
+        gradeState: {
+          ...state.gradeState,
+          lastShopFeedback: undefined,
+          campus: {
+            ...campus,
+            activeRoomId: null,
+            activeVendor: null,
+          },
+        },
+      };
+    }
+
+    case 'EXPIRE_PERIOD_BELL': {
+      const campus = state.gradeState.campus;
+      if (isPassingPeriod(campus.period)) {
+        const activeClass = campus.scheduledClasses[campus.activeClassIndex];
+        const subject = activeClass?.subject ?? 'math_early';
+        const room = getRoomDefinition(activeClass?.roomId ?? 'classroom_desk');
+        const roomEntrance = room
+          ? tileToWorldCenter(room.exitSpawn.tx, room.exitSpawn.ty)
+          : campus.playerPos;
+
+        const nextTardies = campus.tardiesThisGrade + 1;
+        const tardyBehaviorDelta = nextTardies >= 2 ? -1 : 0;
+
+        const tardyPrepared: RunState = {
+          ...state,
+          teacherRep: clamp(state.teacherRep - 8, 0, 100),
+          gradeState: {
+            ...state.gradeState,
+            seating: 'front',
+            behaviorDelta: state.gradeState.behaviorDelta + tardyBehaviorDelta,
+            campus: {
+              ...campus,
+              period: toClassPeriod(campus.activeClassIndex),
+              periodRemainingMs: 0,
+              playerPos: roomEntrance,
+              activeRoomId: activeClass?.roomId ?? 'classroom_desk',
+              activeVendor: null,
+              tardyPenaltyActive: true,
+              tardiesThisGrade: nextTardies,
+              scheduledClasses: campus.scheduledClasses.map((c, idx) =>
+                idx === campus.activeClassIndex ? { ...c, tardy: true } : c
+              ),
+            },
+          },
+          history: {
+            ...state.history,
+            totalTardies: (state.history.totalTardies ?? 0) + 1,
+          },
+        };
+
+        const gearCheck = rollRiskyGearAtExamStart(tardyPrepared, subject);
+        return {
+          ...tardyPrepared,
+          rngSeed: gearCheck.nextSeed,
+          phase: 'MINIGAME',
+          teacherRep: gearCheck.teacherRep,
+          gradeState: {
+            ...tardyPrepared.gradeState,
+            behaviorDelta: gearCheck.behaviorDelta,
+            caughtCheatingThisLesson: false,
+            extraTimeSecondsAdded: 0,
+            gearCaughtThisLesson: gearCheck.gearCaughtThisLesson,
+          },
+        };
+      }
+
+      if (campus.period === 'RECESS') {
+        const nextPeriod: SchoolPeriod = 'PASSING_3';
+        const duration = getPeriodDurationMs(nextPeriod);
+        const shady = refreshShadyVendorForBreak(state, nextPeriod, state.rngSeed);
+        const room = campus.activeRoomId ? getRoomDefinition(campus.activeRoomId) : undefined;
+        const exitPos = room
+          ? tileToWorldCenter(room.exitSpawn.tx, room.exitSpawn.ty)
+          : campus.playerPos;
+
+        return {
+          ...state,
+          rngSeed: shady.nextSeed,
+          phase: 'CAMPUS_ROAM',
+          gradeState: {
+            ...state.gradeState,
+            campus: {
+              ...campus,
+              period: nextPeriod,
+              periodDurationMs: duration,
+              periodRemainingMs: duration,
+              playerPos: exitPos,
+              activeRoomId: null,
+              activeVendor: null,
+              campusSprintBoostActive: false,
+              reactiveEventFiredThisBreak: false,
+              shadySpawnSpotId: shady.shadySpawnSpotId,
+              shadyOffers: shady.shadyOffers,
+              lastRoomActionOutcome: undefined,
+            },
+          },
+        };
+      }
+
+      if (campus.period === 'LUNCH') {
+        const nextPeriod: SchoolPeriod = 'PASSING_4';
+        const duration = getPeriodDurationMs(nextPeriod);
+        const shady = refreshShadyVendorForBreak(state, nextPeriod, state.rngSeed);
+        const room = campus.activeRoomId ? getRoomDefinition(campus.activeRoomId) : undefined;
+        const exitPos = room
+          ? tileToWorldCenter(room.exitSpawn.tx, room.exitSpawn.ty)
+          : campus.playerPos;
+        const skippedLunch = !campus.ateLunch;
+
+        return {
+          ...state,
+          rngSeed: shady.nextSeed,
+          phase: 'CAMPUS_ROAM',
+          gradeState: {
+            ...state.gradeState,
+            campus: {
+              ...campus,
+              period: nextPeriod,
+              periodDurationMs: duration,
+              periodRemainingMs: duration,
+              playerPos: exitPos,
+              activeRoomId: null,
+              activeVendor: null,
+              campusSprintBoostActive: false,
+              hungryDebuff: skippedLunch,
+              reactiveEventFiredThisBreak: false,
+              shadySpawnSpotId: shady.shadySpawnSpotId,
+              shadyOffers: shady.shadyOffers,
+              lastRoomActionOutcome: undefined,
+            },
+          },
+          history: {
+            ...state.history,
+            lunchesEaten: (state.history.lunchesEaten ?? 0) + (skippedLunch ? 0 : 1),
+            lunchesSkipped: (state.history.lunchesSkipped ?? 0) + (skippedLunch ? 1 : 0),
+          },
+        };
+      }
+
+      return state;
+    }
+
+    case 'REPORT_PATROL_INFRACTION': {
+      const campus = state.gradeState.campus;
+      if (action.kind === 'hallway_run') {
+        const nextWarn = campus.hallwayRunWarnings + 1;
+        const repLoss = nextWarn >= 2 ? -2 : 0;
+        return {
+          ...state,
+          teacherRep: clamp(state.teacherRep + repLoss, 0, 100),
+          gradeState: {
+            ...state.gradeState,
+            campus: {
+              ...campus,
+              hallwayRunWarnings: nextWarn,
+            },
+          },
+        };
+      }
+
+      // recess_loiter
+      return {
+        ...state,
+        teacherRep: clamp(state.teacherRep - 4, 0, 100),
+      };
+    }
+
+    case 'GO_TO_DIPLOMA_DIRECT': {
+      return buildDiplomaState(state);
     }
 
     case 'TOGGLE_GEAR': {
@@ -461,60 +1031,92 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
       return applyConsumableUse(state, def, idx, 0);
     }
 
-    case 'START_MINIGAME': {
-      const step = state.gradeState.steps[state.gradeState.currentStepIndex];
-      if (!step || step.type !== 'minigame') return state;
+    case 'USE_CAMPUS_SPRINT_ITEM': {
+      const idx = state.consumables.indexOf(action.itemId);
+      if (idx === -1) return state;
+      const def = getShopItem(action.itemId);
+      if (!def.onUse) return state;
 
-      let nextSeed = state.rngSeed;
-      let teacherRep = state.teacherRep;
-      let behaviorDelta = state.gradeState.behaviorDelta;
-      let gearCaughtThisLesson: GearItemId | undefined;
+      const nextConsumables = [...state.consumables];
+      nextConsumables.splice(idx, 1);
 
-      for (const gearId of state.ownedGear) {
-        const item = SHOP_ITEMS.find((i) => i.id === gearId);
-        if (!item) continue;
-        const mods = getGearModifiersForSubject(item, step.subject);
-        for (const mod of mods) {
-          const isRiskyGrade =
-            mod.toggleableUntilGrade !== undefined &&
-            state.grade <= mod.toggleableUntilGrade;
-          const isActive = isGearActiveForSubject(
-            gearId,
-            mod,
-            state.grade,
-            state.gearToggles
-          );
-
-          if (isRiskyGrade && isActive && mod.catchChance && mod.catchChance > 0) {
-            const effectiveChance = getEffectiveGearCatchChance(
-              mod.catchChance,
-              state.gradeState.seating,
-              step.mutator,
-              state.ownedGear
-            );
-            const roll = rollProbability(effectiveChance, nextSeed);
-            nextSeed = roll.nextSeed;
-            if (roll.hit) {
-              gearCaughtThisLesson = gearId;
-              teacherRep = clamp(teacherRep + (mod.catchTeacherRepDelta ?? 0), 0, 100);
-              behaviorDelta += mod.catchBehaviorDelta ?? 0;
-              break;
-            }
+      const crash = def.onUse.nextMiniGameBoost
+        ? {
+            timeMultiplier: def.onUse.nextMiniGameBoost.crashTimeMultiplier,
+            zoneMultiplier: def.onUse.nextMiniGameBoost.crashZoneMultiplier,
           }
-        }
-      }
+        : state.pendingCrash;
 
       return {
         ...state,
-        rngSeed: nextSeed,
-        phase: 'MINIGAME',
-        teacherRep,
+        consumables: nextConsumables,
+        pendingCrash: crash,
+        itemUseCounts: {
+          ...state.itemUseCounts,
+          [def.id]: (state.itemUseCounts[def.id] ?? 0) + 1,
+        },
         gradeState: {
           ...state.gradeState,
-          behaviorDelta,
+          consumablesUsedThisGrade: (state.gradeState.consumablesUsedThisGrade ?? 0) + 1,
+          behaviorDelta: state.gradeState.behaviorDelta + (def.onUse.behaviorDelta ?? 0),
+          campus: {
+            ...state.gradeState.campus,
+            stamina: 100,
+            campusSprintBoostActive: true,
+          },
+        },
+        history: {
+          ...state.history,
+          energyDrinksConsumed:
+            state.history.energyDrinksConsumed +
+            (def.onUse.tracksStat === 'energyDrinksConsumed' ? 1 : 0),
+        },
+      };
+    }
+
+    case 'SWAP_LOCKER_ITEM': {
+      const maxSlots = getMaxConsumables(state.ownedGear);
+      if (action.direction === 'to_belt') {
+        if (state.consumables.length >= maxSlots) return state;
+        const idx = state.lockerConsumables.indexOf(action.itemId);
+        if (idx === -1) return state;
+        const nextLocker = [...state.lockerConsumables];
+        nextLocker.splice(idx, 1);
+        return {
+          ...state,
+          consumables: [...state.consumables, action.itemId],
+          lockerConsumables: nextLocker,
+        };
+      }
+
+      const idx = state.consumables.indexOf(action.itemId);
+      if (idx === -1) return state;
+      const nextBelt = [...state.consumables];
+      nextBelt.splice(idx, 1);
+      return {
+        ...state,
+        consumables: nextBelt,
+        lockerConsumables: [...state.lockerConsumables, action.itemId],
+      };
+    }
+
+    case 'START_MINIGAME': {
+      const activeClass =
+        state.gradeState.campus.scheduledClasses[state.gradeState.campus.activeClassIndex];
+      const subject = activeClass?.subject ?? 'math_early';
+      const gearCheck = rollRiskyGearAtExamStart(state, subject);
+
+      return {
+        ...state,
+        rngSeed: gearCheck.nextSeed,
+        phase: 'MINIGAME',
+        teacherRep: gearCheck.teacherRep,
+        gradeState: {
+          ...state.gradeState,
+          behaviorDelta: gearCheck.behaviorDelta,
           caughtCheatingThisLesson: false,
           extraTimeSecondsAdded: 0,
-          gearCaughtThisLesson,
+          gearCaughtThisLesson: gearCheck.gearCaughtThisLesson,
         },
       };
     }
@@ -532,8 +1134,9 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
       const nextConsumables = [...state.consumables];
       nextConsumables.splice(idx, 1);
 
-      const step = state.gradeState.steps[state.gradeState.currentStepIndex];
-      const mutator = step?.type === 'minigame' ? step.mutator : undefined;
+      const activeClass =
+        state.gradeState.campus.scheduledClasses[state.gradeState.campus.activeClassIndex];
+      const mutator = activeClass?.mutator;
       const roll = rollInGameActionCatch(
         targetDef,
         state.teacherRep,
@@ -619,13 +1222,21 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
     }
 
     case 'COMPLETE_MINIGAME': {
-      const step = state.gradeState.steps[state.gradeState.currentStepIndex];
-      const mutator = step?.type === 'minigame' ? step.mutator : undefined;
+      const campus = state.gradeState.campus;
+      const activeClass = campus.scheduledClasses[campus.activeClassIndex];
+      const mutator = activeClass?.mutator;
       const mutDef = mutator ? getMutatorById(mutator) : undefined;
       const mods = computeMiniGameModifiers(state, action.subject, mutator);
       const bonus = action.score > 0 ? mods.scoreBonus : 0;
       const clampedScore = clamp(Math.round(action.score + bonus), 0, 100);
       const gradeVal = scoreToGrade(clampedScore);
+
+      const prevList = state.gradeState.subjectScoreHistory[action.subject] ?? [];
+      const nextList = [...prevList, clampedScore];
+      const avgScore = Math.round(
+        nextList.reduce((acc, n) => acc + n, 0) / nextList.length
+      );
+      const avgGrade = scoreToGrade(avgScore);
 
       let mutatorBonusCredits = 0;
       let mutatorBonusTeacherRep = 0;
@@ -650,6 +1261,12 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
             }
           : null;
 
+      const updatedClasses: ScheduledClassSlot[] = campus.scheduledClasses.map((c, idx) =>
+        idx === campus.activeClassIndex
+          ? { ...c, completed: true, score: clampedScore }
+          : c
+      );
+
       return {
         ...state,
         phase: 'MINIGAME_RESULT',
@@ -664,37 +1281,83 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
         pendingCrash: nextPendingCrash,
         gradeState: {
           ...state.gradeState,
+          subjectScoreHistory: {
+            ...state.gradeState.subjectScoreHistory,
+            [action.subject]: nextList,
+          },
           subjectScores: {
             ...state.gradeState.subjectScores,
-            [action.subject]: clampedScore,
+            [action.subject]: avgScore,
           },
           subjectGrades: {
             ...state.gradeState.subjectGrades,
-            [action.subject]: gradeVal,
+            [action.subject]: avgGrade,
           },
           lastMiniGameResult: {
             subject: action.subject,
             rawScore: clampedScore,
             grade: gradeVal,
             wasCaughtCheating: state.gradeState.caughtCheatingThisLesson,
+            wasTardy: campus.tardyPenaltyActive,
             gearCaughtItemId: state.gradeState.gearCaughtThisLesson,
             mutator,
             mutatorBonusCredits: mutatorBonusCredits || undefined,
             mutatorBonusTeacherRep: mutatorBonusTeacherRep || undefined,
             comebackTeacherRep: comebackTeacherRep || undefined,
           },
+          campus: {
+            ...campus,
+            tardyPenaltyActive: false,
+            scheduledClasses: updatedClasses,
+          },
         },
       };
     }
 
     case 'CONTINUE_AFTER_MINIGAME': {
-      return advanceFromStep(state, state.gradeState.currentStepIndex + 1);
+      const campus = state.gradeState.campus;
+      const completedClass = campus.scheduledClasses[campus.activeClassIndex];
+      const exitRoom = getRoomDefinition(completedClass?.roomId ?? 'classroom_desk');
+      const exitPos = exitRoom
+        ? tileToWorldCenter(exitRoom.exitSpawn.tx, exitRoom.exitSpawn.ty)
+        : tileToWorldCenter(CAMPUS_MAP.spawnTile.tx, CAMPUS_MAP.spawnTile.ty);
+
+      const nextPeriod = getNextPeriodAfterClass(campus.activeClassIndex);
+      const duration = getPeriodDurationMs(nextPeriod);
+      const nextClassIndex =
+        nextPeriod === 'DISMISSAL' ? 4 : getClassIndexForPeriod(nextPeriod === 'RECESS' ? 'PASSING_3' : nextPeriod === 'LUNCH' ? 'PASSING_4' : nextPeriod);
+
+      const shady = refreshShadyVendorForBreak(state, nextPeriod, state.rngSeed);
+
+      return {
+        ...state,
+        rngSeed: shady.nextSeed,
+        phase: 'CAMPUS_ROAM',
+        gradeState: {
+          ...state.gradeState,
+          campus: {
+            ...campus,
+            period: nextPeriod,
+            periodDurationMs: duration,
+            periodRemainingMs: duration,
+            playerPos: exitPos,
+            activeRoomId: null,
+            activeVendor: null,
+            campusSprintBoostActive: false,
+            activeClassIndex: nextClassIndex,
+            reactiveEventFiredThisBreak: false,
+            shadySpawnSpotId: shady.shadySpawnSpotId,
+            shadyOffers: shady.shadyOffers,
+            lastRoomActionOutcome: undefined,
+          },
+        },
+      };
     }
 
     case 'CHOOSE_EVENT_OPTION': {
-      const step = state.gradeState.steps[state.gradeState.currentStepIndex];
-      if (!step || step.type !== 'event') return state;
-      const evt = getEventById(step.eventId);
+      const eventId = state.gradeState.campus.pendingEventId;
+      if (!eventId) return state;
+      const evt = getEventById(eventId);
       const choice = evt.choices[action.choiceIndex] ?? evt.choices[0];
 
       const nextCredits = Math.max(0, state.credits + choice.creditsDelta);
@@ -705,8 +1368,11 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
           ? [...prevTags, choice.grantsTag]
           : prevTags;
 
-      const updated: RunState = {
+      const returnPhase = state.gradeState.campus.pendingEventReturnPhase ?? 'ROOM_VIEW';
+
+      return {
         ...state,
+        phase: returnPhase,
         credits: nextCredits,
         totalCreditsEarned: state.totalCreditsEarned + positiveCredits,
         teacherRep: clamp(state.teacherRep + choice.teacherRepDelta, 0, 100),
@@ -715,12 +1381,16 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
           ...state.gradeState,
           behaviorDelta: state.gradeState.behaviorDelta + choice.behaviorDelta,
           lastEventOutcome: {
-            eventId: step.eventId,
+            eventId,
             choiceIndex: action.choiceIndex,
             teacherRepDelta: choice.teacherRepDelta,
             classRepDelta: choice.classRepDelta,
             behaviorDelta: choice.behaviorDelta,
             creditsDelta: choice.creditsDelta,
+          },
+          campus: {
+            ...state.gradeState.campus,
+            pendingEventId: null,
           },
         },
         history: {
@@ -728,19 +1398,31 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
           unlockedTags: nextTags,
         },
       };
-      return advanceFromStep(updated, state.gradeState.currentStepIndex + 1);
     }
 
     case 'CONTINUE_AFTER_EVENT': {
-      return advanceFromStep(state, state.gradeState.currentStepIndex + 1);
+      return {
+        ...state,
+        phase: state.gradeState.campus.activeRoomId ? 'ROOM_VIEW' : 'CAMPUS_ROAM',
+      };
+    }
+
+    case 'OPEN_RECESS_HUSTLE': {
+      return {
+        ...state,
+        phase: 'RECESS_HUSTLE',
+      };
     }
 
     case 'CHOOSE_RECESS_HUSTLE': {
+      const monitorNearby =
+        action.monitorNearby ?? state.gradeState.campus.patrolSpottedOnEntry;
       const { outcome, nextSeed } = resolveRecessHustle(
         action.hustleId,
         state.ownedGear,
         state.rngSeed,
-        state.gradeState.seating
+        state.gradeState.seating,
+        monitorNearby
       );
       const def = getHustleById(action.hustleId);
       const recessBoost = def.nextMiniGameBoost;
@@ -770,7 +1452,7 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
       const updated: RunState = {
         ...state,
         rngSeed: nextSeed,
-        phase: 'RECESS_OUTCOME',
+        phase: outcome.canDoubleDown ? 'RECESS_OUTCOME' : 'ROOM_VIEW',
         credits: Math.max(0, state.credits + outcome.creditsDelta),
         totalCreditsEarned: state.totalCreditsEarned + earnedCredits,
         teacherRep: clamp(state.teacherRep + outcome.teacherRepDelta, 0, 100),
@@ -782,6 +1464,10 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
           hustledThisGrade: state.gradeState.hustledThisGrade || succeededHustle,
           behaviorDelta: state.gradeState.behaviorDelta + outcome.behaviorDelta,
           lastHustleOutcome: outcome,
+          campus: {
+            ...state.gradeState.campus,
+            activeRoomId: 'recess_yard',
+          },
         },
         history: {
           ...state.history,
@@ -793,10 +1479,7 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
         },
       };
 
-      if (outcome.canDoubleDown) {
-        return updated;
-      }
-      return advanceFromStep(updated, state.gradeState.currentStepIndex + 1);
+      return updated;
     }
 
     case 'DOUBLE_DOWN_HUSTLE': {
@@ -808,9 +1491,10 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
 
       if (busted) {
         const lostCredits = -prev.creditsDelta;
-        const updated: RunState = {
+        return {
           ...state,
           rngSeed: roll.nextSeed,
+          phase: 'ROOM_VIEW',
           credits: Math.max(0, state.credits + lostCredits),
           totalCreditsEarned: Math.max(0, state.totalCreditsEarned + lostCredits),
           teacherRep: clamp(state.teacherRep + (def.riskTeacherRepDelta || -10), 0, 100),
@@ -837,13 +1521,13 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
             ),
           },
         };
-        return advanceFromStep(updated, state.gradeState.currentStepIndex + 1);
       }
 
       const bonusCredits = Math.round(prev.creditsDelta * 0.75);
-      const updated: RunState = {
+      return {
         ...state,
         rngSeed: roll.nextSeed,
+        phase: 'ROOM_VIEW',
         credits: state.credits + bonusCredits,
         totalCreditsEarned: state.totalCreditsEarned + bonusCredits,
         gradeState: {
@@ -862,11 +1546,287 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
             (state.history.hustleCreditsEarned ?? 0) + bonusCredits,
         },
       };
-      return advanceFromStep(updated, state.gradeState.currentStepIndex + 1);
     }
 
     case 'CONTINUE_AFTER_RECESS': {
-      return advanceFromStep(state, state.gradeState.currentStepIndex + 1);
+      return {
+        ...state,
+        phase: 'ROOM_VIEW',
+        gradeState: {
+          ...state.gradeState,
+          campus: {
+            ...state.gradeState.campus,
+            activeRoomId: 'recess_yard',
+          },
+        },
+      };
+    }
+
+    case 'TRIGGER_ROOM_HOTSPOT': {
+      const def = getRoomActionById(action.actionId);
+      if (!def) return state;
+      const campus = state.gradeState.campus;
+      if (def.oncePerGrade && campus.triggeredActionIds.includes(def.id)) {
+        return state;
+      }
+
+      let nextSeed = state.rngSeed;
+      let busted = false;
+      if (def.bustChanceBase && def.bustChanceBase > 0) {
+        const seen = action.seenByPatrol ?? campus.patrolSpottedOnEntry;
+        const effectiveChance = def.requiresStealth
+          ? seen
+            ? Math.min(0.85, def.bustChanceBase * 1.8)
+            : def.bustChanceBase * 0.35
+          : def.bustChanceBase;
+        const roll = rollProbability(effectiveChance, nextSeed);
+        nextSeed = roll.nextSeed;
+        busted = roll.hit;
+      }
+
+      const eff = def.effect;
+      const bustEff = def.bustEffect;
+
+      const creditsDelta = busted ? 0 : (eff.creditsDelta ?? 0);
+      const teacherRepDelta = busted
+        ? (bustEff?.teacherRepDelta ?? -8)
+        : (eff.teacherRepDelta ?? 0);
+      const classRepDelta = eff.classRepDelta ?? 0;
+      const behaviorDelta = busted
+        ? (bustEff?.behaviorDelta ?? 0)
+        : (eff.behaviorDelta ?? 0);
+      const staminaDelta = eff.staminaDelta ?? 0;
+
+      const nextRemaining =
+        def.timeCostSec > 0 && campus.periodRemainingMs > 0
+          ? Math.max(1000, campus.periodRemainingMs - def.timeCostSec * 1000)
+          : campus.periodRemainingMs;
+
+      const nextClasses = eff.revealsMutators
+        ? campus.scheduledClasses.map((c) => ({ ...c, mutatorRevealed: true }))
+        : campus.scheduledClasses;
+
+      const nextBoost =
+        !busted && eff.nextExamBoost && !state.activeBoostNext
+          ? {
+              itemId: def.id,
+              labelKey: `roomActions.${def.id}.title`,
+              ...eff.nextExamBoost,
+            }
+          : state.activeBoostNext;
+
+      return {
+        ...state,
+        rngSeed: nextSeed,
+        credits: Math.max(0, state.credits + creditsDelta),
+        totalCreditsEarned: state.totalCreditsEarned + Math.max(0, creditsDelta),
+        teacherRep: clamp(state.teacherRep + teacherRepDelta, 0, 100),
+        classRep: clamp(state.classRep + classRepDelta, 0, 100),
+        activeBoostNext: nextBoost,
+        pendingCrash: eff.clearsCrash ? null : state.pendingCrash,
+        gradeState: {
+          ...state.gradeState,
+          behaviorDelta: state.gradeState.behaviorDelta + behaviorDelta,
+          campus: {
+            ...campus,
+            periodRemainingMs: nextRemaining,
+            stamina: clamp(campus.stamina + staminaDelta, 0, 100),
+            scheduledClasses: nextClasses,
+            ateLunch: campus.ateLunch || Boolean(eff.marksAteLunch),
+            hungryDebuff: eff.clearsHungry ? false : campus.hungryDebuff,
+            nurseUsedThisGrade:
+              campus.nurseUsedThisGrade || def.roomId === 'nurse_office',
+            libraryUsedThisGrade:
+              campus.libraryUsedThisGrade || def.roomId === 'library_study',
+            gymWarmupUsedThisGrade:
+              campus.gymWarmupUsedThisGrade || def.roomId === 'gym_track',
+            principalUsedThisGrade:
+              campus.principalUsedThisGrade || def.roomId === 'principals_office',
+            triggeredActionIds: [...campus.triggeredActionIds, def.id],
+            lastRoomActionOutcome: {
+              actionId: def.id,
+              roomId: def.roomId,
+              busted,
+              creditsDelta,
+              teacherRepDelta,
+              classRepDelta,
+              behaviorDelta,
+              staminaDelta,
+              clearsCrash: eff.clearsCrash,
+              clearsHungry: eff.clearsHungry,
+              marksAteLunch: eff.marksAteLunch,
+              revealsMutators: eff.revealsMutators,
+            },
+          },
+        },
+        history: {
+          ...state.history,
+          mischiefPulled:
+            (state.history.mischiefPulled ?? 0) +
+            (def.requiresStealth && !busted ? 1 : 0),
+        },
+      };
+    }
+
+    case 'BUY_VENDOR_ITEM': {
+      const def = getShopItem(action.itemId);
+      const campus = state.gradeState.campus;
+
+      let price = def.cost;
+      let nextKioskOffers = campus.kioskOffers;
+      let nextShadyOffers = campus.shadyOffers;
+
+      if (action.vendor === 'kiosk') {
+        const idx = campus.kioskOffers.findIndex((o) => o.itemId === def.id && !o.sold);
+        if (idx === -1) return state;
+        if (state.credits < price) return state;
+        nextKioskOffers = campus.kioskOffers.map((o, i) =>
+          i === idx ? { ...o, sold: true } : o
+        );
+      } else {
+        const idx = campus.shadyOffers.findIndex((o) => o.itemId === def.id && !o.sold);
+        if (idx === -1) return state;
+        price = campus.shadyOffers[idx].price;
+        if (state.credits < price) return state;
+        nextShadyOffers = campus.shadyOffers.map((o, i) =>
+          i === idx ? { ...o, sold: true } : o
+        );
+      }
+
+      // Shady deal sight check
+      let nextSeed = state.rngSeed;
+      const shadyCaught = action.caughtByPatrol ?? campus.patrolSpottedOnEntry;
+      if (action.vendor === 'shady' && shadyCaught) {
+        const bustRoll = rollProbability(0.55, nextSeed);
+        nextSeed = bustRoll.nextSeed;
+        if (bustRoll.hit) {
+          return {
+            ...state,
+            rngSeed: nextSeed,
+            credits: state.credits - price,
+            teacherRep: clamp(state.teacherRep - 12, 0, 100),
+            gradeState: {
+              ...state.gradeState,
+              lastShopFeedback: {
+                itemId: def.id,
+                vendor: action.vendor,
+                confiscated: true,
+                teacherRepDelta: -12,
+                classRepDelta: 0,
+              },
+              campus: {
+                ...campus,
+                kioskOffers: nextKioskOffers,
+                shadyOffers: nextShadyOffers,
+              },
+            },
+          };
+        }
+      }
+
+      if (def.type === 'gear') {
+        if (state.ownedGear.includes(def.id)) return state;
+        const teacherDelta = def.onPurchase?.teacherRepDelta ?? 0;
+        const classDelta = def.onPurchase?.classRepDelta ?? 0;
+        const behaviorDelta = def.onPurchase?.behaviorDelta ?? 0;
+
+        return {
+          ...state,
+          rngSeed: nextSeed,
+          credits: state.credits - price,
+          teacherRep: clamp(state.teacherRep + teacherDelta, 0, 100),
+          classRep: clamp(state.classRep + classDelta, 0, 100),
+          ownedGear: [...state.ownedGear, def.id],
+          itemUseCounts: {
+            ...state.itemUseCounts,
+            [def.id]: (state.itemUseCounts[def.id] ?? 0) + 1,
+          },
+          gradeState: {
+            ...state.gradeState,
+            behaviorDelta: state.gradeState.behaviorDelta + behaviorDelta,
+            lastShopFeedback: {
+              itemId: def.id,
+              vendor: action.vendor,
+              confiscated: false,
+              teacherRepDelta: teacherDelta,
+              classRepDelta: classDelta,
+            },
+            campus: {
+              ...campus,
+              kioskOffers: nextKioskOffers,
+              shadyOffers: nextShadyOffers,
+            },
+          },
+          history: {
+            ...state.history,
+            shadyDealsMade:
+              (state.history.shadyDealsMade ?? 0) + (action.vendor === 'shady' ? 1 : 0),
+          },
+        };
+      }
+
+      if (isInstantConsumable(def.id)) {
+        const used = applyConsumableUse(state, def, null, price, action.vendor);
+        if (used === state) return state;
+        return {
+          ...used,
+          gradeState: {
+            ...used.gradeState,
+            campus: {
+              ...used.gradeState.campus,
+              kioskOffers: nextKioskOffers,
+              shadyOffers: nextShadyOffers,
+            },
+          },
+          history: {
+            ...used.history,
+            shadyDealsMade:
+              (used.history.shadyDealsMade ?? 0) + (action.vendor === 'shady' ? 1 : 0),
+          },
+        };
+      }
+
+      const maxSlots = getMaxConsumables(state.ownedGear);
+      const beltFull = state.consumables.length >= maxSlots;
+
+      return {
+        ...state,
+        rngSeed: nextSeed,
+        credits: state.credits - price,
+        consumables: beltFull ? state.consumables : [...state.consumables, def.id],
+        lockerConsumables: beltFull
+          ? [...state.lockerConsumables, def.id]
+          : state.lockerConsumables,
+        gradeState: {
+          ...state.gradeState,
+          lastShopFeedback: {
+            itemId: def.id,
+            vendor: action.vendor,
+            confiscated: false,
+            teacherRepDelta: 0,
+            classRepDelta: 0,
+            storedInLocker: beltFull,
+          },
+          campus: {
+            ...campus,
+            kioskOffers: nextKioskOffers,
+            shadyOffers: nextShadyOffers,
+          },
+        },
+        history: {
+          ...state.history,
+          shadyDealsMade:
+            (state.history.shadyDealsMade ?? 0) + (action.vendor === 'shady' ? 1 : 0),
+        },
+      };
+    }
+
+    case 'BUY_SHOP_ITEM': {
+      return gameReducer(state, {
+        type: 'BUY_VENDOR_ITEM',
+        vendor: 'kiosk',
+        itemId: action.itemId,
+      });
     }
 
     case 'CONTINUE_AFTER_DIPLOMA': {
@@ -941,89 +1901,6 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
 
     case 'ACKNOWLEDGE_HELD_BACK': {
       return setupGradeState(state, state.grade);
-    }
-
-    case 'BUY_SHOP_ITEM': {
-      const def = getShopItem(action.itemId);
-      if (state.credits < def.cost) return state;
-
-      // Enforce single-stock purchase when shopOffers is active
-      let nextOffers = state.gradeState.shopOffers;
-      if (nextOffers) {
-        const slotIdx = nextOffers.findIndex(
-          (o) => o.itemId === def.id && !o.sold
-        );
-        if (slotIdx === -1) return state;
-        nextOffers = nextOffers.map((o, idx) =>
-          idx === slotIdx ? { ...o, sold: true } : o
-        );
-      }
-
-      if (def.type === 'gear') {
-        if (state.ownedGear.includes(def.id)) return state;
-        const teacherDelta = def.onPurchase?.teacherRepDelta ?? 0;
-        const classDelta = def.onPurchase?.classRepDelta ?? 0;
-        const behaviorDelta = def.onPurchase?.behaviorDelta ?? 0;
-
-        return {
-          ...state,
-          credits: state.credits - def.cost,
-          teacherRep: clamp(state.teacherRep + teacherDelta, 0, 100),
-          classRep: clamp(state.classRep + classDelta, 0, 100),
-          ownedGear: [...state.ownedGear, def.id],
-          itemUseCounts: {
-            ...state.itemUseCounts,
-            [def.id]: (state.itemUseCounts[def.id] ?? 0) + 1,
-          },
-          gradeState: {
-            ...state.gradeState,
-            shopOffers: nextOffers,
-            behaviorDelta: state.gradeState.behaviorDelta + behaviorDelta,
-            lastShopFeedback: {
-              itemId: def.id,
-              confiscated: false,
-              teacherRepDelta: teacherDelta,
-              classRepDelta: classDelta,
-            },
-          },
-        };
-      }
-
-      if (isInstantConsumable(def.id)) {
-        const used = applyConsumableUse(state, def, null, def.cost);
-        if (used === state) return state;
-        return {
-          ...used,
-          gradeState: {
-            ...used.gradeState,
-            shopOffers: nextOffers,
-          },
-        };
-      }
-
-      const maxSlots = getMaxConsumables(state.ownedGear);
-      if (state.consumables.length >= maxSlots) return state;
-
-      return {
-        ...state,
-        credits: state.credits - def.cost,
-        consumables: [...state.consumables, def.id],
-        gradeState: {
-          ...state.gradeState,
-          shopOffers: nextOffers,
-          lastShopFeedback: {
-            itemId: def.id,
-            confiscated: false,
-            teacherRepDelta: 0,
-            classRepDelta: 0,
-          },
-        },
-      };
-    }
-
-    case 'ADVANCE_TO_NEXT_GRADE': {
-      const nextGrade = Math.min(9, state.grade + 1) as GradeLevel;
-      return setupGradeState(state, nextGrade);
     }
 
     case 'CONTINUE_TO_ENDING_REVEAL': {

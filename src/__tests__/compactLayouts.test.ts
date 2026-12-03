@@ -7,23 +7,20 @@ import { RecessHustleView, selectRecessChoices } from '../components/RecessHustl
 import { ShopView } from '../components/ShopView';
 import { TopHud } from '../components/TopHud';
 import { createNewRun } from '../engine/gameState';
-import type { GradeStep } from '../engine/types';
 
 afterEach(() => {
   cleanup();
 });
 
 describe('Compact vertical layouts & reduced selections', () => {
-  it('omits empty gear/belt sections in GradeIntroView and renders compact chips when owned', () => {
+  it('omits empty gear/belt sections and manual seating in GradeIntroView and renders timetable', () => {
     const emptyRun = createNewRun(10);
-    const onSelectSeating = vi.fn();
     const onBeginYear = vi.fn();
 
     const { unmount } = render(
       createElement(GradeIntroView, {
         run: emptyRun,
         language: 'en',
-        onSelectSeating,
         onBeginYear,
         onUseConsumable: vi.fn(),
       })
@@ -31,8 +28,9 @@ describe('Compact vertical layouts & reduced selections', () => {
 
     expect(screen.queryByText('Owned Gear')).toBeNull();
     expect(screen.queryByText(/Belt is empty/)).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: /Front Row/ }));
-    expect(onSelectSeating).toHaveBeenCalledWith('front');
+    // Manual seating buttons were removed
+    expect(screen.queryByRole('button', { name: /Front Row/ })).toBeNull();
+    expect(screen.getByText(/Today's School Day/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Start School Year' }));
     expect(onBeginYear).toHaveBeenCalledTimes(1);
     unmount();
@@ -46,7 +44,6 @@ describe('Compact vertical layouts & reduced selections', () => {
       createElement(GradeIntroView, {
         run: gearedRun,
         language: 'en',
-        onSelectSeating,
         onBeginYear,
         onUseConsumable: vi.fn(),
       })
@@ -90,12 +87,8 @@ describe('Compact vertical layouts & reduced selections', () => {
     expect(screen.queryByText(/unlock/i)).toBeNull();
   });
 
-  it('keeps the TopHud year stepper static across GRADE_INTRO, MINIGAME, and SUMMER_SCHOOL phases', () => {
-    const steps: GradeStep[] = [
-      { type: 'minigame', subject: 'math_early' },
-      { type: 'event', eventId: 'evt_chalk_missing' },
-      { type: 'hustle' },
-    ];
+  it('keeps the TopHud 5-class + recess + lunch timeline static across CAMPUS_ROAM, MINIGAME, and SUMMER_SCHOOL', () => {
+    const run = createNewRun(42);
 
     const { rerender } = render(
       createElement(TopHud, {
@@ -104,9 +97,9 @@ describe('Compact vertical layouts & reduced selections', () => {
         teacherRep: 50,
         classRep: 50,
         language: 'en',
-        steps,
-        currentStepIndex: 0,
-        gamePhase: 'GRADE_INTRO',
+        scheduledClasses: run.gradeState.campus.scheduledClasses,
+        schoolPeriod: 'PASSING_1',
+        gamePhase: 'CAMPUS_ROAM',
         onOpenSettings: vi.fn(),
         onOpenMenu: vi.fn(),
       })
@@ -120,8 +113,8 @@ describe('Compact vertical layouts & reduced selections', () => {
         teacherRep: 50,
         classRep: 50,
         language: 'en',
-        steps,
-        currentStepIndex: 0,
+        scheduledClasses: run.gradeState.campus.scheduledClasses,
+        schoolPeriod: 'CLASS_1',
         gamePhase: 'MINIGAME',
         onOpenSettings: vi.fn(),
         onOpenMenu: vi.fn(),
@@ -136,8 +129,8 @@ describe('Compact vertical layouts & reduced selections', () => {
         teacherRep: 50,
         classRep: 50,
         language: 'en',
-        steps,
-        currentStepIndex: 0,
+        scheduledClasses: run.gradeState.campus.scheduledClasses,
+        schoolPeriod: 'DISMISSAL',
         gamePhase: 'SUMMER_SCHOOL',
         onOpenSettings: vi.fn(),
         onOpenMenu: vi.fn(),
@@ -146,19 +139,25 @@ describe('Compact vertical layouts & reduced selections', () => {
     expect(screen.getByLabelText('Report Card')).toBeTruthy();
   });
 
-  it('renders ShopView offers and Graduation DiplomaView cleanly', () => {
+  it('renders ShopView Kiosk & Shady offers and Graduation DiplomaView cleanly', () => {
+    const base = createNewRun(42);
     const run = {
-      ...createNewRun(42),
+      ...base,
       grade: 1 as const,
       credits: 40,
-      phase: 'SHOP' as const,
+      phase: 'ROOM_VIEW' as const,
       gradeState: {
-        ...createNewRun(42).gradeState,
-        shopOffers: [
-          { itemId: 'item_apple' as const, sold: false },
-          { itemId: 'item_salmiakki' as const, sold: false },
-          { itemId: 'item_calculator' as const, sold: false },
-        ],
+        ...base.gradeState,
+        campus: {
+          ...base.gradeState.campus,
+          activeRoomId: 'kiosk_shop' as const,
+          activeVendor: 'kiosk' as const,
+          kioskOffers: [
+            { itemId: 'item_apple', sold: false },
+            { itemId: 'item_salmiakki', sold: false },
+            { itemId: 'item_calculator', sold: false },
+          ],
+        },
       },
     };
     const onBuy = vi.fn();
@@ -166,14 +165,15 @@ describe('Compact vertical layouts & reduced selections', () => {
       createElement(ShopView, {
         run,
         language: 'en',
+        vendor: 'kiosk',
         onBuy,
-        onNextGrade: vi.fn(),
+        onExit: vi.fn(),
       })
     );
     expect(screen.getByText('School Shop')).toBeTruthy();
-    expect(screen.getByText('Advance to Grade 2')).toBeTruthy();
+    expect(screen.getByText('Exit to Hall')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Buy (28)' }));
-    expect(onBuy).toHaveBeenCalledWith('item_apple');
+    expect(onBuy).toHaveBeenCalledWith('item_apple', 'kiosk');
     unmount();
 
     const gradRun = { ...createNewRun(42), grade: 9 as const };

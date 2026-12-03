@@ -46,6 +46,7 @@ describe('economy engine', () => {
       grade: 3,
       ownedGear: ['item_calculator', 'item_study_guide'],
       gearToggles: { item_calculator: true },
+      gradeState: { ...run.gradeState, seating: 'middle' },
     };
 
     const normalMods = computeMiniGameModifiers(run, 'math_early');
@@ -100,22 +101,35 @@ describe('economy engine', () => {
     run = {
       ...run,
       credits: 100,
-      phase: 'SHOP',
+      phase: 'ROOM_VIEW',
       gradeState: {
         ...run.gradeState,
-        shopOffers: [
-          { itemId: 'item_apple', sold: false },
-          { itemId: 'item_candy', sold: false },
-          { itemId: 'item_salmiakki', sold: false },
-        ],
+        campus: {
+          ...run.gradeState.campus,
+          activeRoomId: 'kiosk_shop',
+          activeVendor: 'kiosk',
+          kioskOffers: [
+            { itemId: 'item_apple', sold: false },
+            { itemId: 'item_candy', sold: false },
+            { itemId: 'item_salmiakki', sold: false },
+          ],
+        },
       },
     };
-    const afterFirst = gameReducer(run, { type: 'BUY_SHOP_ITEM', itemId: 'item_apple' });
+    const afterFirst = gameReducer(run, {
+      type: 'BUY_VENDOR_ITEM',
+      vendor: 'kiosk',
+      itemId: 'item_apple',
+    });
     expect(afterFirst.credits).toBe(72);
-    expect(afterFirst.gradeState.shopOffers?.[0].sold).toBe(true);
+    expect(afterFirst.gradeState.campus.kioskOffers[0].sold).toBe(true);
 
     // Buying same single-stock slot again is blocked
-    const afterSecond = gameReducer(afterFirst, { type: 'BUY_SHOP_ITEM', itemId: 'item_apple' });
+    const afterSecond = gameReducer(afterFirst, {
+      type: 'BUY_VENDOR_ITEM',
+      vendor: 'kiosk',
+      itemId: 'item_apple',
+    });
     expect(afterSecond.credits).toBe(72);
   });
 

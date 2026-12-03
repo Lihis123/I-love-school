@@ -209,7 +209,7 @@ export function DiplomaView({
                 })
               : run.grade === 9
                 ? translate(language, 'ui.continue')
-                : translate(language, 'ui.goToShop')}
+                : translate(language, 'ui.nextGradeBtn', { grade: run.grade + 1 })}
       </button>
     </div>
   );

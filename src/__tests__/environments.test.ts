@@ -40,10 +40,32 @@ describe('School environments & EnvironmentStage dioramas', () => {
     expect(resolveEnvironment('play', { ...run, phase: 'GRADE_INTRO' }).id).toBe(
       'hallway_lockers'
     );
+    expect(resolveEnvironment('play', { ...run, phase: 'CAMPUS_ROAM' }).id).toBe(
+      'hallway_lockers'
+    );
     expect(resolveEnvironment('play', { ...run, phase: 'RECESS_HUSTLE' }).id).toBe(
       'recess_yard'
     );
-    expect(resolveEnvironment('play', { ...run, phase: 'SHOP' }).id).toBe('kiosk_shop');
+    expect(
+      resolveEnvironment('play', {
+        ...run,
+        phase: 'ROOM_VIEW',
+        gradeState: {
+          ...run.gradeState,
+          campus: { ...run.gradeState.campus, activeRoomId: 'kiosk_shop' },
+        },
+      }).id
+    ).toBe('kiosk_shop');
+    expect(
+      resolveEnvironment('play', {
+        ...run,
+        phase: 'ROOM_VIEW',
+        gradeState: {
+          ...run.gradeState,
+          campus: { ...run.gradeState.campus, activeRoomId: 'nurse_office' },
+        },
+      }).id
+    ).toBe('nurse_office');
     expect(resolveEnvironment('play', { ...run, phase: 'SUMMER_SCHOOL' }).id).toBe(
       'summer_classroom'
     );

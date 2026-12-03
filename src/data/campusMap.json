@@ -1,0 +1,189 @@
+{
+  "cols": 24,
+  "rows": 20,
+  "tileSize": 32,
+  "spawnTile": { "tx": 11, "ty": 5 },
+  "layout": [
+    "########################",
+    "#....#....#....#...#...#",
+    "#....#....#....#...#...#",
+    "##..###..###..###.###.##",
+    "#......................#",
+    "#......................#",
+    "#....#............#....#",
+    "#.......####.####......#",
+    "######..#..#.#..#......#",
+    "#.......#..#.#..#.#....#",
+    "#....#............#....#",
+    "######.####..####..#####",
+    "#.......#.......#......#",
+    "#.......#.......#......#",
+    "#.......#.......#......#",
+    "#################...####",
+    "#,,,,,,,,,,,,,,,,,,,,,,#",
+    "#,,,,,,,,,,,,,,,,,,,,,,#",
+    "#,,,,,,,,,,,,,,,,,,,,,,#",
+    "########################"
+  ],
+  "rooms": [
+    {
+      "id": "classroom_desk",
+      "bounds": { "x": 1, "y": 1, "w": 4, "h": 2 },
+      "doorTrigger": { "x": 2, "y": 3, "w": 2, "h": 1 },
+      "exitSpawn": { "tx": 2, "ty": 4 },
+      "color": "#FEF3C7",
+      "assetId": "room_classroom"
+    },
+    {
+      "id": "art_science_room",
+      "bounds": { "x": 6, "y": 1, "w": 4, "h": 2 },
+      "doorTrigger": { "x": 7, "y": 3, "w": 2, "h": 1 },
+      "exitSpawn": { "tx": 7, "ty": 4 },
+      "color": "#DCFCE7",
+      "assetId": "room_art_science"
+    },
+    {
+      "id": "woodshop_workshop",
+      "bounds": { "x": 11, "y": 1, "w": 4, "h": 2 },
+      "doorTrigger": { "x": 12, "y": 3, "w": 2, "h": 1 },
+      "exitSpawn": { "tx": 12, "ty": 4 },
+      "color": "#FFEDD5",
+      "assetId": "room_woodshop"
+    },
+    {
+      "id": "music_bio_lab",
+      "bounds": { "x": 16, "y": 1, "w": 3, "h": 2 },
+      "doorTrigger": { "x": 17, "y": 3, "w": 1, "h": 1 },
+      "exitSpawn": { "tx": 17, "ty": 4 },
+      "color": "#EDE9FE",
+      "ylakouluOnly": true,
+      "assetId": "room_music_bio"
+    },
+    {
+      "id": "computer_lab",
+      "bounds": { "x": 20, "y": 1, "w": 3, "h": 2 },
+      "doorTrigger": { "x": 21, "y": 3, "w": 1, "h": 1 },
+      "exitSpawn": { "tx": 21, "ty": 4 },
+      "color": "#E0F2FE",
+      "ylakouluOnly": true,
+      "assetId": "room_computer"
+    },
+    {
+      "id": "hallway_lockers",
+      "bounds": { "x": 10, "y": 4, "w": 2, "h": 1 },
+      "doorTrigger": { "x": 10, "y": 4, "w": 2, "h": 1 },
+      "exitSpawn": { "tx": 11, "ty": 5 },
+      "color": "#E2E8F0",
+      "assetId": "room_lockers"
+    },
+    {
+      "id": "library_study",
+      "bounds": { "x": 1, "y": 6, "w": 4, "h": 2 },
+      "doorTrigger": { "x": 5, "y": 7, "w": 1, "h": 1 },
+      "exitSpawn": { "tx": 6, "ty": 7 },
+      "color": "#DBEAFE",
+      "assetId": "room_library"
+    },
+    {
+      "id": "nurse_office",
+      "bounds": { "x": 1, "y": 9, "w": 4, "h": 2 },
+      "doorTrigger": { "x": 5, "y": 9, "w": 1, "h": 1 },
+      "exitSpawn": { "tx": 6, "ty": 9 },
+      "color": "#FEE2E2",
+      "assetId": "room_nurse"
+    },
+    {
+      "id": "kiosk_shop",
+      "bounds": { "x": 8, "y": 7, "w": 4, "h": 3 },
+      "doorTrigger": { "x": 9, "y": 9, "w": 2, "h": 1 },
+      "exitSpawn": { "tx": 9, "ty": 10 },
+      "color": "#FEF9C3",
+      "assetId": "shop_cart"
+    },
+    {
+      "id": "principals_office",
+      "bounds": { "x": 13, "y": 7, "w": 4, "h": 3 },
+      "doorTrigger": { "x": 14, "y": 9, "w": 2, "h": 1 },
+      "exitSpawn": { "tx": 14, "ty": 10 },
+      "color": "#F1F5F9",
+      "assetId": "room_principal"
+    },
+    {
+      "id": "gym_track",
+      "bounds": { "x": 19, "y": 6, "w": 4, "h": 5 },
+      "doorTrigger": { "x": 18, "y": 8, "w": 1, "h": 1 },
+      "exitSpawn": { "tx": 17, "ty": 8 },
+      "color": "#E0F2FE",
+      "assetId": "room_gym"
+    },
+    {
+      "id": "cafeteria",
+      "bounds": { "x": 1, "y": 12, "w": 7, "h": 3 },
+      "doorTrigger": { "x": 6, "y": 11, "w": 1, "h": 1 },
+      "exitSpawn": { "tx": 6, "ty": 10 },
+      "color": "#FFFBEB",
+      "assetId": "event_food"
+    },
+    {
+      "id": "auditorium_ceremony",
+      "bounds": { "x": 9, "y": 12, "w": 7, "h": 3 },
+      "doorTrigger": { "x": 11, "y": 11, "w": 2, "h": 1 },
+      "exitSpawn": { "tx": 11, "ty": 10 },
+      "color": "#FCE7F3",
+      "assetId": "diploma_doc"
+    },
+    {
+      "id": "recess_yard",
+      "bounds": { "x": 6, "y": 16, "w": 8, "h": 3 },
+      "doorTrigger": { "x": 6, "y": 16, "w": 8, "h": 3 },
+      "exitSpawn": { "tx": 15, "ty": 17 },
+      "color": "#BBF7D0",
+      "isOutdoor": true,
+      "assetId": "hustle_recess"
+    }
+  ],
+  "shadySpots": [
+    { "id": "shady_alcove", "tx": 21, "ty": 13, "areaHintRoom": "hallway_lockers" },
+    { "id": "shady_north_west", "tx": 1, "ty": 4, "areaHintRoom": "classroom_desk" },
+    { "id": "shady_gym_corner", "tx": 17, "ty": 6, "areaHintRoom": "gym_track" },
+    { "id": "shady_yard_bikerack", "tx": 2, "ty": 17, "areaHintRoom": "recess_yard" }
+  ],
+  "patrols": [
+    {
+      "id": "patrol_north_hall",
+      "role": "hall_teacher",
+      "waypoints": [
+        { "tx": 3, "ty": 5 },
+        { "tx": 20, "ty": 5 }
+      ],
+      "speedPxPerSec": 58,
+      "visionRangePx": 118,
+      "visionHalfAngleDeg": 34
+    },
+    {
+      "id": "patrol_atrium",
+      "role": "hall_teacher",
+      "waypoints": [
+        { "tx": 6, "ty": 6 },
+        { "tx": 6, "ty": 10 },
+        { "tx": 17, "ty": 10 },
+        { "tx": 17, "ty": 6 }
+      ],
+      "speedPxPerSec": 54,
+      "visionRangePx": 110,
+      "visionHalfAngleDeg": 34
+    },
+    {
+      "id": "patrol_yard",
+      "role": "yard_monitor",
+      "waypoints": [
+        { "tx": 4, "ty": 17 },
+        { "tx": 20, "ty": 17 }
+      ],
+      "speedPxPerSec": 52,
+      "visionRangePx": 124,
+      "visionHalfAngleDeg": 38,
+      "activePeriods": ["RECESS", "LUNCH"]
+    }
+  ]
+}

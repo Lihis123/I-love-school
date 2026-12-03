@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppShell } from './components/AppShell';
+import { CampusMapView } from './components/CampusMapView';
 import { CollectionView } from './components/CollectionView';
 import { DiplomaView } from './components/DiplomaView';
 import { EndingView } from './components/EndingView';
@@ -9,11 +10,12 @@ import { GradeIntroView } from './components/GradeIntroView';
 import { MainMenuView } from './components/MainMenuView';
 import { MiniGameResultView } from './components/MiniGameResultView';
 import { PatchNotesModal } from './components/PatchNotesModal';
+import { PeriodClockBar } from './components/PeriodClockBar';
 import { PreMiniGameView } from './components/PreMiniGameView';
 import { ReactionBanner, type ReactionDelta } from './components/ReactionBanner';
 import { RecessHustleView } from './components/RecessHustleView';
+import { RoomView } from './components/RoomView';
 import { SettingsModal } from './components/SettingsModal';
-import { ShopView } from './components/ShopView';
 import { SummerSchoolView } from './components/SummerSchoolView';
 import { TopHud } from './components/TopHud';
 import { WilmaToast } from './components/WilmaToast';
@@ -23,10 +25,16 @@ import {
   getInGameActionConsumables,
 } from './engine/economy';
 import { buildRunSummary } from './engine/endingMatcher';
-import { createNewRun, gameReducer, type GameAction } from './engine/gameState';
 import { resolveEnvironment } from './engine/environments';
+import {
+  createNewRun,
+  gameReducer,
+  getScheduledTargetDestination,
+  type GameAction,
+} from './engine/gameState';
 import { getSchoolPhase } from './engine/grading';
 import { translate } from './engine/i18n';
+import { getRoomActionById } from './engine/schedule';
 import {
   clearAllDeviceData,
   createDefaultMetaState,
@@ -48,8 +56,8 @@ function getMoodEmoji(run: RunState): string {
   if (run.gradeState.caughtCheating || run.gradeState.caughtCheatingThisLesson) {
     return '😰';
   }
-  if (run.pendingCrash) return '😵‍💫';
-  if (run.activeBoostNext) return '⚡';
+  if (run.pendingCrash || run.gradeState.campus?.hungryDebuff) return '😵‍💫';
+  if (run.activeBoostNext || run.gradeState.campus?.campusSprintBoostActive) return '⚡';
   if (run.teacherRep >= 75 && run.classRep < 40) return '😇';
   if (run.classRep >= 75) return '😎';
   if (run.teacherRep < 30) return '😈';
@@ -63,6 +71,11 @@ export function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [patchNotesOpen, setPatchNotesOpen] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
+  const [mapOpen, setMapOpen] = useState(false);
+  const [liveHudClock, setLiveHudClock] = useState<{ remainingMs: number; stamina: number }>({
+    remainingMs: run?.gradeState.campus?.periodRemainingMs ?? 0,
+    stamina: run?.gradeState.campus?.stamina ?? 100,
+  });
   const [wilmaToast, setWilmaToast] = useState<{ id: number; message: string } | null>(null);
   const [reaction, setReaction] = useState<{
     id: number;
@@ -72,6 +85,7 @@ export function App() {
     tone: 'pos' | 'neg' | 'warn';
     deltas?: ReactionDelta[];
   } | null>(null);
+
   const lastWilmaKeyRef = useRef('');
   const lastHustleSoundKeyRef = useRef('');
   const latestMetaRef = useRef(meta);
@@ -80,6 +94,7 @@ export function App() {
   const prevHustleOutcomeRef = useRef(run?.gradeState.lastHustleOutcome);
   const prevCheatCountRef = useRef(run?.gradeState.cheatSuccessCount ?? 0);
   const prevCaughtLessonRef = useRef(run?.gradeState.caughtCheatingThisLesson ?? false);
+  const prevTardyCountRef = useRef(run?.gradeState.campus?.tardiesThisGrade ?? 0);
   const reactionTimerRef = useRef<number | null>(null);
 
   latestMetaRef.current = meta;
@@ -87,23 +102,26 @@ export function App() {
 
   const effectivePaused = isPaused || settingsOpen;
 
-  const triggerReaction = (payload: {
-    scene: FunnySceneId;
-    title: string;
-    subtitle?: string;
-    tone: 'pos' | 'neg' | 'warn';
-    deltas?: ReactionDelta[];
-  }) => {
-    if (reactionTimerRef.current !== null) {
-      window.clearTimeout(reactionTimerRef.current);
-    }
-    const id = Date.now() + Math.random();
-    setReaction({ id, ...payload });
-    reactionTimerRef.current = window.setTimeout(() => {
-      setReaction((curr) => (curr?.id === id ? null : curr));
-      reactionTimerRef.current = null;
-    }, 2600);
-  };
+  const triggerReaction = useCallback(
+    (payload: {
+      scene: FunnySceneId;
+      title: string;
+      subtitle?: string;
+      tone: 'pos' | 'neg' | 'warn';
+      deltas?: ReactionDelta[];
+    }) => {
+      if (reactionTimerRef.current !== null) {
+        window.clearTimeout(reactionTimerRef.current);
+      }
+      const id = Date.now() + Math.random();
+      setReaction({ id, ...payload });
+      reactionTimerRef.current = window.setTimeout(() => {
+        setReaction((curr) => (curr?.id === id ? null : curr));
+        reactionTimerRef.current = null;
+      }, 2600);
+    },
+    []
+  );
 
   useEffect(() => {
     return () => {
@@ -145,6 +163,21 @@ export function App() {
   useEffect(() => {
     saveRunState(run);
   }, [run]);
+
+  // Keep liveHudClock synced when RunState period/room updates
+  useEffect(() => {
+    if (!run) return;
+    setLiveHudClock({
+      remainingMs: run.gradeState.campus.periodRemainingMs,
+      stamina: run.gradeState.campus.stamina,
+    });
+  }, [
+    run?.grade,
+    run?.phase,
+    run?.gradeState.campus.period,
+    run?.gradeState.campus.periodRemainingMs,
+    run?.gradeState.campus.stamina,
+  ]);
 
   useEffect(() => {
     if (!run || screen !== 'play') return;
@@ -237,6 +270,23 @@ export function App() {
     }
     prevCaughtLessonRef.current = caughtLesson;
 
+    const tardies = run.gradeState.campus.tardiesThisGrade;
+    if (tardies > prevTardyCountRef.current && run.phase === 'MINIGAME') {
+      triggerReaction({
+        scene: 'teacher_angry',
+        tone: 'neg',
+        title: translate(meta.language, 'ui.reactionTardyTitle'),
+        subtitle: translate(meta.language, 'ui.reactionTardySub'),
+        deltas: [
+          {
+            label: translate(meta.language, 'ui.deltaTeacher', { delta: '-8' }),
+            positive: false,
+          },
+        ],
+      });
+    }
+    prevTardyCountRef.current = tardies;
+
     const hustle = run.gradeState.lastHustleOutcome;
     if (hustle && hustle !== prevHustleOutcomeRef.current) {
       prevHustleOutcomeRef.current = hustle;
@@ -257,7 +307,7 @@ export function App() {
     } else if (!hustle) {
       prevHustleOutcomeRef.current = undefined;
     }
-  }, [run, screen, meta.language]);
+  }, [run, screen, meta.language, triggerReaction]);
 
   useEffect(() => {
     if (!run || screen !== 'play') return;
@@ -276,25 +326,35 @@ export function App() {
       lastHustleSoundKeyRef.current = '';
     }
 
+    const roomOutcome = run.gradeState.campus.lastRoomActionOutcome;
     if (run.phase === 'MINIGAME_RESULT' && run.gradeState.lastMiniGameResult) {
       const res = run.gradeState.lastMiniGameResult;
       if (res.wasCaughtCheating) {
-        key = `cheat-${run.grade}-${run.gradeState.currentStepIndex}`;
+        key = `cheat-${run.grade}-${run.gradeState.campus.activeClassIndex}`;
         msg = translate(meta.language, 'ui.wilmaCheating');
       } else if (res.gearCaughtItemId) {
-        key = `gear-${run.grade}-${run.gradeState.currentStepIndex}`;
+        key = `gear-${run.grade}-${run.gradeState.campus.activeClassIndex}`;
         msg = translate(meta.language, 'ui.wilmaConfiscated', {
           item: translate(meta.language, `items.${res.gearCaughtItemId}.name`),
         });
+      } else if (res.wasTardy) {
+        key = `tardy-${run.grade}-${run.gradeState.campus.activeClassIndex}`;
+        msg = translate(meta.language, 'ui.wilmaTardy');
       }
     } else if (hustle?.busted) {
       key = `recess-${run.grade}-${hustle.hustleId}-${hustle.doubledDown}`;
       msg = translate(meta.language, 'ui.wilmaBusted');
-    } else if (run.phase === 'SHOP' && run.gradeState.lastShopFeedback?.confiscated) {
+    } else if (run.phase === 'ROOM_VIEW' && run.gradeState.lastShopFeedback?.confiscated) {
       key = `shop-${run.grade}-${run.credits}-${run.gradeState.lastShopFeedback.itemId}`;
       msg = translate(meta.language, 'ui.wilmaConfiscated', {
         item: translate(meta.language, `items.${run.gradeState.lastShopFeedback.itemId}.name`),
       });
+    } else if (run.phase === 'ROOM_VIEW' && roomOutcome?.busted) {
+      const actDef = getRoomActionById(roomOutcome.actionId);
+      if (actDef?.bustEffect?.wilmaKey) {
+        key = `roomact-${run.grade}-${roomOutcome.actionId}`;
+        msg = translate(meta.language, actDef.bustEffect.wilmaKey);
+      }
     }
 
     if (key && key !== lastWilmaKeyRef.current) {
@@ -361,14 +421,62 @@ export function App() {
     }
   }, [run]);
 
-  const dispatch = (action: GameAction) => {
+  const dispatch = useCallback((action: GameAction) => {
     setRun((prev) => {
       if (!prev) return prev;
       const next = gameReducer(prev, action);
       saveRunState(next);
       return next;
     });
-  };
+  }, []);
+
+  // Period clock tick inside ROOM_VIEW for non-modal interior rooms
+  useEffect(() => {
+    if (!run || screen !== 'play' || run.phase !== 'ROOM_VIEW' || effectivePaused) {
+      return;
+    }
+    const campus = run.gradeState.campus;
+    const isTimed = campus.period !== 'MORNING_ARRIVAL' && campus.period !== 'DISMISSAL';
+    const isShoppingOverlay = campus.activeVendor === 'kiosk' || campus.activeVendor === 'shady';
+    const isLockerOverlay = campus.activeRoomId === 'hallway_lockers';
+    if (!isTimed || isShoppingOverlay || isLockerOverlay || mapOpen) {
+      return;
+    }
+
+    let last = performance.now();
+    let localRemaining = campus.periodRemainingMs;
+    const timer = window.setInterval(() => {
+      const now = performance.now();
+      const dt = now - last;
+      last = now;
+      localRemaining = Math.max(0, localRemaining - dt);
+      setLiveHudClock((prev) => ({ ...prev, remainingMs: localRemaining }));
+      if (localRemaining <= 0) {
+        window.clearInterval(timer);
+        soundFx.bell();
+        dispatch({ type: 'EXPIRE_PERIOD_BELL' });
+      }
+    }, 200);
+
+    return () => {
+      window.clearInterval(timer);
+      dispatch({
+        type: 'SYNC_CAMPUS_SNAPSHOT',
+        playerPos: campus.playerPos,
+        stamina: campus.stamina,
+        periodRemainingMs: localRemaining,
+      });
+    };
+  }, [
+    run?.phase,
+    run?.gradeState.campus.period,
+    run?.gradeState.campus.activeVendor,
+    run?.gradeState.campus.activeRoomId,
+    screen,
+    effectivePaused,
+    mapOpen,
+    dispatch,
+  ]);
 
   const startNewRun = () => {
     lastWilmaKeyRef.current = '';
@@ -377,9 +485,11 @@ export function App() {
     prevHustleOutcomeRef.current = undefined;
     prevCheatCountRef.current = 0;
     prevCaughtLessonRef.current = false;
+    prevTardyCountRef.current = 0;
     setReaction(null);
     setWilmaToast(null);
     setIsPaused(false);
+    setMapOpen(false);
     soundFx.bell();
     const fresh = createNewRun();
     saveRunState(fresh);
@@ -396,7 +506,31 @@ export function App() {
   const envCtx = resolveEnvironment(screen, run);
 
   const renderPlayContent = (activeRun: RunState) => {
-    const step = activeRun.gradeState.steps[activeRun.gradeState.currentStepIndex];
+    const campus = activeRun.gradeState.campus;
+    const activeClass = campus.scheduledClasses[campus.activeClassIndex];
+    const targetRoom = getScheduledTargetDestination(activeRun);
+    const showClockBar =
+      activeRun.phase === 'CAMPUS_ROAM' || activeRun.phase === 'ROOM_VIEW';
+
+    const clockBar = showClockBar ? (
+      <PeriodClockBar
+        language={meta.language}
+        period={campus.period}
+        targetRoom={targetRoom}
+        targetSubject={activeClass?.subject}
+        remainingMs={liveHudClock.remainingMs}
+        stamina={liveHudClock.stamina}
+        hungryDebuff={campus.hungryDebuff}
+        campusSprintBoostActive={campus.campusSprintBoostActive}
+        mapOpen={mapOpen}
+        onToggleMap={() => setMapOpen((o) => !o)}
+        onGoToDiploma={
+          campus.period === 'DISMISSAL'
+            ? () => dispatch({ type: 'GO_TO_DIPLOMA_DIRECT' })
+            : undefined
+        }
+      />
+    ) : null;
 
     switch (activeRun.phase) {
       case 'GRADE_INTRO':
@@ -404,19 +538,91 @@ export function App() {
           <GradeIntroView
             run={activeRun}
             language={meta.language}
-            onSelectSeating={(seating) => dispatch({ type: 'SET_SEATING', seating })}
             onBeginYear={() => dispatch({ type: 'BEGIN_GRADE_YEAR' })}
             onUseConsumable={(itemId) => dispatch({ type: 'USE_CONSUMABLE', itemId })}
           />
         );
 
+      case 'CAMPUS_ROAM':
+        return (
+          <>
+            {clockBar}
+            <CampusMapView
+              run={activeRun}
+              language={meta.language}
+              season={envCtx.season}
+              targetRoom={targetRoom}
+              paused={effectivePaused}
+              mapOpen={mapOpen}
+              onCloseMap={() => setMapOpen(false)}
+              onLiveTimerTick={(remainingMs, stamina) =>
+                setLiveHudClock({ remainingMs, stamina })
+              }
+              onSyncSnapshot={(playerPos, stamina, periodRemainingMs) =>
+                dispatch({
+                  type: 'SYNC_CAMPUS_SNAPSHOT',
+                  playerPos,
+                  stamina,
+                  periodRemainingMs,
+                })
+              }
+              onEnterRoom={(roomId, playerPos, stamina, periodRemainingMs, spottedByPatrol) =>
+                dispatch({
+                  type: 'ENTER_ROOM',
+                  roomId,
+                  playerPos,
+                  stamina,
+                  periodRemainingMs,
+                  spottedByPatrol,
+                })
+              }
+              onOpenShadyDealer={(caughtByPatrol) =>
+                dispatch({ type: 'OPEN_SHADY_DEALER', caughtByPatrol })
+              }
+              onReportInfraction={(kind) =>
+                dispatch({ type: 'REPORT_PATROL_INFRACTION', kind })
+              }
+              onUseCampusSprintItem={(itemId) =>
+                dispatch({ type: 'USE_CAMPUS_SPRINT_ITEM', itemId })
+              }
+              onExpireBell={() => dispatch({ type: 'EXPIRE_PERIOD_BELL' })}
+            />
+          </>
+        );
+
+      case 'ROOM_VIEW':
+        return (
+          <>
+            {clockBar}
+            <RoomView
+              run={activeRun}
+              language={meta.language}
+              season={envCtx.season}
+              onExitRoom={() => dispatch({ type: 'EXIT_ROOM' })}
+              onCloseVendor={() => dispatch({ type: 'CLOSE_VENDOR_OVERLAY' })}
+              onBuyVendorItem={(itemId, vendor) =>
+                dispatch({ type: 'BUY_VENDOR_ITEM', itemId, vendor })
+              }
+              onSwapLockerItem={(direction, itemId) =>
+                dispatch({ type: 'SWAP_LOCKER_ITEM', direction, itemId })
+              }
+              onUseConsumable={(itemId) => dispatch({ type: 'USE_CONSUMABLE', itemId })}
+              onTriggerRoomHotspot={(actionId) =>
+                dispatch({ type: 'TRIGGER_ROOM_HOTSPOT', actionId })
+              }
+              onOpenRecessHustle={() => dispatch({ type: 'OPEN_RECESS_HUSTLE' })}
+              onOpenShadyDealer={() => dispatch({ type: 'OPEN_SHADY_DEALER' })}
+            />
+          </>
+        );
+
       case 'PRE_MINIGAME': {
-        if (!step || step.type !== 'minigame') return null;
+        if (!activeClass) return null;
         return (
           <PreMiniGameView
             run={activeRun}
-            subject={step.subject}
-            mutator={step.mutator}
+            subject={activeClass.subject}
+            mutator={activeClass.mutator}
             language={meta.language}
             paused={effectivePaused}
             onToggleGear={(itemId) => dispatch({ type: 'TOGGLE_GEAR', itemId })}
@@ -427,9 +633,9 @@ export function App() {
       }
 
       case 'MINIGAME': {
-        if (!step || step.type !== 'minigame') return null;
-        const subject = step.subject;
-        const modifiers = computeMiniGameModifiers(activeRun, subject, step.mutator);
+        if (!activeClass) return null;
+        const subject = activeClass.subject;
+        const modifiers = computeMiniGameModifiers(activeRun, subject, activeClass.mutator);
         const actionItems = getInGameActionConsumables(activeRun.consumables);
 
         return (
@@ -437,7 +643,7 @@ export function App() {
             subject={subject}
             grade={activeRun.grade}
             language={meta.language}
-            mutator={step.mutator}
+            mutator={activeClass.mutator}
             seating={activeRun.gradeState.seating ?? 'middle'}
             season={envCtx.season}
             externalPaused={effectivePaused}
@@ -510,9 +716,7 @@ export function App() {
         const eventId =
           activeRun.phase === 'EVENT_OUTCOME'
             ? activeRun.gradeState.lastEventOutcome?.eventId
-            : step?.type === 'event'
-              ? step.eventId
-              : undefined;
+            : campus.pendingEventId ?? undefined;
         if (!eventId) return null;
         return (
           <EventModal
@@ -538,7 +742,7 @@ export function App() {
             classRep={activeRun.classRep}
             ownedGear={activeRun.ownedGear}
             seating={activeRun.gradeState.seating}
-            seed={activeRun.rngSeed + activeRun.grade * 31 + activeRun.gradeState.currentStepIndex}
+            seed={activeRun.rngSeed + activeRun.grade * 31 + campus.activeClassIndex}
             language={meta.language}
             outcome={
               activeRun.phase === 'RECESS_OUTCOME'
@@ -591,16 +795,6 @@ export function App() {
           />
         );
 
-      case 'SHOP':
-        return (
-          <ShopView
-            run={activeRun}
-            language={meta.language}
-            onBuy={(itemId) => dispatch({ type: 'BUY_SHOP_ITEM', itemId })}
-            onNextGrade={() => dispatch({ type: 'ADVANCE_TO_NEXT_GRADE' })}
-          />
-        );
-
       case 'GRADUATION_DIPLOMA':
         return (
           <DiplomaView
@@ -640,8 +834,8 @@ export function App() {
             classRep={run.classRep}
             behaviorDelta={run.gradeState.behaviorDelta}
             language={meta.language}
-            steps={run.gradeState.steps}
-            currentStepIndex={run.gradeState.currentStepIndex}
+            scheduledClasses={run.gradeState.campus.scheduledClasses}
+            schoolPeriod={run.gradeState.campus.period}
             gamePhase={run.phase}
             subjectGrades={run.gradeState.subjectGrades}
             moodEmoji={getMoodEmoji(run)}
@@ -654,6 +848,7 @@ export function App() {
             onOpenSettings={() => setSettingsOpen(true)}
             onOpenMenu={() => {
               setIsPaused(false);
+              setMapOpen(false);
               setReaction(null);
               setScreen('menu');
             }}
@@ -691,6 +886,7 @@ export function App() {
             onStartNew={startNewRun}
             onContinue={() => {
               setIsPaused(false);
+              setMapOpen(false);
               setScreen('play');
             }}
             onOpenCollection={() => setScreen('collection')}
@@ -727,9 +923,9 @@ export function App() {
           </div>
         ) : (
           <div
-            key={`${run.grade}-${run.phase}-${run.gradeState.currentStepIndex}`}
+            key={`${run.grade}-${run.phase}-${run.gradeState.campus.period}-${run.gradeState.campus.activeRoomId ?? 'map'}`}
             className="screen-enter"
-            style={{ flex: 1, display: 'flex', flexDirection: 'column' }}
+            style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 8 }}
           >
             {renderPlayContent(run)}
           </div>
@@ -754,6 +950,7 @@ export function App() {
             setReaction(null);
             setWilmaToast(null);
             setIsPaused(false);
+            setMapOpen(false);
             setSettingsOpen(false);
             setScreen('menu');
           }}
@@ -770,6 +967,7 @@ export function App() {
             setRun(null);
             setMeta(createDefaultMetaState());
             setIsPaused(false);
+            setMapOpen(false);
             setSettingsOpen(false);
             setScreen('menu');
           }}

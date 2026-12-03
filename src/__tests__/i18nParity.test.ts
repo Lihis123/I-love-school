@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import campusMapData from '../data/campusMap.json';
 import daresData from '../data/dares.json';
 import endingsData from '../data/endings.json';
 import eventsData from '../data/events.json';
 import hustlesData from '../data/hustles.json';
 import mutatorsData from '../data/mutators.json';
+import roomActionsData from '../data/roomActions.json';
 import seatingData from '../data/seating.json';
 import shopItemsData from '../data/shopItems.json';
 import subjectsData from '../data/subjects.json';
@@ -97,6 +99,25 @@ describe('i18n auto-discovery, parity & data coverage', () => {
         );
         expect(translate(code, `endings.${ending.id}.story`)).not.toBe(
           `endings.${ending.id}.story`
+        );
+      }
+      for (const room of campusMapData.rooms) {
+        expect(translate(code, `rooms.${room.id}.name`)).not.toBe(`rooms.${room.id}.name`);
+        expect(translate(code, `rooms.${room.id}.short`)).not.toBe(`rooms.${room.id}.short`);
+        expect(translate(code, `rooms.${room.id}.desc`)).not.toBe(`rooms.${room.id}.desc`);
+      }
+      for (const act of roomActionsData) {
+        expect(translate(code, `roomActions.${act.id}.title`)).not.toBe(
+          `roomActions.${act.id}.title`
+        );
+        expect(translate(code, `roomActions.${act.id}.desc`)).not.toBe(
+          `roomActions.${act.id}.desc`
+        );
+        expect(translate(code, `roomActions.${act.id}.success`)).not.toBe(
+          `roomActions.${act.id}.success`
+        );
+        expect(translate(code, `roomActions.${act.id}.bust`)).not.toBe(
+          `roomActions.${act.id}.bust`
         );
       }
     }

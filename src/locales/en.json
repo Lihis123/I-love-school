@@ -191,7 +191,240 @@
     "versionLabel": "Version v{{version}}",
     "johnPorkTitle": "JOHN PORK ATE YOUR DIPLOMA!",
     "johnPorkDesc": "A wild pig in a sharp collar burst onto the stage and devoured your report card! You have to take Grade {{grade}} again.",
-    "johnPorkBadge": "CHOMP! 🐷"
+    "johnPorkBadge": "CHOMP! 🐷",
+    "timetableTitle": "Today's School Day (5 Classes + Breaks)",
+    "staminaLabel": "Stamina",
+    "miniMapToggle": "Toggle School Map",
+    "miniMapTitle": "School Floorplan",
+    "miniMapHint": "Tap any room to walk directly to its doorway.",
+    "shadyDetectedHint": "Shady student radar signal active!",
+    "campusControlsHint": "Tap to walk · Double-tap to sprint",
+    "roomLockedGrade7": "Upper School Wing unlocks in Grade 7!",
+    "grade7Short": "Gr 7+",
+    "noRunningInHalls": "Teacher: No running in the hallways!",
+    "recessGoOutsideWarning": "Teacher: Get outside for recess!",
+    "exitRoomBtn": "Exit to Hall",
+    "shopItemLocker": "Bought {{item}} (stored in Locker)",
+    "lockerStorageTitle": "Hallway Locker ({{count}})",
+    "lockerEmpty": "Your locker is empty.",
+    "lunchWellFed": "Well-Fed! Stamina restored and afternoon focus steady.",
+    "recessBikeRacksBtn": "Bike Racks — Side Hustles",
+    "upcomingClassesHere": "Scheduled classes in this room today:",
+    "reactionTardyTitle": "Late to Class!",
+    "reactionTardySub": "Teacher put you in the front row (-10% exam time).",
+    "wilmaTardy": "Arrived late to class. Assigned front-row seat.",
+    "wilmaCafeteriaCut": "Cut in line during cafeteria lunch service.",
+    "wilmaCafeteriaToss": "Thrown food spotted in the cafeteria.",
+    "wilmaYardMischief": "Snowball/tag mischief hit near staff in the yard.",
+    "wilmaNurseFake": "Suspected fake illness at the nurse's office.",
+    "wilmaPaPrank": "Unauthorized PA / locker stunt in the hallway.",
+    "wilmaDeskPeek": "Caught snooping around the teacher's desk.",
+    "wilmaSpeakerBlast": "Disruptive speaker blast in the Bio & Music Lab.",
+    "wilmaTerminalHack": "Unauthorized access on the Computer Lab terminal."
+  },
+  "rooms": {
+    "hallway_lockers": {
+      "name": "Hallway Lockers",
+      "short": "Lockers",
+      "desc": "Swap items in your locker or check hallway rumors."
+    },
+    "classroom_desk": {
+      "name": "Main Classroom",
+      "short": "Class",
+      "desc": "Core lessons and exams happen here."
+    },
+    "art_science_room": {
+      "name": "Art & Science Room",
+      "short": "Art/Sci",
+      "desc": "Paints, nature posters, and memory drills."
+    },
+    "woodshop_workshop": {
+      "name": "Woodshop Workshop",
+      "short": "Woodshop",
+      "desc": "Workbenches, hammers, and safety goggles."
+    },
+    "gym_track": {
+      "name": "Gym & Track",
+      "short": "Gym",
+      "desc": "Wall bars, basketball hoop, and PE timing."
+    },
+    "music_bio_lab": {
+      "name": "Bio & Music Lab",
+      "short": "Bio/Mus",
+      "desc": "Microscopes on the left, speakers on the right."
+    },
+    "computer_lab": {
+      "name": "Computer Lab",
+      "short": "IT Lab",
+      "desc": "Terminals, Wilma access, and logic exams."
+    },
+    "recess_yard": {
+      "name": "Recess Yard",
+      "short": "Yard",
+      "desc": "Bike racks, fresh air, and recess action."
+    },
+    "cafeteria": {
+      "name": "Cafeteria",
+      "short": "Lunch",
+      "desc": "Hot school meals and spinach pancake queues."
+    },
+    "kiosk_shop": {
+      "name": "School Kiosk",
+      "short": "Kiosk",
+      "desc": "Official school store for supplies and snacks."
+    },
+    "nurse_office": {
+      "name": "Nurse's Office",
+      "short": "Nurse",
+      "desc": "Catch your breath and clear sugar crashes."
+    },
+    "library_study": {
+      "name": "Library & Study Hall",
+      "short": "Library",
+      "desc": "Cram notes, check exam syllabus, or shelve books."
+    },
+    "principals_office": {
+      "name": "Principal's Office",
+      "short": "Office",
+      "desc": "Volunteer to clean up your behavior record."
+    },
+    "summer_classroom": {
+      "name": "Summer School",
+      "short": "Summer",
+      "desc": "Hot July classroom for makeup exams."
+    },
+    "auditorium_ceremony": {
+      "name": "Auditorium",
+      "short": "Hall",
+      "desc": "Report cards and graduation ceremonies."
+    }
+  },
+  "periods": {
+    "MORNING_ARRIVAL": "Morning Arrival",
+    "PASSING_1": "Passing Period 1",
+    "CLASS_1": "Class 1 Exam",
+    "PASSING_2": "Passing Period 2",
+    "CLASS_2": "Class 2 Exam",
+    "RECESS": "Recess Break",
+    "PASSING_3": "Passing Period 3",
+    "CLASS_3": "Class 3 Exam",
+    "LUNCH": "Lunch Break",
+    "PASSING_4": "Passing Period 4",
+    "CLASS_4": "Class 4 Exam",
+    "PASSING_5": "Passing Period 5",
+    "CLASS_5": "Class 5 Exam",
+    "DISMISSAL": "Dismissal — Head to Hall"
+  },
+  "vendors": {
+    "shady": {
+      "title": "Shady Student",
+      "subtitle": "Quiet deals behind corners — watch out for patrolling teachers!",
+      "yardHint": "Lurking near the bike racks with grey-market gear."
+    }
+  },
+  "roomActions": {
+    "cafeteria_eat_lunch": {
+      "title": "Eat School Lunch",
+      "desc": "Full stamina, clears sugar crash & hunger.",
+      "success": "Warm meal devoured! Stamina topped up.",
+      "bust": "Lunch tray slipped!"
+    },
+    "cafeteria_cut_queue": {
+      "title": "Cut in the Lunch Queue",
+      "desc": "Instant meal + Class Rep, risk getting spotted.",
+      "success": "Slipped straight to the front without a fuss!",
+      "bust": "Busted! Lunch monitor saw you cutting the line!"
+    },
+    "cafeteria_help_kitchen": {
+      "title": "Help Stack Lunch Trays",
+      "desc": "Earn Teacher Rep & Behavior while grabbing lunch.",
+      "success": "Kitchen staff praised your manners!",
+      "bust": "Dropped a tray!"
+    },
+    "cafeteria_food_toss": {
+      "title": "Toss a Pea Distraction",
+      "desc": "Cause cafeteria chaos for big Class Rep (stealth).",
+      "success": "Table burst into laughter — zero witnesses!",
+      "bust": "Busted! A teacher saw the flying pea!"
+    },
+    "recess_snowball_tag": {
+      "title": "Start Yard Snowball / Tag Chaos",
+      "desc": "Big Class Rep & fresh air; watch out for teachers!",
+      "success": "Epic yard chaos cleared your head!",
+      "bust": "Oops! Accidentally clipped the yard monitor!"
+    },
+    "recess_bench_cram": {
+      "title": "Cram on Yard Bench",
+      "desc": "Arm +12% next-exam boost before the bell.",
+      "success": "Notes memorized! Ready for the next exam.",
+      "bust": "Wind blew your notes away!"
+    },
+    "library_cram": {
+      "title": "Quiet Desk Cramming",
+      "desc": "Arm +12% boost for the next exam (-3 Class Rep).",
+      "success": "Locked in! Next exam timer & zone boosted.",
+      "bust": "Lost focus!"
+    },
+    "library_check_syllabus": {
+      "title": "Check Exam Syllabus Board",
+      "desc": "Reveals all lesson twists for today.",
+      "success": "Today's surprise lesson twists revealed!",
+      "bust": "Board was wiped clean!"
+    },
+    "library_shelve_books": {
+      "title": "Shelve Returned Books",
+      "desc": "Earn +5 Credits and +4 Teacher Rep.",
+      "success": "Librarian handed you 5 Credits for helping!",
+      "bust": "Toppled a book cart!"
+    },
+    "nurse_rest": {
+      "title": "Rest & Drink Water",
+      "desc": "Restore full Stamina, clear Sugar Crash & Hunger.",
+      "success": "Feeling fresh and ready to sprint!",
+      "bust": "Nurse was busy!"
+    },
+    "nurse_fake_stomachache": {
+      "title": "Fake a Stomach Ache",
+      "desc": "Extra recovery + small exam focus boost (risky!).",
+      "success": "Nurse bought it and gave you soothing tea!",
+      "bust": "Nurse saw right through the act!"
+    },
+    "principal_volunteer_cleanup": {
+      "title": "Volunteer for Hallway Cleanup",
+      "desc": "Improve Behavior (+1) & Teacher Rep (-6 Class Rep).",
+      "success": "Principal noted your good citizenship!",
+      "bust": "Broom snapped!"
+    },
+    "hallway_pa_prank": {
+      "title": "Prank the Hallway PA / Lockers",
+      "desc": "Risky stealth stunt for +12 Class Rep.",
+      "success": "Pulled off the hallway prank cleanly!",
+      "bust": "Busted! Teacher heard you at the locker bank!"
+    },
+    "classroom_peek_desk": {
+      "title": "Peek at Teacher's Desk",
+      "desc": "Snag +4 Credits & reveal today's lesson twists (stealth).",
+      "success": "Found today's quiz schedule and stray coins!",
+      "bust": "Teacher walked in right as you peeked!"
+    },
+    "gym_warmup": {
+      "title": "Quick Gym Warm-Up",
+      "desc": "Boost Stamina +35% and widen next exam target zone.",
+      "success": "Warmed up and light on your feet!",
+      "bust": "Pulled a shoelace!"
+    },
+    "music_bio_speaker_blast": {
+      "title": "Blast Bass on Lab Speakers",
+      "desc": "Stir up the upper wing for +10 Class Rep (stealth).",
+      "success": "Hallway echoed with bass — legendary!",
+      "bust": "Teacher pulled the plug and spotted you!"
+    },
+    "computer_wilma_terminal": {
+      "title": "Peek Unlocked Wilma Terminal",
+      "desc": "Reveal today's twists + +6 Class Rep (stealth).",
+      "success": "Read the whole schedule off the screen!",
+      "bust": "IT teacher logged your session!"
+    }
   },
   "dares": {
     "dare_practical_star": "Score at least 9 in a practical subject",

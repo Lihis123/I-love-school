@@ -191,7 +191,240 @@
     "versionLabel": "Versio v{{version}}",
     "johnPorkTitle": "JOHN PORK SÖI TODISTUKSESI!",
     "johnPorkDesc": "Siistiin kaulukseen pukeutunut sika ryntäsi lavalle ja hotki todistuksesi! Joudut käymään {{grade}}. luokan uudelleen.",
-    "johnPorkBadge": "ROUSK! 🐷"
+    "johnPorkBadge": "ROUSK! 🐷",
+    "timetableTitle": "Päivän lukujärjestys (5 tuntia + tauot)",
+    "staminaLabel": "Kunto",
+    "miniMapToggle": "Avaa koulun kartta",
+    "miniMapTitle": "Koulun pohjapiirros",
+    "miniMapHint": "Napauta huonetta kävelläksesi suoraan ovelle.",
+    "shadyDetectedHint": "Hämäräoppilaan signaali havaittu!",
+    "campusControlsHint": "Napauta kävelläksesi · Tuplanapauta juostaksesi",
+    "roomLockedGrade7": "Yläkoulun siipi aukeaa 7. luokalla!",
+    "grade7Short": "7. lk+",
+    "noRunningInHalls": "Opettaja: Käytävillä ei juosta!",
+    "recessGoOutsideWarning": "Opettaja: Välitunnilla mennään pihalle!",
+    "exitRoomBtn": "Poistu käytävään",
+    "shopItemLocker": "Ostit: {{item}} (laitettiin kaappiin)",
+    "lockerStorageTitle": "Käytäväkaappi ({{count}})",
+    "lockerEmpty": "Kaappisi on tyhjä.",
+    "lunchWellFed": "Vatsa täynnä! Kunto palautui ja iltapäivä sujuu.",
+    "recessBikeRacksBtn": "Pyörätelineet — Välituntibisnes",
+    "upcomingClassesHere": "Tänään tässä luokassa pidettävät tunnit:",
+    "reactionTardyTitle": "Myöhästyit tunnilta!",
+    "reactionTardySub": "Opettaja määräsi sinut eturiviin (-10 % koeaikaa).",
+    "wilmaTardy": "Myöhästyi tunnilta. Siirretty etupenkkiin.",
+    "wilmaCafeteriaCut": "Etuili kouluruokalan jonossa.",
+    "wilmaCafeteriaToss": "Heitteli ruokaa ruokalassa.",
+    "wilmaYardMischief": "Välituntipihan riehunta osui lähelle valvojaa.",
+    "wilmaNurseFake": "Epäilty vatsakivun teeskentely terkkarilla.",
+    "wilmaPaPrank": "Luvaton kepponen käytävän kaapeilla/keskusradion luona.",
+    "wilmaDeskPeek": "Jäi kiinni opettajan pöydän urkkimisesta.",
+    "wilmaSpeakerBlast": "Luvaton musiikin huudatus luokan kaiuttimista.",
+    "wilmaTerminalHack": "Luvaton kirjautuminen ATK-luokan päätteelle."
+  },
+  "rooms": {
+    "hallway_lockers": {
+      "name": "Käytävän kaapit",
+      "short": "Kaapit",
+      "desc": "Vaihda tavaroita kaapista reppuun ja lue huhuja."
+    },
+    "classroom_desk": {
+      "name": "Pääluokka",
+      "short": "Luokka",
+      "desc": "Perinteiset oppitunnit ja kokeet pidetään täällä."
+    },
+    "art_science_room": {
+      "name": "Kuvis & Luontoluokka",
+      "short": "Kuvis",
+      "desc": "Maaleja, luontojulisteita ja muistiharjoituksia."
+    },
+    "woodshop_workshop": {
+      "name": "Puukässäluokka",
+      "short": "Puukässä",
+      "desc": "Höyläpenkit, vasarat ja suojalasit."
+    },
+    "gym_track": {
+      "name": "Liikuntasali",
+      "short": "Liikka",
+      "desc": "Puolapuut, koripallokori ja kuntotestit."
+    },
+    "music_bio_lab": {
+      "name": "Biologia & Musiikkilabra",
+      "short": "Bio/Mus",
+      "desc": "Mikroskoopit vasemmalla, kaiuttimet oikealla."
+    },
+    "computer_lab": {
+      "name": "ATK-luokka",
+      "short": "ATK",
+      "desc": "Tietokoneet, Wilma-pääte ja logiikkakokeet."
+    },
+    "recess_yard": {
+      "name": "Välituntipiha",
+      "short": "Piha",
+      "desc": "Pyörätelineet, raitis ilma ja pihan tapahtumat."
+    },
+    "cafeteria": {
+      "name": "Ruokala",
+      "short": "Ruokala",
+      "desc": "Lämmin kouluruoka ja pinaattilettujonot."
+    },
+    "kiosk_shop": {
+      "name": "Koulun kioski",
+      "short": "Kioski",
+      "desc": "Virallinen kauppa koulutarvikkeille ja eväille."
+    },
+    "nurse_office": {
+      "name": "Terveydenhoitaja",
+      "short": "Terkkari",
+      "desc": "Lepää hetki ja poista sokerilaskut."
+    },
+    "library_study": {
+      "name": "Kirjasto & Lukusali",
+      "short": "Kirjasto",
+      "desc": "Pänttää kokeisiin, kurkkaa ohjelma tai hyllytä kirjoja."
+    },
+    "principals_office": {
+      "name": "Rehtorin kanslia",
+      "short": "Kanslia",
+      "desc": "Ilmottaudu siivousapuun parantaaksesi käytöstä."
+    },
+    "summer_classroom": {
+      "name": "Kesäkoulu",
+      "short": "Kesä",
+      "desc": "Hikinen heinäkuun luokka ehtokokeita varten."
+    },
+    "auditorium_ceremony": {
+      "name": "Juhlasali",
+      "short": "Juhlasali",
+      "desc": "Todistusten jako ja päättäjäisjuhlat."
+    }
+  },
+  "periods": {
+    "MORNING_ARRIVAL": "Aamunavaus",
+    "PASSING_1": "Siirtymä 1. tunnille",
+    "CLASS_1": "1. Tunnin koe",
+    "PASSING_2": "Siirtymä 2. tunnille",
+    "CLASS_2": "2. Tunnin koe",
+    "RECESS": "Välitunti",
+    "PASSING_3": "Siirtymä 3. tunnille",
+    "CLASS_3": "3. Tunnin koe",
+    "LUNCH": "Ruokavälitunti",
+    "PASSING_4": "Siirtymä 4. tunnille",
+    "CLASS_4": "4. Tunnin koe",
+    "PASSING_5": "Siirtymä 5. tunnille",
+    "CLASS_5": "5. Tunnin koe",
+    "DISMISSAL": "Päivä pulkassa — Juhlasaliin"
+  },
+  "vendors": {
+    "shady": {
+      "title": "Hämäräoppilas",
+      "subtitle": "Salaiset kaupat nurkan takana — varo partioivia opettajia!",
+      "yardHint": "Lymyilee pyörätelineiden lähellä tarvikkeiden kanssa."
+    }
+  },
+  "roomActions": {
+    "cafeteria_eat_lunch": {
+      "title": "Syö koululounas",
+      "desc": "Palauttaa kunnon, poistaa sokerilaskun ja nälän.",
+      "success": "Lämmin ateria syöty! Virtaa riittää iltapäivään.",
+      "bust": "Tarjotin horjahti!"
+    },
+    "cafeteria_cut_queue": {
+      "title": "Etuile ruokajonossa",
+      "desc": "Välitön ruoka + luokan suosiota, käryriski!",
+      "success": "Sujahdit jonon ohi kenenkään huomaamatta!",
+      "bust": "Käry! Valvoja näki etuilusi jonossa!"
+    },
+    "cafeteria_help_kitchen": {
+      "title": "Auta tarjottimien pinoamisessa",
+      "desc": "Nosta opettajan suosiota ja käytöstä lounaan ohessa.",
+      "success": "Keittiöhenkilökunta kehui käytöstäsi!",
+      "bust": "Tarjotin putosi!"
+    },
+    "cafeteria_food_toss": {
+      "title": "Heitä herne hämäykseksi",
+      "desc": "Aiheuta ruokalakaaos luokan suosion toivossa (hiiviskely).",
+      "success": "Koko pöytä repesi nauruun ilman silminnäkijöitä!",
+      "bust": "Käry! Opettaja näki lentävän herneen!"
+    },
+    "recess_snowball_tag": {
+      "title": "Aloita lumisota / hippa pihalla",
+      "desc": "Reippaasti luokan suosiota & raitis ilma — varo opettajia!",
+      "success": "Mahtava pihameininki virkisti pään!",
+      "bust": "Hups! Osuit vahingossa välituntivalvojaan!"
+    },
+    "recess_bench_cram": {
+      "title": "Pänttää pihan penkillä",
+      "desc": "Aktivoi +12 % buusti seuraavaan kokeeseen.",
+      "success": "Muistiinpanot hallussa! Valmiina kokeeseen.",
+      "bust": "Tuuli vei paperit!"
+    },
+    "library_cram": {
+      "title": "Pänttää hiljaisessa pöydässä",
+      "desc": "Aktivoi +12 % koeapu seuraavalle tunnille (-3 luokan suosio).",
+      "success": "Täysi keskittyminen! Seuraava koe sai lisäapua.",
+      "bust": "Ajatus karkasi!"
+    },
+    "library_check_syllabus": {
+      "title": "Tarkista koeohjelman taulu",
+      "desc": "Paljastaa kaikki päivän tuntiyllätykset.",
+      "success": "Päivän yllätystunnit paljastettu!",
+      "bust": "Taulu oli pyyhitty!"
+    },
+    "library_shelve_books": {
+      "title": "Hyllytä palautetut kirjat",
+      "desc": "Ansaitse +5 viikkorahaa ja +4 opettajan suosiota.",
+      "success": "Kirjastonhoitaja antoi 5 viikkorahaa vaivannäöstä!",
+      "bust": "Kirjakärry kaatui!"
+    },
+    "nurse_rest": {
+      "title": "Lepää ja juo vettä",
+      "desc": "Palauttaa kunnon, poistaa sokerilaskun ja nälän.",
+      "success": "Olo on taas virkeä ja kevyt!",
+      "bust": "Terkkari oli kiireinen!"
+    },
+    "nurse_fake_stomachache": {
+      "title": "Teeskentele vatsakipua",
+      "desc": "Täysi lepo + pieni koefokusbuusti (riskialtis!).",
+      "success": "Terkkari uskoi ja antoi rauhoittavaa teetä!",
+      "bust": "Terkkari näki heti teeskentelyn läpi!"
+    },
+    "principal_volunteer_cleanup": {
+      "title": "Tarjoudu käytäväsiivoojaksi",
+      "desc": "Paranna käytöstä (+1) ja opettajan suosiota (-6 luokan suosio).",
+      "success": "Rehtori kirjasi esimerkillisen käytöksen!",
+      "bust": "Luudanvarsi katkesi!"
+    },
+    "hallway_pa_prank": {
+      "title": "Jekuta käytävän keskusradion / kaappien luona",
+      "desc": "Riskialtis hiiviskelytemppu +12 luokan suosiolle.",
+      "success": "Käytäväjekku onnistui siististi!",
+      "bust": "Käry! Opettaja kuuli touhusi kaapeilla!"
+    },
+    "classroom_peek_desk": {
+      "title": "Kurkista opettajan pöydälle",
+      "desc": "Nappaa +4 viikkorahaa & paljasta yllätykset (hiiviskely).",
+      "success": "Löysit päivän kokeiden aikataulun ja kolikon!",
+      "bust": "Opettaja astui luokkaan juuri kun kurkkasit!"
+    },
+    "gym_warmup": {
+      "title": "Nopea alkuverryttely",
+      "desc": "Palauta +35 % kuntoa ja levennä seuraavaa tavoitealuetta.",
+      "success": "Lihakset lämpimänä ja askel kevyenä!",
+      "bust": "Kengännauha katkesi!"
+    },
+    "music_bio_speaker_blast": {
+      "title": "Luukuta bassoa labran kaiuttimista",
+      "desc": "Villitse yläkoulun siipi +10 luokan suosiolla (hiiviskely).",
+      "success": "Koko käytävä jytisi — legendaarista!",
+      "bust": "Opettaja veti töpselin irti ja nappasi sinut!"
+    },
+    "computer_wilma_terminal": {
+      "title": "Kurkkaa lukitsematon Wilma-pääte",
+      "desc": "Paljasta päivän yllätykset + +6 luokan suosiota (hiiviskely).",
+      "success": "Luit koko päivän yllätykset suoraan ruudulta!",
+      "bust": "ATK-opettaja huomasi kirjautumisen!"
+    }
   },
   "dares": {
     "dare_practical_star": "Hanki vähintään 9 taito- tai luontoaineesta",

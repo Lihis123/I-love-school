@@ -3,11 +3,10 @@ import { soundFx } from '../engine/audio';
 import {
   getMaxConsumables,
   getShopItem,
-  getShopRotation,
   isInstantConsumable,
 } from '../engine/economy';
 import { translate } from '../engine/i18n';
-import type { Language, RunState, ShopItemId } from '../engine/types';
+import type { Language, RunState, ShopItemId, VendorId } from '../engine/types';
 import { AssetIcon } from './AssetIcon';
 import { FunnyScene } from './FunnyScene';
 import styles from './ShopView.module.css';
@@ -15,11 +14,20 @@ import styles from './ShopView.module.css';
 interface ShopViewProps {
   run: RunState;
   language: Language;
-  onBuy: (itemId: ShopItemId) => void;
-  onNextGrade: () => void;
+  vendor?: VendorId;
+  onBuy: (itemId: ShopItemId, vendor: VendorId) => void;
+  onExit?: () => void;
+  onNextGrade?: () => void;
 }
 
-export function ShopView({ run, language, onBuy, onNextGrade }: ShopViewProps) {
+export function ShopView({
+  run,
+  language,
+  vendor = 'kiosk',
+  onBuy,
+  onExit,
+  onNextGrade,
+}: ShopViewProps) {
   const maxBelt = getMaxConsumables(run.ownedGear);
   const beltFull = run.consumables.length >= maxBelt;
   const feedback = run.gradeState.lastShopFeedback;
@@ -33,28 +41,56 @@ export function ShopView({ run, language, onBuy, onNextGrade }: ShopViewProps) {
     prevFeedbackRef.current = feedback;
   }, [feedback]);
 
-  const offers =
-    run.gradeState.shopOffers ??
-    getShopRotation(run.ownedGear, run.rngSeed, run.grade).offers;
+  const campus = run.gradeState.campus;
+  const slots =
+    vendor === 'shady'
+      ? campus.shadyOffers.map((o) => ({
+          itemId: o.itemId,
+          price: o.price,
+          discounted: o.discounted,
+          sold: o.sold,
+        }))
+      : (campus.kioskOffers ?? run.gradeState.shopOffers ?? []).map((o) => ({
+          itemId: o.itemId,
+          price: getShopItem(o.itemId).cost,
+          discounted: false,
+          sold: o.sold,
+        }));
+
+  const handleClose = onExit ?? onNextGrade ?? (() => {});
 
   return (
     <div className={styles.wrap}>
       <div className={styles.headerBar}>
         <div className={styles.header}>
-          <AssetIcon id="shop_cart" size="sm" />
-          <h2>{translate(language, 'ui.shopTitle')}</h2>
+          <AssetIcon id={vendor === 'shady' ? 'shady_dealer' : 'shop_cart'} size="sm" />
+          <h2>
+            {translate(
+              language,
+              vendor === 'shady' ? 'vendors.shady.title' : 'ui.shopTitle'
+            )}
+          </h2>
         </div>
         <span className={styles.beltInfo}>
           {translate(language, 'ui.consumableBelt', {
             count: run.consumables.length,
             max: maxBelt,
           })}
+          {run.lockerConsumables.length > 0
+            ? ` · 🗄️ ${run.lockerConsumables.length}`
+            : ''}
         </span>
       </div>
 
+      {vendor === 'shady' && (
+        <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+          {translate(language, 'vendors.shady.subtitle')}
+        </p>
+      )}
+
       {feedback && (
         <div
-          key={`${feedback.itemId}-${run.credits}`}
+          key={`${feedback.itemId}-${run.credits}-${feedback.storedInLocker}`}
           className={`card ${styles.feedbackCard} ${feedback.confiscated ? 'shake-x' : 'pop-in'}`}
           style={{
             background: feedback.confiscated
@@ -82,49 +118,62 @@ export function ShopView({ run, language, onBuy, onNextGrade }: ShopViewProps) {
               ? translate(language, 'ui.shopItemConfiscated', {
                   item: translate(language, `items.${feedback.itemId}.name`),
                 })
-              : translate(language, 'ui.shopItemBought', {
-                  item: translate(language, `items.${feedback.itemId}.name`),
-                })}
+              : feedback.storedInLocker
+                ? translate(language, 'ui.shopItemLocker', {
+                    item: translate(language, `items.${feedback.itemId}.name`),
+                  })
+                : translate(language, 'ui.shopItemBought', {
+                    item: translate(language, `items.${feedback.itemId}.name`),
+                  })}
           </span>
         </div>
       )}
 
       <div className={styles.grid}>
-        {offers.map((slot, idx) => {
+        {slots.map((slot, idx) => {
           const item = getShopItem(slot.itemId);
-          const isOwned =
-            item.type === 'gear' && run.ownedGear.includes(item.id);
+          const isOwned = item.type === 'gear' && run.ownedGear.includes(item.id);
           const isSold = slot.sold;
-          const isBeltBlocked =
-            item.type === 'consumable' &&
-            !isInstantConsumable(item.id) &&
-            beltFull;
-          const canAfford = run.credits >= item.cost;
+          const canAfford = run.credits >= slot.price;
+          const routesToLocker =
+            item.type === 'consumable' && !isInstantConsumable(item.id) && beltFull;
 
-          let btnLabel = translate(language, 'ui.buy', { cost: item.cost });
+          let btnLabel = translate(language, 'ui.buy', { cost: slot.price });
           if (isOwned) btnLabel = translate(language, 'ui.owned');
           else if (isSold) btnLabel = translate(language, 'ui.soldOut');
-          else if (isBeltBlocked) btnLabel = translate(language, 'ui.beltFull');
           else if (!canAfford) btnLabel = translate(language, 'ui.notEnoughCredits');
+          else if (routesToLocker) btnLabel = `${translate(language, 'ui.buy', { cost: slot.price })} 🗄️`;
 
           return (
             <div key={`${item.id}-${idx}`} className={`card ${styles.itemCard}`}>
               <div className={styles.itemTop}>
                 <AssetIcon id={item.assetId} size="sm" />
                 <div className={styles.itemMeta}>
-                  <h3>{translate(language, `items.${item.id}.name`)}</h3>
+                  <h3>
+                    {translate(language, `items.${item.id}.name`)}
+                    {slot.discounted && !isOwned && !isSold && (
+                      <span
+                        style={{
+                          marginLeft: 6,
+                          fontSize: '0.7rem',
+                          color: 'var(--accent-success)',
+                          fontWeight: 900,
+                        }}
+                      >
+                        -20%
+                      </span>
+                    )}
+                  </h3>
                   <p>{translate(language, `items.${item.id}.desc`)}</p>
                 </div>
               </div>
               <button
                 type="button"
                 className={`${
-                  isOwned || isSold || isBeltBlocked || !canAfford
-                    ? 'btn-secondary'
-                    : 'btn-primary'
+                  isOwned || isSold || !canAfford ? 'btn-secondary' : 'btn-primary'
                 } ${styles.buyBtn}`}
-                disabled={isOwned || isSold || isBeltBlocked || !canAfford}
-                onClick={() => onBuy(item.id)}
+                disabled={isOwned || isSold || !canAfford}
+                onClick={() => onBuy(item.id, vendor)}
               >
                 {btnLabel}
               </button>
@@ -137,11 +186,13 @@ export function ShopView({ run, language, onBuy, onNextGrade }: ShopViewProps) {
         type="button"
         className={`btn-primary ${styles.nextBtn}`}
         onClick={() => {
-          soundFx.bell();
-          onNextGrade();
+          soundFx.click();
+          handleClose();
         }}
       >
-        {translate(language, 'ui.nextGradeBtn', { grade: run.grade + 1 })}
+        {onExit
+          ? translate(language, 'ui.exitRoomBtn')
+          : translate(language, 'ui.nextGradeBtn', { grade: run.grade + 1 })}
       </button>
     </div>
   );

@@ -2,6 +2,7 @@
   {
     "id": "item_calculator",
     "type": "gear",
+    "vendor": "kiosk",
     "cost": 26,
     "assetId": "item_calculator",
     "passive": {
@@ -19,12 +20,14 @@
   {
     "id": "item_sneakers",
     "type": "gear",
+    "vendor": "both",
     "cost": 28,
     "assetId": "item_sneakers",
     "onPurchase": {
       "classRepDelta": 5
     },
     "passive": {
+      "campusSpeedMultiplier": 1.15,
       "categoryModifiers": {
         "action": {
           "zoneMultiplier": 1.15,
@@ -36,6 +39,7 @@
   {
     "id": "item_study_guide",
     "type": "gear",
+    "vendor": "kiosk",
     "cost": 32,
     "assetId": "item_study_guide",
     "onPurchase": {
@@ -51,6 +55,7 @@
   {
     "id": "item_backpack",
     "type": "gear",
+    "vendor": "both",
     "cost": 30,
     "assetId": "item_backpack",
     "passive": {
@@ -61,6 +66,7 @@
   {
     "id": "item_headphones",
     "type": "gear",
+    "vendor": "shady",
     "cost": 28,
     "assetId": "item_headphones",
     "minGrade": 2,
@@ -77,6 +83,7 @@
   {
     "id": "item_fountain_pen",
     "type": "gear",
+    "vendor": "kiosk",
     "cost": 24,
     "assetId": "item_fountain_pen",
     "passive": {
@@ -91,6 +98,7 @@
   {
     "id": "item_sketchbook",
     "type": "gear",
+    "vendor": "kiosk",
     "cost": 24,
     "assetId": "item_sketchbook",
     "passive": {
@@ -105,6 +113,7 @@
   {
     "id": "item_stopwatch",
     "type": "gear",
+    "vendor": "kiosk",
     "cost": 26,
     "assetId": "item_stopwatch",
     "minGrade": 3,
@@ -120,6 +129,7 @@
   {
     "id": "item_hoodie",
     "type": "gear",
+    "vendor": "shady",
     "cost": 25,
     "assetId": "item_hoodie",
     "minGrade": 3,
@@ -128,12 +138,14 @@
       "classRepDelta": 5
     },
     "passive": {
-      "catchMultiplier": 0.7
+      "catchMultiplier": 0.7,
+      "stealthConeMultiplier": 0.7
     }
   },
   {
     "id": "item_pencil_case",
     "type": "gear",
+    "vendor": "kiosk",
     "cost": 20,
     "assetId": "item_pencil_case",
     "passive": {
@@ -143,6 +155,7 @@
   {
     "id": "item_lucky_eraser",
     "type": "gear",
+    "vendor": "both",
     "cost": 30,
     "assetId": "item_lucky_eraser",
     "passive": {
@@ -154,6 +167,7 @@
   {
     "id": "item_tidy_notebook",
     "type": "gear",
+    "vendor": "kiosk",
     "cost": 28,
     "assetId": "item_tidy_notebook",
     "onPurchase": {
@@ -168,16 +182,19 @@
   {
     "id": "item_walkie_talkie",
     "type": "gear",
+    "vendor": "shady",
     "cost": 26,
     "assetId": "item_walkie_talkie",
     "minGrade": 4,
     "passive": {
-      "hustleRiskMultiplier": 0.65
+      "hustleRiskMultiplier": 0.65,
+      "patrolRadar": true
     }
   },
   {
     "id": "item_energy_drink",
     "type": "consumable",
+    "vendor": "shady",
     "cost": 14,
     "assetId": "item_energy_drink",
     "onUse": {
@@ -195,6 +212,7 @@
   {
     "id": "item_cheat_sheet",
     "type": "consumable",
+    "vendor": "shady",
     "cost": 16,
     "assetId": "item_cheat_sheet",
     "inGameAction": {
@@ -208,6 +226,7 @@
   {
     "id": "item_apple",
     "type": "consumable",
+    "vendor": "kiosk",
     "cost": 28,
     "assetId": "item_apple",
     "shopWeight": 0.5,
@@ -220,6 +239,7 @@
   {
     "id": "item_candy",
     "type": "consumable",
+    "vendor": "both",
     "cost": 28,
     "assetId": "item_candy",
     "shopWeight": 0.5,
@@ -233,6 +253,7 @@
   {
     "id": "item_salmiakki",
     "type": "consumable",
+    "vendor": "kiosk",
     "cost": 10,
     "assetId": "item_salmiakki",
     "onUse": {
@@ -247,6 +268,7 @@
   {
     "id": "item_chewing_gum",
     "type": "consumable",
+    "vendor": "both",
     "cost": 11,
     "assetId": "item_chewing_gum",
     "onUse": {
@@ -263,6 +285,7 @@
   {
     "id": "item_milk_carton",
     "type": "consumable",
+    "vendor": "kiosk",
     "cost": 10,
     "assetId": "item_milk_carton",
     "onUse": {
@@ -279,6 +302,7 @@
   {
     "id": "item_correction_tape",
     "type": "consumable",
+    "vendor": "kiosk",
     "cost": 12,
     "assetId": "item_correction_tape",
     "onUse": {
@@ -294,6 +318,7 @@
   {
     "id": "item_bathroom_pass",
     "type": "consumable",
+    "vendor": "shady",
     "cost": 13,
     "assetId": "item_bathroom_pass",
     "inGameAction": {
@@ -308,6 +333,7 @@
   {
     "id": "item_cram_notes",
     "type": "consumable",
+    "vendor": "kiosk",
     "cost": 11,
     "assetId": "item_cram_notes",
     "onUse": {
@@ -323,6 +349,7 @@
   {
     "id": "item_chocolate_bar",
     "type": "consumable",
+    "vendor": "kiosk",
     "cost": 12,
     "assetId": "item_chocolate_bar",
     "onUse": {
@@ -337,6 +364,7 @@
   {
     "id": "item_crib_eraser",
     "type": "consumable",
+    "vendor": "shady",
     "cost": 20,
     "assetId": "item_crib_eraser",
     "minGrade": 4,
@@ -351,6 +379,7 @@
   {
     "id": "item_coffee_thermos",
     "type": "consumable",
+    "vendor": "shady",
     "cost": 16,
     "assetId": "item_coffee_thermos",
     "minGrade": 7,

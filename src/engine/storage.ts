@@ -2,10 +2,11 @@ import { gameReducer } from './gameState';
 import { DEFAULT_LANGUAGE, isSupportedLanguage } from './i18n';
 import type { MetaState, RunState } from './types';
 
-export const RUN_STORAGE_KEY = 'ils_current_run_v2';
+export const RUN_STORAGE_KEY = 'ils_current_run_v3';
 export const META_STORAGE_KEY = 'ils_meta_v2';
 const LEGACY_META_STORAGE_KEY = 'ils_meta_v1';
 const LEGACY_RUN_STORAGE_KEY = 'ils_current_run_v1';
+const LEGACY_RUN_STORAGE_KEY_V2 = 'ils_current_run_v2';
 
 const IDB_NAME = 'ils_backup_db';
 const IDB_STORE = 'kv';
@@ -129,9 +130,10 @@ export function parseRunState(raw: string): RunState | null {
   try {
     const parsed = JSON.parse(raw) as Partial<RunState>;
     if (
-      parsed.version !== 2 ||
+      parsed.version !== 3 ||
       typeof parsed.grade !== 'number' ||
       !parsed.gradeState ||
+      !parsed.gradeState.campus ||
       !parsed.gearToggles
     ) {
       return null;
@@ -259,6 +261,7 @@ export function clearAllDeviceData(): void {
     localStorage.removeItem(RUN_STORAGE_KEY);
     localStorage.removeItem(META_STORAGE_KEY);
     localStorage.removeItem(LEGACY_RUN_STORAGE_KEY);
+    localStorage.removeItem(LEGACY_RUN_STORAGE_KEY_V2);
     localStorage.removeItem(LEGACY_META_STORAGE_KEY);
     void idbSet(RUN_STORAGE_KEY, null);
     void idbSet(META_STORAGE_KEY, null);

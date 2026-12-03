@@ -117,6 +117,11 @@ export function MiniGameResultView({
             {translate(language, 'ui.caughtCheatingAlert')}
           </p>
         )}
+        {result.wasTardy && (
+          <p style={{ margin: 0, color: 'var(--accent-warning)', fontWeight: 700 }}>
+            {translate(language, 'ui.reactionTardySub')}
+          </p>
+        )}
         {result.mutatorBonusCredits && (
           <p style={{ margin: 0, color: 'var(--accent-success)', fontWeight: 700 }}>
             {translate(language, 'ui.mutatorBonusAlert', {

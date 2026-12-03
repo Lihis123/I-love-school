@@ -1,18 +1,14 @@
 import { soundFx } from '../engine/audio';
-import {
-  getMaxConsumables,
-  isInstantConsumable,
-  SEATING_OPTIONS,
-} from '../engine/economy';
+import { getMaxConsumables, isInstantConsumable } from '../engine/economy';
+import { getSubjectAssetId } from '../engine/grading';
 import { translate } from '../engine/i18n';
-import type { ConsumableItemId, Language, RunState, SeatingPosition } from '../engine/types';
+import type { ConsumableItemId, Language, RunState } from '../engine/types';
 import { AssetIcon } from './AssetIcon';
 import styles from './GradeIntroView.module.css';
 
 interface GradeIntroViewProps {
   run: RunState;
   language: Language;
-  onSelectSeating: (seating: SeatingPosition) => void;
   onBeginYear: () => void;
   onUseConsumable: (id: ConsumableItemId) => void;
 }
@@ -20,14 +16,13 @@ interface GradeIntroViewProps {
 export function GradeIntroView({
   run,
   language,
-  onSelectSeating,
   onBeginYear,
   onUseConsumable,
 }: GradeIntroViewProps) {
   const maxBelt = getMaxConsumables(run.ownedGear);
-  const currentSeating = run.gradeState.seating ?? 'middle';
   const dareId = run.gradeState.dareId;
   const hasInventory = run.ownedGear.length > 0 || run.consumables.length > 0;
+  const classes = run.gradeState.campus.scheduledClasses;
 
   return (
     <div className={styles.wrap}>
@@ -47,29 +42,40 @@ export function GradeIntroView({
       )}
 
       <div className="card">
-        <h3 className={styles.sectionTitle}>{translate(language, 'ui.seatingTitle')}</h3>
-        <div className={styles.seatingRow}>
-          {SEATING_OPTIONS.map((seat) => {
-            const active = currentSeating === seat.id;
-            return (
-              <button
-                key={seat.id}
-                type="button"
-                aria-pressed={active}
-                className={`${styles.seatBtn} ${active ? styles.seatActive : ''}`}
-                onClick={() => {
-                  soundFx.click();
-                  onSelectSeating(seat.id);
-                }}
-              >
-                <span className={styles.seatName}>
-                  {translate(language, `ui.seating.${seat.id}.name`)}
+        <h3 className={styles.sectionTitle}>{translate(language, 'ui.timetableTitle')}</h3>
+        <div className={styles.chipWrap}>
+          {classes.map((cls, idx) => {
+            const node = (
+              <div key={`tt-${idx}`} className={styles.chip}>
+                <AssetIcon id={getSubjectAssetId(cls.subject, run.grade)} size="sm" />
+                <span className={styles.chipName}>
+                  {idx + 1}. {translate(language, `subjects.${cls.subject}.name`)}
                 </span>
-                <span className={styles.seatDesc}>
-                  {translate(language, `ui.seating.${seat.id}.desc`)}
-                </span>
-              </button>
+              </div>
             );
+            if (idx === 1) {
+              return [
+                node,
+                <div key="tt-recess" className={styles.chip}>
+                  <span aria-hidden="true">🌳</span>
+                  <span className={styles.chipName}>
+                    {translate(language, 'periods.RECESS')}
+                  </span>
+                </div>,
+              ];
+            }
+            if (idx === 2) {
+              return [
+                node,
+                <div key="tt-lunch" className={styles.chip}>
+                  <span aria-hidden="true">🍽️</span>
+                  <span className={styles.chipName}>
+                    {translate(language, 'periods.LUNCH')}
+                  </span>
+                </div>,
+              ];
+            }
+            return node;
           })}
         </div>
       </div>

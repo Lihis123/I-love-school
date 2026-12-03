@@ -463,6 +463,53 @@ export function EnvironmentStage({
           </svg>
         );
 
+      case 'nurse_office':
+        return (
+          <svg className={styles.svg} viewBox="0 0 420 112" preserveAspectRatio="xMidYMid slice">
+            <rect width="420" height="112" fill="#FFF5F5" />
+            <rect x="0" y="86" width="420" height="26" fill="#FECACA" />
+            <rect x="176" y="14" width="68" height="36" rx="6" fill="#FFFFFF" stroke="#EF4444" strokeWidth="2.4" />
+            <rect x="205" y="21" width="10" height="22" rx="2" fill="#EF4444" />
+            <rect x="199" y="27" width="22" height="10" rx="2" fill="#EF4444" />
+            <rect x="28" y="66" width="110" height="20" rx="4" fill="#FFFFFF" stroke="#475569" strokeWidth="2" />
+            <rect x="30" y="60" width="28" height="8" rx="3" fill="#FCA5A5" stroke="#475569" strokeWidth="1.6" />
+            <PlayerFigure x={210} y={84} mood={playerMood} shirtColor="#0EA5E9" />
+          </svg>
+        );
+
+      case 'library_study':
+        return (
+          <svg className={styles.svg} viewBox="0 0 420 112" preserveAspectRatio="xMidYMid slice">
+            <rect width="420" height="112" fill="#EFF6FF" />
+            <rect x="0" y="86" width="420" height="26" fill="#BFDBFE" />
+            {[30, 310].map((bx) => (
+              <g key={bx}>
+                <rect x={bx} y="16" width="76" height="70" rx="4" fill="#92400E" stroke="#1E293B" strokeWidth="2.2" />
+                <rect x={bx + 6} y="24" width="12" height="18" fill="#EF4444" />
+                <rect x={bx + 20} y="22" width="12" height="20" fill="#3B82F6" />
+                <rect x={bx + 34} y="26" width="12" height="16" fill="#22C55E" />
+                <rect x={bx + 48} y="24" width="14" height="18" fill="#F59E0B" />
+                <line x1={bx} y1="46" x2={bx + 76} y2="46" stroke="#78350F" strokeWidth="3" />
+              </g>
+            ))}
+            <PlayerFigure x={210} y={82} mood={playerMood} shirtColor="#4F46E5" sitting />
+            <rect x="166" y="75" width="88" height="12" rx="3" fill="#B45309" stroke="#1E293B" strokeWidth="2.2" />
+            <rect x="192" y="68" width="36" height="7" rx="2" fill="#FFFFFF" stroke="#475569" strokeWidth="1.5" />
+          </svg>
+        );
+
+      case 'principals_office':
+        return (
+          <svg className={styles.svg} viewBox="0 0 420 112" preserveAspectRatio="xMidYMid slice">
+            <rect width="420" height="112" fill="#F1F5F9" />
+            <rect x="0" y="86" width="420" height="26" fill="#CBD5E1" />
+            <rect x="165" y="14" width="90" height="36" rx="4" fill="#FFFFFF" stroke="#475569" strokeWidth="2.2" />
+            <circle cx="210" cy="32" r="10" fill="#FDE047" stroke="#92400E" strokeWidth="2" />
+            <rect x="290" y="64" width="90" height="24" rx="4" fill="#78350F" stroke="#1E293B" strokeWidth="2.2" />
+            <PlayerFigure x={210} y={84} mood={playerMood} shirtColor="#334155" />
+          </svg>
+        );
+
       case 'summer_classroom':
         return (
           <svg className={styles.svg} viewBox="0 0 420 112" preserveAspectRatio="xMidYMid slice">

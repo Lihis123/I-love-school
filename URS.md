@@ -1,271 +1,185 @@
-# **Preliminary (not final) User Requirements Specification (URS): "I Love School"**
+# User Requirements Specification (URS v2.0): "I Love School"
 
-**Document Purpose:** Complete functional, design, and technical specification for an AI coding agent to implement v1 (MVP) of **I Love School**—a mobile-first, offline-capable Finnish school-life simulation and mini-game collection.**Target Release:** v1.0 (Feasibility & Gameplay MVP with low-budget placeholder assets)  
-**Default Language:** Finnish (fi), architected for drop-in multi-language localization (i18n).
+**Document Purpose:** Complete functional, gameplay, UX, and technical specification for **I Love School v2.0**—upgrading the mobile-first, offline-capable Finnish school-life simulation (`v1.3.2`) into a lively **top-down school campus & room exploration experience** with real-time walking/sprinting, automatic room views, timed school schedules leading to classroom exams, multiple in-school stores and services, and active Recess/Lunch zones where events can happen or be caused.  
+**Default Language:** Finnish (`fi`), with full drop-in multi-language parity (`en`).
 
-## **1\. Product Vision & Core Constraints**
+---
 
-**I Love School** is a satirical, replayable mobile web game following a student from **1st grade (*1\. luokka*)** through **9th grade (*9\. luokka*)** of Finnish comprehensive school (*peruskoulu*). Players balance subject mini-games, social survival, and a recess economy to earn diplomas, build reputations, and unlock humorous post-graduation career endings.
+## 1. Product Vision & Non-Negotiable Constraints
 
-### **Non-Negotiable Constraints**
+**I Love School** is a satirical, replayable mobile web game following a student from **1st grade (*1. luokka*)** through **9th grade (*9. luokka*)** of Finnish comprehensive school (*peruskoulu*). Players physically navigate a top-down school campus between bells, visit rooms and vendors, survive or stir up Recess and Lunch chaos, and dash back to classrooms for timed subject exams to earn diplomas, build reputations, and unlock 20 humorous post-graduation career endings.
 
-* **Platform & Distribution:** Built as an installable **Progressive Web App (PWA)** hosted on **GitHub Pages** from a public repository. Must work on **iOS Safari** and **Android Chrome** ("Add to Home Screen") and run **100% offline** after first load or local repo download.  
-* **Zero Backend:** No servers, accounts, analytics, or external API calls. All run state and meta-progression persist locally via localStorage.  
-* **Low-Budget Assets (v1):** Zero generated raster images or paid asset packs. All visuals use Unicode emojis, typography, and minimal CSS/SVG shapes routed through a central assets.json manifest so real artwork can be swapped in later without modifying game code.  
-* **Strict Localization (i18n):** Zero hardcoded UI text in source code. Every visible string—including events, diploma remarks, career stories, and language mini-game word banks—must load from locales/\<lang\>.json.  
-* **Target Session Length:** A full 1st–9th grade playthrough should take **15–20 minutes** (\~2 minutes per grade) to encourage repeated runs and ending discovery.  
-* **Tone & Humor:** Grounded Finnish school nostalgia (*Wilma*\-style remarks, *yhdyssanat*, *Cooperin testi*, *pinaattiletut*) blended with escalating satirical comedy in events and career outcomes.
+### Non-Negotiable Constraints
+* **Platform & Distribution:** Installable **Progressive Web App (PWA)** hosted on **GitHub Pages** (`base: './'`). Must run smoothly on both **iOS Safari** and **Android Chrome** ("Add to Home Screen") and operate **100% offline** after first load.
+* **Zero Backend:** No servers, accounts, analytics, or external API calls. All run state and meta-progression persist locally via `localStorage` + IndexedDB backup (preserving existing `ils_meta_v2` / *Urakirja* unlocks).
+* **Conservative Placeholder Visuals:** Do **not** generate heavy raster art packs or complex sprite sheets. Campus rooms, hallways, yard, doors, NPCs, and patrolling teachers use clean, high-clarity **2D Canvas geometric placeholders** (distinct color-coded floor tiles, wall outlines, labeled doorways, simple character tokens, vision cones) combined with Unicode emojis routed through [`src/data/assets.json`](./src/data/assets.json) (`<AssetIcon />`) so players instantly understand what happens while keeping asset and token footprint minimal.
+* **Strict Localization (i18n):** Zero hardcoded UI text in `.ts`/`.tsx` source code. Every visible string—including room names, schedule alerts, vendor dialogues, room mischief prompts, events, diploma remarks, career stories, and word banks—loads from `src/locales/<lang>.json` with automated parity enforcement.
+* **Session Length:** Prioritize lively, complete gameplay across all **9 grades** with **5 classes + Recess + Lunch** per grade rather than artificially cutting activities to fit a strict minute target.
+* **Tone & Humor:** Grounded Finnish school nostalgia (*Wilma*-style alerts, *yhdyssanat*, *Cooperin testi*, *pinaattiletut*, *välitunti*, *puukässä*) blended with escalating satirical comedy (including the 2% end-of-year **John Pork** diploma-eating ambush).
 
-## **2\. Core Game Loop & State Machine**
+---
 
-Each playthrough progresses sequentially from **Grade 1** to **Grade 9**.
+## 2. Top-Down School Campus, Controls & Automatic Room Views
 
-### **Per-Grade Flow**
+### 2.1 Top-Down Camera & Campus Representation
+* **Playable Top-Down View:** During breaks and passing periods (`CAMPUS_ROAM`), the player sees a top-down camera smoothly following their student token across the school building (central corridors, classrooms, service rooms, kiosk) and outdoor courtyard (`recess_yard`).
+* **Cross-Platform Rendering (iOS & Android):** Rendered on a responsive **2D HTML5 Canvas** scaled to `devicePixelRatio` (capped at `2×`) using `requestAnimationFrame` delta-time updates for consistent physics across 60Hz and 120Hz phones.
+* **Clear Wayfinding:**
+  * Every room doorway has a colored floor mat and short localized label (`AssetIcon` + name).
+  * The **currently scheduled room/zone** pulses with a visible doorway beacon.
+  * A **floating edge compass arrow** always points toward the active objective (e.g., next exam classroom, `recess_yard` during Recess, `cafeteria` during Lunch, or `auditorium_ceremony` at Dismissal).
+  * A corner **Mini-Map button (`🗺️`)** toggles a full-school floorplan overview (pausing the period clock while open).
+* **Visual Progression:**
+  * **Grades 1–6 (*Alakoulu*):** Warm notebook/wood hallway palette; Upper School Wing rooms (`music_bio_lab`, `computer_lab`) are visibly locked/roped off with a *"Gr 7+"* indicator.
+  * **Grades 7–9 (*Yläkoulu*):** Cool slate/binder palette; Upper School Wing unlocks physically on the map.
+  * **Seasonal Shift (`autumn` → `winter` → `spring`):** Courtyard floor and simple particle accents evolve across the school day (autumn leaves → winter snow → spring sun).
 
-> 1. **Grade Intro Banner:** Displays current grade (*1\. luokka* through *9\. luokka*), school phase (*Alakoulu* Gr 1–6 vs. *Yläkoulu* Gr 7–9), active gear effects, and current stats.  
-> 2. **School Year Phase (Interleaved Mini-Games & Events):**  
-   * Player plays each active **Subject Mini-Game** once per grade (4 subjects in Grades 1–6; 5 subjects in Grades 7–9).  
-   * **2 to 3 Narrative School Events** trigger between mini-games (push-pull reputation and behavior choices).  
-   * Optional **Recess Side-Hustle** prompt (available once per grade if Class Reputation meets unlock threshold).  
-> 3. **End-of-Grade Diploma (*Todistus*):**  
-   * Calculates and displays numeric grades (**4–10**) for each subject and **Behavior (*Käyttäytyminen*)**, overall **GPA (*Keskiarvo*)**, and a dynamic teacher remark.  
-   * Awards **Credits (*Viikkoraha*)** based on GPA and Teacher Reputation.  
-   * *Summer School / Repeat Check:* Triggered only if failing criteria are met (see Section 3.3).  
-> 4. **Between-Grade Shop (*Koulukauppa*):**  
-   * Player spends Credits on permanent **Gear** or single-grade **Consumables/Events** (skipped after Grade 9).  
-> 5. **Graduation Finale (After Grade 9 Only):**  
-   * Displays the **Graduating Diploma (*Päättötodistus*)** with cumulative highlights.  
-   * Evaluates full-run statistics to reveal the player's **Career Title**, **Humorous Life Story**, and unlocks the career in the persistent **Ending Collection (*Urakirja*)**.
+### 2.2 Movement Controls (Tap-to-Walk & Double-Tap-to-Sprint)
+* **Primary Mobile Touch Controls (Portrait One-Handed):**
+  * **Single Tap** on any walkable tile or doorway computes an automatic shortest path (grid A*) around walls and **walks** the student to that spot (`135 px/s`, unlimited, zero stamina cost).
+  * **Double-Tap** engages **Sprint** (`225 px/s`, `~1.67×` walk speed) along the path, consuming **Stamina (`0–100`)** (`-28/s`), which recharges automatically while walking (`+14/s`) or standing (`+24/s`).
+  * **Touch-and-Drag** optionally steers continuously for quick micro-adjustments without needing a fixed on-screen thumbstick.
+* **Desktop Controls:** Click/double-click via Pointer Events + `WASD`/Arrow keys to move, `Shift` to sprint, `M` to toggle Mini-Map.
+* **No Late Dash Mode:** Movement always uses standard walk/sprint controls.
+* **Campus Speed & Patrol Interactions:**
+  * `item_sneakers` increases campus walk & sprint speed by `+15%`.
+  * `item_energy_drink` / `item_coffee_thermos` can be consumed on campus for infinite sprint + `+20%` speed for the current break (still causing Sugar Crash on the next exam unless cleared).
+  * **Hallway Running Rule:** Sprinting inside indoor corridors directly inside a patrolling Teacher's vision cone triggers a warning (*"Ei juosta käytävillä!"*); repeating it costs `-2 Teacher Rep`. Sprinting outdoors in the Recess Yard is always allowed.
 
-## **3\. Core Game Mechanics**
+### 2.3 Automatic Room Transitions
+* **Auto-Enter:** Crossing any active room doorway or zone portal immediately transitions from `CAMPUS_ROAM` into that room's **`ROOM_VIEW`** (with a short audio cue).
+* **Anti-Bounce Exit:** Every `ROOM_VIEW` features an **"Exit to Hallway / Yard"** button placing the player cleanly on the room's exterior `exitSpawn` tile with a `0.8s` door trigger cooldown so they never bounce back inside accidentally.
+* **Locked Doors:** Stepping against locked Grade 7+ doors in Grades 1–6 displays a short floating notice without transitioning views.
 
-### **3.1 Player Statistics**
+---
 
-| Stat | Range | Starting Value | Role |
-| :---- | :---- | :---- | :---- |
-| **Grade Level** | 1–9 | 1 | Controls mini-game difficulty, icons, events, and *Yläkoulu* unlock at Grade 7\. |
-| **Credits (*Viikkoraha*)** | 0–∞ | 10 | Currency spent in the School Shop. |
-| **Teacher Reputation (*Opettajan suosio*)** | 0–100 | 50 | Influences Behavior grade, diploma allowance bonus, cheat-detection odds, and endings. |
-| **Class Reputation (*Luokan suosio*)** | 0–100 | 50 | Unlocks Recess Side-Hustles, affects social events, and influences endings. |
-| **Behavior Score (*Käyttäytyminen*)** | 4–10 | Calculated per grade | Derived from Teacher Rep, event choices, and caught-cheating penalties. |
+## 3. School Rooms, In-School Stores & Services
 
-### **3.2 Grading System (*Todistus*)**
+All 13 existing school environments map onto the physical floorplan, joined by **3 dedicated in-school service rooms** and a roaming **Shady Student** vendor:
 
-* Uses the classic Finnish **4–10 integer grading scale** (4 \= Fail / *Hylätty*, 5 \= Passable, 7 \= Satisfactory, 8 \= Good, 9 \= Very Good, 10 \= Excellent).  
-* **Visual Flavor by Phase:**  
-  * **Grades 1–3 (*Alakoulu* early):** Displays the 4–10 number paired with encouraging sticker emojis (e.g., star, smiley, owl).  
-  * **Grades 4–6 (*Alakoulu* upper):** Clean report card layout.  
-  * **Grades 7–9 (*Yläkoulu*):** Formal, slightly stark report card styling with stricter teacher comments.  
-* **Mini-Game Score to Grade Mapping:** Every mini-game outputs a normalized 0–100 performance score mapped to 4–10:  
-  * 0–24 → **4** \| 25–39 → **5** \| 40–54 → **6** \| 55–69 → **7** \| 70–82 → **8** \| 83–92 → **9** \| 93–100 → **10**  
-* **Behavior Grade Calculation:** Base value mapped from current Teacher Reputation (0–100 scaled to 5–10), modified by grade-specific event penalties/bonuses and forced to **4** if caught cheating in that grade.
+### 3.1 Exam Classrooms (Scheduled 5 Times Per Grade)
+| Room ID | Active Subjects | Purpose |
+| :--- | :--- | :--- |
+| **`classroom_desk`** | `math_early` (Gr 1–3), `language_early` (Gr 1–3), `english_mid` (Gr 4–6), `algebra_late` (Gr 7–9) | Main exam classroom. Entering during its scheduled period starts `PRE_MINIGAME` → `MINIGAME`. Off-period: optional risky peek at teacher's desk/notes. |
+| **`art_science_room`** | `memory_early` (Gr 1–3) | Science & Art exam room. Off-period: inspect supplies / cause messy paint prank. |
+| **`gym_track`** | `pe_mid` (Gr 4–6) | Gym & Track exam room. Off-period: quick warm-up (`+10` Stamina / small PE prep once/grade). |
+| **`woodshop_workshop`** | `crafts_mid` (Gr 4–6) | Woodshop exam room. Off-period: workbench interactions / craft events. |
+| **`music_bio_lab`** | `bio_music_late` (Gr 7–9, locked Gr 1–6) | Bio & Music exam lab. Off-period: speaker blast / Bunsen burner mischief. |
+| **`computer_lab`** | `it_late` (Gr 7–9, locked Gr 1–6) | IT exam lab + **Wilma Terminal** (peek at upcoming lesson mutator or pull an IT prank). |
 
-### **3.3 Failure Handling (*Ehdot* / Held Back)**
+### 3.2 Multiple Places to Buy Stuff (Spend Money Anytime During the School Year)
+The detached post-grade `SHOP` screen is replaced by **live in-school shopping** available during breaks and passing periods throughout every grade:
 
-Players are never permanently soft-locked or given a run-deleting Game Over.
+| Vendor / ID | Location & Availability | Stock, Pricing & Risk |
+| :--- | :--- | :--- |
+| **School Kiosk (`kiosk_shop`)** | Fixed room off the main lobby/hallway. Open during **every** Morning Arrival, Passing Period, Recess, and Lunch. | Rotating **3-slot stock** refreshed each grade from legal school supplies, snacks, and standard gear (`item_study_guide`, `item_fountain_pen`, `item_sketchbook`, `item_pencil_case`, `item_lucky_eraser`, `item_tidy_notebook`, `item_stopwatch`, `item_backpack`, `item_calculator`, `item_sneakers`, `item_apple`, `item_milk_carton`, `item_salmiakki`, `item_correction_tape`, `item_cram_notes`, `item_chocolate_bar`, `item_chewing_gum`). Zero bust risk when buying. |
+| **Shady Student (`shady_dealer`)** | **Randomly spawns** (`~65%` chance per break) in tucked-away campus spots (behind Recess Yard bike racks, side stairwell alcove, gym side corner, or back hallway). Marked by a subtle `🕶️` token when nearby. | Rotating **2–3 contraband / grey-market slots**: `item_cheat_sheet`, `item_crib_eraser`, `item_energy_drink`, `item_coffee_thermos`, `item_bathroom_pass`, `item_hoodie`, `item_walkie_talkie`, `item_headphones`, `item_candy`, plus occasional **discounted gear (`~20%` off)**. **Risk:** Buying while a patrolling Teacher has line-of-sight risks an immediate bust (`-12 Teacher Rep` + confiscated item + Wilma alert). |
 
-* **Trigger:** At the end of a grade, if the player receives **3 or more 4s** OR (Behavior \== 4 AND GPA below 5.0), they enter **Summer School (*Ehdot*)**.  
-* **Resolution:** Player gets one fast 15-second makeup challenge (random mini-game from their failed subjects):  
-  * **Pass:** Failed grade(s) bumped to **5**; player advances normally.  
-  * **Fail:** Player receives a humorous **"Jäit luokalle\!" (Held Back)** notice, increments timesRepeated counter (capped at 1 repeat per grade so runs always progress), and replays that grade with \+10 bonus Credits. Repeating a grade unlocks special humorous lines and hidden career endings.
+* **Belt & Locker Overflow:** Carrying capacity remains `2` base belt slots (`+1` per slot-granting gear like `item_backpack` / `item_pencil_case`). Buying a non-instant consumable when the belt is full automatically routes it to your **Hallway Locker** (`lockerConsumables[]`), so you are never blocked from spending Credits!
+* **Year-End Allowance Carryover:** Credits awarded from the Diploma (`Todistuspalkkio`) carry directly into the next grade, ready to spend immediately during Morning Arrival or any break.
 
-### **3.4 Economy (Anti-Snowball Design)**
+### 3.3 In-School Service Rooms & Assembly Areas
+| Room ID | Purpose & Services |
+| :--- | :--- |
+| **`hallway_lockers`** | **Personal Locker & Bulletin Board:** Swap consumables between carried belt and Locker stash, toggle risky gear (`item_calculator`, `item_headphones`), review Yearly Dare, and read Hallway Rumors. |
+| **`nurse_office`** | **School Nurse (*Terveydenhoitaja*):** Once free per grade—restores full Stamina, clears active **Sugar Crash** (`pendingCrash`), and removes **Hungry** debuff. Optional *"Fake a stomach ache"* gamble. |
+| **`library_study`** | **Library & Study Hall (*Kirjasto*):** (1) **Cram (`4s` clock)** → arms `+12%` next-exam boost (`-3 Class Rep`); (2) **Check Exam Board** → reveals upcoming lesson mutators; (3) **Shelve Books (`4s` clock)** → earns `+5 Credits` & `+4 Teacher Rep`. |
+| **`principals_office`** | **Principal & Counselor (*Kanslia*):** Volunteer for cleanup/apology (costs break time & `-Class Rep` → restores `+1 Behavior` or `+8 Teacher Rep`); consult Study Counselor for an *Urakirja* career hint. |
+| **`recess_yard`** | **Recess Yard (*Välituntipiha*):** Destination during `RECESS`. Hosts **Bike Rack Side-Hustles** ([`hustles.json`](./src/data/hustles.json)), Snow/Yard hangout (`+Class Rep`, clears Sugar Crash), Shady Student spawn candidate, and mischief hotspots. |
+| **`cafeteria`** | **Cafeteria (*Ruokala*):** Destination during `LUNCH`. Eating school lunch (*Pinaattiletut* / hot meal) restores Stamina, clears Sugar Crash, prevents `Hungry` debuff, and enables Lunch events (reactive & player-caused). |
+| **`auditorium_ceremony`** | **Auditorium (*Juhlasali*):** Entered at `DISMISSAL` after Class 5 to trigger End-of-Grade `DIPLOMA` (and Grade 9 `GRADUATION_DIPLOMA`, with 2% **John Pork** ambush). |
+| **`summer_classroom`** | **Summer School (*Ehdot*):** Auto-entered from `DIPLOMA` if failing criteria are met (`failed >= 2` or `Behavior === 4 && GPA < 5.0`). |
 
-Credits are earned via two competing paths so low-GPA or rebellious builds remain viable and fun:
+---
 
-> 1. **Diploma Allowance (*Todistuspalkkio*):** Paid every grade. Formula: Base (15) \+ Math.round((GPA \- 4\) \* 5\) \+ TeacherRepBonus (0 to 10).  
-> 2. **Recess Side-Hustles (*Välituntibisnes*):** Available once per grade when Class Reputation is at least 55\. Examples:  
-   * *Sell Candy at Recess* (Safe: \+15 Credits, \-5 Teacher Rep).  
-   * *Sell Homework Answers* (Medium risk: \+25 Credits, \+5 Class Rep, 25% chance of \-15 Teacher Rep).  
-   * *Run an Underground Sticker Trade* (High Class Rep at least 75: \+35 Credits, \+10 Class Rep, 30% chance of Behavior penalty).
+## 4. Core Game Loop, 5-Class Daily Schedule & Tardiness
 
-### **3.5 Push-Pull School Events**
+Each playthrough progresses from **Grade 1** through **Grade 9**. Each grade unfolds as a **5-Class School Day + Recess + Lunch**:
 
-* **Frequency:** 2–3 unique events per grade drawn from a grade-tiered pool (minimum **35 distinct events** in v1, no repeats within a single playthrough).  
-* **Design Rule:** Every event presents **2–3 choices** where improving one reputation or resource creates tension with another.  
-* *Example Event:* "The teacher forgot to collect the homework."  
-  * *Remind the teacher:* \+15 Teacher Rep, \-20 Class Rep, \+1 Behavior modifier.  
-  * *Stay completely silent:* \+5 Class Rep, no penalty.  
-  * *Crack a loud joke to change the subject:* \+15 Class Rep, \-15 Teacher Rep, \-1 Behavior modifier.
+### 4.1 Per-Grade Period Sequence
+1. **`MORNING_ARRIVAL` (Untimed):** Student spawns in the main hallway by their Locker. Shows Grade Banner, *Yläkoulu* unlock alert (Grade 7), Yearly Dare ([`dares.json`](./src/data/dares.json)), and today's **5-Class Timetable**. Player may freely visit Kiosk/Locker/services or tap **"Start School Day"** to ring the first bell.
+2. **`PASSING_1` (`18s`) → `CLASS_1` (Exam 1)**
+3. **`PASSING_2` (`16s`) → `CLASS_2` (Exam 2)**
+4. **`RECESS` (`28s`):** Move to **`recess_yard`** (with time for quick Kiosk/Shady Student/Locker runs).
+5. **`PASSING_3` (`16s`) → `CLASS_3` (Exam 3)**
+6. **`LUNCH` (`28s`):** Move to **`cafeteria`** to eat lunch, handle/cause lunch events, or make side errands.
+7. **`PASSING_4` (`16s`) → `CLASS_4` (Exam 4)**
+8. **`PASSING_5` (`16s`) → `CLASS_5` (Exam 5)**
+9. **`DISMISSAL` (`Untimed` or quick walk) → `auditorium_ceremony` (`DIPLOMA`):** Walk to Auditorium (or click quick-enter prompt) to collect Report Card (*Todistus*), Diploma Allowance, Dare rewards, *Ehdot* check, or Grade 9 Graduation!
 
-## **4\. Subjects & Mini-Games**
+### 4.2 5-Class Subject Mapping Across Grades 1–9
+* The 9 distinct subject minigames remain grouped in 3 signature grade bands ([`subjects.json`](./src/data/subjects.json)):
+  * **Grades 1–3:** `math_early`, `language_early`, `memory_early`
+  * **Grades 4–6:** `pe_mid`, `english_mid`, `crafts_mid`
+  * **Grades 7–9:** `bio_music_late`, `algebra_late`, `it_late`
+* Every grade schedules **5 class periods**: all **3 core subjects** of that grade's band are guaranteed at least once, plus **2 additional periods** drawn deterministically from the grade's eligible subjects (so a grade can feature e.g. double Math or a second PE/Crafts session).
+* **Multi-Period Subject Grade Averaging:** When a subject occurs twice in the same grade, its final Diploma score for that subject is the rounded arithmetic mean of both exam scores (`scoreToGrade(avgScore)`), preserving exact compatibility with `GradeRecord`, GPA, *Ehdot*, and all 20 Career Endings.
 
-All mini-games must be **portrait-oriented, touch-first** (large tap/swipe targets, minimum 44x44px), last **20–30 seconds**, and reuse the same core mechanic across Grades 1–9 while scaling difficulty via speed, complexity, distractors, and tier-specific icons.
+### 4.3 Automatic Random Seating & Tardiness (*Myöhästyminen*)
+* **No Manual Seating Selection:** Manual seat choice is removed from `GRADE_INTRO` and period starts. Before each exam, the student's seat (`front`, `middle`, or `back`) is assigned **automatically at random** via deterministic `rngSeed`.
+* **Arriving On Time:** Entering the scheduled classroom before the bell expires transitions to `PRE_MINIGAME` (brief gear toggle / pre-exam boost window, auto-countdown or tap-to-start) → `MINIGAME` ([`MiniGameHost`](./src/minigames/MiniGameHost.tsx)) → `MINIGAME_RESULT` → exits back to campus for the next period.
+* **Arriving Late (Bell Hits `0:00` Outside Target Classroom):**
+  * No late-dash mini-mode—when the period bell expires outside the target room, the player is **immediately escorted into the classroom exam** (guaranteeing zero soft-locks) with **three penalties**:
+    1. **Forced Front Seat:** Overrides random seating and puts the student in the **`front` row** (`1.8×` cheat/gear catch multiplier).
+    2. **Teacher Reputation Loss:** `-8` Teacher Rep + **Wilma Tardy Alert** (plus `-1` Behavior on the 2nd+ tardy within the same grade).
+    3. **Exam Gameplay Penalty:** Skips `PRE_MINIGAME` prep (cannot pop boosts at the door) and applies a **`-10%` exam timer penalty** (*"Arrived late & breathless"*).
+* **Fair Clock Pausing:** The period countdown **pauses automatically** while reading Event modals, shopping at Kiosk or Shady Student, managing the Locker, inspecting the Mini-Map, or when App Pause is active.
 
-| Subject (FI / EN) | Active Grades | Core Touch Mechanic | Difficulty Scaling (Gr 1 → Gr 9\) | Visual Icon Evolution (assets.json) |
-| :---- | :---- | :---- | :---- | :---- |
-| **Matematiikka** (Math) | 1–9 | Rapid-fire equation \+ 4 answer buttons. | Gr 1–2: single-digit \+/- (generous timer). Gr 3–5: multiplication/division. Gr 6–7: negatives & simple percentages. Gr 8–9: simple linear equations (2x \+ 4 \= 12\) & fast timer. | Apples/blocks → Pencils/rulers → Graphs/calculators |
-| **Äidinkieli** (Language) | 1–9 | Tap/swipe whether a displayed word/phrase is spelled **Correct** or **Wrong** (or pick correct spelling from 2 cards). | Gr 1–3: basic vocabulary & obvious typos. Gr 4–6: double vowels/consonants (*kuka/kukka*). Gr 7–9: Finnish compound words (*yhdyssanat*) & tricky grammar. Pulls word banks from locales/\<lang\>.json. | ABC blocks → Notebooks → Books & red pens |
-| **Liikunta** (PE) | 1–9 | Moving indicator on a horizontal rhythm/timing bar; tap when inside the target zone. | Gr 1–3: wide zone, steady speed (Hopscotch/Tag). Gr 4–6: medium zone, faster pace (Dodgeball / *Polttopallo*). Gr 7–9: narrow zone, speed shifts & fake-outs (*Cooperin testi*). | Sneakers/ball → Dodgeball → Stopwatch/trophy |
-| **Ympäristöoppi / Kuvis** (Science & Art) | 1–9 | Pattern & sequence memory (watch icons light up on a grid, repeat in exact order). | Gr 1–3: 2x2 grid, 3–4 steps. Gr 4–6: 3x3 grid, 4–5 steps, faster flash. Gr 7–9: 3x3 grid, 5–7 steps with brief distractor flash. | Leaves/crayons → Planets/brushes → Atoms/microscopes |
-| **Kotitalous / Kemia** (Home Ec / Chem) | **7–9 Only** (*Yläkoulu* Twist) | Fast binary sorting: swipe/tap incoming items into Left or Right bin before timer runs out (e.g., *Safe vs. Explodes* or *Baking vs. Lab*). | Gr 7: moderate spawn speed, clear icons. Gr 8: faster stream \+ occasional tricky combo items. Gr 9: high-speed multi-item stream with stricter combo multipliers. | Apron/beaker → Flask/oven → Biohazard/chef hat |
+---
 
-## **5\. Shop System (Gear & Consumables)**
+## 5. Recess, Lunch & Event System ("Happen vs. Caused")
 
-Between grades, the shop displays **4–6 available items** (permanent gear stays owned once bought; consumables can be repurchased and activated before a mini-game or grade).
+### 5.1 Spatial Reactive Events (Events That *Happen*)
+* All 40+ push-pull events in [`events.json`](./src/data/events.json) (retaining grade tiers, zero-repeat `seenEventIds`, and `grantsTag`/`requiresTag` callbacks) trigger **based on where the player goes**:
+  * Food events (`event_food`) trigger inside **`cafeteria`** during `LUNCH`.
+  * Snow/yard/bus events (`event_snow`, `event_bus`) trigger inside **`recess_yard`** during `RECESS`.
+  * Craft, lab, sports, IT, and classroom events trigger when entering or exiting their respective rooms.
+* Capped at **1 reactive event per break** (`2–4` per grade) so the player remains in control of their time.
 
-| Item ID | Finnish Name (EN) | Type | Cost | Gameplay Effect & Trade-Off |
-| :---- | :---- | :---- | :---- | :---- |
-| item\_calculator | *Laskin* (Calculator) | Permanent Gear | 30 | Slows Math timer by 30%. **Risk:** Using it in Grades 1–4 triggers a 25% chance the teacher catches you (-15 Teacher Rep, \-1 Behavior). Legal and risk-free from Grade 5 onward. |
-| item\_sneakers | *Merkkilenkkarit* (Hype Sneakers) | Permanent Gear | 35 | Permanently widens PE target zone by 15% and grants \+15 Class Rep on purchase. |
-| item\_study\_guide | *Valmennuskirja* (Study Guide) | Permanent Gear | 40 | Grants 1 "mistake shield" (forgives first wrong tap) per round in Math and Language. Costs \-5 Class Rep on purchase ("nerd" tease). |
-| item\_backpack | *Katu-uskottava reppu* (Cool Backpack) | Permanent Gear | 35 | Increases Recess Side-Hustle payouts by 35% and unlocks 1 extra consumable slot. |
-| item\_energy\_drink | *ES-Energiajuoma* (Energy Drink) | Consumable | 15 | Slows timer / widens timing window by 25% for the **next** mini-game, followed by a "sugar crash" (-15% timer on the subsequent mini-game and \-1 Behavior modifier). |
-| item\_cheat\_sheet | *Lunttilappu* (Cheat Sheet) | Consumable | 20 | Lets player skip 1 hard question/wave for automatic credit. **Risk:** 20% chance of getting caught (increased to 35% if Teacher Rep is below 30\) → instant Behavior **4** for that grade and \-25 Teacher Rep. |
-| item\_apple | *Omena opettajalle* (Teacher's Apple) | Consumable | 15 | Instant \+15 Teacher Rep, \-10 Class Rep. |
-| item\_candy | *Karkkipussi* (Bag of Candy) | Consumable | 15 | Instant \+15 Class Rep; 20% chance teacher confiscates it (-5 Teacher Rep). |
+### 5.2 Player-Caused Events & Interactive Hotspots
+Rooms and corridors feature interactive hotspots (`✨` / `!`) where the player can **deliberately cause events**, earn rewards, or risk trouble—checked dynamically against patrolling Teacher vision cones (`👀`):
+* **Cafeteria (`LUNCH`):**
+  * *Eat School Lunch:* Restores full Stamina, clears `pendingCrash`, marks `ateLunch = true` (preventing `Hungry`).
+  * *Cut the Spinach Pancake Queue:* Instant meal + `+5 Class Rep`; risk `-8 Teacher Rep` if spotted.
+  * *Compliment Kitchen Staff / Help Clear Trays:* Spends `4s` clock → `+8 Teacher Rep`, `+1 Behavior`.
+  * *Toss Pea / Pancake Distraction:* Causes **Cafeteria Commotion** (`+12 Class Rep` unseen; `-12 Teacher Rep`, `-1 Behavior` + Wilma alert if caught).
+* **Recess Yard (`RECESS`):**
+  * *Bike Racks:* Launches [`RecessHustleView`](./src/components/RecessHustleView.tsx) (`2–4` random selectable choices from [`hustles.json`](./src/data/hustles.json) + Double Down). Bust odds scale dynamically with Yard Monitor proximity!
+  * *Start Snowball Fight (Winter) / Yard Tag (Autumn/Spring):* Spends `4s` → `+8 Class Rep`, clears Sugar Crash; small chance of accidentally hitting a teacher (`-10 Teacher Rep`).
+  * *Bench Cramming:* Spends `4s` → arms `+12%` next-exam boost, `-4 Class Rep`.
+* **Hallways & Specialty Rooms (Any Break):**
+  * *PA Mic / Locker Prank (`hallway_lockers`),* *Speaker Blast (`music_bio_lab`),* *Teacher Desk Peek (`classroom_desk` when empty)* — clean reward + `prank_success` reaction if outside patrol line-of-sight; `teacher_angry` + Wilma alert if seen!
 
-## **6\. Graduation Endings & Collection (*Urakirja*)**
+### 5.3 Mandatory Presence Rules (Recess & Lunch)
+* **Recess Rule:** During `RECESS`, loitering indoors inside empty classrooms or halls (beyond brief Kiosk/Locker/Nurse errands) causes patrolling Teachers to shoo you outside (`-4 Teacher Rep` if caught loitering). Visiting `recess_yard` clears the outdoor check.
+* **Lunch Rule:** Skipping `cafeteria` during `LUNCH` is allowed as a strategic gamble (e.g., to cram or shop) at the cost of the **`Hungry`** debuff for Classes 4–5 (`-35%` Stamina regen and `-5%` afternoon exam timer).
 
-At the end of Grade 9, the game evaluates full-run statistics (finalGPA, avgSubjectGrades, finalTeacherRep, finalClassRep, avgBehavior, timesCaughtCheating, energyDrinksConsumed, timesRepeated, totalCreditsEarned) against an ordered rule list to assign **1 of 20 Career Endings**.
+---
 
-### **Ending Evaluation Priority**
+## 6. Preserved Core Systems (Grading, Economy, Failure & 20 Endings)
 
-> 1. **Secret / Extreme Combos (Checked First):** Rewards specific weird builds.  
-   * *Local Skatepark Legend:* PE avg at least 8.5, Math avg below 5.5, Class Rep at least 80, Teacher Rep below 25\.  
-   * *Viral Energy Drink Reviewer:* energyDrinksConsumed at least 4, Behavior avg below 6.0.  
-   * *Professional Con Artist / Lobbyist:* timesCaughtCheating \== 0 AND cheatSheetsUsed at least 3, Class Rep at least 70\.  
-   * *Eternal Student / 9th Grade Veteran:* timesRepeated at least 2\.  
-   * *Teacher's Pet Turned School Principal:* Teacher Rep at least 90, Class Rep below 30, finalGPA at least 8.5.  
-   * *Recess Crypto Bro / Startup Hustler:* totalCreditsEarned at least 350, Math avg at least 6.5, Class Rep at least 75\.  
-> 2. **Subject Specialist Endings (Checked Second):** Triggered when one subject dominates (avg at least 8.5) alongside specific social traits (e.g., *Nuclear Physicist*, *Bestselling Grammar Pedant*, *Olympic Benchwarmer / Pro Athlete*, *Abstract Artist Nobody Understands*, *Michelin-Starred Chaos Chef*).  
-> 3. **General GPA & Reputation Archetypes (Fallback):** Ensures every possible stat combination maps to a funny, specific outcome (e.g., *Overworked CEO*, *Chill Municipal Office Worker*, *Beloved Local Café Owner*, *Professional Reality TV Contestant*, *Surprise Lottery Winner*).
+All core progression systems from `v1.3.2` remain intact and integrate seamlessly with campus gameplay:
+* **Player Stats:** Grade (`1–9`), Credits (*Viikkoraha*, starts at `8`), Teacher Rep (`0–100`, starts at `50`), Class Rep (`0–100`, starts at `50`), Behavior (`4–10`, derived from Teacher Rep + event/tardy modifiers, forced to `4` if caught cheating), plus campus **Stamina (`0–100`)**.
+* **4–10 Grading & *Todistus*:** `0–24 → 4`, `25–39 → 5`, `40–54 → 6`, `55–69 → 7`, `70–82 → 8`, `83–92 → 9`, `93–100 → 10`; stickers in Grades 1–3, formal card in Grades 7–9.
+* **Summer School (*Ehdot*) & Anti-Softlock Repeat Cap:** Triggered at `DIPLOMA` if `failedSubjects >= 2` or `(behaviorGrade === 4 && gpa < 5.0)`. 12s makeup test; max 1 repeat per grade (*Armoviitonen* mercy pass on second failure).
+* **John Pork Ambush:** 2% chance at end-of-year `DIPLOMA` that John Pork eats the diploma, forcing a grade retake.
+* **26 Shop Items ([`shopItems.json`](./src/data/shopItems.json)):** All gear & consumables retain their exam modifiers in `MiniGameHost`, plus new campus utilities (`item_sneakers` speed, `item_hoodie` stealth cone reduction, `item_walkie_talkie` teacher radar on mini-map, `item_energy_drink`/`item_coffee_thermos` campus sprint).
+* **20 Career Endings & *Urakirja*:** Priority-evaluated at Grade 9 graduation with localized interpolated life stories (`{{finalGPA}}`, `{{bestSubject}}`, `{{worstSubject}}`, `{{timesRepeated}}`, `{{timesCaughtCheating}}`, `{{energyDrinksConsumed}}`, `{{favoriteItem}}`) saved persistently in `ils_meta_v2`.
 
-### **Dynamic Life Story Generator**
+---
 
-Each ending defines a localized template in locales/\<lang\>.json supporting interpolation tokens so the 2–3 paragraph story references the player's actual run:
+## 7. Persistence, UX & Acceptance Criteria
 
-* Supported tokens: {{finalGPA}}, {{bestSubject}}, {{worstSubject}}, {{timesRepeated}}, {{timesCaughtCheating}}, {{energyDrinksConsumed}}, {{favoriteItem}}.  
-* **Ending Collection (*Urakirja*):** Accessible from the Main Menu. Persists unlocked ending IDs in localStorage, shows progress (X / 20), displays unlock date and best GPA for unlocked endings, and shows cheeky cryptic hints for locked endings.
+* **Persistence:**
+  * `ils_current_run_v3` (`RunState` v3): Auto-saved on every period change, room entry/exit, purchase, event, and exam completion (persisted in `localStorage` + IndexedDB backup). Reloading mid-minigame resumes safely at `PRE_MINIGAME`; reloading mid-roam resumes cleanly in `CAMPUS_ROAM` with saved position and remaining period milliseconds.
+  * `ils_meta_v2` (`MetaState`): Preserved unchanged so existing players keep all unlocked *Urakirja* endings and settings.
+* **Mobile Ergonomics:** Portrait `100dvh` layout (`max-width: 480px`), zero scrolling during campus roaming or minigames, `>= 44×44px` buttons, `env(safe-area-inset-top/bottom)`, WCAG AA contrast, and icons + text labels (never color alone).
 
-## **7\. Technical Architecture**
-
-### **7.1 Recommended Tech Stack**
-
-* **Framework:** React 18+ with TypeScript (strict mode) and Vite.  
-* **Styling:** Mobile-first CSS (Tailwind CSS or CSS Modules) using CSS custom properties for school-phase themes (*Alakoulu* warm notebook palette vs. *Yläkoulu* muted/cool binder palette).  
-* **PWA & Offline:** vite-plugin-pwa configured with registerType: 'autoUpdate' and Workbox precaching of all JS, CSS, HTML, and JSON files.  
-* **GitHub Pages Compatibility:** vite.config.ts must set base: './' (relative asset paths) so the built dist/ folder works seamlessly on GitHub Pages subpaths *and* local static servers.  
-* **Testing:** Vitest unit tests for grading formulas, economy math, ending matcher priority, and localization key parity.
-
-### **7.2 Project Directory Structure**
-
-Plaintext  
-i-love-school/  
-├── public/  
-│   ├── manifest.webmanifest  
-│   └── icons/                 \# Simple SVG/PNG PWA app icons (192x192, 512x512)  
-├── src/  
-│   ├── data/  
-│   │   ├── assets.json        \# Central emoji/image asset manifest  
-│   │   ├── shopItems.json     \# Item IDs, costs, mechanical modifiers  
-│   │   ├── events.json        \# Event IDs, grade ranges, stat deltas  
-│   │   └── endings.json       \# 20 ending IDs, priority order, stat rules  
-│   ├── locales/  
-│   │   ├── fi.json            \# Full Finnish UI, events, endings, & Äidinkieli word banks  
-│   │   └── en.json            \# Structural English template (or full EN translation)  
-│   ├── engine/  
-│   │   ├── gameState.ts       \# State types, reducer, localStorage save/load  
-│   │   ├── grading.ts         \# Score-to-grade (4-10), GPA, Behavior, Summer School logic  
-│   │   ├── economy.ts         \# Allowance, side-hustles, shop purchases, risk rolls  
-│   │   ├── endingMatcher.ts   \# Priority-ordered career evaluation & story interpolation  
-│   │   └── i18n.ts            \# Lightweight translation helper t(key, vars)  
-│   ├── components/  
-│   │   ├── AssetIcon.tsx      \# Renders emoji or \<img\> seamlessly from assets.json  
-│   │   ├── TopHud.tsx         \# Grade, Credits, Teacher Rep, Class Rep bars  
-│   │   ├── DiplomaView.tsx    \# End-of-grade & graduation report card UI  
-│   │   ├── EventModal.tsx     \# Push-pull choice cards  
-│   │   ├── ShopView.tsx       \# Gear & consumable store  
-│   │   ├── EndingView.tsx     \# Graduation job reveal, story, shareable card  
-│   │   └── CollectionView.tsx \# Urakirja (unlocked/locked endings gallery)  
-│   ├── minigames/  
-│   │   ├── MiniGameHost.tsx   \# Shared timer, pause, active item boosts, result handoff  
-│   │   ├── MathGame.tsx  
-│   │   ├── LanguageGame.tsx  
-│   │   ├── PeGame.tsx  
-│   │   ├── MemoryGame.tsx  
-│   │   └── HomeEcChemGame.tsx  
-│   ├── App.tsx  
-│   └── main.tsx  
-├── vite.config.ts  
-└── package.json
-
-### **7.3 Low-Budget Asset Manifest Schema (src/data/assets.json)**
-
-Every icon in the UI must be rendered through \<AssetIcon id="..."/\> reading this schema:
-
-JSON  
-{  
-  "subject\_math\_t1": { "type": "emoji", "value": "🍎", "bg": "\#FFE5E5" },  
-  "subject\_math\_t2": { "type": "emoji", "value": "📏", "bg": "\#E5F0FF" },  
-  "subject\_math\_t3": { "type": "emoji", "value": "🧮", "bg": "\#E8E5FF" },  
-  "item\_calculator": { "type": "emoji", "value": "🖩", "bg": "\#F0F4F8" },  
-  "item\_energy\_drink": { "type": "emoji", "value": "⚡", "bg": "\#E6FFFA" }  
-}
-
-*Upgrade Rule:* Changing "type": "emoji" to "type": "image" and "value": "./assets/calc.png" must render an \<img\> element automatically with zero component changes.
-
-### **7.4 Localization Schema (src/locales/fi.json)**
-
-JSON  
-{  
-  "meta": { "code": "fi", "name": "Suomi" },  
-  "ui": {  
-    "appTitle": "I Love School",  
-    "startNewGame": "Aloita 1\. luokka",  
-    "continueGame": "Jatka koulua",  
-    "collection": "Urakirja",  
-    "credits": "Viikkoraha",  
-    "teacherRep": "Opettajan suosio",  
-    "classRep": "Luokan suosio"  
-  },  
-  "minigames": {  
-    "language": {  
-      "tier1": \[  
-        { "word": "kissa", "isCorrect": true },  
-        { "word": "kisssa", "isCorrect": false }  
-      \],  
-      "tier3": \[  
-        { "word": "jääkaappi", "isCorrect": true },  
-        { "word": "jää kaappi", "isCorrect": false }  
-      \]  
-    }  
-  },  
-  "events": {},  
-  "items": {},  
-  "endings": {}  
-}
-
-### **7.5 Persistence (localStorage)**
-
-Maintain two separate versioned keys:
-
-> 1. ils\_current\_run\_v1: Auto-saved after every mini-game, event, diploma, and shop action so closing the browser mid-grade loses zero progress.  
-> 2. ils\_meta\_v1: Stores unlockedEndings\[\], totalRunsCompleted, language, and soundEnabled (optional Web Audio API synth beeps—no audio files required).
-
-## **8\. UX & Mobile Requirements**
-
-* **Viewport:** Designed primarily for **375x667 to 430x932 portrait mobile screens**, centered in a clean mobile-width container (max-width 480px) on desktop browsers.  
-* **Touch Ergonomics:** All interactive buttons and mini-game hit areas at least 44x44px. Disable double-tap zoom (touch-action: manipulation) and accidental text selection during mini-games.  
-* **iOS PWA Polish:** Include \<meta name="apple-mobile-web-app-capable" content="yes"\>, viewport-fit=cover, and CSS env(safe-area-inset-top/bottom) padding.  
-* **Accessibility:** High-contrast text, color-blind-safe indicators (icons \+ labels, never color alone), and a language toggle in Settings.
-
-## **9\. AI Implementation Plan & Acceptance Criteria**
-
-When handing this URS to an AI developer, instruct it to build in **4 verifiable phases**:
-
-> 1. **Phase 1 — Foundation & Shell:** Set up Vite \+ React \+ TypeScript \+ vite-plugin-pwa, i18n loader, AssetIcon manifest component, and localStorage state machine with Main Menu, HUD, and Settings.  
-> 2. **Phase 2 — Mini-Games & Scaling:** Implement MiniGameHost and all 5 touch-friendly mini-games with verified Grade 1–9 difficulty scaling curves and Grade 7 unlock for *Kotitalous/Kemia*.  
-> 3. **Phase 3 — Loop, Events, Economy & Shop:** Wire diplomas (4–10 grading, Behavior, Summer School/Repeat), at least 35 Finnish push-pull events, Recess Side-Hustles, and all 8 shop items with their risk/reward mechanics.  
-> 4. **Phase 4 — Endings, Collection & Verification:** Implement all 20 career endings with dynamic story interpolation, the persistent *Urakirja* gallery, unit tests for core engines, and a clean production build (npm run build) verified for GitHub Pages and offline PWA caching.
-
-### **Definition of Done (Acceptance Checklist)**
-
-* \[ \] Full Grade 1 through Grade 9 playthrough completes cleanly in 15–20 minutes with zero console errors.  
-* \[ \] All 5 mini-games work via touch on mobile and click/tap on desktop, scaling noticeably from Grade 1 to Grade 9\.  
-* \[ \] Grade 7 visibly transitions to *Yläkoulu* styling and unlocks the 5th subject.  
-* \[ \] Buying and using every shop item alters gameplay/stats as specified (including cheat detection and energy drink crash).  
-* \[ \] Graduation displays a stat-driven career \+ personalized Finnish story and saves the unlocked ending to *Urakirja*.  
-* \[ \] Switching language (e.g., fi to en) updates UI strings without code edits; zero hardcoded Finnish strings remain in .ts/.tsx files.  
-* \[ \] App builds cleanly for GitHub Pages (base: './'), installs as a PWA, and plays completely offline after first load.  
-* \[ \] Zero external image files are required for gameplay; every icon routes through assets.json.
+### Definition of Done (v2.0 Acceptance Checklist)
+- [ ] Top-down 2D Canvas campus map runs smoothly on iOS Safari and Android Chrome with conservative, clearly labeled placeholder visuals.
+- [ ] Tap-to-walk and double-tap-to-sprint (A* pathfinding + stamina) navigate hallways, doorways, and courtyard cleanly without snagging on walls.
+- [ ] Crossing any active doorway automatically opens `ROOM_VIEW`; exiting places the student cleanly outside with anti-bounce cooldown.
+- [ ] Every grade (`1–9`) runs **5 Classes + Recess + Lunch**; manual seating selection is removed (randomized per period); missing a bell immediately escorts the student into class on the **`front` seat** with `-8 Teacher Rep`, skipped prep, and `-10%` exam timer (zero soft-locks).
+- [ ] Credits can be spent any time during the school year at both the **School Kiosk (`kiosk_shop`)** and randomly spawning **Shady Student (`shady_dealer`)**, with Locker overflow for consumables.
+- [ ] Recess and Lunch require moving to `recess_yard` and `cafeteria` and feature both spatial reactive events and player-caused events with patrol line-of-sight checks.
+- [ ] All 9 subject minigames, 4–10 grading, *Ehdot*, 2% John Pork, 20 *Urakirja* endings, and `fi`/`en` localization pass `npm test` and `npm run build` cleanly offline.

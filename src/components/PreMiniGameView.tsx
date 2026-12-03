@@ -73,7 +73,12 @@ export function PreMiniGameView({
         <AssetIcon id={getSubjectAssetId(subject, run.grade)} size="md" />
         <div className={styles.subjectText}>
           <h2>{translate(language, `subjects.${subject}.name`)}</h2>
-          <p>{translate(language, `subjects.${subject}.hint`)}</p>
+          <p>
+            {translate(language, `subjects.${subject}.hint`)} ·{' '}
+            <strong>
+              {translate(language, `ui.seating.${run.gradeState.seating ?? 'middle'}.name`)}
+            </strong>
+          </p>
         </div>
       </div>
 

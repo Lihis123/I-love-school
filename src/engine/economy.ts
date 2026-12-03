@@ -108,6 +108,35 @@ export function getGlobalCatchMultiplier(ownedGear: GearItemId[]): number {
   return mult;
 }
 
+export function getCampusSpeedMultiplier(ownedGear: GearItemId[]): number {
+  let mult = 1.0;
+  for (const gearId of ownedGear) {
+    const def = SHOP_ITEMS.find((i) => i.id === gearId);
+    if (def?.passive?.campusSpeedMultiplier) {
+      mult *= def.passive.campusSpeedMultiplier;
+    }
+  }
+  return mult;
+}
+
+export function getStealthConeMultiplier(ownedGear: GearItemId[]): number {
+  let mult = 1.0;
+  for (const gearId of ownedGear) {
+    const def = SHOP_ITEMS.find((i) => i.id === gearId);
+    if (def?.passive?.stealthConeMultiplier) {
+      mult *= def.passive.stealthConeMultiplier;
+    }
+  }
+  return mult;
+}
+
+export function hasPatrolRadar(ownedGear: GearItemId[]): boolean {
+  return ownedGear.some((gearId) => {
+    const def = SHOP_ITEMS.find((i) => i.id === gearId);
+    return Boolean(def?.passive?.patrolRadar);
+  });
+}
+
 export function getEffectiveHustleMultiplier(
   ownedGear: GearItemId[],
   seating?: SeatingPosition
@@ -152,17 +181,31 @@ function pickWeightedItems(
 export function getShopRotation(
   ownedGear: GearItemId[],
   seed: number,
-  grade: GradeLevel = 1
+  grade: GradeLevel = 1,
+  vendorFilter?: 'kiosk' | 'shady'
 ): { items: ShopItemDefinition[]; offers: ShopOfferSlot[]; nextSeed: number } {
   const isGradeEligible = (item: ShopItemDefinition) =>
     (item.minGrade === undefined || grade >= item.minGrade) &&
     (item.maxGrade === undefined || grade <= item.maxGrade);
 
+  const isVendorEligible = (item: ShopItemDefinition) => {
+    if (!vendorFilter) return true;
+    const v = item.vendor ?? 'both';
+    return v === 'both' || v === vendorFilter;
+  };
+
   const availableGear = SHOP_ITEMS.filter(
-    (item) => item.type === 'gear' && !ownedGear.includes(item.id) && isGradeEligible(item)
+    (item) =>
+      item.type === 'gear' &&
+      !ownedGear.includes(item.id) &&
+      isGradeEligible(item) &&
+      isVendorEligible(item)
   );
   const consumables = SHOP_ITEMS.filter(
-    (item) => item.type === 'consumable' && isGradeEligible(item)
+    (item) =>
+      item.type === 'consumable' &&
+      isGradeEligible(item) &&
+      isVendorEligible(item)
   );
 
   // Strictly 3 items per shop visit: prefer 1-2 gear + 1-2 consumables
@@ -177,8 +220,8 @@ export function getShopRotation(
   // Backfill if consumables pool was smaller than needed
   if (combined.length < SHOP_SLOTS_COUNT) {
     const usedIds = new Set(combined.map((i) => i.id));
-    const extraGear = availableGear.filter((i) => !usedIds.has(i.id));
-    const backfill = pickWeightedItems(extraGear, SHOP_SLOTS_COUNT - combined.length, nextSeed);
+    const extraPool = [...availableGear, ...consumables].filter((i) => !usedIds.has(i.id));
+    const backfill = pickWeightedItems(extraPool, SHOP_SLOTS_COUNT - combined.length, nextSeed);
     combined = [...combined, ...backfill.picked];
     nextSeed = backfill.nextSeed;
   }
@@ -190,15 +233,50 @@ export function getShopRotation(
   };
 }
 
+export function getKioskRotation(
+  ownedGear: GearItemId[],
+  seed: number,
+  grade: GradeLevel = 1
+): { items: ShopItemDefinition[]; offers: ShopOfferSlot[]; nextSeed: number } {
+  return getShopRotation(ownedGear, seed, grade, 'kiosk');
+}
+
+export function getShadyRotation(
+  ownedGear: GearItemId[],
+  seed: number,
+  grade: GradeLevel = 1
+): {
+  offers: Array<{ itemId: ShopItemId; price: number; discounted: boolean; sold: boolean }>;
+  nextSeed: number;
+} {
+  const rot = getShopRotation(ownedGear, seed, grade, 'shady');
+  let currentSeed = rot.nextSeed;
+  const offers = rot.items.map((item) => {
+    const discountRoll = nextRandom(currentSeed);
+    currentSeed = discountRoll.nextSeed;
+    const discounted = item.type === 'gear' && discountRoll.value < 0.45;
+    const price = discounted ? Math.max(8, Math.round(item.cost * 0.8)) : item.cost;
+    return {
+      itemId: item.id,
+      price,
+      discounted,
+      sold: false,
+    };
+  });
+  return { offers, nextSeed: currentSeed };
+}
+
 export function resolveRecessHustle(
   hustleId: HustleId,
   ownedGear: GearItemId[],
   seed: number,
-  seating?: SeatingPosition
+  seating?: SeatingPosition,
+  monitorNearby?: boolean
 ): { outcome: HustleOutcomeSummary; nextSeed: number } {
   const def = getHustleById(hustleId);
   const mult = getEffectiveHustleMultiplier(ownedGear, seating);
-  const riskMult = getHustleRiskMultiplier(ownedGear);
+  const proximityMult = monitorNearby === undefined ? 1.0 : monitorNearby ? 1.45 : 0.75;
+  const riskMult = getHustleRiskMultiplier(ownedGear) * proximityMult;
 
   let nextSeed = seed;
   let busted = false;
@@ -375,7 +453,19 @@ export function computeMiniGameModifiers(
     zoneMultiplier *= run.pendingCrash.zoneMultiplier;
   }
 
-  timeMultiplier *= getSeatingDefinition(run.gradeState.seating).timeMultiplier;
+  if (run.gradeState.campus?.tardyPenaltyActive) {
+    timeMultiplier *= 0.9;
+  } else {
+    timeMultiplier *= getSeatingDefinition(run.gradeState.seating).timeMultiplier;
+  }
+
+  const period = run.gradeState.campus?.period;
+  if (
+    run.gradeState.campus?.hungryDebuff &&
+    (period === 'CLASS_4' || period === 'CLASS_5')
+  ) {
+    timeMultiplier *= 0.95;
+  }
 
   const mutDef = mutator ? getMutatorById(mutator) : undefined;
   if (mutDef) {

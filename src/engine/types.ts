@@ -19,6 +19,41 @@ export type SubjectId =
   | 'algebra_late'
   | 'it_late';
 
+export type RoomId =
+  | 'hallway_lockers'
+  | 'classroom_desk'
+  | 'art_science_room'
+  | 'woodshop_workshop'
+  | 'gym_track'
+  | 'music_bio_lab'
+  | 'computer_lab'
+  | 'recess_yard'
+  | 'cafeteria'
+  | 'kiosk_shop'
+  | 'nurse_office'
+  | 'library_study'
+  | 'principals_office'
+  | 'summer_classroom'
+  | 'auditorium_ceremony';
+
+export type VendorId = 'kiosk' | 'shady';
+
+export type SchoolPeriod =
+  | 'MORNING_ARRIVAL'
+  | 'PASSING_1'
+  | 'CLASS_1'
+  | 'PASSING_2'
+  | 'CLASS_2'
+  | 'RECESS'
+  | 'PASSING_3'
+  | 'CLASS_3'
+  | 'LUNCH'
+  | 'PASSING_4'
+  | 'CLASS_4'
+  | 'PASSING_5'
+  | 'CLASS_5'
+  | 'DISMISSAL';
+
 export type GearItemId = string;
 export type ConsumableItemId = string;
 export type ShopItemId = string;
@@ -26,6 +61,8 @@ export type HustleId = string;
 
 export type GamePhase =
   | 'GRADE_INTRO'
+  | 'CAMPUS_ROAM'
+  | 'ROOM_VIEW'
   | 'PRE_MINIGAME'
   | 'MINIGAME'
   | 'MINIGAME_RESULT'
@@ -36,7 +73,6 @@ export type GamePhase =
   | 'DIPLOMA'
   | 'SUMMER_SCHOOL'
   | 'HELD_BACK'
-  | 'SHOP'
   | 'GRADUATION_DIPLOMA'
   | 'ENDING_REVEAL';
 
@@ -91,6 +127,17 @@ export type GradeStep =
   | { type: 'minigame'; subject: SubjectId; mutator?: LessonMutatorId }
   | { type: 'event'; eventId: string }
   | { type: 'hustle' };
+
+export interface ScheduledClassSlot {
+  slotIndex: 0 | 1 | 2 | 3 | 4;
+  subject: SubjectId;
+  roomId: RoomId;
+  mutator?: LessonMutatorId;
+  mutatorRevealed?: boolean;
+  completed: boolean;
+  tardy?: boolean;
+  score?: number;
+}
 
 export interface SubjectDefinition {
   id: SubjectId;
@@ -157,6 +204,9 @@ export interface ItemPassiveEffect {
   hustlePayoutMultiplier?: number;
   hustleRiskMultiplier?: number;
   catchMultiplier?: number;
+  campusSpeedMultiplier?: number;
+  stealthConeMultiplier?: number;
+  patrolRadar?: boolean;
   allSubjects?: SubjectGearModifier;
   categoryModifiers?: Partial<Record<SubjectCategory, SubjectGearModifier>>;
   subjectModifiers?: Partial<Record<SubjectId, SubjectGearModifier>>;
@@ -176,6 +226,7 @@ export interface ShopItemDefinition {
   type: 'gear' | 'consumable';
   cost: number;
   assetId: string;
+  vendor?: 'kiosk' | 'shady' | 'both';
   minGrade?: GradeLevel;
   maxGrade?: GradeLevel;
   shopWeight?: number;
@@ -188,6 +239,13 @@ export interface ShopItemDefinition {
 
 export interface ShopOfferSlot {
   itemId: ShopItemId;
+  sold: boolean;
+}
+
+export interface ShadyOfferSlot {
+  itemId: ShopItemId;
+  price: number;
+  discounted: boolean;
   sold: boolean;
 }
 
@@ -209,9 +267,26 @@ export interface PendingCrashState {
 
 export interface ShopPurchaseFeedback {
   itemId: ShopItemId;
+  vendor?: VendorId;
   confiscated: boolean;
   teacherRepDelta: number;
   classRepDelta: number;
+  storedInLocker?: boolean;
+}
+
+export interface RoomActionOutcome {
+  actionId: string;
+  roomId: RoomId;
+  busted: boolean;
+  creditsDelta: number;
+  teacherRepDelta: number;
+  classRepDelta: number;
+  behaviorDelta: number;
+  staminaDelta: number;
+  clearsCrash?: boolean;
+  clearsHungry?: boolean;
+  marksAteLunch?: boolean;
+  revealsMutators?: boolean;
 }
 
 export interface GradeRecord {
@@ -251,11 +326,44 @@ export interface LastMiniGameResult {
   rawScore: number;
   grade: GradeValue;
   wasCaughtCheating: boolean;
+  wasTardy?: boolean;
   gearCaughtItemId?: GearItemId;
   mutator?: LessonMutatorId;
   mutatorBonusCredits?: number;
   mutatorBonusTeacherRep?: number;
   comebackTeacherRep?: number;
+}
+
+export interface CampusState {
+  period: SchoolPeriod;
+  periodDurationMs: number;
+  periodRemainingMs: number;
+  playerPos: { x: number; y: number };
+  stamina: number;
+  activeRoomId: RoomId | null;
+  activeVendor: VendorId | null;
+  campusSprintBoostActive: boolean;
+  scheduledClasses: ScheduledClassSlot[];
+  activeClassIndex: number;
+  shadySpawnSpotId: string | null;
+  shadyOffers: ShadyOfferSlot[];
+  kioskOffers: ShopOfferSlot[];
+  visitedRecessYard: boolean;
+  ateLunch: boolean;
+  hungryDebuff: boolean;
+  tardyPenaltyActive: boolean;
+  tardiesThisGrade: number;
+  nurseUsedThisGrade: boolean;
+  libraryUsedThisGrade: boolean;
+  gymWarmupUsedThisGrade: boolean;
+  principalUsedThisGrade: boolean;
+  reactiveEventFiredThisBreak: boolean;
+  patrolSpottedOnEntry?: boolean;
+  pendingEventId: string | null;
+  pendingEventReturnPhase: 'CAMPUS_ROAM' | 'ROOM_VIEW';
+  triggeredActionIds: string[];
+  hallwayRunWarnings: number;
+  lastRoomActionOutcome?: RoomActionOutcome;
 }
 
 export interface CurrentGradeState {
@@ -266,6 +374,7 @@ export interface CurrentGradeState {
   dareCompleted?: boolean;
   consumablesUsedThisGrade?: number;
   hustledThisGrade?: boolean;
+  subjectScoreHistory: Partial<Record<SubjectId, number[]>>;
   subjectScores: Partial<Record<SubjectId, number>>;
   subjectGrades: Partial<Record<SubjectId, GradeValue>>;
   behaviorDelta: number;
@@ -283,6 +392,7 @@ export interface CurrentGradeState {
   lastHustleOutcome?: HustleOutcomeSummary;
   lastAllowanceEarned?: number;
   lastShopFeedback?: ShopPurchaseFeedback;
+  campus: CampusState;
 }
 
 export interface RunHistory {
@@ -296,10 +406,15 @@ export interface RunHistory {
   hustleCreditsEarned: number;
   johnPorkEncounters?: number;
   unlockedTags?: string[];
+  totalTardies?: number;
+  lunchesEaten?: number;
+  lunchesSkipped?: number;
+  mischiefPulled?: number;
+  shadyDealsMade?: number;
 }
 
 export interface RunState {
-  version: 2;
+  version: 3;
   rngSeed: number;
   grade: GradeLevel;
   phase: GamePhase;
@@ -309,6 +424,7 @@ export interface RunState {
   classRep: number;
   ownedGear: GearItemId[];
   consumables: ConsumableItemId[];
+  lockerConsumables: ConsumableItemId[];
   gearToggles: Record<GearItemId, boolean>;
   itemUseCounts: Record<ShopItemId, number>;
   activeBoostNext: ActiveBoostState | null;
@@ -352,9 +468,84 @@ export interface EventDefinition {
   minGrade: GradeLevel;
   maxGrade: GradeLevel;
   assetId: string;
+  roomIds?: RoomId[];
   repeatBonusWeight?: number;
   requiresTag?: string;
   choices: EventChoiceDefinition[];
+}
+
+export interface TileRect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+export interface RoomZoneDef {
+  id: RoomId;
+  bounds: TileRect;
+  doorTrigger: TileRect;
+  exitSpawn: { tx: number; ty: number };
+  color: string;
+  ylakouluOnly?: boolean;
+  isOutdoor?: boolean;
+  assetId: string;
+}
+
+export interface ShadySpawnSpot {
+  id: string;
+  tx: number;
+  ty: number;
+  areaHintRoom: RoomId;
+}
+
+export interface PatrolRouteDef {
+  id: string;
+  role: 'hall_teacher' | 'yard_monitor';
+  waypoints: Array<{ tx: number; ty: number }>;
+  speedPxPerSec: number;
+  visionRangePx: number;
+  visionHalfAngleDeg: number;
+  activePeriods?: SchoolPeriod[];
+}
+
+export interface CampusMapData {
+  cols: number;
+  rows: number;
+  tileSize: number;
+  spawnTile: { tx: number; ty: number };
+  layout: string[];
+  rooms: RoomZoneDef[];
+  shadySpots: ShadySpawnSpot[];
+  patrols: PatrolRouteDef[];
+}
+
+export interface RoomActionDefinition {
+  id: string;
+  roomId: RoomId;
+  activePeriods?: SchoolPeriod[];
+  minGrade?: GradeLevel;
+  timeCostSec: number;
+  requiresStealth?: boolean;
+  bustChanceBase?: number;
+  oncePerGrade: boolean;
+  effect: {
+    creditsDelta?: number;
+    teacherRepDelta?: number;
+    classRepDelta?: number;
+    behaviorDelta?: number;
+    staminaDelta?: number;
+    clearsCrash?: boolean;
+    clearsHungry?: boolean;
+    marksAteLunch?: boolean;
+    revealsMutators?: boolean;
+    nextExamBoost?: NextMiniGameBoostEffect;
+  };
+  bustEffect?: {
+    teacherRepDelta: number;
+    behaviorDelta: number;
+    wilmaKey: string;
+  };
 }
 
 export interface RunSummaryForEnding {

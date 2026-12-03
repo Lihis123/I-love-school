@@ -1,0 +1,263 @@
+[
+  {
+    "id": "cafeteria_eat_lunch",
+    "roomId": "cafeteria",
+    "activePeriods": ["LUNCH"],
+    "timeCostSec": 3,
+    "oncePerGrade": true,
+    "effect": {
+      "staminaDelta": 100,
+      "clearsCrash": true,
+      "clearsHungry": true,
+      "marksAteLunch": true
+    }
+  },
+  {
+    "id": "cafeteria_cut_queue",
+    "roomId": "cafeteria",
+    "activePeriods": ["LUNCH"],
+    "timeCostSec": 0,
+    "bustChanceBase": 0.35,
+    "oncePerGrade": true,
+    "effect": {
+      "staminaDelta": 100,
+      "clearsCrash": true,
+      "clearsHungry": true,
+      "marksAteLunch": true,
+      "classRepDelta": 6
+    },
+    "bustEffect": {
+      "teacherRepDelta": -8,
+      "behaviorDelta": 0,
+      "wilmaKey": "ui.wilmaCafeteriaCut"
+    }
+  },
+  {
+    "id": "cafeteria_help_kitchen",
+    "roomId": "cafeteria",
+    "activePeriods": ["LUNCH"],
+    "timeCostSec": 4,
+    "oncePerGrade": true,
+    "effect": {
+      "staminaDelta": 80,
+      "clearsCrash": true,
+      "clearsHungry": true,
+      "marksAteLunch": true,
+      "teacherRepDelta": 8,
+      "behaviorDelta": 1,
+      "classRepDelta": -3
+    }
+  },
+  {
+    "id": "cafeteria_food_toss",
+    "roomId": "cafeteria",
+    "activePeriods": ["LUNCH"],
+    "timeCostSec": 0,
+    "requiresStealth": true,
+    "bustChanceBase": 0.30,
+    "oncePerGrade": true,
+    "effect": {
+      "classRepDelta": 12
+    },
+    "bustEffect": {
+      "teacherRepDelta": -12,
+      "behaviorDelta": -1,
+      "wilmaKey": "ui.wilmaCafeteriaToss"
+    }
+  },
+  {
+    "id": "recess_snowball_tag",
+    "roomId": "recess_yard",
+    "activePeriods": ["RECESS", "LUNCH"],
+    "timeCostSec": 4,
+    "bustChanceBase": 0.20,
+    "oncePerGrade": true,
+    "effect": {
+      "classRepDelta": 8,
+      "clearsCrash": true
+    },
+    "bustEffect": {
+      "teacherRepDelta": -10,
+      "behaviorDelta": -1,
+      "wilmaKey": "ui.wilmaYardMischief"
+    }
+  },
+  {
+    "id": "recess_bench_cram",
+    "roomId": "recess_yard",
+    "activePeriods": ["RECESS"],
+    "timeCostSec": 4,
+    "oncePerGrade": true,
+    "effect": {
+      "classRepDelta": -4,
+      "teacherRepDelta": 3,
+      "nextExamBoost": {
+        "timeMultiplier": 1.12,
+        "zoneMultiplier": 1.12,
+        "crashTimeMultiplier": 1.0,
+        "crashZoneMultiplier": 1.0
+      }
+    }
+  },
+  {
+    "id": "library_cram",
+    "roomId": "library_study",
+    "timeCostSec": 4,
+    "oncePerGrade": true,
+    "effect": {
+      "classRepDelta": -3,
+      "nextExamBoost": {
+        "timeMultiplier": 1.12,
+        "zoneMultiplier": 1.12,
+        "crashTimeMultiplier": 1.0,
+        "crashZoneMultiplier": 1.0
+      }
+    }
+  },
+  {
+    "id": "library_check_syllabus",
+    "roomId": "library_study",
+    "timeCostSec": 0,
+    "oncePerGrade": true,
+    "effect": {
+      "revealsMutators": true
+    }
+  },
+  {
+    "id": "library_shelve_books",
+    "roomId": "library_study",
+    "timeCostSec": 4,
+    "oncePerGrade": true,
+    "effect": {
+      "creditsDelta": 5,
+      "teacherRepDelta": 4
+    }
+  },
+  {
+    "id": "nurse_rest",
+    "roomId": "nurse_office",
+    "timeCostSec": 2,
+    "oncePerGrade": true,
+    "effect": {
+      "staminaDelta": 100,
+      "clearsCrash": true,
+      "clearsHungry": true
+    }
+  },
+  {
+    "id": "nurse_fake_stomachache",
+    "roomId": "nurse_office",
+    "timeCostSec": 2,
+    "bustChanceBase": 0.38,
+    "oncePerGrade": true,
+    "effect": {
+      "staminaDelta": 100,
+      "clearsCrash": true,
+      "nextExamBoost": {
+        "timeMultiplier": 1.08,
+        "zoneMultiplier": 1.08,
+        "crashTimeMultiplier": 1.0,
+        "crashZoneMultiplier": 1.0
+      }
+    },
+    "bustEffect": {
+      "teacherRepDelta": -8,
+      "behaviorDelta": 0,
+      "wilmaKey": "ui.wilmaNurseFake"
+    }
+  },
+  {
+    "id": "principal_volunteer_cleanup",
+    "roomId": "principals_office",
+    "timeCostSec": 4,
+    "oncePerGrade": true,
+    "effect": {
+      "behaviorDelta": 1,
+      "teacherRepDelta": 6,
+      "classRepDelta": -6
+    }
+  },
+  {
+    "id": "hallway_pa_prank",
+    "roomId": "hallway_lockers",
+    "timeCostSec": 0,
+    "requiresStealth": true,
+    "bustChanceBase": 0.30,
+    "oncePerGrade": true,
+    "effect": {
+      "classRepDelta": 12
+    },
+    "bustEffect": {
+      "teacherRepDelta": -12,
+      "behaviorDelta": -1,
+      "wilmaKey": "ui.wilmaPaPrank"
+    }
+  },
+  {
+    "id": "classroom_peek_desk",
+    "roomId": "classroom_desk",
+    "timeCostSec": 0,
+    "requiresStealth": true,
+    "bustChanceBase": 0.35,
+    "oncePerGrade": true,
+    "effect": {
+      "revealsMutators": true,
+      "creditsDelta": 4
+    },
+    "bustEffect": {
+      "teacherRepDelta": -10,
+      "behaviorDelta": -1,
+      "wilmaKey": "ui.wilmaDeskPeek"
+    }
+  },
+  {
+    "id": "gym_warmup",
+    "roomId": "gym_track",
+    "timeCostSec": 3,
+    "oncePerGrade": true,
+    "effect": {
+      "staminaDelta": 35,
+      "nextExamBoost": {
+        "timeMultiplier": 1.0,
+        "zoneMultiplier": 1.1,
+        "crashTimeMultiplier": 1.0,
+        "crashZoneMultiplier": 1.0
+      }
+    }
+  },
+  {
+    "id": "music_bio_speaker_blast",
+    "roomId": "music_bio_lab",
+    "minGrade": 7,
+    "timeCostSec": 0,
+    "requiresStealth": true,
+    "bustChanceBase": 0.32,
+    "oncePerGrade": true,
+    "effect": {
+      "classRepDelta": 10
+    },
+    "bustEffect": {
+      "teacherRepDelta": -10,
+      "behaviorDelta": -1,
+      "wilmaKey": "ui.wilmaSpeakerBlast"
+    }
+  },
+  {
+    "id": "computer_wilma_terminal",
+    "roomId": "computer_lab",
+    "minGrade": 7,
+    "timeCostSec": 2,
+    "requiresStealth": true,
+    "bustChanceBase": 0.25,
+    "oncePerGrade": true,
+    "effect": {
+      "revealsMutators": true,
+      "classRepDelta": 6
+    },
+    "bustEffect": {
+      "teacherRepDelta": -10,
+      "behaviorDelta": -1,
+      "wilmaKey": "ui.wilmaTerminalHack"
+    }
+  }
+]

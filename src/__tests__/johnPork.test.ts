@@ -6,6 +6,7 @@ import { JohnPorkAttack } from '../components/JohnPorkAttack';
 import {
   createNewRun,
   gameReducer,
+  getScheduledTargetDestination,
   JOHN_PORK_CHANCE,
 } from '../engine/gameState';
 import type { RunState } from '../engine/types';
@@ -18,15 +19,30 @@ afterEach(() => {
 function reachDiplomaWithSeed(seed: number) {
   let state = createNewRun(seed);
   state = gameReducer(state, { type: 'BEGIN_GRADE_YEAR' });
-  while (state.phase !== 'DIPLOMA') {
-    if (state.phase === 'PRE_MINIGAME') {
+  let guard = 0;
+  while (state.phase !== 'DIPLOMA' && guard < 200) {
+    guard++;
+    if (state.phase === 'CAMPUS_ROAM') {
+      const period = state.gradeState.campus.period;
+      if (period === 'RECESS' || period === 'LUNCH') {
+        state = gameReducer(state, { type: 'EXPIRE_PERIOD_BELL' });
+      } else if (period === 'DISMISSAL') {
+        state = gameReducer(state, { type: 'ENTER_ROOM', roomId: 'auditorium_ceremony' });
+      } else {
+        state = gameReducer(state, {
+          type: 'ENTER_ROOM',
+          roomId: getScheduledTargetDestination(state),
+        });
+      }
+    } else if (state.phase === 'PRE_MINIGAME') {
       state = gameReducer(state, { type: 'START_MINIGAME' });
     } else if (state.phase === 'MINIGAME') {
-      const step = state.gradeState.steps[state.gradeState.currentStepIndex];
-      if (step && step.type === 'minigame') {
+      const cls =
+        state.gradeState.campus.scheduledClasses[state.gradeState.campus.activeClassIndex];
+      if (cls) {
         state = gameReducer(state, {
           type: 'COMPLETE_MINIGAME',
-          subject: step.subject,
+          subject: cls.subject,
           score: 90,
         });
       }
@@ -34,11 +50,6 @@ function reachDiplomaWithSeed(seed: number) {
       state = gameReducer(state, { type: 'CONTINUE_AFTER_MINIGAME' });
     } else if (state.phase === 'SCHOOL_EVENT') {
       state = gameReducer(state, { type: 'CHOOSE_EVENT_OPTION', choiceIndex: 0 });
-    } else if (state.phase === 'RECESS_HUSTLE') {
-      state = gameReducer(state, {
-        type: 'CHOOSE_RECESS_HUSTLE',
-        hustleId: 'hustle_skip',
-      });
     }
   }
   return state;
@@ -53,33 +64,23 @@ describe('John Pork diploma-eating event', () => {
     const trials = 1200;
     for (let s = 1; s <= trials; s++) {
       const base = createNewRun(s * 97 + 13);
-      const lastStepIdx = base.gradeState.steps.length - 1;
-      const lastStep = base.gradeState.steps[lastStepIdx];
       let nearEnd: RunState = {
         ...base,
-        phase: 'RECESS_HUSTLE',
+        phase: 'CAMPUS_ROAM',
         gradeState: {
           ...base.gradeState,
-          currentStepIndex: lastStepIdx,
           subjectGrades: {
             math_early: 8 as const,
             language_early: 8 as const,
             memory_early: 8 as const,
           },
+          campus: {
+            ...base.gradeState.campus,
+            period: 'DISMISSAL',
+          },
         },
       };
-      if (lastStep.type === 'hustle') {
-        nearEnd = gameReducer(nearEnd, {
-          type: 'CHOOSE_RECESS_HUSTLE',
-          hustleId: 'hustle_skip',
-        });
-      } else {
-        nearEnd = {
-          ...nearEnd,
-          phase: 'MINIGAME_RESULT',
-        };
-        nearEnd = gameReducer(nearEnd, { type: 'CONTINUE_AFTER_MINIGAME' });
-      }
+      nearEnd = gameReducer(nearEnd, { type: 'ENTER_ROOM', roomId: 'auditorium_ceremony' });
       if (nearEnd.phase === 'DIPLOMA' && nearEnd.gradeState.johnPorkAteDiploma) {
         hits++;
         if (!firstHitState) firstHitState = nearEnd;

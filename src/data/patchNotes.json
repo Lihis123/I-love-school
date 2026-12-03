@@ -1,5 +1,27 @@
 [
   {
+    "version": "2.0.0",
+    "date": "2026-12-03",
+    "en": {
+      "title": "Lively School Campus, Rooms & Live Schedule",
+      "items": [
+        "Added a top-down school campus map with tap-to-walk, double-tap-to-sprint, patrolling teachers, and automatic Room Views on doorway entry.",
+        "Expanded every grade (1–9) to a 5-Class School Day + Recess + Lunch, with random automatic seating and tardy penalties if you miss the bell.",
+        "Spend Credits anytime during the school year at the School Kiosk or randomly spawning Shady Student, plus Nurse, Library, Locker, and Principal services.",
+        "Recess Yard and Cafeteria now host both spatial events and player-caused mischief!"
+      ]
+    },
+    "fi": {
+      "title": "Elävä kouluympäristö, huoneet & lukujärjestys",
+      "items": [
+        "Lisätty ylhäältä kuvattu koulun kartta napautuskävelyllä, tuplanapautusjuoksulla, partioivilla opettajilla ja automaattisilla huonenäkymillä.",
+        "Jokainen luokka (1.–9.) etenee nyt 5 tunnin, välitunnin ja ruokailun koulupäivänä arvotulla istumapaikalla ja myöhästymisrangaituksilla.",
+        "Rahaa voi käyttää milloin vain lukuvuoden aikana koulun kioskissa tai satunnaisesti ilmestyvällä hämäräoppilaalla; mukana myös terkkari, kirjasto, kaapit ja kanslia.",
+        "Välituntipiha ja ruokala tarjoavat sekä alueellisia tapahtumia että itse aiheutettuja kepposia!"
+      ]
+    }
+  },
+  {
     "version": "1.3.2",
     "date": "2026-12-03",
     "en": {

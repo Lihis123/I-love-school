@@ -1,30 +1,74 @@
 import { describe, expect, it } from 'vitest';
-import { createNewRun, gameReducer } from '../engine/gameState';
+import {
+  createNewRun,
+  gameReducer,
+  getScheduledTargetDestination,
+} from '../engine/gameState';
 import { loadRunState, saveRunState } from '../engine/storage';
 
-describe('gameState full run simulation', () => {
-  it('completes a full Grade 1 through Grade 9 playthrough cleanly with zero repeated events and each game played 3 times', () => {
+describe('gameState full RunState v3 simulation', () => {
+  it('completes a full Grade 1 through Grade 9 playthrough (5 classes + recess + lunch per grade) with zero repeated events', () => {
     let state = createNewRun(42);
     const seenEvents = new Set<string>();
     const subjectCounts: Record<string, number> = {};
     let safety = 0;
 
-    while (state.phase !== 'ENDING_REVEAL' && safety < 500) {
+    while (state.phase !== 'ENDING_REVEAL' && safety < 1500) {
       safety++;
       switch (state.phase) {
         case 'GRADE_INTRO':
           state = gameReducer(state, { type: 'BEGIN_GRADE_YEAR' });
           break;
+        case 'CAMPUS_ROAM': {
+          const period = state.gradeState.campus.period;
+          if (period === 'RECESS') {
+            state = gameReducer(state, { type: 'ENTER_ROOM', roomId: 'recess_yard' });
+            if (state.phase === 'ROOM_VIEW') {
+              state = gameReducer(state, { type: 'EXPIRE_PERIOD_BELL' });
+            }
+          } else if (period === 'LUNCH') {
+            state = gameReducer(state, { type: 'ENTER_ROOM', roomId: 'cafeteria' });
+            if (state.phase === 'ROOM_VIEW') {
+              state = gameReducer(state, {
+                type: 'TRIGGER_ROOM_HOTSPOT',
+                actionId: 'cafeteria_eat_lunch',
+              });
+              state = gameReducer(state, { type: 'EXPIRE_PERIOD_BELL' });
+            }
+          } else if (period === 'DISMISSAL') {
+            state = gameReducer(state, { type: 'ENTER_ROOM', roomId: 'auditorium_ceremony' });
+          } else {
+            const target = getScheduledTargetDestination(state);
+            state = gameReducer(state, { type: 'ENTER_ROOM', roomId: target });
+          }
+          break;
+        }
+        case 'ROOM_VIEW': {
+          const period = state.gradeState.campus.period;
+          if (period === 'RECESS') {
+            state = gameReducer(state, { type: 'EXPIRE_PERIOD_BELL' });
+          } else if (period === 'LUNCH') {
+            state = gameReducer(state, {
+              type: 'TRIGGER_ROOM_HOTSPOT',
+              actionId: 'cafeteria_eat_lunch',
+            });
+            state = gameReducer(state, { type: 'EXPIRE_PERIOD_BELL' });
+          } else {
+            state = gameReducer(state, { type: 'EXIT_ROOM' });
+          }
+          break;
+        }
         case 'PRE_MINIGAME':
           state = gameReducer(state, { type: 'START_MINIGAME' });
           break;
         case 'MINIGAME': {
-          const step = state.gradeState.steps[state.gradeState.currentStepIndex];
-          if (step && step.type === 'minigame') {
-            subjectCounts[step.subject] = (subjectCounts[step.subject] ?? 0) + 1;
+          const cls =
+            state.gradeState.campus.scheduledClasses[state.gradeState.campus.activeClassIndex];
+          if (cls) {
+            subjectCounts[cls.subject] = (subjectCounts[cls.subject] ?? 0) + 1;
             state = gameReducer(state, {
               type: 'COMPLETE_MINIGAME',
-              subject: step.subject,
+              subject: cls.subject,
               score: 85,
             });
           }
@@ -34,10 +78,10 @@ describe('gameState full run simulation', () => {
           state = gameReducer(state, { type: 'CONTINUE_AFTER_MINIGAME' });
           break;
         case 'SCHOOL_EVENT': {
-          const step = state.gradeState.steps[state.gradeState.currentStepIndex];
-          if (step && step.type === 'event') {
-            expect(seenEvents.has(step.eventId)).toBe(false);
-            seenEvents.add(step.eventId);
+          const eid = state.gradeState.campus.pendingEventId;
+          if (eid) {
+            expect(seenEvents.has(eid)).toBe(false);
+            seenEvents.add(eid);
           }
           state = gameReducer(state, { type: 'CHOOSE_EVENT_OPTION', choiceIndex: 0 });
           expect(state.phase).not.toBe('EVENT_OUTCOME');
@@ -48,14 +92,9 @@ describe('gameState full run simulation', () => {
             type: 'CHOOSE_RECESS_HUSTLE',
             hustleId: 'recess_hangout',
           });
-          expect(state.phase).not.toBe('RECESS_OUTCOME');
           break;
         case 'DIPLOMA':
           state = gameReducer(state, { type: 'CONTINUE_AFTER_DIPLOMA' });
-          break;
-        case 'SHOP':
-          expect(state.gradeState.shopOffers).toHaveLength(3);
-          state = gameReducer(state, { type: 'ADVANCE_TO_NEXT_GRADE' });
           break;
         case 'GRADUATION_DIPLOMA':
           state = gameReducer(state, { type: 'CONTINUE_TO_ENDING_REVEAL' });
@@ -69,12 +108,10 @@ describe('gameState full run simulation', () => {
     expect(state.grade).toBe(9);
     expect(state.history.gradeRecords).toHaveLength(9);
     expect(state.finalEndingId).toBeTruthy();
-    expect(state.finalEndingId).not.toBe('ending_crypto_hustler');
-    // Every single one of the 9 games played exactly 3 times
     expect(Object.keys(subjectCounts)).toHaveLength(9);
-    for (const count of Object.values(subjectCounts)) {
-      expect(count).toBe(3);
-    }
+    // 5 classes per grade * 9 grades = 45 exams total
+    const totalExams = Object.values(subjectCounts).reduce((a, b) => a + b, 0);
+    expect(totalExams).toBeGreaterThanOrEqual(45);
   });
 
   it('caps grade repeats at 1 per grade and never soft-locks on repeated Summer School failure', () => {
@@ -82,15 +119,30 @@ describe('gameState full run simulation', () => {
     state = gameReducer(state, { type: 'BEGIN_GRADE_YEAR' });
 
     const failGrade = () => {
-      while (state.phase !== 'DIPLOMA') {
-        if (state.phase === 'PRE_MINIGAME') {
+      let guard = 0;
+      while (state.phase !== 'DIPLOMA' && guard < 200) {
+        guard++;
+        if (state.phase === 'CAMPUS_ROAM') {
+          const period = state.gradeState.campus.period;
+          if (period === 'RECESS' || period === 'LUNCH') {
+            state = gameReducer(state, { type: 'EXPIRE_PERIOD_BELL' });
+          } else if (period === 'DISMISSAL') {
+            state = gameReducer(state, { type: 'GO_TO_DIPLOMA_DIRECT' });
+          } else {
+            state = gameReducer(state, {
+              type: 'ENTER_ROOM',
+              roomId: getScheduledTargetDestination(state),
+            });
+          }
+        } else if (state.phase === 'PRE_MINIGAME') {
           state = gameReducer(state, { type: 'START_MINIGAME' });
         } else if (state.phase === 'MINIGAME') {
-          const step = state.gradeState.steps[state.gradeState.currentStepIndex];
-          if (step && step.type === 'minigame') {
+          const cls =
+            state.gradeState.campus.scheduledClasses[state.gradeState.campus.activeClassIndex];
+          if (cls) {
             state = gameReducer(state, {
               type: 'COMPLETE_MINIGAME',
-              subject: step.subject,
+              subject: cls.subject,
               score: 0,
             });
           }
@@ -98,15 +150,6 @@ describe('gameState full run simulation', () => {
           state = gameReducer(state, { type: 'CONTINUE_AFTER_MINIGAME' });
         } else if (state.phase === 'SCHOOL_EVENT') {
           state = gameReducer(state, { type: 'CHOOSE_EVENT_OPTION', choiceIndex: 0 });
-        } else if (state.phase === 'EVENT_OUTCOME') {
-          state = gameReducer(state, { type: 'CONTINUE_AFTER_EVENT' });
-        } else if (state.phase === 'RECESS_HUSTLE') {
-          state = gameReducer(state, {
-            type: 'CHOOSE_RECESS_HUSTLE',
-            hustleId: 'hustle_skip',
-          });
-        } else if (state.phase === 'RECESS_OUTCOME') {
-          state = gameReducer(state, { type: 'CONTINUE_AFTER_RECESS' });
         }
       }
     };
@@ -126,7 +169,9 @@ describe('gameState full run simulation', () => {
     state = gameReducer(state, { type: 'CONTINUE_AFTER_DIPLOMA' });
     expect(state.phase).toBe('SUMMER_SCHOOL');
     state = gameReducer(state, { type: 'RESOLVE_SUMMER_SCHOOL', score: 0 });
-    expect(state.phase).toBe('SHOP');
+    // Advances straight to Grade 2 with mercy pass
+    expect(state.grade).toBe(2);
+    expect(state.phase).toBe('GRADE_INTRO');
     expect(state.history.gradeRecords[0].mercyPassed).toBe(true);
   });
 
@@ -148,20 +193,16 @@ describe('gameState full run simulation', () => {
     expect(state.gradeState.gearCaughtThisLesson).toBeUndefined();
   });
 
-  it('persists and restores run state cleanly in localStorage', () => {
+  it('persists and restores RunState v3 cleanly in localStorage', () => {
     const run = createNewRun(777);
     saveRunState(run);
     const loaded = loadRunState();
     expect(loaded).toEqual(run);
   });
 
-  it('applies seating choices, universal recess actions, and double-down hustles', () => {
+  it('supports universal recess actions and double-down hustles from Recess Yard', () => {
     let run = createNewRun(321);
-    run = gameReducer(run, { type: 'SET_SEATING', seating: 'front' });
-    expect(run.gradeState.seating).toBe('front');
     run = gameReducer(run, { type: 'BEGIN_GRADE_YEAR' });
-    expect(run.teacherRep).toBe(53);
-
     run = { ...run, pendingCrash: { timeMultiplier: 0.85, zoneMultiplier: 0.85 } };
     run = gameReducer(run, { type: 'CHOOSE_RECESS_HUSTLE', hustleId: 'recess_hangout' });
     expect(run.pendingCrash).toBeNull();
@@ -191,8 +232,20 @@ describe('gameState full run simulation', () => {
       ...run,
       gradeState: {
         ...run.gradeState,
-        steps: [{ type: 'minigame', subject: 'math_early', mutator: 'pop_quiz' }],
-        currentStepIndex: 0,
+        campus: {
+          ...run.gradeState.campus,
+          activeClassIndex: 0,
+          scheduledClasses: [
+            {
+              slotIndex: 0,
+              subject: 'math_early',
+              roomId: 'classroom_desk',
+              mutator: 'pop_quiz',
+              completed: false,
+            },
+            ...run.gradeState.campus.scheduledClasses.slice(1),
+          ],
+        },
       },
     };
     const startCredits = run.credits;

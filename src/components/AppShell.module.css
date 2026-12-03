@@ -53,6 +53,18 @@
   background-color: #FFFBEB;
 }
 
+.outer[data-environment="nurse_office"] .frame {
+  background-color: #FFF5F5;
+}
+
+.outer[data-environment="library_study"] .frame {
+  background-color: #EFF6FF;
+}
+
+.outer[data-environment="principals_office"] .frame {
+  background-color: #F8FAFC;
+}
+
 .outer[data-environment="summer_classroom"] .frame {
   background-color: #FEF3C7;
 }
