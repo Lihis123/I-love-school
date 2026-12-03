@@ -95,6 +95,7 @@ export function App() {
   const prevCheatCountRef = useRef(run?.gradeState.cheatSuccessCount ?? 0);
   const prevCaughtLessonRef = useRef(run?.gradeState.caughtCheatingThisLesson ?? false);
   const prevTardyCountRef = useRef(run?.gradeState.campus?.tardiesThisGrade ?? 0);
+  const roomRemainingRef = useRef(run?.gradeState.campus?.periodRemainingMs ?? 0);
   const reactionTimerRef = useRef<number | null>(null);
 
   latestMetaRef.current = meta;
@@ -164,9 +165,17 @@ export function App() {
     saveRunState(run);
   }, [run]);
 
-  // Keep liveHudClock synced when RunState period/room updates
+  // Auto-close mini-map whenever leaving CAMPUS_ROAM
+  useEffect(() => {
+    if (run?.phase !== 'CAMPUS_ROAM') {
+      setMapOpen(false);
+    }
+  }, [run?.phase]);
+
+  // Keep liveHudClock & roomRemainingRef synced when RunState period/room updates
   useEffect(() => {
     if (!run) return;
+    roomRemainingRef.current = run.gradeState.campus.periodRemainingMs;
     setLiveHudClock({
       remainingMs: run.gradeState.campus.periodRemainingMs,
       stamina: run.gradeState.campus.stamina,
@@ -439,19 +448,18 @@ export function App() {
     const isTimed = campus.period !== 'MORNING_ARRIVAL' && campus.period !== 'DISMISSAL';
     const isShoppingOverlay = campus.activeVendor === 'kiosk' || campus.activeVendor === 'shady';
     const isLockerOverlay = campus.activeRoomId === 'hallway_lockers';
-    if (!isTimed || isShoppingOverlay || isLockerOverlay || mapOpen) {
+    if (!isTimed || isShoppingOverlay || isLockerOverlay) {
       return;
     }
 
     let last = performance.now();
-    let localRemaining = campus.periodRemainingMs;
     const timer = window.setInterval(() => {
       const now = performance.now();
       const dt = now - last;
       last = now;
-      localRemaining = Math.max(0, localRemaining - dt);
-      setLiveHudClock((prev) => ({ ...prev, remainingMs: localRemaining }));
-      if (localRemaining <= 0) {
+      roomRemainingRef.current = Math.max(0, roomRemainingRef.current - dt);
+      setLiveHudClock((prev) => ({ ...prev, remainingMs: roomRemainingRef.current }));
+      if (roomRemainingRef.current <= 0) {
         window.clearInterval(timer);
         soundFx.bell();
         dispatch({ type: 'EXPIRE_PERIOD_BELL' });
@@ -460,12 +468,6 @@ export function App() {
 
     return () => {
       window.clearInterval(timer);
-      dispatch({
-        type: 'SYNC_CAMPUS_SNAPSHOT',
-        playerPos: campus.playerPos,
-        stamina: campus.stamina,
-        periodRemainingMs: localRemaining,
-      });
     };
   }, [
     run?.phase,
@@ -474,7 +476,6 @@ export function App() {
     run?.gradeState.campus.activeRoomId,
     screen,
     effectivePaused,
-    mapOpen,
     dispatch,
   ]);
 
@@ -523,7 +524,11 @@ export function App() {
         hungryDebuff={campus.hungryDebuff}
         campusSprintBoostActive={campus.campusSprintBoostActive}
         mapOpen={mapOpen}
-        onToggleMap={() => setMapOpen((o) => !o)}
+        onToggleMap={
+          activeRun.phase === 'CAMPUS_ROAM'
+            ? () => setMapOpen((o) => !o)
+            : undefined
+        }
         onGoToDiploma={
           campus.period === 'DISMISSAL'
             ? () => dispatch({ type: 'GO_TO_DIPLOMA_DIRECT' })
@@ -555,6 +560,7 @@ export function App() {
               paused={effectivePaused}
               mapOpen={mapOpen}
               onCloseMap={() => setMapOpen(false)}
+              onToggleMap={() => setMapOpen((o) => !o)}
               onLiveTimerTick={(remainingMs, stamina) =>
                 setLiveHudClock({ remainingMs, stamina })
               }
@@ -564,6 +570,7 @@ export function App() {
                   playerPos,
                   stamina,
                   periodRemainingMs,
+                  period: campus.period,
                 })
               }
               onEnterRoom={(roomId, playerPos, stamina, periodRemainingMs, spottedByPatrol) =>
@@ -576,8 +583,14 @@ export function App() {
                   spottedByPatrol,
                 })
               }
-              onOpenShadyDealer={(caughtByPatrol) =>
-                dispatch({ type: 'OPEN_SHADY_DEALER', caughtByPatrol })
+              onOpenShadyDealer={(caughtByPatrol, playerPos, stamina, periodRemainingMs) =>
+                dispatch({
+                  type: 'OPEN_SHADY_DEALER',
+                  caughtByPatrol,
+                  playerPos,
+                  stamina,
+                  periodRemainingMs,
+                })
               }
               onReportInfraction={(kind) =>
                 dispatch({ type: 'REPORT_PATROL_INFRACTION', kind })
@@ -598,7 +611,12 @@ export function App() {
               run={activeRun}
               language={meta.language}
               season={envCtx.season}
-              onExitRoom={() => dispatch({ type: 'EXIT_ROOM' })}
+              onExitRoom={() =>
+                dispatch({
+                  type: 'EXIT_ROOM',
+                  periodRemainingMs: roomRemainingRef.current,
+                })
+              }
               onCloseVendor={() => dispatch({ type: 'CLOSE_VENDOR_OVERLAY' })}
               onBuyVendorItem={(itemId, vendor) =>
                 dispatch({ type: 'BUY_VENDOR_ITEM', itemId, vendor })
@@ -608,10 +626,24 @@ export function App() {
               }
               onUseConsumable={(itemId) => dispatch({ type: 'USE_CONSUMABLE', itemId })}
               onTriggerRoomHotspot={(actionId) =>
-                dispatch({ type: 'TRIGGER_ROOM_HOTSPOT', actionId })
+                dispatch({
+                  type: 'TRIGGER_ROOM_HOTSPOT',
+                  actionId,
+                  periodRemainingMs: roomRemainingRef.current,
+                })
               }
-              onOpenRecessHustle={() => dispatch({ type: 'OPEN_RECESS_HUSTLE' })}
-              onOpenShadyDealer={() => dispatch({ type: 'OPEN_SHADY_DEALER' })}
+              onOpenRecessHustle={() =>
+                dispatch({
+                  type: 'OPEN_RECESS_HUSTLE',
+                  periodRemainingMs: roomRemainingRef.current,
+                })
+              }
+              onOpenShadyDealer={() =>
+                dispatch({
+                  type: 'OPEN_SHADY_DEALER',
+                  periodRemainingMs: roomRemainingRef.current,
+                })
+              }
             />
           </>
         );

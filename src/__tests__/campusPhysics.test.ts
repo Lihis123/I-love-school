@@ -122,4 +122,67 @@ describe('campusPhysics & pathfinding engine', () => {
     expect(yard.active).toBe(true);
     expect(isPlayerSpottedByPatrol(yard.x + 15, yard.y, agents, 1.0, grid, CAMPUS_MAP)).toBeTruthy();
   });
+
+  it('routes around non-target room doorways (like hallway_lockers and recess_yard) and supports same-tile taps', () => {
+    const grid = buildWalkableGrid(CAMPUS_MAP, 5);
+
+    // Walking from west side of north corridor to east side should avoid hallway_lockers (10..11, 4)
+    const fromWest = tileToWorldCenter(7, 4);
+    const toEast = tileToWorldCenter(14, 4);
+    const hallPath = resolveTapTargetPath(fromWest.x, fromWest.y, toEast.x, toEast.y, 5, grid, CAMPUS_MAP);
+    expect(hallPath.waypoints.length).toBeGreaterThan(2);
+    const lockers = getRoomDefinition('hallway_lockers')!;
+    const steppedIntoLockers = hallPath.waypoints.some((wp) => {
+      const tx = Math.floor(wp.x / CAMPUS_MAP.tileSize);
+      const ty = Math.floor(wp.y / CAMPUS_MAP.tileSize);
+      return (
+        tx >= lockers.doorTrigger.x &&
+        tx < lockers.doorTrigger.x + lockers.doorTrigger.w &&
+        ty >= lockers.doorTrigger.y &&
+        ty < lockers.doorTrigger.y + lockers.doorTrigger.h
+      );
+    });
+    expect(steppedIntoLockers).toBe(false);
+
+    // Walking to shady_yard_bikerack (2, 17) from yard entrance (17, 16) avoids recess_yard trigger
+    const fromYardEntry = tileToWorldCenter(17, 16);
+    const shadyYard = CAMPUS_MAP.shadySpots.find((s) => s.id === 'shady_yard_bikerack')!;
+    const toShady = tileToWorldCenter(shadyYard.tx, shadyYard.ty);
+    const yardPath = resolveTapTargetPath(
+      fromYardEntry.x,
+      fromYardEntry.y,
+      toShady.x,
+      toShady.y,
+      5,
+      grid,
+      CAMPUS_MAP
+    );
+    expect(yardPath.waypoints.length).toBeGreaterThan(4);
+    const recessRoom = getRoomDefinition('recess_yard')!;
+    const steppedIntoRecess = yardPath.waypoints.some((wp) => {
+      const tx = Math.floor(wp.x / CAMPUS_MAP.tileSize);
+      const ty = Math.floor(wp.y / CAMPUS_MAP.tileSize);
+      return (
+        tx >= recessRoom.doorTrigger.x &&
+        tx < recessRoom.doorTrigger.x + recessRoom.doorTrigger.w &&
+        ty >= recessRoom.doorTrigger.y &&
+        ty < recessRoom.doorTrigger.y + recessRoom.doorTrigger.h
+      );
+    });
+    expect(steppedIntoRecess).toBe(false);
+
+    // Same-tile tap (>4px away) produces a direct waypoint instead of empty path
+    const start = tileToWorldCenter(11, 5);
+    const sameTileTap = resolveTapTargetPath(
+      start.x - 10,
+      start.y,
+      start.x + 10,
+      start.y,
+      5,
+      grid,
+      CAMPUS_MAP
+    );
+    expect(sameTileTap.waypoints).toHaveLength(1);
+    expect(sameTileTap.waypoints[0].x).toBeGreaterThan(start.x);
+  });
 });

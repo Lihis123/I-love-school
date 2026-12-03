@@ -134,8 +134,8 @@
     },
     {
       "id": "recess_yard",
-      "bounds": { "x": 6, "y": 16, "w": 8, "h": 3 },
-      "doorTrigger": { "x": 6, "y": 16, "w": 8, "h": 3 },
+      "bounds": { "x": 7, "y": 17, "w": 6, "h": 2 },
+      "doorTrigger": { "x": 7, "y": 17, "w": 6, "h": 2 },
       "exitSpawn": { "tx": 15, "ty": 17 },
       "color": "#BBF7D0",
       "isOutdoor": true,

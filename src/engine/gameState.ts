@@ -219,6 +219,7 @@ export type GameAction =
       playerPos: { x: number; y: number };
       stamina: number;
       periodRemainingMs: number;
+      period?: SchoolPeriod;
     }
   | {
       type: 'ENTER_ROOM';
@@ -228,8 +229,14 @@ export type GameAction =
       periodRemainingMs?: number;
       spottedByPatrol?: boolean;
     }
-  | { type: 'EXIT_ROOM' }
-  | { type: 'OPEN_SHADY_DEALER'; caughtByPatrol?: boolean }
+  | { type: 'EXIT_ROOM'; periodRemainingMs?: number }
+  | {
+      type: 'OPEN_SHADY_DEALER';
+      caughtByPatrol?: boolean;
+      playerPos?: { x: number; y: number };
+      stamina?: number;
+      periodRemainingMs?: number;
+    }
   | { type: 'CLOSE_VENDOR_OVERLAY' }
   | { type: 'EXPIRE_PERIOD_BELL' }
   | { type: 'REPORT_PATROL_INFRACTION'; kind: 'hallway_run' | 'recess_loiter' }
@@ -245,11 +252,16 @@ export type GameAction =
   | { type: 'CONTINUE_AFTER_MINIGAME' }
   | { type: 'CHOOSE_EVENT_OPTION'; choiceIndex: number }
   | { type: 'CONTINUE_AFTER_EVENT' }
-  | { type: 'OPEN_RECESS_HUSTLE' }
+  | { type: 'OPEN_RECESS_HUSTLE'; periodRemainingMs?: number }
   | { type: 'CHOOSE_RECESS_HUSTLE'; hustleId: HustleId; monitorNearby?: boolean }
   | { type: 'DOUBLE_DOWN_HUSTLE' }
   | { type: 'CONTINUE_AFTER_RECESS' }
-  | { type: 'TRIGGER_ROOM_HOTSPOT'; actionId: string; seenByPatrol?: boolean }
+  | {
+      type: 'TRIGGER_ROOM_HOTSPOT';
+      actionId: string;
+      seenByPatrol?: boolean;
+      periodRemainingMs?: number;
+    }
   | { type: 'BUY_VENDOR_ITEM'; vendor: VendorId; itemId: ShopItemId; caughtByPatrol?: boolean }
   | { type: 'BUY_SHOP_ITEM'; itemId: ShopItemId }
   | { type: 'CONTINUE_AFTER_DIPLOMA' }
@@ -620,6 +632,10 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
     }
 
     case 'SYNC_CAMPUS_SNAPSHOT': {
+      if (state.phase !== 'CAMPUS_ROAM') return state;
+      if (action.period && state.gradeState.campus.period !== action.period) {
+        return state;
+      }
       return {
         ...state,
         gradeState: {
@@ -784,6 +800,10 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
       const exitPos = room
         ? tileToWorldCenter(room.exitSpawn.tx, room.exitSpawn.ty)
         : campus.playerPos;
+      const syncedRemaining =
+        action.periodRemainingMs !== undefined
+          ? Math.max(0, action.periodRemainingMs)
+          : campus.periodRemainingMs;
       return {
         ...state,
         phase: 'CAMPUS_ROAM',
@@ -793,6 +813,7 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
           campus: {
             ...campus,
             playerPos: exitPos,
+            periodRemainingMs: syncedRemaining,
             activeRoomId: null,
             activeVendor: null,
             patrolSpottedOnEntry: false,
@@ -813,6 +834,13 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
           lastShopFeedback: undefined,
           campus: {
             ...campus,
+            playerPos: action.playerPos ?? campus.playerPos,
+            stamina:
+              action.stamina !== undefined ? clamp(action.stamina, 0, 100) : campus.stamina,
+            periodRemainingMs:
+              action.periodRemainingMs !== undefined
+                ? Math.max(0, action.periodRemainingMs)
+                : campus.periodRemainingMs,
             activeVendor: 'shady',
             patrolSpottedOnEntry: Boolean(action.caughtByPatrol),
           },
@@ -1411,6 +1439,16 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
       return {
         ...state,
         phase: 'RECESS_HUSTLE',
+        gradeState: {
+          ...state.gradeState,
+          campus: {
+            ...state.gradeState.campus,
+            periodRemainingMs:
+              action.periodRemainingMs !== undefined
+                ? Math.max(0, action.periodRemainingMs)
+                : state.gradeState.campus.periodRemainingMs,
+          },
+        },
       };
     }
 
@@ -1597,10 +1635,15 @@ export function gameReducer(state: RunState, action: GameAction): RunState {
         : (eff.behaviorDelta ?? 0);
       const staminaDelta = eff.staminaDelta ?? 0;
 
-      const nextRemaining =
-        def.timeCostSec > 0 && campus.periodRemainingMs > 0
-          ? Math.max(1000, campus.periodRemainingMs - def.timeCostSec * 1000)
+      const baseRemaining =
+        action.periodRemainingMs !== undefined
+          ? Math.max(0, action.periodRemainingMs)
           : campus.periodRemainingMs;
+
+      const nextRemaining =
+        def.timeCostSec > 0 && baseRemaining > 0
+          ? Math.max(1000, baseRemaining - def.timeCostSec * 1000)
+          : baseRemaining;
 
       const nextClasses = eff.revealsMutators
         ? campus.scheduledClasses.map((c) => ({ ...c, mutatorRevealed: true }))

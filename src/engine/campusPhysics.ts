@@ -148,7 +148,8 @@ export function findTilePath(
   goal: { tx: number; ty: number },
   grid: Uint8Array,
   cols: number,
-  rows: number
+  rows: number,
+  tilePenalty?: Float32Array
 ): Array<{ tx: number; ty: number }> {
   if (!isWalkableTile(goal.tx, goal.ty, grid, cols, rows)) {
     return [];
@@ -224,7 +225,8 @@ export function findTilePath(
       }
       const nIdx = idx(nx, ny);
       if (closed[nIdx]) continue;
-      const tentativeG = gScore[current] + cost;
+      const penalty = tilePenalty ? tilePenalty[nIdx] : 0;
+      const tentativeG = gScore[current] + cost + penalty;
       if (tentativeG < gScore[nIdx]) {
         cameFrom[nIdx] = current;
         gScore[nIdx] = tentativeG;
@@ -267,6 +269,45 @@ export function findNearestWalkableTile(
   return null;
 }
 
+function buildDoorAvoidancePenalty(
+  map: CampusMapData,
+  allowedRoomId?: RoomId
+): Float32Array {
+  const penalty = new Float32Array(map.cols * map.rows);
+  for (const room of map.rooms) {
+    if (room.id === allowedRoomId) continue;
+    for (let ry = room.doorTrigger.y; ry < room.doorTrigger.y + room.doorTrigger.h; ry++) {
+      for (let rx = room.doorTrigger.x; rx < room.doorTrigger.x + room.doorTrigger.w; rx++) {
+        if (rx >= 0 && rx < map.cols && ry >= 0 && ry < map.rows) {
+          penalty[ry * map.cols + rx] = 40;
+        }
+      }
+    }
+  }
+  return penalty;
+}
+
+function clampPointInWalkableTile(
+  wx: number,
+  wy: number,
+  tx: number,
+  ty: number,
+  grid: Uint8Array,
+  map: CampusMapData
+): { x: number; y: number } {
+  const ts = map.tileSize;
+  const pad = PLAYER_RADIUS_PX + 2;
+  const left = tx * ts + (isWalkableTile(tx - 1, ty, grid, map.cols, map.rows) ? 0 : pad);
+  const right = (tx + 1) * ts - (isWalkableTile(tx + 1, ty, grid, map.cols, map.rows) ? 0 : pad);
+  const top = ty * ts + (isWalkableTile(tx, ty - 1, grid, map.cols, map.rows) ? 0 : pad);
+  const bottom = (ty + 1) * ts - (isWalkableTile(tx, ty + 1, grid, map.cols, map.rows) ? 0 : pad);
+
+  return {
+    x: left <= right ? Math.max(left, Math.min(right, wx)) : (tx + 0.5) * ts,
+    y: top <= bottom ? Math.max(top, Math.min(bottom, wy)) : (ty + 0.5) * ts,
+  };
+}
+
 export function resolveTapTargetPath(
   playerX: number,
   playerY: number,
@@ -302,9 +343,17 @@ export function resolveTapTargetPath(
       tx: tappedRoom.doorTrigger.x + Math.floor(tappedRoom.doorTrigger.w / 2),
       ty: tappedRoom.doorTrigger.y + Math.floor(tappedRoom.doorTrigger.h / 2),
     };
-    const path = findTilePath(startTile, doorGoal, grid, map.cols, map.rows);
+    const penalty = buildDoorAvoidancePenalty(map, tappedRoom.id);
+    const path = findTilePath(startTile, doorGoal, grid, map.cols, map.rows, penalty);
+    const waypoints = path.map((t) => tileToWorldCenter(t.tx, t.ty, map.tileSize));
+    if (waypoints.length === 0) {
+      const doorCenter = getRoomEntranceWorldPoint(tappedRoom.id, map);
+      if (Math.hypot(doorCenter.x - playerX, doorCenter.y - playerY) > 2) {
+        waypoints.push(doorCenter);
+      }
+    }
     return {
-      waypoints: path.map((t) => tileToWorldCenter(t.tx, t.ty, map.tileSize)),
+      waypoints,
       targetRoomId: tappedRoom.id,
     };
   }
@@ -312,10 +361,24 @@ export function resolveTapTargetPath(
   const goalTile = findNearestWalkableTile(tapTile.tx, tapTile.ty, grid, map.cols, map.rows);
   if (!goalTile) return { waypoints: [] };
 
-  const path = findTilePath(startTile, goalTile, grid, map.cols, map.rows);
-  return {
-    waypoints: path.map((t) => tileToWorldCenter(t.tx, t.ty, map.tileSize)),
-  };
+  if (startTile.tx === goalTile.tx && startTile.ty === goalTile.ty) {
+    const exact = clampPointInWalkableTile(tapWorldX, tapWorldY, goalTile.tx, goalTile.ty, grid, map);
+    if (Math.hypot(exact.x - playerX, exact.y - playerY) > 4) {
+      return { waypoints: [exact] };
+    }
+    return { waypoints: [] };
+  }
+
+  const penalty = buildDoorAvoidancePenalty(map);
+  const path = findTilePath(startTile, goalTile, grid, map.cols, map.rows, penalty);
+  const waypoints = path.map((t) => tileToWorldCenter(t.tx, t.ty, map.tileSize));
+
+  if (waypoints.length > 0 && goalTile.tx === tapTile.tx && goalTile.ty === tapTile.ty) {
+    const exactEnd = clampPointInWalkableTile(tapWorldX, tapWorldY, goalTile.tx, goalTile.ty, grid, map);
+    waypoints[waypoints.length - 1] = exactEnd;
+  }
+
+  return { waypoints };
 }
 
 export function findTriggeredRoom(

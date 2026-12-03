@@ -12,7 +12,7 @@ interface PeriodClockBarProps {
   hungryDebuff: boolean;
   campusSprintBoostActive: boolean;
   mapOpen: boolean;
-  onToggleMap: () => void;
+  onToggleMap?: () => void;
   onGoToDiploma?: () => void;
 }
 
@@ -79,16 +79,18 @@ export function PeriodClockBar({
             📜 {translate(language, 'ui.scheduleDiploma')}
           </button>
         )}
-        <button
-          type="button"
-          className={styles.mapBtn}
-          aria-pressed={mapOpen}
-          aria-label={translate(language, 'ui.miniMapToggle')}
-          title={translate(language, 'ui.miniMapToggle')}
-          onClick={onToggleMap}
-        >
-          🗺️
-        </button>
+        {onToggleMap && (
+          <button
+            type="button"
+            className={styles.mapBtn}
+            aria-pressed={mapOpen}
+            aria-label={translate(language, 'ui.miniMapToggle')}
+            title={translate(language, 'ui.miniMapToggle')}
+            onClick={onToggleMap}
+          >
+            🗺️
+          </button>
+        )}
       </div>
     </div>
   );

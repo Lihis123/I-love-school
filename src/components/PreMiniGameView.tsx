@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { soundFx } from '../engine/audio';
 import {
   getPreGameBoostConsumables,
@@ -45,12 +45,14 @@ export function PreMiniGameView({
   const boostConsumables = getPreGameBoostConsumables(run.consumables);
   const momentum = getSubjectMomentum(run.history, subject);
   const [countdown, setCountdown] = useState(3);
+  const onStartRef = useRef(onStart);
+  onStartRef.current = onStart;
 
   useEffect(() => {
     if (paused) return;
     if (countdown <= 0) {
       soundFx.bell();
-      onStart();
+      onStartRef.current();
       return;
     }
     soundFx.tick();
@@ -58,7 +60,7 @@ export function PreMiniGameView({
       setCountdown((c) => c - 1);
     }, 800);
     return () => window.clearTimeout(timer);
-  }, [countdown, paused, onStart]);
+  }, [countdown, paused]);
 
   const boostName = run.activeBoostNext
     ? translate(

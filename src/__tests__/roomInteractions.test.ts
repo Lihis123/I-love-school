@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { createElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CampusMapView } from '../components/CampusMapView';
@@ -257,5 +257,160 @@ describe('In-school vendors, locker, lunch/recess & room interactions', () => {
       }
     }
     expect(mischiefSeen).toBe(true);
+  });
+
+  it('continues walking all the way to a tapped target across parent re-renders and snapshots without stopping after 1px', () => {
+    const rafCallbacks: FrameRequestCallback[] = [];
+    let fakeNow = 1000;
+    const origRaf = window.requestAnimationFrame;
+    const origCancelRaf = window.cancelAnimationFrame;
+    const origNow = performance.now.bind(performance);
+
+    window.requestAnimationFrame = (cb: FrameRequestCallback) => {
+      rafCallbacks.push(cb);
+      return rafCallbacks.length;
+    };
+    window.cancelAnimationFrame = () => {};
+    vi.spyOn(performance, 'now').mockImplementation(() => fakeNow);
+
+    try {
+      let run = gameReducer(createNewRun(42), { type: 'BEGIN_GRADE_YEAR' });
+      const startPos = { ...run.gradeState.campus.playerPos };
+      const syncedPositions: Array<{ x: number; y: number }> = [];
+
+      const renderWithFreshInlineCallbacks = (currentRun: typeof run) =>
+        createElement(CampusMapView, {
+          run: currentRun,
+          language: 'en',
+          season: 'autumn',
+          targetRoom: 'classroom_desk',
+          paused: false,
+          mapOpen: false,
+          onCloseMap: () => {},
+          onToggleMap: () => {},
+          onLiveTimerTick: () => {},
+          onSyncSnapshot: (pos, stamina, remainingMs) => {
+            syncedPositions.push({ ...pos });
+            run = gameReducer(run, {
+              type: 'SYNC_CAMPUS_SNAPSHOT',
+              playerPos: pos,
+              stamina,
+              periodRemainingMs: remainingMs,
+              period: run.gradeState.campus.period,
+            });
+          },
+          onEnterRoom: () => {},
+          onOpenShadyDealer: () => {},
+          onReportInfraction: () => {},
+          onUseCampusSprintItem: () => {},
+          onExpireBell: () => {},
+        });
+
+      const { container, rerender, unmount } = render(renderWithFreshInlineCallbacks(run));
+      const canvas = container.querySelector('canvas')!;
+      vi.spyOn(canvas, 'getContext').mockReturnValue(null);
+      vi.spyOn(canvas, 'getBoundingClientRect').mockReturnValue({
+        left: 0,
+        top: 0,
+        right: 360,
+        bottom: 360,
+        width: 360,
+        height: 360,
+        x: 0,
+        y: 0,
+        toJSON: () => {},
+      });
+
+      // Run 1 frame so camera initializes around spawn
+      act(() => {
+        fakeNow += 16;
+        rafCallbacks.shift()?.(fakeNow);
+      });
+
+      // Tap 120px to the right of canvas center (open corridor along row 5).
+      // Use MouseEvent because jsdom does not implement PointerEvent coordinates.
+      const downEvt = new MouseEvent('pointerdown', {
+        bubbles: true,
+        clientX: 300,
+        clientY: 180,
+      });
+      const upEvt = new MouseEvent('pointerup', { bubbles: true });
+      fireEvent(canvas, downEvt);
+      fireEvent(canvas, upEvt);
+
+      // Simulate 55 frames (~2.2s @ 40ms/frame), re-rendering with fresh inline callbacks
+      // every 180ms (just like App's setLiveHudClock) AND after 2s snapshot!
+      act(() => {
+        for (let i = 0; i < 55; i++) {
+          fakeNow += 40;
+          const cb = rafCallbacks.shift();
+          cb?.(fakeNow);
+          if (i % 5 === 0) {
+            rerender(renderWithFreshInlineCallbacks(run));
+          }
+        }
+      });
+
+      unmount();
+      const finalPos = syncedPositions[syncedPositions.length - 1];
+      expect(finalPos).toBeTruthy();
+      expect(finalPos.x - startPos.x).toBeGreaterThan(75);
+    } finally {
+      window.requestAnimationFrame = origRaf;
+      window.cancelAnimationFrame = origCancelRaf;
+      vi.spyOn(performance, 'now').mockImplementation(origNow);
+    }
+  });
+
+  it('guards SYNC_CAMPUS_SNAPSHOT against clobbering ROOM_VIEW or mismatched period and preserves live room time', () => {
+    let run = gameReducer(createNewRun(42), { type: 'BEGIN_GRADE_YEAR' });
+    run = {
+      ...run,
+      gradeState: {
+        ...run.gradeState,
+        campus: {
+          ...run.gradeState.campus,
+          reactiveEventFiredThisBreak: true,
+        },
+      },
+    };
+    run = gameReducer(run, {
+      type: 'ENTER_ROOM',
+      roomId: 'cafeteria',
+      periodRemainingMs: 14000,
+    });
+    expect(run.phase).toBe('ROOM_VIEW');
+
+    // Stale snapshot while in ROOM_VIEW must be ignored
+    const afterStale = gameReducer(run, {
+      type: 'SYNC_CAMPUS_SNAPSHOT',
+      playerPos: { x: 1, y: 1 },
+      stamina: 10,
+      periodRemainingMs: 99999,
+    });
+    expect(afterStale).toBe(run);
+
+    // Triggering room hotspot with live remaining ms deducts from the live clock, not entry clock
+    const lunchRun = {
+      ...run,
+      gradeState: {
+        ...run.gradeState,
+        campus: { ...run.gradeState.campus, period: 'LUNCH' as const, periodRemainingMs: 28000 },
+      },
+    };
+    const afterEat = gameReducer(lunchRun, {
+      type: 'TRIGGER_ROOM_HOTSPOT',
+      actionId: 'cafeteria_eat_lunch',
+      periodRemainingMs: 12000,
+    });
+    expect(afterEat.gradeState.campus.periodRemainingMs).toBe(9000);
+
+    // Exiting room preserves live remaining time and places player at exitSpawn
+    const afterExit = gameReducer(afterEat, {
+      type: 'EXIT_ROOM',
+      periodRemainingMs: 8200,
+    });
+    expect(afterExit.phase).toBe('CAMPUS_ROAM');
+    expect(afterExit.gradeState.campus.periodRemainingMs).toBe(8200);
   });
 });

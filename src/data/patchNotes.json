@@ -1,5 +1,25 @@
 [
   {
+    "version": "2.0.1",
+    "date": "2026-12-03",
+    "en": {
+      "title": "Smooth Tap-to-Walk & Campus Fixes",
+      "items": [
+        "Fixed tap-to-walk stopping immediately after 1px by stabilizing the 60fps Canvas loop across HUD timer updates and checkpoints.",
+        "Improved A* pathfinding to avoid accidentally entering hallway lockers or Recess Yard while walking past, plus exact short-distance taps.",
+        "Fixed room timer sync on exit/actions, Shady Student re-entry guard, M-key map toggle, and hid the mini-map toggle while inside rooms."
+      ]
+    },
+    "fi": {
+      "title": "Sujuva napautuskävely & koulukartan korjaukset",
+      "items": [
+        "Korjattu bugi, jossa hahmo pysähtyi heti klikkauksen jälkeen — 60fps-karttasilmukka pysyy nyt vakaana kellopäivitysten yli.",
+        "Parannettu reitinhakua kiertämään ohitettavat ovet (kuten kaapit ja välituntipiha) ja toimimaan tarkasti myös lyhyillä napautuksilla.",
+        "Korjattu huonekellon synkronointi, hämäräoppilaan uudelleenavausesto, M-näppäimen karttakytkin ja piilotettu karttanappi huoneiden sisältä."
+      ]
+    }
+  },
+  {
     "version": "2.0.0",
     "date": "2026-12-03",
     "en": {

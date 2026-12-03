@@ -42,6 +42,7 @@ interface CampusMapViewProps {
   paused: boolean;
   mapOpen: boolean;
   onCloseMap: () => void;
+  onToggleMap?: () => void;
   onLiveTimerTick: (remainingMs: number, stamina: number) => void;
   onSyncSnapshot: (
     playerPos: { x: number; y: number },
@@ -55,7 +56,12 @@ interface CampusMapViewProps {
     remainingMs: number,
     spottedByPatrol: boolean
   ) => void;
-  onOpenShadyDealer: (caughtByPatrol: boolean) => void;
+  onOpenShadyDealer: (
+    caughtByPatrol: boolean,
+    playerPos?: { x: number; y: number },
+    stamina?: number,
+    remainingMs?: number
+  ) => void;
   onReportInfraction: (kind: 'hallway_run' | 'recess_loiter') => void;
   onUseCampusSprintItem: (itemId: ConsumableItemId) => void;
   onExpireBell: () => void;
@@ -63,6 +69,7 @@ interface CampusMapViewProps {
 
 const DOUBLE_TAP_MS = 340;
 const DOUBLE_TAP_RADIUS_PX = 52;
+const DRAG_REPATH_MS = 55;
 
 export function CampusMapView({
   run,
@@ -72,6 +79,7 @@ export function CampusMapView({
   paused,
   mapOpen,
   onCloseMap,
+  onToggleMap,
   onLiveTimerTick,
   onSyncSnapshot,
   onEnterRoom,
@@ -102,6 +110,7 @@ export function CampusMapView({
   const radarActive = useMemo(() => hasPatrolRadar(run.ownedGear), [run.ownedGear]);
 
   const posRef = useRef({ ...campus.playerPos });
+  const headingRef = useRef(0);
   const staminaRef = useRef(campus.stamina);
   const remainingMsRef = useRef(campus.periodRemainingMs);
   const cameraRef = useRef({ x: 0, y: 0, viewW: 360, viewH: 360 });
@@ -112,9 +121,10 @@ export function CampusMapView({
   const patrolsRef = useRef<PatrolAgentState[]>(createInitialPatrolAgents(campus.period));
   const doorCooldownRef = useRef(DOOR_EXIT_COOLDOWN_MS);
   const ignoreRoomRef = useRef<RoomId | null>(null);
-  const shadyCooldownRef = useRef(0);
+  const ignoreShadyUntilLeaveRef = useRef(false);
   const warningCooldownRef = useRef(0);
   const recessLoiterMsRef = useRef(0);
+  const stuckFramesRef = useRef(0);
   const bellFiredRef = useRef(false);
   const enteredRef = useRef(false);
   const lastTapRef = useRef<{ time: number; x: number; y: number }>({
@@ -127,7 +137,8 @@ export function CampusMapView({
     startClientX: number;
     startClientY: number;
     dragging: boolean;
-  }>({ active: false, startClientX: 0, startClientY: 0, dragging: false });
+    lastRepathTime: number;
+  }>({ active: false, startClientX: 0, startClientY: 0, dragging: false, lastRepathTime: 0 });
   const alertTimerRef = useRef<number | null>(null);
 
   const showTempAlert = useCallback((msg: string) => {
@@ -139,13 +150,69 @@ export function CampusMapView({
     }, 2100);
   }, []);
 
+  // Keep latest callbacks and reactive props in refs so parent re-renders
+  // (e.g. 5Hz HUD clock ticks) NEVER tear down the 60fps Canvas loop or clear waypoints.
+  const callbacksRef = useRef({
+    onCloseMap,
+    onToggleMap,
+    onLiveTimerTick,
+    onSyncSnapshot,
+    onEnterRoom,
+    onOpenShadyDealer,
+    onReportInfraction,
+    onExpireBell,
+    showTempAlert,
+  });
+  callbacksRef.current = {
+    onCloseMap,
+    onToggleMap,
+    onLiveTimerTick,
+    onSyncSnapshot,
+    onEnterRoom,
+    onOpenShadyDealer,
+    onReportInfraction,
+    onExpireBell,
+    showTempAlert,
+  };
+
+  const livePropsRef = useRef({
+    paused,
+    mapOpen,
+    language,
+    season,
+    targetRoom,
+    speedMult,
+    stealthMult,
+    radarActive,
+    ownedGear: run.ownedGear,
+    hungryDebuff: campus.hungryDebuff,
+    campusSprintBoostActive: campus.campusSprintBoostActive,
+    shadySpawnSpotId: campus.shadySpawnSpotId,
+    visitedRecessYard: campus.visitedRecessYard,
+  });
+  livePropsRef.current = {
+    paused,
+    mapOpen,
+    language,
+    season,
+    targetRoom,
+    speedMult,
+    stealthMult,
+    radarActive,
+    ownedGear: run.ownedGear,
+    hungryDebuff: campus.hungryDebuff,
+    campusSprintBoostActive: campus.campusSprintBoostActive,
+    shadySpawnSpotId: campus.shadySpawnSpotId,
+    visitedRecessYard: campus.visitedRecessYard,
+  };
+
   useEffect(() => {
     return () => {
       if (alertTimerRef.current !== null) window.clearTimeout(alertTimerRef.current);
     };
   }, []);
 
-  // Sync refs when run period or spawn resets externally
+  // Reset physics refs ONLY on mount or when grade/period changes (never on periodic snapshots)
   useEffect(() => {
     posRef.current = { ...campus.playerPos };
     staminaRef.current = campus.stamina;
@@ -155,6 +222,8 @@ export function CampusMapView({
     bellFiredRef.current = false;
     enteredRef.current = false;
     recessLoiterMsRef.current = 0;
+    stuckFramesRef.current = 0;
+    patrolsRef.current = createInitialPatrolAgents(campus.period);
 
     // Ignore immediate re-entry to the room we just exited from
     const nearbyExit = CAMPUS_MAP.rooms.find((r) => {
@@ -163,8 +232,29 @@ export function CampusMapView({
     });
     ignoreRoomRef.current = nearbyExit?.id ?? null;
     doorCooldownRef.current = DOOR_EXIT_COOLDOWN_MS;
-    shadyCooldownRef.current = 1200;
-  }, [campus.period, run.grade, campus.playerPos.x, campus.playerPos.y, campus.periodRemainingMs, campus.stamina]);
+
+    // If spawning right next to Shady Student (e.g. after closing Shady overlay), require walking away first
+    if (campus.shadySpawnSpotId) {
+      const spot = CAMPUS_MAP.shadySpots.find((s) => s.id === campus.shadySpawnSpotId);
+      if (spot) {
+        const sp = tileToWorldCenter(spot.tx, spot.ty, CAMPUS_MAP.tileSize);
+        ignoreShadyUntilLeaveRef.current =
+          Math.hypot(campus.playerPos.x - sp.x, campus.playerPos.y - sp.y) < 28;
+      } else {
+        ignoreShadyUntilLeaveRef.current = false;
+      }
+    } else {
+      ignoreShadyUntilLeaveRef.current = false;
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [campus.period, run.grade]);
+
+  // Reflect external sprint boost activation without clearing active walk path
+  useEffect(() => {
+    if (campus.campusSprintBoostActive) {
+      staminaRef.current = 100;
+    }
+  }, [campus.campusSprintBoostActive]);
 
   // ResizeObserver for crisp iOS/Android HiDPI canvas
   useEffect(() => {
@@ -173,9 +263,8 @@ export function CampusMapView({
     if (!wrap || !canvas) return;
 
     const resize = () => {
-      const rect = wrap.getBoundingClientRect();
-      const w = Math.max(240, Math.floor(rect.width));
-      const h = Math.max(240, Math.floor(rect.height));
+      const w = Math.max(240, Math.floor(wrap.clientWidth || wrap.getBoundingClientRect().width));
+      const h = Math.max(240, Math.floor(wrap.clientHeight || wrap.getBoundingClientRect().height));
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.floor(w * dpr);
       canvas.height = Math.floor(h * dpr);
@@ -193,12 +282,16 @@ export function CampusMapView({
     return () => window.removeEventListener('resize', resize);
   }, []);
 
-  // Keyboard movement + M for mini-map
+  // Keyboard movement + M to toggle mini-map
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const k = e.key.toLowerCase();
       if (k === 'm') {
-        onCloseMap();
+        if (callbacksRef.current.onToggleMap) {
+          callbacksRef.current.onToggleMap();
+        } else {
+          callbacksRef.current.onCloseMap();
+        }
         return;
       }
       if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift'].includes(k)) {
@@ -217,10 +310,43 @@ export function CampusMapView({
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
     };
-  }, [onCloseMap]);
+  }, []);
 
   const navigateToWorldPoint = useCallback(
     (wx: number, wy: number, sprint: boolean) => {
+      // Explicit tap on Shady Student allows immediate re-interaction
+      const shadyId = livePropsRef.current.shadySpawnSpotId;
+      if (shadyId) {
+        const spot = CAMPUS_MAP.shadySpots.find((s) => s.id === shadyId);
+        if (spot) {
+          const sp = tileToWorldCenter(spot.tx, spot.ty, CAMPUS_MAP.tileSize);
+          if (Math.hypot(wx - sp.x, wy - sp.y) < 28) {
+            ignoreShadyUntilLeaveRef.current = false;
+            if (Math.hypot(posRef.current.x - sp.x, posRef.current.y - sp.y) < 24) {
+              if (!enteredRef.current) {
+                enteredRef.current = true;
+                const spottedBy = isPlayerSpottedByPatrol(
+                  posRef.current.x,
+                  posRef.current.y,
+                  patrolsRef.current,
+                  livePropsRef.current.stealthMult,
+                  grid,
+                  CAMPUS_MAP
+                );
+                soundFx.tap();
+                callbacksRef.current.onOpenShadyDealer(
+                  Boolean(spottedBy),
+                  { ...posRef.current },
+                  staminaRef.current,
+                  remainingMsRef.current
+                );
+              }
+              return;
+            }
+          }
+        }
+      }
+
       const res = resolveTapTargetPath(
         posRef.current.x,
         posRef.current.y,
@@ -232,57 +358,85 @@ export function CampusMapView({
       );
       if (res.lockedRoomId) {
         soundFx.wrong();
-        showTempAlert(translate(language, 'ui.roomLockedGrade7'));
+        callbacksRef.current.showTempAlert(
+          translate(livePropsRef.current.language, 'ui.roomLockedGrade7')
+        );
         return;
       }
+
+      // Explicit tap on a room clears exit anti-bounce cooldown so player can walk right back in
+      if (res.targetRoomId && res.targetRoomId === ignoreRoomRef.current) {
+        ignoreRoomRef.current = null;
+        doorCooldownRef.current = 0;
+      }
+
       waypointsRef.current = res.waypoints;
+      stuckFramesRef.current = 0;
       sprintingRef.current = sprint;
-      tapMarkerRef.current = { x: wx, y: wy, alpha: 1 };
+      const lastWp = res.waypoints[res.waypoints.length - 1];
+      tapMarkerRef.current = {
+        x: lastWp ? lastWp.x : wx,
+        y: lastWp ? lastWp.y : wy,
+        alpha: 1,
+      };
     },
-    [run.grade, grid, language, showTempAlert]
+    [run.grade, grid]
   );
 
-  const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    if (paused || mapOpen) return;
+  const clientToWorld = (clientX: number, clientY: number) => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvas) return null;
     const rect = canvas.getBoundingClientRect();
-    const sx = e.clientX - rect.left;
-    const sy = e.clientY - rect.top;
-    const wx = sx + cameraRef.current.x;
-    const wy = sy + cameraRef.current.y;
+    const scaleX = rect.width > 0 ? cameraRef.current.viewW / rect.width : 1;
+    const scaleY = rect.height > 0 ? cameraRef.current.viewH / rect.height : 1;
+    const sx = (clientX - rect.left) * scaleX;
+    const sy = (clientY - rect.top) * scaleY;
+    return {
+      sx,
+      sy,
+      wx: sx + cameraRef.current.x,
+      wy: sy + cameraRef.current.y,
+    };
+  };
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (livePropsRef.current.paused || livePropsRef.current.mapOpen) return;
+    const pt = clientToWorld(e.clientX, e.clientY);
+    if (!pt) return;
 
     const now = performance.now();
     const isDoubleTap =
       now - lastTapRef.current.time < DOUBLE_TAP_MS &&
-      Math.hypot(sx - lastTapRef.current.x, sy - lastTapRef.current.y) <
+      Math.hypot(pt.sx - lastTapRef.current.x, pt.sy - lastTapRef.current.y) <
         DOUBLE_TAP_RADIUS_PX;
-    lastTapRef.current = { time: now, x: sx, y: sy };
+    lastTapRef.current = { time: now, x: pt.sx, y: pt.sy };
 
     dragStateRef.current = {
       active: true,
       startClientX: e.clientX,
       startClientY: e.clientY,
       dragging: false,
+      lastRepathTime: now,
     };
 
-    navigateToWorldPoint(wx, wy, isDoubleTap);
+    navigateToWorldPoint(pt.wx, pt.wy, isDoubleTap);
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    if (!dragStateRef.current.active || paused || mapOpen) return;
+    if (!dragStateRef.current.active || livePropsRef.current.paused || livePropsRef.current.mapOpen) {
+      return;
+    }
     const dist = Math.hypot(
       e.clientX - dragStateRef.current.startClientX,
       e.clientY - dragStateRef.current.startClientY
     );
-    if (dist > 14) {
+    const now = performance.now();
+    if (dist > 14 && now - dragStateRef.current.lastRepathTime >= DRAG_REPATH_MS) {
       dragStateRef.current.dragging = true;
-      const canvas = canvasRef.current;
-      if (!canvas) return;
-      const rect = canvas.getBoundingClientRect();
-      const wx = e.clientX - rect.left + cameraRef.current.x;
-      const wy = e.clientY - rect.top + cameraRef.current.y;
-      navigateToWorldPoint(wx, wy, sprintingRef.current);
+      dragStateRef.current.lastRepathTime = now;
+      const pt = clientToWorld(e.clientX, e.clientY);
+      if (!pt) return;
+      navigateToWorldPoint(pt.wx, pt.wy, sprintingRef.current);
     }
   };
 
@@ -301,20 +455,12 @@ export function CampusMapView({
     const isTimedPeriod =
       campus.period !== 'MORNING_ARRIVAL' && campus.period !== 'DISMISSAL';
 
-    const drawFrame = () => {
-      const canvas = canvasRef.current;
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
-
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const updateCamera = () => {
       const viewW = cameraRef.current.viewW;
       const viewH = cameraRef.current.viewH;
       const worldW = CAMPUS_MAP.cols * CAMPUS_MAP.tileSize;
       const worldH = CAMPUS_MAP.rows * CAMPUS_MAP.tileSize;
-      const ts = CAMPUS_MAP.tileSize;
 
-      // Center camera on player, clamped to map bounds (or centered if viewport > world)
       let camX = posRef.current.x - viewW / 2;
       let camY = posRef.current.y - viewH / 2;
       if (worldW <= viewW) {
@@ -329,6 +475,24 @@ export function CampusMapView({
       }
       cameraRef.current.x = camX;
       cameraRef.current.y = camY;
+    };
+
+    updateCamera();
+
+    const drawFrame = () => {
+      updateCamera();
+      const canvas = canvasRef.current;
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const lp = livePropsRef.current;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const viewW = cameraRef.current.viewW;
+      const viewH = cameraRef.current.viewH;
+      const ts = CAMPUS_MAP.tileSize;
+      const camX = cameraRef.current.x;
+      const camY = cameraRef.current.y;
 
       ctx.save();
       ctx.scale(dpr, dpr);
@@ -340,7 +504,7 @@ export function CampusMapView({
       // 1. Tiles (floors, yard, walls)
       const indoorFloor = run.grade >= 7 ? '#E2E8F0' : '#FEF9E7';
       const yardFloor =
-        season === 'winter' ? '#F8FAFC' : season === 'spring' ? '#DCFCE7' : '#ECFCCB';
+        lp.season === 'winter' ? '#F8FAFC' : lp.season === 'spring' ? '#DCFCE7' : '#ECFCCB';
       const wallFill = run.grade >= 7 ? '#334155' : '#475569';
 
       for (let ty = 0; ty < CAMPUS_MAP.rows; ty++) {
@@ -370,7 +534,7 @@ export function CampusMapView({
 
       for (const room of CAMPUS_MAP.rooms) {
         const locked = isRoomLocked(room, run.grade);
-        const isTarget = room.id === targetRoom;
+        const isTarget = room.id === lp.targetRoom;
         const bx = room.bounds.x * ts;
         const by = room.bounds.y * ts;
         const bw = room.bounds.w * ts;
@@ -409,14 +573,14 @@ export function CampusMapView({
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         const label = locked
-          ? `🔒 ${translate(language, 'ui.grade7Short')}`
-          : translate(language, `rooms.${room.id}.short`);
+          ? `🔒 ${translate(lp.language, 'ui.grade7Short')}`
+          : translate(lp.language, `rooms.${room.id}.short`);
         ctx.fillText(label, bx + bw / 2, by + bh / 2, bw - 6);
       }
 
       // 3. Shady Student Spot (if spawned)
-      if (campus.shadySpawnSpotId) {
-        const spot = CAMPUS_MAP.shadySpots.find((s) => s.id === campus.shadySpawnSpotId);
+      if (lp.shadySpawnSpotId) {
+        const spot = CAMPUS_MAP.shadySpots.find((s) => s.id === lp.shadySpawnSpotId);
         if (spot) {
           const sp = tileToWorldCenter(spot.tx, spot.ty, ts);
           ctx.fillStyle = '#1E293B';
@@ -433,7 +597,7 @@ export function CampusMapView({
         }
       }
 
-      // 4. Dotted Path Preview & Tap Marker
+      // 4. Dotted Path Preview, Destination Dot & Tap Ripple
       if (waypointsRef.current.length > 0) {
         ctx.strokeStyle = sprintingRef.current ? '#0EA5E9' : '#2563EB';
         ctx.lineWidth = 2.5;
@@ -445,6 +609,15 @@ export function CampusMapView({
         }
         ctx.stroke();
         ctx.setLineDash([]);
+
+        const dest = waypointsRef.current[waypointsRef.current.length - 1];
+        ctx.fillStyle = sprintingRef.current ? '#0EA5E9' : '#2563EB';
+        ctx.beginPath();
+        ctx.arc(dest.x, dest.y, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
       }
 
       if (tapMarkerRef.current && tapMarkerRef.current.alpha > 0.05) {
@@ -464,7 +637,7 @@ export function CampusMapView({
       // 5. Patrol Agents & Vision Cones
       for (const agent of patrolsRef.current) {
         if (!agent.active) continue;
-        const coneLen = agent.def.visionRangePx * stealthMult;
+        const coneLen = agent.def.visionRangePx * lp.stealthMult;
         const halfRad = (agent.def.visionHalfAngleDeg * Math.PI) / 180;
 
         ctx.fillStyle = 'rgba(239, 68, 68, 0.16)';
@@ -480,7 +653,7 @@ export function CampusMapView({
         ctx.closePath();
         ctx.fill();
 
-        if (radarActive) {
+        if (lp.radarActive) {
           ctx.strokeStyle = 'rgba(239, 68, 68, 0.45)';
           ctx.lineWidth = 1.5;
           ctx.beginPath();
@@ -502,22 +675,34 @@ export function CampusMapView({
         ctx.fillText(agent.def.role === 'yard_monitor' ? '🦺' : '👩‍🏫', agent.x, agent.y + 1);
       }
 
-      // 6. Player Token
+      // 6. Player Token + Direction Dot
       const px = posRef.current.x;
       const py = posRef.current.y;
-      if (sprintingRef.current || campus.campusSprintBoostActive) {
+      if (sprintingRef.current || lp.campusSprintBoostActive) {
         ctx.fillStyle = 'rgba(14, 165, 233, 0.25)';
         ctx.beginPath();
         ctx.arc(px, py, PLAYER_RADIUS_PX + 5, 0, Math.PI * 2);
         ctx.fill();
       }
-      ctx.fillStyle = run.ownedGear.includes('item_hoodie') ? '#6D28D9' : '#2563EB';
+      ctx.fillStyle = lp.ownedGear.includes('item_hoodie') ? '#6D28D9' : '#2563EB';
       ctx.beginPath();
       ctx.arc(px, py, PLAYER_RADIUS_PX, 0, Math.PI * 2);
       ctx.fill();
       ctx.strokeStyle = '#FFFFFF';
       ctx.lineWidth = 2.2;
       ctx.stroke();
+
+      // Subtle facing pip on player token
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(
+        px + Math.cos(headingRef.current) * 4.5,
+        py + Math.sin(headingRef.current) * 4.5,
+        2,
+        0,
+        Math.PI * 2
+      );
+      ctx.fill();
 
       ctx.restore();
     };
@@ -526,13 +711,11 @@ export function CampusMapView({
       const dtMs = Math.min(60, Math.max(0, now - lastTime));
       lastTime = now;
       const dtSec = dtMs / 1000;
+      const lp = livePropsRef.current;
 
-      if (!paused && !mapOpen && !enteredRef.current) {
+      if (!lp.paused && !lp.mapOpen && !enteredRef.current) {
         if (doorCooldownRef.current > 0) {
           doorCooldownRef.current = Math.max(0, doorCooldownRef.current - dtMs);
-        }
-        if (shadyCooldownRef.current > 0) {
-          shadyCooldownRef.current = Math.max(0, shadyCooldownRef.current - dtMs);
         }
         if (warningCooldownRef.current > 0) {
           warningCooldownRef.current = Math.max(0, warningCooldownRef.current - dtMs);
@@ -561,17 +744,18 @@ export function CampusMapView({
           activeSprint = sprintingRef.current;
         }
 
-        const hungrySpeedMult = campus.hungryDebuff ? 0.88 : 1.0;
+        const hungrySpeedMult = lp.hungryDebuff ? 0.88 : 1.0;
         const canSprint =
-          campus.campusSprintBoostActive || staminaRef.current > 2;
+          lp.campusSprintBoostActive || staminaRef.current > 2;
         const isSprintingNow = activeSprint && canSprint;
         const moveSpeed =
           (isSprintingNow ? BASE_SPRINT_SPEED_PX : BASE_WALK_SPEED_PX) *
-          speedMult *
+          lp.speedMult *
           hungrySpeedMult;
 
         if (kvx !== 0 || kvy !== 0) {
           const len = Math.hypot(kvx, kvy);
+          headingRef.current = Math.atan2(kvy, kvx);
           const nextX = posRef.current.x + (kvx / len) * moveSpeed * dtSec;
           const nextY = posRef.current.y + (kvy / len) * moveSpeed * dtSec;
           posRef.current = resolveCircleGridCollision(
@@ -584,35 +768,68 @@ export function CampusMapView({
             CAMPUS_MAP
           );
         } else if (waypointsRef.current.length > 0) {
-          const target = waypointsRef.current[0];
-          const dx = target.x - posRef.current.x;
-          const dy = target.y - posRef.current.y;
-          const dist = Math.hypot(dx, dy);
-          const stepDist = moveSpeed * dtSec;
-          if (dist <= stepDist || dist < 1.5) {
-            posRef.current = { x: target.x, y: target.y };
-            waypointsRef.current.shift();
-            if (waypointsRef.current.length === 0) {
-              sprintingRef.current = false;
+          let remainingStep = moveSpeed * dtSec;
+          while (remainingStep > 0.01 && waypointsRef.current.length > 0) {
+            const target = waypointsRef.current[0];
+            const dx = target.x - posRef.current.x;
+            const dy = target.y - posRef.current.y;
+            const dist = Math.hypot(dx, dy);
+
+            if (dist <= remainingStep || dist < 1.5) {
+              const resolved = resolveCircleGridCollision(
+                target.x,
+                target.y,
+                posRef.current.x,
+                posRef.current.y,
+                PLAYER_RADIUS_PX,
+                grid,
+                CAMPUS_MAP
+              );
+              posRef.current = resolved;
+              waypointsRef.current.shift();
+              remainingStep -= dist;
+              stuckFramesRef.current = 0;
+              if (waypointsRef.current.length === 0) {
+                sprintingRef.current = false;
+              }
+            } else {
+              headingRef.current = Math.atan2(dy, dx);
+              const prevX = posRef.current.x;
+              const prevY = posRef.current.y;
+              const nextX = prevX + (dx / dist) * remainingStep;
+              const nextY = prevY + (dy / dist) * remainingStep;
+              const resolved = resolveCircleGridCollision(
+                nextX,
+                nextY,
+                prevX,
+                prevY,
+                PLAYER_RADIUS_PX,
+                grid,
+                CAMPUS_MAP
+              );
+              posRef.current = resolved;
+              const moved = Math.hypot(resolved.x - prevX, resolved.y - prevY);
+              if (moved < 0.05 && remainingStep > 0.25) {
+                stuckFramesRef.current += 1;
+                if (stuckFramesRef.current > 8) {
+                  // Unstuck gracefully if wedged against a corner
+                  waypointsRef.current.shift();
+                  stuckFramesRef.current = 0;
+                  if (waypointsRef.current.length === 0) {
+                    sprintingRef.current = false;
+                  }
+                }
+              } else {
+                stuckFramesRef.current = 0;
+              }
+              remainingStep = 0;
             }
-          } else {
-            const nextX = posRef.current.x + (dx / dist) * stepDist;
-            const nextY = posRef.current.y + (dy / dist) * stepDist;
-            posRef.current = resolveCircleGridCollision(
-              nextX,
-              nextY,
-              posRef.current.x,
-              posRef.current.y,
-              PLAYER_RADIUS_PX,
-              grid,
-              CAMPUS_MAP
-            );
           }
         }
 
         // Stamina update
-        const regenFactor = campus.hungryDebuff ? 0.65 : 1.0;
-        if (campus.campusSprintBoostActive) {
+        const regenFactor = lp.hungryDebuff ? 0.65 : 1.0;
+        if (lp.campusSprintBoostActive) {
           staminaRef.current = 100;
         } else if (isSprintingNow && moving) {
           staminaRef.current = Math.max(0, staminaRef.current - STAMINA_DRAIN_PER_SEC * dtSec);
@@ -639,7 +856,7 @@ export function CampusMapView({
           posRef.current.x,
           posRef.current.y,
           patrolsRef.current,
-          stealthMult,
+          lp.stealthMult,
           grid,
           CAMPUS_MAP
         );
@@ -647,30 +864,42 @@ export function CampusMapView({
         if (isSprintingNow && !outdoors && spottedBy && warningCooldownRef.current <= 0) {
           warningCooldownRef.current = 3800;
           soundFx.wrong();
-          showTempAlert(translate(language, 'ui.noRunningInHalls'));
-          onReportInfraction('hallway_run');
+          callbacksRef.current.showTempAlert(translate(lp.language, 'ui.noRunningInHalls'));
+          callbacksRef.current.onReportInfraction('hallway_run');
         }
 
-        if (campus.period === 'RECESS' && !campus.visitedRecessYard && !outdoors) {
+        if (campus.period === 'RECESS' && !lp.visitedRecessYard && !outdoors) {
           recessLoiterMsRef.current += dtMs;
           if (recessLoiterMsRef.current > 12000 && spottedBy && warningCooldownRef.current <= 0) {
             recessLoiterMsRef.current = 6000;
             warningCooldownRef.current = 4500;
             soundFx.wrong();
-            showTempAlert(translate(language, 'ui.recessGoOutsideWarning'));
-            onReportInfraction('recess_loiter');
+            callbacksRef.current.showTempAlert(
+              translate(lp.language, 'ui.recessGoOutsideWarning')
+            );
+            callbacksRef.current.onReportInfraction('recess_loiter');
           }
         }
 
-        // Shady Student proximity trigger
-        if (campus.shadySpawnSpotId && shadyCooldownRef.current <= 0) {
-          const spot = CAMPUS_MAP.shadySpots.find((s) => s.id === campus.shadySpawnSpotId);
+        // Shady Student proximity trigger (requires stepping away after closing overlay)
+        if (lp.shadySpawnSpotId) {
+          const spot = CAMPUS_MAP.shadySpots.find((s) => s.id === lp.shadySpawnSpotId);
           if (spot) {
             const sp = tileToWorldCenter(spot.tx, spot.ty, CAMPUS_MAP.tileSize);
-            if (Math.hypot(posRef.current.x - sp.x, posRef.current.y - sp.y) < 22) {
+            const distToShady = Math.hypot(posRef.current.x - sp.x, posRef.current.y - sp.y);
+            if (ignoreShadyUntilLeaveRef.current) {
+              if (distToShady > 32) {
+                ignoreShadyUntilLeaveRef.current = false;
+              }
+            } else if (distToShady < 22) {
               enteredRef.current = true;
               soundFx.tap();
-              onOpenShadyDealer(Boolean(spottedBy));
+              callbacksRef.current.onOpenShadyDealer(
+                Boolean(spottedBy),
+                { ...posRef.current },
+                staminaRef.current,
+                remainingMsRef.current
+              );
               return;
             }
           }
@@ -688,7 +917,7 @@ export function CampusMapView({
         if (doorRes.room) {
           enteredRef.current = true;
           soundFx.click();
-          onEnterRoom(
+          callbacksRef.current.onEnterRoom(
             doorRes.room.id,
             { ...posRef.current },
             staminaRef.current,
@@ -704,7 +933,7 @@ export function CampusMapView({
           if (remainingMsRef.current <= 0 && !bellFiredRef.current) {
             bellFiredRef.current = true;
             soundFx.bell();
-            onExpireBell();
+            callbacksRef.current.onExpireBell();
             return;
           }
         }
@@ -713,9 +942,9 @@ export function CampusMapView({
         uiTickAccum += dtMs;
         if (uiTickAccum >= 180) {
           uiTickAccum = 0;
-          onLiveTimerTick(remainingMsRef.current, staminaRef.current);
+          callbacksRef.current.onLiveTimerTick(remainingMsRef.current, staminaRef.current);
 
-          const targetPt = getRoomEntranceWorldPoint(targetRoom, CAMPUS_MAP);
+          const targetPt = getRoomEntranceWorldPoint(lp.targetRoom, CAMPUS_MAP);
           const dx = targetPt.x - posRef.current.x;
           const dy = targetPt.y - posRef.current.y;
           setCompassAngleDeg((Math.atan2(dy, dx) * 180) / Math.PI);
@@ -726,7 +955,11 @@ export function CampusMapView({
         snapshotAccum += dtMs;
         if (snapshotAccum >= 2000) {
           snapshotAccum = 0;
-          onSyncSnapshot({ ...posRef.current }, staminaRef.current, remainingMsRef.current);
+          callbacksRef.current.onSyncSnapshot(
+            { ...posRef.current },
+            staminaRef.current,
+            remainingMsRef.current
+          );
         }
       }
 
@@ -737,33 +970,15 @@ export function CampusMapView({
     rafId = window.requestAnimationFrame(tick);
     return () => {
       window.cancelAnimationFrame(rafId);
-      onSyncSnapshot({ ...posRef.current }, staminaRef.current, remainingMsRef.current);
+      if (!enteredRef.current && !bellFiredRef.current) {
+        callbacksRef.current.onSyncSnapshot(
+          { ...posRef.current },
+          staminaRef.current,
+          remainingMsRef.current
+        );
+      }
     };
-  }, [
-    paused,
-    mapOpen,
-    run.grade,
-    run.ownedGear,
-    campus.period,
-    campus.hungryDebuff,
-    campus.campusSprintBoostActive,
-    campus.shadySpawnSpotId,
-    campus.visitedRecessYard,
-    targetRoom,
-    season,
-    grid,
-    speedMult,
-    stealthMult,
-    radarActive,
-    language,
-    showTempAlert,
-    onLiveTimerTick,
-    onSyncSnapshot,
-    onEnterRoom,
-    onOpenShadyDealer,
-    onReportInfraction,
-    onExpireBell,
-  ]);
+  }, [run.grade, campus.period, grid]);
 
   const sprintConsumables = getPreGameBoostConsumables(run.consumables).filter((item) =>
     Boolean(item.onUse?.tracksStat === 'energyDrinksConsumed')
