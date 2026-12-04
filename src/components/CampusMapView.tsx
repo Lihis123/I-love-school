@@ -275,8 +275,10 @@ export function CampusMapView({
       const w = Math.max(240, Math.floor(wrap.clientWidth || wrap.getBoundingClientRect().width));
       const h = Math.max(240, Math.floor(wrap.clientHeight || wrap.getBoundingClientRect().height));
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.floor(w * dpr);
-      canvas.height = Math.floor(h * dpr);
+      const targetW = Math.floor(w * dpr);
+      const targetH = Math.floor(h * dpr);
+      if (canvas.width !== targetW) canvas.width = targetW;
+      if (canvas.height !== targetH) canvas.height = targetH;
       cameraRef.current.viewW = w;
       cameraRef.current.viewH = h;
     };

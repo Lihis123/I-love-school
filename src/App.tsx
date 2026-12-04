@@ -1050,7 +1050,7 @@ export function App() {
       <ViewTransition
         transitionKey={viewDesc.key}
         kind={transitionKind}
-        style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 8 }}
+        style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 8 }}
       >
         {screen === 'menu' && (
           <MainMenuView
@@ -1089,7 +1089,7 @@ export function App() {
         )}
 
         {screen === 'play' && run && (
-          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
             {renderPlayContent(run)}
           </div>
         )}

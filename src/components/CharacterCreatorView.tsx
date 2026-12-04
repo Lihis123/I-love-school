@@ -58,7 +58,7 @@ export function CharacterCreatorView({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const size = 88;
+    const size = 76;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = size * dpr;
     canvas.height = size * dpr;

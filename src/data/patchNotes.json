@@ -1,5 +1,23 @@
 [
   {
+    "version": "2.2.1",
+    "date": "2026-12-04",
+    "en": {
+      "title": "Fix Campus Map Sizing & Viewport Scroll",
+      "items": [
+        "Fixed a HiDPI canvas resize feedback loop on the Campus Map that caused the game area to stretch vertically and force unnecessary scrolling.",
+        "Locked the game shell to the viewport height so the HUD, Campus Map, Mini-Games, and Character Creator fit cleanly on screen without dead space."
+      ]
+    },
+    "fi": {
+      "title": "Koulukartan koon ja turhan vierityksen korjaus",
+      "items": [
+        "Korjattu koulukartan HiDPI-koonmuutossilmukka, joka venytti pelialuetta pystysuunnassa ja pakotti vierittämään turhaan.",
+        "Lukittu pelinäkymä ruudun korkeuteen, jotta yläpalkki, koulukartta, minipelit ja hahmonluonti mahtuvat siististi ruudulle ilman tyhjää tilaa."
+      ]
+    }
+  },
+  {
     "version": "2.2.0",
     "date": "2026-12-03",
     "en": {

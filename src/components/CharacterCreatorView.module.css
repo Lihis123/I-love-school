@@ -1,12 +1,12 @@
 .wrap {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .headerCard {
   text-align: center;
-  padding: 10px 14px;
+  padding: 8px 12px;
 }
 
 .title {
@@ -24,9 +24,9 @@
 .previewCard {
   display: grid;
   grid-template-columns: 1fr auto;
-  gap: 12px;
+  gap: 10px;
   align-items: center;
-  padding: 12px 14px;
+  padding: 10px 12px;
 }
 
 .portraitSide {
@@ -80,8 +80,8 @@
 }
 
 .hallwayCanvas {
-  width: 88px;
-  height: 88px;
+  width: 76px;
+  height: 76px;
   border-radius: var(--radius-md);
   border: 2px solid var(--border-strong);
   background: #FEF9E7;
@@ -109,8 +109,8 @@
 
 .nameInput {
   width: 100%;
-  min-height: 44px;
-  padding: 8px 12px;
+  min-height: 40px;
+  padding: 6px 10px;
   border-radius: var(--radius-md);
   border: 1.5px solid var(--border-strong);
   background: var(--bg-card);

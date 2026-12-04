@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { createElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DiplomaView } from '../components/DiplomaView';
+import { CampusMapView } from '../components/CampusMapView';
 import { GradeIntroView } from '../components/GradeIntroView';
 import { RecessHustleView, selectRecessChoices } from '../components/RecessHustleView';
 import { ShopView } from '../components/ShopView';
@@ -298,6 +299,51 @@ describe('Compact vertical layouts & reduced selections', () => {
         ).not.toContain('subjects.');
         unmount();
       }
+    }
+  });
+
+  it('keeps CampusMapView canvas pixel dimensions stable at devicePixelRatio = 2 across resize events', () => {
+    const run = createNewRun(42);
+    const origDpr = window.devicePixelRatio;
+    Object.defineProperty(window, 'devicePixelRatio', { configurable: true, value: 2 });
+    const getCtxSpy = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+
+    try {
+      const { container } = render(
+        createElement(CampusMapView, {
+          run,
+          language: 'en',
+          season: 'autumn',
+          targetRoom: 'classroom_desk',
+          paused: true,
+          mapOpen: false,
+          onCloseMap: vi.fn(),
+          onLiveTimerTick: vi.fn(),
+          onSyncSnapshot: vi.fn(),
+          onEnterRoom: vi.fn(),
+          onOpenShadyDealer: vi.fn(),
+          onReportInfraction: vi.fn(),
+          onUseCampusSprintItem: vi.fn(),
+          onExpireBell: vi.fn(),
+        })
+      );
+
+      const wrap = container.firstElementChild as HTMLElement;
+      const canvas = container.querySelector('canvas') as HTMLCanvasElement;
+      Object.defineProperty(wrap, 'clientWidth', { configurable: true, value: 360 });
+      Object.defineProperty(wrap, 'clientHeight', { configurable: true, value: 420 });
+
+      fireEvent(window, new Event('resize'));
+      expect(canvas.width).toBe(720);
+      expect(canvas.height).toBe(840);
+
+      // Firing resize again must not grow the canvas dimensions further
+      fireEvent(window, new Event('resize'));
+      expect(canvas.width).toBe(720);
+      expect(canvas.height).toBe(840);
+    } finally {
+      getCtxSpy.mockRestore();
+      Object.defineProperty(window, 'devicePixelRatio', { configurable: true, value: origDpr });
     }
   });
 });
