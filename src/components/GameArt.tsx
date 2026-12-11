@@ -13,8 +13,28 @@ const ALL_ART: Record<string, ArtPiece> = {
   ...EXTRAS_ART,
 };
 
+/**
+ * AI-generated raster artwork (ComfyUI pipeline) takes priority over the
+ * vector pieces when present; the SVG art remains the fallback.
+ */
+const GENERATED_MODULES = import.meta.glob('../assets/generated/*.png', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+}) as Record<string, string>;
+
+const GENERATED_BY_ID: Record<string, string> = {};
+for (const [path, url] of Object.entries(GENERATED_MODULES)) {
+  const match = path.match(/\/([^/]+)\.png$/);
+  if (match) GENERATED_BY_ID[match[1]] = url;
+}
+
 export function hasGameArt(id: string): boolean {
-  return id in ALL_ART;
+  return id in ALL_ART || id in GENERATED_BY_ID;
+}
+
+export function hasGeneratedArt(id: string): boolean {
+  return id in GENERATED_BY_ID;
 }
 
 const GRADIENTS: Record<string, [string, string]> = {
@@ -42,13 +62,28 @@ interface GameArtIconProps {
 }
 
 /**
- * Detailed hand-drawn SVG artwork for a game asset id (64x64 viewBox).
- * Falls back to a friendly "?" badge for unknown ids so the UI never breaks.
+ * Artwork for a game asset id: AI-generated PNG when available, otherwise
+ * the hand-drawn SVG piece (64x64 viewBox). Falls back to a friendly "?"
+ * badge for unknown ids so the UI never breaks.
  */
 export function GameArtIcon({ id, className }: GameArtIconProps) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
   const piece = ALL_ART[id];
   const fill = (name: string) => `url(#ga${uid}${name})`;
+
+  const generatedUrl = GENERATED_BY_ID[id];
+  if (generatedUrl) {
+    return (
+      <img
+        src={generatedUrl}
+        alt=""
+        aria-hidden="true"
+        draggable={false}
+        className={className}
+        style={{ objectFit: 'contain' }}
+      />
+    );
+  }
 
   return (
     <svg viewBox="0 0 64 64" className={className} aria-hidden="true" focusable="false">

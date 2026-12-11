@@ -1,5 +1,25 @@
 [
   {
+    "version": "2.4.0",
+    "date": "2026-12-11",
+    "en": {
+      "title": "AI-Generated Icon Artwork",
+      "items": [
+        "Regenerated all 199 game icons (shop items, subjects, events, rooms, endings, minigame art) with a local ComfyUI + Juggernaut XL Lightning pipeline: glossy storybook illustrations with clean transparent cutouts.",
+        "Every generated icon was reviewed on a contact sheet; weak results were regenerated with corrected prompts, exact arrow/clock directions fixed programmatically, and contrast issues repaired before shipping.",
+        "The hand-drawn vector art remains as the automatic fallback, and continues to power the animated student character, room dioramas, and campus map for full customization support."
+      ]
+    },
+    "fi": {
+      "title": "Tekoälyllä generoitu kuvitus",
+      "items": [
+        "Generoitu uudelleen kaikki 199 peli-ikonia (kauppatavarat, oppiaineet, tapahtumat, huoneet, urapäädyt, minipelien kuvat) paikallisella ComfyUI- ja Juggernaut XL Lightning -putkella: kiiltäviä satukirjamaisia kuvituksia siisteillä läpinäkyvillä leikkauksilla.",
+        "Jokainen generoitu ikoni tarkistettiin kontaktitaulukolta; heikot tulokset generoitiin uudelleen korjatuilla kehotteilla, nuolten ja kellonaikojen suunnat korjattiin ohjelmallisesti ja kontrastiongelmat korjattiin ennen julkaisua.",
+        "Käsin piirretty vektorikuvitus säilyy automaattisena varamateriaalina ja pyörittää edelleen animoitua oppilashahmoa, huonedioraamoja ja koulukarttaa täyden muokattavuuden takaamiseksi."
+      ]
+    }
+  },
+  {
     "version": "2.3.0",
     "date": "2026-12-11",
     "en": {

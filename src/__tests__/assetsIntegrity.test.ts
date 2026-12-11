@@ -38,6 +38,6 @@ describe('assets integrity', () => {
   it('renders illustrated art asset entries cleanly via AssetIcon', () => {
     render(createElement(AssetIcon, { id: 'item_calculator', label: 'Calculator' }));
     const el = screen.getByRole('img', { name: 'Calculator' });
-    expect(el.querySelector('svg')).toBeTruthy();
+    expect(el.querySelector('svg, img')).toBeTruthy();
   });
 });
