@@ -1,5 +1,29 @@
 [
   {
+    "version": "2.5.0",
+    "date": "2026-12-12",
+    "en": {
+      "title": "AI Gameplay Art: Textured Campus, Events & NPC Portraits",
+      "items": [
+        "Generated seamless AI ground textures for the campus map: warm and cool tiled floors, clover grass, snow, and brick walls now render under the map furniture and labels.",
+        "Added illustrated event banners: every school event now shows a wide AI scene illustration in the event modal, with a matching NPC portrait in the header.",
+        "Generated AI bust portraits for all six confrontation NPCs (teacher, principal, monitor, lunch staff, classmate, shady student).",
+        "The customizable student, room dioramas, and reaction scenes remain hand-drawn vector art so your created character always matches in-game.",
+        "Extensively play-tested live in the browser: character creation, textured campus walking, three minigames played to completion (ColorMix solved perfectly), recess hustle, reactive events, lunch, kiosk purchases, tardy penalties, diploma, summer-school conditional exams (failed once, passed once), promotion to Grade 2, plus save persistence, settings, and pause."
+      ]
+    },
+    "fi": {
+      "title": "Tekoäly-grafiikkaa peliin: teksturoidut kartat, tapahtumat ja NPC-muotokuvat",
+      "items": [
+        "Generoitu saumattomat tekoäly-maatekstuurit koulukartalle: lämpimät ja viileät laattalattiat, apilaruoho, lumi ja tiiliseinät piirtyvät nyt karttakalusteiden ja nimikilpien alle.",
+        "Lisätty kuvitetut tapahtumabannerit: jokainen koulutapahtuma näyttää nyt laajan tekoälykuvituksen tapahtumaikkunassa ja vastaavan NPC-muotoKuvan otsikossa.",
+        "Generoitu tekoäly-muotokuvat kaikille kuudelle kohtaamis-NPC:lle (opettaja, rehtori, valvoja, keittiöhenkilökunta, luokkakaveri, hämäräoppilas).",
+        "Muokattavissa oleva oppilas, huonedioraamat ja reaktiokohtaukset säilyvät käsin piirrettynä vektoritaiteena, jotta luomasi hahmo vastaa aina pelinäkymää.",
+        "Pelattu laajasti läpi selaimessa: hahmonluonti, teksturoidulla kartalla kävely, kolme minipeliä loppuun (värisekoitus täydellisesti ratkaistuna), välituntibisnes, reaktiiviset tapahtumat, lounas, kioskiostokset, myöhästymissakot, todistus, kesäkoulun ehotokokeet (kerran hylätty, kerran läpäisty), eteneminen 2. luokalle sekä tallennuksen jatkuvuus, asetukset ja tauko."
+      ]
+    }
+  },
+  {
     "version": "2.4.0",
     "date": "2026-12-11",
     "en": {

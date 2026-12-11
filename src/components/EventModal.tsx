@@ -6,7 +6,21 @@ import { getEventById } from '../engine/schedule';
 import type { CharacterProfile, EventOutcomeSummary, GearItemId, Language } from '../engine/types';
 import { AssetIcon } from './AssetIcon';
 import { EnvironmentStage } from './EnvironmentStage';
+import { GameArtIcon } from './GameArt';
 import styles from './EventModal.module.css';
+
+/** AI-generated wide illustrations per event asset (ComfyUI pipeline). */
+const EVENT_IMAGE_MODULES = import.meta.glob('../assets/events/*.jpg', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+}) as Record<string, string>;
+
+const EVENT_IMAGES: Record<string, string> = {};
+for (const [path, url] of Object.entries(EVENT_IMAGE_MODULES)) {
+  const match = path.match(/\/([^/]+)\.jpg$/);
+  if (match) EVENT_IMAGES[match[1]] = url;
+}
 
 interface EventModalProps {
   eventId: string;
@@ -47,6 +61,8 @@ export function EventModal({
 }: EventModalProps) {
   const evt = getEventById(eventId);
   const choiceDef = evt.choices;
+  const npc = getEventConfrontationNpc(evt.assetId);
+  const eventImage = EVENT_IMAGES[evt.assetId];
 
   const handleChoiceClick = (idx: number) => {
     const c = choiceDef[idx];
@@ -85,14 +101,18 @@ export function EventModal({
         character={character}
         ownedGear={ownedGear}
         confrontation={{
-          npc: getEventConfrontationNpc(evt.assetId),
+          npc,
           mood: outcome ? (tone === 'neg' ? 'angry' : 'happy') : 'neutral',
         }}
         compact
       />
+      {eventImage && (
+        <img className={styles.eventBanner} src={eventImage} alt="" loading="lazy" draggable={false} />
+      )}
       <div className="card">
         <div className={styles.header}>
           <AssetIcon id={evt.assetId} size="md" />
+          <GameArtIcon id={`npc_${npc}`} className={styles.npcPortrait} />
           <h2>{translate(language, `events.${eventId}.title`)}</h2>
         </div>
         <p className={styles.desc} style={{ marginTop: 8 }}>

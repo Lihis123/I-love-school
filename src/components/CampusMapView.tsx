@@ -132,6 +132,32 @@ const PATROL_MONITOR_PROFILE: Partial<CharacterProfile> = {
   backpackColor: 'charcoal',
 };
 
+/** AI-generated seamless ground/wall textures (ComfyUI pipeline). */
+const TEXTURE_MODULES = import.meta.glob('../assets/textures/*.jpg', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+}) as Record<string, string>;
+
+const TEXTURE_URLS: Record<string, string> = {};
+for (const [path, url] of Object.entries(TEXTURE_MODULES)) {
+  const match = path.match(/\/([^/]+)\.jpg$/);
+  if (match) TEXTURE_URLS[match[1]] = url;
+}
+
+const textureImageCache = new Map<string, HTMLImageElement>();
+function getTextureImage(name: string): HTMLImageElement | null {
+  const url = TEXTURE_URLS[name];
+  if (!url || typeof Image === 'undefined') return null;
+  let img = textureImageCache.get(name);
+  if (!img) {
+    img = new Image();
+    img.src = url;
+    textureImageCache.set(name, img);
+  }
+  return img.complete && img.naturalWidth > 0 ? img : null;
+}
+
 export function CampusMapView({
   run,
   language,
@@ -205,6 +231,7 @@ export function CampusMapView({
     lastRepathTime: number;
   }>({ active: false, startClientX: 0, startClientY: 0, dragging: false, lastRepathTime: 0 });
   const alertTimerRef = useRef<number | null>(null);
+  const patternCacheRef = useRef(new Map<string, CanvasPattern>());
 
   const showTempAlert = useCallback((msg: string) => {
     setAlertMsg(msg);
@@ -585,6 +612,19 @@ export function CampusMapView({
         lp.season === 'winter' ? '#F8FAFC' : lp.season === 'spring' ? '#DCFCE7' : '#ECFCCB';
       const wallFill = run.grade >= 7 ? '#334155' : '#475569';
 
+      const patternFor = (name: string): CanvasPattern | null => {
+        const cached = patternCacheRef.current.get(name);
+        if (cached) return cached;
+        const img = getTextureImage(name);
+        if (!img) return null;
+        const pat = ctx.createPattern(img, 'repeat');
+        if (pat) patternCacheRef.current.set(name, pat);
+        return pat;
+      };
+      const brickPattern = patternFor('tex_brick');
+      const grassPattern = patternFor(lp.season === 'winter' ? 'tex_snow' : 'tex_grass');
+      const floorPattern = patternFor(run.grade >= 7 ? 'tex_floor_cool' : 'tex_floor_warm');
+
       for (let ty = 0; ty < CAMPUS_MAP.rows; ty++) {
         const row = CAMPUS_MAP.layout[ty] ?? '';
         for (let tx = 0; tx < CAMPUS_MAP.cols; tx++) {
@@ -593,30 +633,32 @@ export function CampusMapView({
           const ry = ty * ts;
           const hsh = tileHash(tx, ty);
           if (ch === '#') {
-            // Brick/block wall with top highlight, mortar seams and soft base shadow
-            ctx.fillStyle = wallFill;
+            // Brick texture (or flat fallback) with top highlight and soft base shadow
+            ctx.fillStyle = brickPattern ?? wallFill;
             ctx.fillRect(rx, ry, ts, ts);
             ctx.fillStyle = 'rgba(255,255,255,0.16)';
             ctx.fillRect(rx, ry, ts, 3);
             ctx.fillStyle = 'rgba(0,0,0,0.18)';
             ctx.fillRect(rx, ry + ts - 3, ts, 3);
-            ctx.strokeStyle = 'rgba(15,23,42,0.28)';
-            ctx.lineWidth = 1;
-            ctx.beginPath();
-            ctx.moveTo(rx, ry + ts / 2);
-            ctx.lineTo(rx + ts, ry + ts / 2);
-            const seamX = rx + ((tx + ty) % 2 === 0 ? ts * 0.35 : ts * 0.7);
-            ctx.moveTo(seamX, ry);
-            ctx.lineTo(seamX, ry + ts / 2);
-            ctx.moveTo(rx + ts - seamX + rx, ry + ts / 2);
-            ctx.lineTo(rx + ts - seamX + rx, ry + ts);
-            ctx.stroke();
+            if (!brickPattern) {
+              ctx.strokeStyle = 'rgba(15,23,42,0.28)';
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.moveTo(rx, ry + ts / 2);
+              ctx.lineTo(rx + ts, ry + ts / 2);
+              const seamX = rx + ((tx + ty) % 2 === 0 ? ts * 0.35 : ts * 0.7);
+              ctx.moveTo(seamX, ry);
+              ctx.lineTo(seamX, ry + ts / 2);
+              ctx.moveTo(rx + ts - seamX + rx, ry + ts / 2);
+              ctx.lineTo(rx + ts - seamX + rx, ry + ts);
+              ctx.stroke();
+            }
             if (hsh < 0.1) {
               ctx.fillStyle = 'rgba(255,255,255,0.1)';
               ctx.fillRect(rx + hsh * 200, ry + 6, 4, 4);
             }
           } else if (ch === ',') {
-            ctx.fillStyle = yardFloor;
+            ctx.fillStyle = grassPattern ?? yardFloor;
             ctx.fillRect(rx, ry, ts, ts);
             // Mottled ground patch
             if (hsh < 0.22) {
@@ -682,11 +724,11 @@ export function CampusMapView({
             ctx.lineWidth = 1;
             ctx.strokeRect(rx + 0.5, ry + 0.5, ts - 1, ts - 1);
           } else {
-            // Indoor tile: subtle checker + grout + occasional scuff
-            ctx.fillStyle = indoorFloor;
+            // Indoor tile: AI floor texture (or flat) + subtle checker + grout + scuff
+            ctx.fillStyle = floorPattern ?? indoorFloor;
             ctx.fillRect(rx, ry, ts, ts);
             if ((tx + ty) % 2 === 0) {
-              ctx.fillStyle = 'rgba(148,163,184,0.13)';
+              ctx.fillStyle = floorPattern ? 'rgba(148,163,184,0.07)' : 'rgba(148,163,184,0.13)';
               ctx.fillRect(rx, ry, ts, ts);
             }
             ctx.fillStyle = 'rgba(255,255,255,0.20)';

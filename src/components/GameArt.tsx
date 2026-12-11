@@ -80,7 +80,6 @@ export function GameArtIcon({ id, className }: GameArtIconProps) {
         aria-hidden="true"
         draggable={false}
         className={className}
-        style={{ objectFit: 'contain' }}
       />
     );
   }
