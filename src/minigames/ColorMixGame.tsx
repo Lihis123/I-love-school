@@ -3,6 +3,7 @@ import { soundFx } from '../engine/audio';
 import { translate } from '../engine/i18n';
 import { shuffleArray } from '../engine/prng';
 import type { GradeLevel } from '../engine/types';
+import { GameArtIcon } from '../components/GameArt';
 import styles from './ColorMixGame.module.css';
 import type { MiniGameProps } from './types';
 
@@ -45,30 +46,30 @@ export interface ColorRecipe {
   id: ColorRecipeId;
   ingredients: readonly PigmentId[];
   hex: string;
-  emoji: string;
+  art: string;
   tier: 1 | 2 | 3;
 }
 
 export const COLOR_RECIPES: readonly ColorRecipe[] = [
   // Tier 1: 6 two-color mixes (Red, Yellow, Blue, White)
-  { id: 'orange', ingredients: ['red', 'yellow'], hex: '#F97316', emoji: '🍊', tier: 1 },
-  { id: 'green', ingredients: ['blue', 'yellow'], hex: '#22C55E', emoji: '🐸', tier: 1 },
-  { id: 'purple', ingredients: ['blue', 'red'], hex: '#9333EA', emoji: '🍇', tier: 1 },
-  { id: 'pink', ingredients: ['red', 'white'], hex: '#F472B6', emoji: '🌸', tier: 1 },
-  { id: 'sky_blue', ingredients: ['blue', 'white'], hex: '#7DD3FC', emoji: '☁️', tier: 1 },
-  { id: 'pale_yellow', ingredients: ['white', 'yellow'], hex: '#FEF08A', emoji: '🍦', tier: 1 },
+  { id: 'orange', ingredients: ['red', 'yellow'], hex: '#F97316', art: 'recipe_orange', tier: 1 },
+  { id: 'green', ingredients: ['blue', 'yellow'], hex: '#22C55E', art: 'sort_bio_0', tier: 1 },
+  { id: 'purple', ingredients: ['blue', 'red'], hex: '#9333EA', art: 'recipe_grapes', tier: 1 },
+  { id: 'pink', ingredients: ['red', 'white'], hex: '#F472B6', art: 'recipe_flower', tier: 1 },
+  { id: 'sky_blue', ingredients: ['blue', 'white'], hex: '#7DD3FC', art: 'vocab_cloud', tier: 1 },
+  { id: 'pale_yellow', ingredients: ['white', 'yellow'], hex: '#FEF08A', art: 'recipe_icecream', tier: 1 },
   // Tier 2: 4 two-color shade mixes adding Black
-  { id: 'gray', ingredients: ['black', 'white'], hex: '#94A3B8', emoji: '🪨', tier: 2 },
-  { id: 'dark_red', ingredients: ['black', 'red'], hex: '#7F1D1D', emoji: '🍒', tier: 2 },
-  { id: 'dark_blue', ingredients: ['black', 'blue'], hex: '#1E3A8A', emoji: '🌌', tier: 2 },
-  { id: 'dark_yellow', ingredients: ['black', 'yellow'], hex: '#856404', emoji: '🌻', tier: 2 },
+  { id: 'gray', ingredients: ['black', 'white'], hex: '#94A3B8', art: 'recipe_rock', tier: 2 },
+  { id: 'dark_red', ingredients: ['black', 'red'], hex: '#7F1D1D', art: 'recipe_cherries', tier: 2 },
+  { id: 'dark_blue', ingredients: ['black', 'blue'], hex: '#1E3A8A', art: 'recipe_galaxy', tier: 2 },
+  { id: 'dark_yellow', ingredients: ['black', 'yellow'], hex: '#856404', art: 'recipe_sunflower', tier: 2 },
   // Tier 3: 6 three-color master mixes
-  { id: 'brown', ingredients: ['blue', 'red', 'yellow'], hex: '#92400E', emoji: '🐻', tier: 3 },
-  { id: 'light_orange', ingredients: ['red', 'white', 'yellow'], hex: '#FDBA74', emoji: '🍑', tier: 3 },
-  { id: 'light_green', ingredients: ['blue', 'white', 'yellow'], hex: '#86EFAC', emoji: '🌿', tier: 3 },
-  { id: 'light_purple', ingredients: ['blue', 'red', 'white'], hex: '#D8B4FE', emoji: '🪻', tier: 3 },
-  { id: 'dark_green', ingredients: ['black', 'blue', 'yellow'], hex: '#14532D', emoji: '🌲', tier: 3 },
-  { id: 'dark_purple', ingredients: ['black', 'blue', 'red'], hex: '#4C1D95', emoji: '🫐', tier: 3 },
+  { id: 'brown', ingredients: ['blue', 'red', 'yellow'], hex: '#92400E', art: 'recipe_bear', tier: 3 },
+  { id: 'light_orange', ingredients: ['red', 'white', 'yellow'], hex: '#FDBA74', art: 'recipe_peach', tier: 3 },
+  { id: 'light_green', ingredients: ['blue', 'white', 'yellow'], hex: '#86EFAC', art: 'recipe_leaf', tier: 3 },
+  { id: 'light_purple', ingredients: ['blue', 'red', 'white'], hex: '#D8B4FE', art: 'recipe_lavender', tier: 3 },
+  { id: 'dark_green', ingredients: ['black', 'blue', 'yellow'], hex: '#14532D', art: 'recipe_pine', tier: 3 },
+  { id: 'dark_purple', ingredients: ['black', 'blue', 'red'], hex: '#4C1D95', art: 'recipe_blueberries', tier: 3 },
 ];
 
 export function getColorMixConfig(grade: GradeLevel) {
@@ -254,7 +255,7 @@ export function ColorMixGame({
         </span>
         {combo >= 2 ? (
           <span className={styles.comboPill}>
-            🔥 {translate(language, 'ui.comboLabel', { combo })}
+            <GameArtIcon id="flame" className="game-art-inline" /> {translate(language, 'ui.comboLabel', { combo })}
           </span>
         ) : (
           <span>{translate(language, 'subjects.memory_early.hint')}</span>
@@ -272,7 +273,7 @@ export function ColorMixGame({
             style={{ backgroundColor: recipe.hex }}
             aria-hidden="true"
           >
-            {recipe.emoji}
+            <GameArtIcon id={recipe.art} className={styles.targetArt} />
           </span>
           <div className={styles.targetMeta}>
             <span className={styles.targetName}>

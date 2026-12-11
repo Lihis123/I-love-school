@@ -18,6 +18,7 @@ import type {
   VendorId,
 } from '../engine/types';
 import { AssetIcon } from './AssetIcon';
+import { GameArtIcon } from './GameArt';
 import { EnvironmentStage } from './EnvironmentStage';
 import { ShopView } from './ShopView';
 import styles from './RoomView.module.css';
@@ -182,7 +183,9 @@ export function RoomView({
               </span>
             )}
             {outcome.staminaDelta > 0 && (
-              <span className={styles.deltaPill}>👟 +{outcome.staminaDelta}%</span>
+              <span className={styles.deltaPill}>
+                <GameArtIcon id="subject_pe_t1" className="game-art-inline" /> +{outcome.staminaDelta}%
+              </span>
             )}
           </div>
         </div>
@@ -190,7 +193,9 @@ export function RoomView({
 
       {roomId === 'cafeteria' && campus.ateLunch && (
         <div className={`card ${styles.outcomeCard} ${styles.outcomePos}`}>
-          <p className={styles.outcomeTitle}>🍽️ {translate(language, 'ui.lunchWellFed')}</p>
+          <p className={styles.outcomeTitle}>
+            <GameArtIcon id="lunch_tray" className="game-art-inline" /> {translate(language, 'ui.lunchWellFed')}
+          </p>
         </div>
       )}
 
@@ -209,14 +214,20 @@ export function RoomView({
           >
             <div className={styles.actionMeta}>
               <span className={styles.actionTitle}>
-                🤝 {translate(language, 'ui.recessBikeRacksBtn')}
+                <GameArtIcon id="handshake_icon" className="game-art-inline" /> {translate(language, 'ui.recessBikeRacksBtn')}
               </span>
               <span className={styles.actionDesc}>
                 {translate(language, 'ui.recessSubtitle')}
               </span>
             </div>
             <span className={styles.costBadge}>
-              {hustlePicked ? '✓' : hustleLockedOut ? '🔒' : '➜'}
+              {hustlePicked ? (
+                '✓'
+              ) : hustleLockedOut ? (
+                <GameArtIcon id="lock_icon" className="game-art-inline" />
+              ) : (
+                '➜'
+              )}
             </span>
           </button>
 
@@ -232,14 +243,20 @@ export function RoomView({
             >
               <div className={styles.actionMeta}>
                 <span className={styles.actionTitle}>
-                  🕶️ {translate(language, 'vendors.shady.title')}
+                  <GameArtIcon id="shady_dealer" className="game-art-inline" /> {translate(language, 'vendors.shady.title')}
                 </span>
                 <span className={styles.actionDesc}>
                   {translate(language, 'vendors.shady.yardHint')}
                 </span>
               </div>
               <span className={styles.costBadge}>
-                {shadyPickedInRecess ? '✓' : shadyLockedOut ? '🔒' : '➜'}
+                {shadyPickedInRecess ? (
+                  '✓'
+                ) : shadyLockedOut ? (
+                  <GameArtIcon id="lock_icon" className="game-art-inline" />
+                ) : (
+                  '➜'
+                )}
               </span>
             </button>
           )}
@@ -272,14 +289,22 @@ export function RoomView({
                   >
                     <AssetIcon id={cid} size="sm" />
                     <span>{translate(language, `items.${cid}.name`)}</span>
-                    <span>{isInstantConsumable(cid) ? '✨' : '➜ 🗄️'}</span>
+                    <span>
+                      {isInstantConsumable(cid) ? (
+                        '✨'
+                      ) : (
+                        <>
+                          ➜ <GameArtIcon id="room_lockers" className="game-art-inline" />
+                        </>
+                      )}
+                    </span>
                   </button>
                 ))}
               </div>
             )}
 
             <h3 className={styles.sectionTitle} style={{ marginTop: 4 }}>
-              🗄️ {translate(language, 'ui.lockerStorageTitle', { count: run.lockerConsumables.length })}
+              <GameArtIcon id="room_lockers" className="game-art-inline" /> {translate(language, 'ui.lockerStorageTitle', { count: run.lockerConsumables.length })}
             </h3>
             {run.lockerConsumables.length === 0 ? (
               <p className={styles.emptyHint}>{translate(language, 'ui.lockerEmpty')}</p>
@@ -298,7 +323,9 @@ export function RoomView({
                   >
                     <AssetIcon id={cid} size="sm" />
                     <span>{translate(language, `items.${cid}.name`)}</span>
-                    <span>➜ 🎒</span>
+                    <span>
+                      ➜ <GameArtIcon id="phase_alakoulu" className="game-art-inline" />
+                    </span>
                   </button>
                 ))}
               </div>
@@ -307,11 +334,11 @@ export function RoomView({
 
           <div className={`card ${styles.sectionCard}`}>
             <div className={styles.rumorBox}>
-              💬 {translate(language, getHallwayRumorKey(run))}
+              <GameArtIcon id="chat_icon" className="game-art-inline" /> {translate(language, getHallwayRumorKey(run))}
             </div>
             {run.gradeState.dareId && (
               <div className={styles.rumorBox}>
-                🎯 {translate(language, `dares.${run.gradeState.dareId}`)}
+                <GameArtIcon id="target_icon" className="game-art-inline" /> {translate(language, `dares.${run.gradeState.dareId}`)}
               </div>
             )}
           </div>
@@ -360,15 +387,19 @@ export function RoomView({
                   </span>
                 </div>
                 <span className={styles.costBadge}>
-                  {done
-                    ? '✓'
-                    : lockedOut
-                      ? '🔒'
-                      : act.timeCostSec > 0
-                        ? `⏱️ ${act.timeCostSec}s`
-                        : act.requiresStealth
-                          ? '👀'
-                          : '➜'}
+                  {done ? (
+                    '✓'
+                  ) : lockedOut ? (
+                    <GameArtIcon id="lock_icon" className="game-art-inline" />
+                  ) : act.timeCostSec > 0 ? (
+                    <>
+                      <GameArtIcon id="item_stopwatch" className="game-art-inline" /> {act.timeCostSec}s
+                    </>
+                  ) : act.requiresStealth ? (
+                    <GameArtIcon id="eye_icon" className="game-art-inline" />
+                  ) : (
+                    '➜'
+                  )}
                 </span>
               </button>
             );

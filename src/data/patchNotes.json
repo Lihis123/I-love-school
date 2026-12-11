@@ -1,5 +1,31 @@
 [
   {
+    "version": "2.3.0",
+    "date": "2026-12-11",
+    "en": {
+      "title": "Complete Illustrated Graphics Overhaul",
+      "items": [
+        "Replaced every emoji icon with 190+ hand-drawn illustrated SVG artworks (shop items, subjects, events, rooms, stickers, and all 20 career endings) with consistent outlines, shading, and gloss highlights.",
+        "Redrew all 16 room dioramas with layered gradient skies/walls/floors, brickwork, seasonal windows, detailed furniture (chalkboards, pegboards, microscopes, scoreboards, lunch counters), and drawn confrontation badges.",
+        "Upgraded the student and NPC characters with gradient skin/hair/outfits, eyebrows, detailed eyes, outfit pockets and seams, backpack straps, headphones, and distinct looks for the teacher, principal, monitor, lunch staff, classmate, and Shady Student.",
+        "Rebuilt the campus map rendering: brick walls, checkerboard floors, seasonal yard grass/snow/leaves, furnished rooms (desks, beds, cafeteria tables, gym court, auditorium seats), chevron door mats, label pills, drawn patrolling teachers/monitors, and a hooded Shady Student figure.",
+        "Illustrated the minigames: counting apples, paint recipes and tubes, hammer-game nail/hand/wood pieces, PE runner with finish flag, vocabulary pictures, and odd-one-out symbol icons.",
+        "Refreshed UI chrome with glossy gradient buttons and cards, a dotted paper backdrop, detailed school favicon/PWA icons, and richer FunnyScene reaction badges."
+      ]
+    },
+    "fi": {
+      "title": "Täydellinen kuvitettu grafiikkauudistus",
+      "items": [
+        "Korvattu kaikki emoji-ikonit yli 190 käsin piirretyllä SVG-kuvituksella (kauppatavarat, oppiaineet, tapahtumat, huoneet, tarrat ja kaikki 20 urapäätyä) yhtenäisillä ääriviivoilla, varjostuksilla ja kiiltoefekteillä.",
+        "Piirretty uudelleen kaikki 16 huonedioraamaa kerrostetuilla taivas-, seinä- ja lattiagradienteilla, tiilimuurilla, vuodenaikaisilla ikkunoilla, yksityiskohtaisilla kalusteilla (liitutaulut, työkalutaulut, mikroskoopit, tulostaulu, ruokalan tiskit) ja piirretyillä kohtaamismerkeillä.",
+        "Parannettu oppilasta ja NPC-hahmoja gradientti-iholla, -hiuksilla ja -vaatteilla, kulmakarvoilla, yksityiskohtaisilla silmillä, vaatetaskuilla ja -saumoilla, reppuhihnoilla, kuulokkeilla sekä opettajan, rehtorin, valvojan, keittiöhenkilökunnan, luokkakaverin ja Hämäräoppilaan omilla tyyleillä.",
+        "Uudistettu koulukartan piirto: tiiliseinät, shakkiruutulatiaiset, vuodenaikainen piharuohikko/lumi/lehdet, kalustetut huoneet (pulpetteja, vuoteita, ruokalapöytiä, liikuntasalin kenttä, juhlasalin tuolit), nuoliovimatot, nimikilvet, piirretyt partio-opettajat/valvojat ja huppariin pukeutunut Hämäräoppilas.",
+        "Kuvitettu minipelit: laskuomenat, värireceptit ja -tuubit, puukässän naula/käsi/puu-palikat, liikuntajuoksija maalilippuineen, sanaston kuvat ja eroa etsivän pelin symboli-ikonit.",
+        "Päivitetty käyttöliittymän ilme kiiltävillä gradienttinappeilla ja -korteilla, pilkullisella paperitaustalla, yksityiskohtaisilla koulu-favicon- ja PWA-ikoneilla sekä rikkaammilla FunnyScene-reaktiomerkeillä."
+      ]
+    }
+  },
+  {
     "version": "2.2.1",
     "date": "2026-12-04",
     "en": {

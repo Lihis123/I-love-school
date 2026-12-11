@@ -14,6 +14,7 @@ import type {
 } from '../engine/types';
 import { AssetIcon } from './AssetIcon';
 import { CharacterAvatar } from './CharacterAvatar';
+import { GameArtIcon } from './GameArt';
 import styles from './TopHud.module.css';
 
 interface TopHudProps {
@@ -37,6 +38,16 @@ interface TopHudProps {
   onOpenSettings: () => void;
   onOpenMenu: () => void;
 }
+
+const MOOD_ART_BY_EMOJI: Record<string, string> = {
+  '😰': 'sweat_drop',
+  '😵‍💫': 'sweat_drop',
+  '⚡': 'bolt_icon',
+  '😇': 'sticker_smile',
+  '😎': 'stat_class_rep',
+  '😈': 'flame',
+  '🙂': 'sticker_smile',
+};
 
 interface StatDeltaState {
   credits: number | null;
@@ -134,10 +145,10 @@ export function TopHud({
     : (scheduledClasses ? completedCount : currentStepIndex) / Math.max(1, totalSteps);
   const seasonInfo =
     progressRatio < 0.34
-      ? { icon: '🍂', key: 'ui.seasonAutumn' }
+      ? { art: 'season_autumn', key: 'ui.seasonAutumn' }
       : progressRatio < 0.72
-        ? { icon: '❄️', key: 'ui.seasonWinter' }
-        : { icon: '🌸', key: 'ui.seasonSpring' };
+        ? { art: 'event_snow', key: 'ui.seasonWinter' }
+        : { art: 'season_spring', key: 'ui.seasonSpring' };
 
   return (
     <header className={styles.hud}>
@@ -156,11 +167,11 @@ export function TopHud({
           <span className={styles.phasePill}>{translate(language, `ui.${phase}`)}</span>
           {(showDayTimeline || showStepper) && (
             <span className={styles.seasonPill} title={translate(language, seasonInfo.key)}>
-              {seasonInfo.icon}
+              <GameArtIcon id={seasonInfo.art} className={styles.pillArt} />
             </span>
           )}
           <span className={styles.moodPill} aria-hidden="true">
-            {moodEmoji}
+            <GameArtIcon id={MOOD_ART_BY_EMOJI[moodEmoji] ?? 'sticker_smile'} className={styles.pillArt} />
           </span>
           {deltas.behavior !== null && (
             <span
@@ -177,7 +188,7 @@ export function TopHud({
                 fontWeight: 900,
               }}
             >
-              📋 {deltas.behavior > 0 ? `+${deltas.behavior}` : deltas.behavior}
+              <GameArtIcon id="stat_behavior" className="game-art-inline" /> {deltas.behavior > 0 ? `+${deltas.behavior}` : deltas.behavior}
             </span>
           )}
         </div>
@@ -353,7 +364,7 @@ export function TopHud({
                   }`}
                 >
                   <span className={styles.stepEmoji} aria-hidden="true">
-                    🌳
+                    <GameArtIcon id="tree_icon" className={styles.stepArt} />
                   </span>
                 </div>,
               ];
@@ -376,7 +387,7 @@ export function TopHud({
                   }`}
                 >
                   <span className={styles.stepEmoji} aria-hidden="true">
-                    🍽️
+                    <GameArtIcon id="lunch_tray" className={styles.stepArt} />
                   </span>
                 </div>,
               ];
@@ -389,7 +400,7 @@ export function TopHud({
             title={translate(language, 'ui.scheduleDiploma')}
           >
             <span className={styles.stepEmoji} aria-hidden="true">
-              📜
+              <GameArtIcon id="diploma_doc" className={styles.stepArt} />
             </span>
           </div>
         </div>
@@ -421,11 +432,11 @@ export function TopHud({
                   )
                 ) : s.type === 'event' ? (
                   <span className={styles.stepEmoji} aria-hidden="true">
-                    💬
+                    <GameArtIcon id="chat_icon" className={styles.stepArt} />
                   </span>
                 ) : (
                   <span className={styles.stepEmoji} aria-hidden="true">
-                    🤝
+                    <GameArtIcon id="handshake_icon" className={styles.stepArt} />
                   </span>
                 )}
               </div>
@@ -438,7 +449,7 @@ export function TopHud({
             title={translate(language, 'ui.scheduleDiploma')}
           >
             <span className={styles.stepEmoji} aria-hidden="true">
-              📜
+              <GameArtIcon id="diploma_doc" className={styles.stepArt} />
             </span>
           </div>
         </div>

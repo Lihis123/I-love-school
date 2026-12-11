@@ -228,6 +228,19 @@
 .stepEmoji {
   font-size: 0.85rem;
   line-height: 1;
+  display: inline-flex;
+}
+
+.stepArt {
+  width: 19px;
+  height: 19px;
+  display: block;
+}
+
+.pillArt {
+  width: 19px;
+  height: 19px;
+  display: block;
 }
 
 .seasonPill {

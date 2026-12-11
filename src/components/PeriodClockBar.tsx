@@ -1,5 +1,6 @@
 import { translate } from '../engine/i18n';
 import type { Language, RoomId, SchoolPeriod, SubjectId } from '../engine/types';
+import { GameArtIcon } from './GameArt';
 import styles from './PeriodClockBar.module.css';
 
 interface PeriodClockBarProps {
@@ -43,8 +44,22 @@ export function PeriodClockBar({
       <div className={styles.left}>
         <span className={styles.periodTitle}>
           {translate(language, `periods.${period}`)}
-          {hungryDebuff ? ` · 🍽️` : ''}
-          {campusSprintBoostActive ? ` · ⚡` : ''}
+          {hungryDebuff ? (
+            <>
+              {' · '}
+              <GameArtIcon id="lunch_tray" className="game-art-inline" />
+            </>
+          ) : (
+            ''
+          )}
+          {campusSprintBoostActive ? (
+            <>
+              {' · '}
+              <GameArtIcon id="bolt_icon" className="game-art-inline" />
+            </>
+          ) : (
+            ''
+          )}
         </span>
         <span className={styles.targetText}>➜ {targetText}</span>
       </div>
@@ -52,7 +67,15 @@ export function PeriodClockBar({
       <div className={styles.center}>
         <div className={styles.staminaWrap} title={translate(language, 'ui.staminaLabel')}>
           <span className={styles.staminaLabel}>
-            {campusSprintBoostActive ? '⚡∞' : `👟 ${Math.round(stamina)}%`}
+            {campusSprintBoostActive ? (
+              <>
+                <GameArtIcon id="bolt_icon" className="game-art-inline" />∞
+              </>
+            ) : (
+              <>
+                <GameArtIcon id="subject_pe_t1" className="game-art-inline" /> {Math.round(stamina)}%
+              </>
+            )}
           </span>
           <div className={styles.staminaTrack}>
             <div
@@ -76,7 +99,7 @@ export function PeriodClockBar({
             className={`btn-primary ${styles.goBtn}`}
             onClick={onGoToDiploma}
           >
-            📜 {translate(language, 'ui.scheduleDiploma')}
+            <GameArtIcon id="diploma_doc" className="game-art-inline" /> {translate(language, 'ui.scheduleDiploma')}
           </button>
         )}
         {onToggleMap && (
@@ -88,7 +111,7 @@ export function PeriodClockBar({
             title={translate(language, 'ui.miniMapToggle')}
             onClick={onToggleMap}
           >
-            🗺️
+            <GameArtIcon id="map_icon" className="game-art-inline" />
           </button>
         )}
       </div>

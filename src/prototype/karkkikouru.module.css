@@ -38,6 +38,12 @@
   flex: 1;
 }
 
+.pill svg {
+  width: 1.15em;
+  height: 1.15em;
+  flex-shrink: 0;
+}
+
 .pill {
   display: inline-flex;
   align-items: center;

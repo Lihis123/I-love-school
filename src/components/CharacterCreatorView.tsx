@@ -17,6 +17,7 @@ import { drawTopDownCharacter } from '../engine/characterCanvas';
 import { translate } from '../engine/i18n';
 import type { CharacterExpression, CharacterProfile, Language } from '../engine/types';
 import { CharacterAvatar } from './CharacterAvatar';
+import { GameArtIcon } from './GameArt';
 import styles from './CharacterCreatorView.module.css';
 
 interface CharacterCreatorViewProps {
@@ -28,11 +29,11 @@ interface CharacterCreatorViewProps {
 
 type CreatorTab = 'basics' | 'hair' | 'outfit';
 
-const PREVIEW_MOODS: Array<{ expr: CharacterExpression; emoji: string }> = [
-  { expr: 'happy', emoji: '🙂' },
-  { expr: 'smirk', emoji: '😎' },
-  { expr: 'stressed', emoji: '😰' },
-  { expr: 'boosted', emoji: '⚡' },
+const PREVIEW_MOODS: Array<{ expr: CharacterExpression }> = [
+  { expr: 'happy' },
+  { expr: 'smirk' },
+  { expr: 'stressed' },
+  { expr: 'boosted' },
 ];
 
 export function CharacterCreatorView({
@@ -144,12 +145,14 @@ export function CharacterCreatorView({
                   className={`${styles.moodBtn} ${
                     previewExpr === m.expr ? styles.moodBtnActive : ''
                   }`}
+                  aria-label={m.expr}
+                  aria-pressed={previewExpr === m.expr}
                   onClick={() => {
                     soundFx.tap();
                     setPreviewExpr(m.expr);
                   }}
                 >
-                  {m.emoji}
+                  <CharacterAvatar character={draft} expression={m.expr} size="sm" />
                 </button>
               ))}
             </div>
@@ -190,7 +193,7 @@ export function CharacterCreatorView({
             setDraft((prev) => randomizeCharacter(Date.now(), prev.name));
           }}
         >
-          🎲 {translate(language, 'character.randomize')}
+          <GameArtIcon id="dice_icon" className="game-art-inline" /> {translate(language, 'character.randomize')}
         </button>
       </div>
 

@@ -3,6 +3,7 @@ import { soundFx } from '../engine/audio';
 import { clamp } from '../engine/grading';
 import { translate } from '../engine/i18n';
 import type { GradeLevel } from '../engine/types';
+import { GameArtIcon } from '../components/GameArt';
 import styles from './PeGame.module.css';
 import type { MiniGameProps } from './types';
 
@@ -168,8 +169,7 @@ export function PeGame({
   };
 
   const runnerPct = Math.min(92, Math.round((hits / cfg.reps) * 90));
-  const stageGoal = grade <= 3 ? '⬜' : grade <= 6 ? '🏐' : '🏁';
-  const stageRunner = feedback === 'err' ? '💦' : grade <= 3 ? '🏃‍♀️' : '🏃';
+  const stageGoalArt = grade <= 3 ? 'pe_startblock' : grade <= 6 ? 'subject_pe_t2' : 'pe_flag';
 
   return (
     <div className={styles.wrap}>
@@ -185,9 +185,15 @@ export function PeGame({
 
       <div className={styles.stageTrack} aria-hidden="true">
         <span className={styles.stageRunner} style={{ left: `${runnerPct}%` }}>
-          {stageRunner}
+          {feedback === 'err' ? (
+            <GameArtIcon id="sweat_drop" className={styles.stageArtSm} />
+          ) : (
+            <GameArtIcon id="pe_runner" className={styles.stageArt} />
+          )}
         </span>
-        <span className={styles.stageGoal}>{stageGoal}</span>
+        <span className={styles.stageGoal}>
+          <GameArtIcon id={stageGoalArt} className={styles.stageArt} />
+        </span>
       </div>
 
       <div className={styles.trackArea}>

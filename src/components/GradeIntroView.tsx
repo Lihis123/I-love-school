@@ -5,6 +5,7 @@ import { translate } from '../engine/i18n';
 import type { ConsumableItemId, Language, RunState } from '../engine/types';
 import { AssetIcon } from './AssetIcon';
 import { CharacterAvatar } from './CharacterAvatar';
+import { GameArtIcon } from './GameArt';
 import styles from './GradeIntroView.module.css';
 
 interface GradeIntroViewProps {
@@ -56,7 +57,7 @@ export function GradeIntroView({
       {dareId && (
         <div className={`card card-rise ${styles.dareCard}`}>
           <span className={styles.dareHeader}>
-            🎯 {translate(language, 'ui.yearlyDareTitle')}:
+            <GameArtIcon id="target_icon" className="game-art-inline" /> {translate(language, 'ui.yearlyDareTitle')}:
           </span>{' '}
           <span className={styles.dareDesc}>{translate(language, `dares.${dareId}`)}</span>
         </div>
@@ -78,7 +79,7 @@ export function GradeIntroView({
               return [
                 node,
                 <div key="tt-recess" className={styles.chip}>
-                  <span aria-hidden="true">🌳</span>
+                  <span aria-hidden="true"><GameArtIcon id="tree_icon" className="game-art-icon-sm" /></span>
                   <span className={styles.chipName}>
                     {translate(language, 'periods.RECESS')}
                   </span>
@@ -89,7 +90,7 @@ export function GradeIntroView({
               return [
                 node,
                 <div key="tt-lunch" className={styles.chip}>
-                  <span aria-hidden="true">🍽️</span>
+                  <span aria-hidden="true"><GameArtIcon id="lunch_tray" className="game-art-icon-sm" /></span>
                   <span className={styles.chipName}>
                     {translate(language, 'periods.LUNCH')}
                   </span>

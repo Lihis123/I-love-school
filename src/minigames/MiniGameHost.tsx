@@ -15,6 +15,7 @@ import type {
   ShopItemId,
   SubjectId,
 } from '../engine/types';
+import { GameArtIcon } from '../components/GameArt';
 import styles from './MiniGameHost.module.css';
 import { MINIGAME_REGISTRY } from './registry';
 import {
@@ -298,7 +299,7 @@ export function MiniGameHost({
           {displayedInterrupt === 'note' ? (
             <>
               <span className={styles.interruptText}>
-                📩 {translate(language, 'ui.interruptNote')}
+                <GameArtIcon id="item_cheat_sheet" className="game-art-inline" /> {translate(language, 'ui.interruptNote')}
               </span>
               <div className={styles.interruptActions}>
                 <button
@@ -327,7 +328,7 @@ export function MiniGameHost({
             </>
           ) : (
             <span className={styles.interruptText}>
-              📢 {translate(language, 'ui.interruptAnnouncement')}
+              <GameArtIcon id="chat_icon" className="game-art-inline" /> {translate(language, 'ui.interruptAnnouncement')}
             </span>
           )}
         </div>
@@ -413,7 +414,7 @@ export function MiniGameHost({
           )}
           {modifiers.sugarCrashActive && (
             <span className={`${styles.pill} ${styles.pillWarn} pop-in`}>
-              💤 {translate(language, 'ui.sugarCrashWarning')}
+              <GameArtIcon id="moon_icon" className="game-art-inline" /> {translate(language, 'ui.sugarCrashWarning')}
             </span>
           )}
           {caughtCheatingThisLesson && (
@@ -445,7 +446,7 @@ export function MiniGameHost({
               : actionFeedback === 'ok'
                 ? '✓'
                 : actionFeedback === 'shield'
-                  ? '🛡️'
+                  ? <GameArtIcon id="shield_icon" className="game-art-inline" />
                   : '✗'}
           </div>
         )}

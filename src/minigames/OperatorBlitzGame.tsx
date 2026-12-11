@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { soundFx } from '../engine/audio';
 import { translate } from '../engine/i18n';
 import type { GradeLevel } from '../engine/types';
+import { GameArtIcon } from '../components/GameArt';
 import styles from './OperatorBlitzGame.module.css';
 import type { MiniGameProps } from './types';
 
@@ -210,7 +211,7 @@ export function OperatorBlitzGame({
         </span>
         {combo >= 2 ? (
           <span className={styles.comboPill}>
-            🔥 {translate(language, 'ui.comboLabel', { combo })}
+            <GameArtIcon id="flame" className="game-art-inline" /> {translate(language, 'ui.comboLabel', { combo })}
           </span>
         ) : (
           <span>{translate(language, 'subjects.algebra_late.hint')}</span>

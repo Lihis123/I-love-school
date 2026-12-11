@@ -38,8 +38,15 @@ export function FunnyScene({
       case 'teacher_angry':
         return (
           <svg className={styles.svg} viewBox="0 0 120 120" fill="none">
+            <defs>
+              <radialGradient id="fsangry" cx="0.38" cy="0.3" r="0.85">
+                <stop offset="0%" stopColor="#FFF5F5" />
+                <stop offset="100%" stopColor="#FECACA" />
+              </radialGradient>
+            </defs>
             {/* Warm danger backdrop */}
-            <circle cx="60" cy="60" r="54" fill="#FEE2E2" stroke="#FCA5A5" strokeWidth="3" />
+            <circle cx="60" cy="60" r="54" fill="url(#fsangry)" stroke="#FCA5A5" strokeWidth="3" />
+            <circle cx="60" cy="60" r="47" fill="none" stroke="#FFFFFF" strokeWidth="1.6" strokeDasharray="3 5" opacity="0.55" />
             <path d="M18 36 L26 42 M102 36 L94 42 M20 84 L28 78 M100 84 L92 78" stroke="#EF4444" strokeWidth="3" strokeLinecap="round" opacity="0.55" />
 
             {/* Steam puffs shooting from both ears */}
@@ -128,8 +135,15 @@ export function FunnyScene({
       case 'prank_success':
         return (
           <svg className={styles.svg} viewBox="0 0 120 120" fill="none">
+            <defs>
+              <radialGradient id="fsprank" cx="0.38" cy="0.3" r="0.85">
+                <stop offset="0%" stopColor="#F0FDF4" />
+                <stop offset="100%" stopColor="#BBF7D0" />
+              </radialGradient>
+            </defs>
             {/* Victory mint/sun backdrop */}
-            <circle cx="60" cy="60" r="54" fill="#DCFCE7" stroke="#86EFAC" strokeWidth="3" />
+            <circle cx="60" cy="60" r="54" fill="url(#fsprank)" stroke="#86EFAC" strokeWidth="3" />
+            <circle cx="60" cy="60" r="47" fill="none" stroke="#FFFFFF" strokeWidth="1.6" strokeDasharray="3 5" opacity="0.55" />
 
             {/* Zooming paper airplane */}
             <g className={styles.planeFly}>
@@ -146,15 +160,17 @@ export function FunnyScene({
             </g>
 
             {/* Cheeky bouncing prankster */}
-            <g className={styles.prankBounce} transform="translate(58, 60)">
-              <CharacterFigureSvg
-                character={character}
-                ownedGear={ownedGear}
-                variant="bust"
-                expression="smirk"
-                shades
-                shadesClassName={styles.shadesDrop}
-              />
+            <g transform="translate(58, 60)">
+              <g className={styles.prankBounce}>
+                <CharacterFigureSvg
+                  character={character}
+                  ownedGear={ownedGear}
+                  variant="bust"
+                  expression="smirk"
+                  shades
+                  shadesClassName={styles.shadesDrop}
+                />
+              </g>
             </g>
 
             {/* Bouncing thumbs-up */}
@@ -168,7 +184,14 @@ export function FunnyScene({
       case 'busted':
         return (
           <svg className={styles.svg} viewBox="0 0 120 120" fill="none">
-            <circle cx="60" cy="60" r="54" fill="#1E293B" stroke="#F59E0B" strokeWidth="3" />
+            <defs>
+              <radialGradient id="fsbusted" cx="0.38" cy="0.3" r="0.85">
+                <stop offset="0%" stopColor="#475569" />
+                <stop offset="100%" stopColor="#0F172A" />
+              </radialGradient>
+            </defs>
+            <circle cx="60" cy="60" r="54" fill="url(#fsbusted)" stroke="#F59E0B" strokeWidth="3" />
+            <circle cx="60" cy="60" r="47" fill="none" stroke="#FFFFFF" strokeWidth="1.6" strokeDasharray="3 5" opacity="0.55" />
             {/* Sweeping spotlight cone */}
             <g className={styles.spotlight}>
               <polygon points="60,8 22,102 98,102" fill="#FEF08A" opacity="0.28" />
@@ -206,7 +229,14 @@ export function FunnyScene({
       case 'sneaky_peek':
         return (
           <svg className={styles.svg} viewBox="0 0 120 120" fill="none">
-            <circle cx="60" cy="60" r="54" fill="#E2E8F0" stroke="#94A3B8" strokeWidth="3" />
+            <defs>
+              <radialGradient id="fssneaky" cx="0.38" cy="0.3" r="0.85">
+                <stop offset="0%" stopColor="#F8FAFC" />
+                <stop offset="100%" stopColor="#CBD5E1" />
+              </radialGradient>
+            </defs>
+            <circle cx="60" cy="60" r="54" fill="url(#fssneaky)" stroke="#94A3B8" strokeWidth="3" />
+            <circle cx="60" cy="60" r="47" fill="none" stroke="#FFFFFF" strokeWidth="1.6" strokeDasharray="3 5" opacity="0.55" />
             {/* Dark doorway / locker shadow */}
             <rect x="50" y="22" width="46" height="76" rx="6" fill="#1E293B" />
             {/* Locker / door frame */}
@@ -236,7 +266,14 @@ export function FunnyScene({
       case 'teacher_patrol_watching':
         return (
           <svg className={styles.svg} viewBox="0 0 120 120" fill="none">
-            <circle cx="60" cy="60" r="54" fill="#FEE2E2" stroke="#EF4444" strokeWidth="4" />
+            <defs>
+              <radialGradient id="fswatching" cx="0.38" cy="0.3" r="0.85">
+                <stop offset="0%" stopColor="#FFF5F5" />
+                <stop offset="100%" stopColor="#FECACA" />
+              </radialGradient>
+            </defs>
+            <circle cx="60" cy="60" r="54" fill="url(#fswatching)" stroke="#EF4444" strokeWidth="4" />
+            <circle cx="60" cy="60" r="47" fill="none" stroke="#FFFFFF" strokeWidth="1.6" strokeDasharray="3 5" opacity="0.55" />
             <rect x="33" y="34" width="54" height="54" rx="24" fill="#FDE68A" stroke="#1E293B" strokeWidth="3.5" />
             <path d="M33 48 C35 28, 85 28, 87 48 Z" fill="#78350F" stroke="#1E293B" strokeWidth="3" />
             {/* Glasses */}
@@ -262,7 +299,14 @@ export function FunnyScene({
       case 'teacher_patrol_writing':
         return (
           <svg className={styles.svg} viewBox="0 0 120 120" fill="none">
-            <circle cx="60" cy="60" r="54" fill="#DCFCE7" stroke="#22C55E" strokeWidth="4" />
+            <defs>
+              <radialGradient id="fswriting" cx="0.38" cy="0.3" r="0.85">
+                <stop offset="0%" stopColor="#F0FDF4" />
+                <stop offset="100%" stopColor="#BBF7D0" />
+              </radialGradient>
+            </defs>
+            <circle cx="60" cy="60" r="54" fill="url(#fswriting)" stroke="#22C55E" strokeWidth="4" />
+            <circle cx="60" cy="60" r="47" fill="none" stroke="#FFFFFF" strokeWidth="1.6" strokeDasharray="3 5" opacity="0.55" />
             {/* Chalkboard */}
             <rect x="20" y="24" width="80" height="44" rx="6" fill="#14532D" stroke="#92400E" strokeWidth="4" />
             <line x1="30" y1="38" x2="64" y2="38" stroke="#BBF7D0" strokeWidth="3" strokeLinecap="round" strokeDasharray="6 4" />
@@ -281,7 +325,14 @@ export function FunnyScene({
       case 'grade_ace':
         return (
           <svg className={styles.svg} viewBox="0 0 120 120" fill="none">
-            <circle cx="60" cy="60" r="54" fill="#FEF9C3" stroke="#FACC15" strokeWidth="3" />
+            <defs>
+              <radialGradient id="fsace" cx="0.38" cy="0.3" r="0.85">
+                <stop offset="0%" stopColor="#FEFCE8" />
+                <stop offset="100%" stopColor="#FEF08A" />
+              </radialGradient>
+            </defs>
+            <circle cx="60" cy="60" r="54" fill="url(#fsace)" stroke="#FACC15" strokeWidth="3" />
+            <circle cx="60" cy="60" r="47" fill="none" stroke="#FFFFFF" strokeWidth="1.6" strokeDasharray="3 5" opacity="0.55" />
             <g className={styles.sparkle}>
               <path d="M60 12 L64 21 L74 23 L66 29 L68 39 L60 34 L52 39 L54 29 L46 23 L56 21 Z" fill="#F59E0B" stroke="#B45309" strokeWidth="1.8" strokeLinejoin="round" />
             </g>
@@ -289,13 +340,15 @@ export function FunnyScene({
               <path d="M24 34 L26 39 L31 41 L26 43 L24 48 L22 43 L17 41 L22 39 Z" fill="#F59E0B" />
               <path d="M96 34 L98 39 L103 41 L98 43 L96 48 L94 43 L89 41 L94 39 Z" fill="#F59E0B" />
             </g>
-            <g className={styles.cheerJump} transform="translate(60, 62)">
-              <CharacterFigureSvg
-                character={character}
-                ownedGear={ownedGear}
-                variant="bust"
-                expression="happy"
-              />
+            <g transform="translate(60, 62)">
+              <g className={styles.cheerJump}>
+                <CharacterFigureSvg
+                  character={character}
+                  ownedGear={ownedGear}
+                  variant="bust"
+                  expression="happy"
+                />
+              </g>
             </g>
           </svg>
         );
@@ -303,7 +356,14 @@ export function FunnyScene({
       case 'grade_fail':
         return (
           <svg className={styles.svg} viewBox="0 0 120 120" fill="none">
-            <circle cx="60" cy="60" r="54" fill="#E2E8F0" stroke="#94A3B8" strokeWidth="3" />
+            <defs>
+              <radialGradient id="fsfail" cx="0.38" cy="0.3" r="0.85">
+                <stop offset="0%" stopColor="#F8FAFC" />
+                <stop offset="100%" stopColor="#CBD5E1" />
+              </radialGradient>
+            </defs>
+            <circle cx="60" cy="60" r="54" fill="url(#fsfail)" stroke="#94A3B8" strokeWidth="3" />
+            <circle cx="60" cy="60" r="47" fill="none" stroke="#FFFFFF" strokeWidth="1.6" strokeDasharray="3 5" opacity="0.55" />
             {/* Personal raincloud */}
             <g className={styles.cloudBob}>
               <path d="M38 35 C31 35, 29 25, 37 23 C40 15, 53 14, 58 20 C64 15, 76 17, 77 25 C84 26, 83 35, 75 35 Z" fill="#64748B" stroke="#334155" strokeWidth="2.2" />
@@ -333,18 +393,27 @@ export function FunnyScene({
       case 'sugar_rush':
         return (
           <svg className={styles.svg} viewBox="0 0 120 120" fill="none">
-            <circle cx="60" cy="60" r="54" fill="#E0F2FE" stroke="#06B6D4" strokeWidth="3" />
+            <defs>
+              <radialGradient id="fsrush" cx="0.38" cy="0.3" r="0.85">
+                <stop offset="0%" stopColor="#F0F9FF" />
+                <stop offset="100%" stopColor="#BAE6FD" />
+              </radialGradient>
+            </defs>
+            <circle cx="60" cy="60" r="54" fill="url(#fsrush)" stroke="#06B6D4" strokeWidth="3" />
+            <circle cx="60" cy="60" r="47" fill="none" stroke="#FFFFFF" strokeWidth="1.6" strokeDasharray="3 5" opacity="0.55" />
             <g className={styles.sparkle}>
               <polygon points="26,26 18,44 27,44 21,60 36,39 27,39" fill="#FACC15" stroke="#CA8A04" strokeWidth="1.6" strokeLinejoin="round" />
               <polygon points="94,24 86,42 95,42 89,58 104,37 95,37" fill="#FACC15" stroke="#CA8A04" strokeWidth="1.6" strokeLinejoin="round" />
             </g>
-            <g className={styles.buzzVibe} transform="translate(60, 62)">
-              <CharacterFigureSvg
-                character={character}
-                ownedGear={ownedGear}
-                variant="bust"
-                expression="boosted"
-              />
+            <g transform="translate(60, 62)">
+              <g className={styles.buzzVibe}>
+                <CharacterFigureSvg
+                  character={character}
+                  ownedGear={ownedGear}
+                  variant="bust"
+                  expression="boosted"
+                />
+              </g>
             </g>
           </svg>
         );
@@ -352,7 +421,14 @@ export function FunnyScene({
       case 'sugar_crash':
         return (
           <svg className={styles.svg} viewBox="0 0 120 120" fill="none">
-            <circle cx="60" cy="60" r="54" fill="#EDE9FE" stroke="#A78BFA" strokeWidth="3" />
+            <defs>
+              <radialGradient id="fscrash" cx="0.38" cy="0.3" r="0.85">
+                <stop offset="0%" stopColor="#F5F3FF" />
+                <stop offset="100%" stopColor="#DDD6FE" />
+              </radialGradient>
+            </defs>
+            <circle cx="60" cy="60" r="54" fill="url(#fscrash)" stroke="#A78BFA" strokeWidth="3" />
+            <circle cx="60" cy="60" r="47" fill="none" stroke="#FFFFFF" strokeWidth="1.6" strokeDasharray="3 5" opacity="0.55" />
             {/* Spinning dizzy swirl */}
             <g className={styles.spinSlow}>
               <path d="M60 26 C64 26, 65 31, 60 32 C54 33, 52 25, 58 21 C66 17, 72 27, 66 35" stroke="#7C3AED" strokeWidth="2.4" strokeLinecap="round" />

@@ -43,6 +43,13 @@
   transition: background-color 0.15s ease;
 }
 
+.promptArt {
+  width: 52px;
+  height: 52px;
+  display: block;
+  flex-shrink: 0;
+}
+
 .promptWord {
   font-size: 1.6rem;
   font-weight: 900;

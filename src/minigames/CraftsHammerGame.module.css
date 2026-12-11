@@ -106,6 +106,12 @@
   animation: piecePop 170ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+.pieceArt {
+  width: 36px;
+  height: 36px;
+  display: block;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .lifeBar,
   .piecePop {

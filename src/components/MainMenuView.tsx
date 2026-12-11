@@ -5,6 +5,7 @@ import { APP_VERSION } from '../engine/pwaUpdate';
 import type { CharacterProfile, Language } from '../engine/types';
 import { AssetIcon } from './AssetIcon';
 import { EnvironmentStage } from './EnvironmentStage';
+import { GameArtIcon } from './GameArt';
 import styles from './MainMenuView.module.css';
 
 interface MainMenuViewProps {
@@ -117,7 +118,7 @@ export function MainMenuView({
               style={{ fontSize: '0.85rem' }}
               onClick={onOpenPatchNotes}
             >
-              📜 {translate(language, 'ui.patchNotesBtn', { version: APP_VERSION })}
+              <GameArtIcon id="diploma_doc" className="game-art-inline" /> {translate(language, 'ui.patchNotesBtn', { version: APP_VERSION })}
             </button>
           )}
         </div>

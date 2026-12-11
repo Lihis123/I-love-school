@@ -1,132 +1,577 @@
 {
-  "app_logo": { "type": "emoji", "value": "🏫", "bg": "#FFE8A3" },
-  "phase_alakoulu": { "type": "emoji", "value": "🎒", "bg": "#FEF3C7" },
-  "phase_ylakoulu": { "type": "emoji", "value": "🎧", "bg": "#E2E8F0" },
-  "ui_settings": { "type": "emoji", "value": "⚙️", "bg": "#E2E8F0" },
-
-  "stat_credits": { "type": "emoji", "value": "🪙", "bg": "#FEF3C7" },
-  "stat_teacher_rep": { "type": "emoji", "value": "👩‍🏫", "bg": "#DBEAFE" },
-  "stat_class_rep": { "type": "emoji", "value": "😎", "bg": "#FCE7F3" },
-  "stat_behavior": { "type": "emoji", "value": "📋", "bg": "#E0E7FF" },
-
-  "sticker_star": { "type": "emoji", "value": "⭐", "bg": "#FEF9C3" },
-  "sticker_smile": { "type": "emoji", "value": "😊", "bg": "#DCFCE7" },
-  "sticker_owl": { "type": "emoji", "value": "🦉", "bg": "#EDE9FE" },
-  "sticker_warning": { "type": "emoji", "value": "🌧️", "bg": "#E2E8F0" },
-
-  "subject_math_t1": { "type": "emoji", "value": "🍎", "bg": "#FFE5E5" },
-  "subject_math_t2": { "type": "emoji", "value": "📏", "bg": "#E5F0FF" },
-  "subject_math_t3": { "type": "emoji", "value": "🧮", "bg": "#E8E5FF" },
-
-  "subject_language_t1": { "type": "emoji", "value": "🔤", "bg": "#FEF3C7" },
-  "subject_language_t2": { "type": "emoji", "value": "📓", "bg": "#DBEAFE" },
-  "subject_language_t3": { "type": "emoji", "value": "📕", "bg": "#FEE2E2" },
-
-  "subject_english_t2": { "type": "emoji", "value": "🇬🇧", "bg": "#DBEAFE" },
-  "subject_crafts_t2": { "type": "emoji", "value": "🔨", "bg": "#FFEDD5" },
-
-  "subject_pe_t1": { "type": "emoji", "value": "👟", "bg": "#DCFCE7" },
-  "subject_pe_t2": { "type": "emoji", "value": "🏐", "bg": "#FFEDD5" },
-  "subject_pe_t3": { "type": "emoji", "value": "⏱️", "bg": "#E0F2FE" },
-
-  "subject_memory_t1": { "type": "emoji", "value": "🎨", "bg": "#FCE7F3" },
-  "subject_memory_t2": { "type": "emoji", "value": "🪐", "bg": "#EDE9FE" },
-  "subject_memory_t3": { "type": "emoji", "value": "⚛️", "bg": "#E0F2FE" },
-
-  "subject_bio_music_t3": { "type": "emoji", "value": "🧬", "bg": "#FCE7F3" },
-  "subject_it_t3": { "type": "emoji", "value": "💻", "bg": "#E0F2FE" },
-
-  "sort_bio_0": { "type": "emoji", "value": "🐸", "bg": "#DCFCE7" },
-  "sort_bio_1": { "type": "emoji", "value": "🦉", "bg": "#FEF3C7" },
-  "sort_bio_2": { "type": "emoji", "value": "🍄", "bg": "#FEE2E2" },
-  "sort_bio_3": { "type": "emoji", "value": "🌵", "bg": "#DCFCE7" },
-  "sort_bio_4": { "type": "emoji", "value": "🦋", "bg": "#E0F2FE" },
-  "sort_bio_5": { "type": "emoji", "value": "🐝", "bg": "#FEF9C3" },
-
-  "sort_music_0": { "type": "emoji", "value": "🎸", "bg": "#FCE7F3" },
-  "sort_music_1": { "type": "emoji", "value": "🎹", "bg": "#EDE9FE" },
-  "sort_music_2": { "type": "emoji", "value": "🥁", "bg": "#FFEDD5" },
-  "sort_music3": { "type": "emoji", "value": "🎺", "bg": "#FEF3C7" },
-  "sort_music_3": { "type": "emoji", "value": "🎺", "bg": "#FEF3C7" },
-  "sort_music_4": { "type": "emoji", "value": "🎻", "bg": "#FFEDD5" },
-  "sort_music_5": { "type": "emoji", "value": "🎤", "bg": "#DBEAFE" },
-
-  "item_calculator": { "type": "emoji", "value": "🖩", "bg": "#F0F4F8" },
-  "item_sneakers": { "type": "emoji", "value": "👟", "bg": "#DCFCE7" },
-  "item_study_guide": { "type": "emoji", "value": "📘", "bg": "#DBEAFE" },
-  "item_backpack": { "type": "emoji", "value": "🎒", "bg": "#FFEDD5" },
-  "item_headphones": { "type": "emoji", "value": "🎧", "bg": "#E2E8F0" },
-  "item_fountain_pen": { "type": "emoji", "value": "✒️", "bg": "#FEF3C7" },
-  "item_sketchbook": { "type": "emoji", "value": "📓", "bg": "#FCE7F3" },
-  "item_stopwatch": { "type": "emoji", "value": "⏱️", "bg": "#E0F2FE" },
-  "item_hoodie": { "type": "emoji", "value": "🧥", "bg": "#EDE9FE" },
-  "item_pencil_case": { "type": "emoji", "value": "🖍️", "bg": "#FEF9C3" },
-  "item_lucky_eraser": { "type": "emoji", "value": "🧽", "bg": "#DCFCE7" },
-  "item_tidy_notebook": { "type": "emoji", "value": "📒", "bg": "#FEF3C7" },
-  "item_walkie_talkie": { "type": "emoji", "value": "📻", "bg": "#E0F2FE" },
-
-  "item_energy_drink": { "type": "emoji", "value": "⚡", "bg": "#E6FFFA" },
-  "item_cheat_sheet": { "type": "emoji", "value": "📝", "bg": "#FEF9C3" },
-  "item_apple": { "type": "emoji", "value": "🍎", "bg": "#FEE2E2" },
-  "item_candy": { "type": "emoji", "value": "🍬", "bg": "#FCE7F3" },
-  "item_salmiakki": { "type": "emoji", "value": "🖤", "bg": "#E2E8F0" },
-  "item_chewing_gum": { "type": "emoji", "value": "🫧", "bg": "#E0F2FE" },
-  "item_milk_carton": { "type": "emoji", "value": "🥛", "bg": "#F8FAFC" },
-  "item_correction_tape": { "type": "emoji", "value": "🩹", "bg": "#DCFCE7" },
-  "item_bathroom_pass": { "type": "emoji", "value": "🧻", "bg": "#F1F5F9" },
-  "item_cram_notes": { "type": "emoji", "value": "🗒️", "bg": "#FEF3C7" },
-  "item_chocolate_bar": { "type": "emoji", "value": "🍫", "bg": "#FFEDD5" },
-  "item_crib_eraser": { "type": "emoji", "value": "✏️", "bg": "#FEF9C3" },
-  "item_coffee_thermos": { "type": "emoji", "value": "☕", "bg": "#FEF3C7" },
-
-  "event_classroom": { "type": "emoji", "value": "🏫", "bg": "#FEF3C7" },
-  "event_food": { "type": "emoji", "value": "🥞", "bg": "#DCFCE7" },
-  "event_snow": { "type": "emoji", "value": "❄️", "bg": "#E0F2FE" },
-  "event_music": { "type": "emoji", "value": "🎶", "bg": "#EDE9FE" },
-  "event_sports": { "type": "emoji", "value": "⚽", "bg": "#FFEDD5" },
-  "event_craft": { "type": "emoji", "value": "🪚", "bg": "#FEF3C7" },
-  "event_bus": { "type": "emoji", "value": "🚌", "bg": "#DBEAFE" },
-  "event_phone": { "type": "emoji", "value": "📱", "bg": "#E2E8F0" },
-  "event_chem": { "type": "emoji", "value": "🔥", "bg": "#FEE2E2" },
-  "event_party": { "type": "emoji", "value": "🎓", "bg": "#FEF9C3" },
-
-  "hustle_recess": { "type": "emoji", "value": "🤝", "bg": "#FEF3C7" },
-  "diploma_doc": { "type": "emoji", "value": "📜", "bg": "#FEF3C7" },
-  "summer_school": { "type": "emoji", "value": "☀️", "bg": "#FFEDD5" },
-  "held_back": { "type": "emoji", "value": "🔁", "bg": "#FEE2E2" },
-  "shop_cart": { "type": "emoji", "value": "🛒", "bg": "#DBEAFE" },
-  "shady_dealer": { "type": "emoji", "value": "🕶️", "bg": "#E2E8F0" },
-  "room_classroom": { "type": "emoji", "value": "🏫", "bg": "#FEF3C7" },
-  "room_art_science": { "type": "emoji", "value": "🎨", "bg": "#DCFCE7" },
-  "room_woodshop": { "type": "emoji", "value": "🔨", "bg": "#FFEDD5" },
-  "room_music_bio": { "type": "emoji", "value": "🧬", "bg": "#EDE9FE" },
-  "room_computer": { "type": "emoji", "value": "💻", "bg": "#E0F2FE" },
-  "room_lockers": { "type": "emoji", "value": "🗄️", "bg": "#E2E8F0" },
-  "room_library": { "type": "emoji", "value": "📚", "bg": "#DBEAFE" },
-  "room_nurse": { "type": "emoji", "value": "🩹", "bg": "#FEE2E2" },
-  "room_principal": { "type": "emoji", "value": "🏛️", "bg": "#F1F5F9" },
-  "room_gym": { "type": "emoji", "value": "🏀", "bg": "#E0F2FE" },
-  "trophy": { "type": "emoji", "value": "🏆", "bg": "#FEF9C3" },
-  "locked_ending": { "type": "emoji", "value": "🔒", "bg": "#E2E8F0" },
-
-  "ending_skatepark_legend": { "type": "emoji", "value": "🛹", "bg": "#DCFCE7" },
-  "ending_energy_reviewer": { "type": "emoji", "value": "⚡", "bg": "#E6FFFA" },
-  "ending_con_artist": { "type": "emoji", "value": "🕵️", "bg": "#FEF3C7" },
-  "ending_eternal_student": { "type": "emoji", "value": "🎒", "bg": "#FEE2E2" },
-  "ending_principal": { "type": "emoji", "value": "🏛️", "bg": "#DBEAFE" },
-  "ending_crypto_hustler": { "type": "emoji", "value": "🚀", "bg": "#EDE9FE" },
-  "ending_nuclear_physicist": { "type": "emoji", "value": "⚛️", "bg": "#E0F2FE" },
-  "ending_grammar_pedant": { "type": "emoji", "value": "✒️", "bg": "#FEF9C3" },
-  "ending_pro_athlete": { "type": "emoji", "value": "🏅", "bg": "#FFEDD5" },
-  "ending_abstract_artist": { "type": "emoji", "value": "🎨", "bg": "#FCE7F3" },
-  "ending_chaos_chef": { "type": "emoji", "value": "👨‍🍳", "bg": "#FFEDD5" },
-  "ending_industrial_chemist": { "type": "emoji", "value": "🧼", "bg": "#E0F2FE" },
-  "ending_overworked_ceo": { "type": "emoji", "value": "💼", "bg": "#E2E8F0" },
-  "ending_municipal_politician": { "type": "emoji", "value": "🗳️", "bg": "#DBEAFE" },
-  "ending_reality_tv": { "type": "emoji", "value": "📺", "bg": "#FCE7F3" },
-  "ending_garage_rocker": { "type": "emoji", "value": "🎸", "bg": "#FEE2E2" },
-  "ending_cafe_owner": { "type": "emoji", "value": "☕", "bg": "#FEF3C7" },
-  "ending_archive_curator": { "type": "emoji", "value": "🗂️", "bg": "#E2E8F0" },
-  "ending_municipal_worker": { "type": "emoji", "value": "🪑", "bg": "#DCFCE7" },
-  "ending_lottery_winner": { "type": "emoji", "value": "🎰", "bg": "#FEF9C3" }
+  "app_logo": {
+    "type": "art",
+    "value": "app_logo",
+    "bg": "#FFE8A3"
+  },
+  "phase_alakoulu": {
+    "type": "art",
+    "value": "phase_alakoulu",
+    "bg": "#FEF3C7"
+  },
+  "phase_ylakoulu": {
+    "type": "art",
+    "value": "phase_ylakoulu",
+    "bg": "#E2E8F0"
+  },
+  "ui_settings": {
+    "type": "art",
+    "value": "ui_settings",
+    "bg": "#E2E8F0"
+  },
+  "stat_credits": {
+    "type": "art",
+    "value": "stat_credits",
+    "bg": "#FEF3C7"
+  },
+  "stat_teacher_rep": {
+    "type": "art",
+    "value": "stat_teacher_rep",
+    "bg": "#DBEAFE"
+  },
+  "stat_class_rep": {
+    "type": "art",
+    "value": "stat_class_rep",
+    "bg": "#FCE7F3"
+  },
+  "stat_behavior": {
+    "type": "art",
+    "value": "stat_behavior",
+    "bg": "#E0E7FF"
+  },
+  "sticker_star": {
+    "type": "art",
+    "value": "sticker_star",
+    "bg": "#FEF9C3"
+  },
+  "sticker_smile": {
+    "type": "art",
+    "value": "sticker_smile",
+    "bg": "#DCFCE7"
+  },
+  "sticker_owl": {
+    "type": "art",
+    "value": "sticker_owl",
+    "bg": "#EDE9FE"
+  },
+  "sticker_warning": {
+    "type": "art",
+    "value": "sticker_warning",
+    "bg": "#E2E8F0"
+  },
+  "subject_math_t1": {
+    "type": "art",
+    "value": "subject_math_t1",
+    "bg": "#FFE5E5"
+  },
+  "subject_math_t2": {
+    "type": "art",
+    "value": "subject_math_t2",
+    "bg": "#E5F0FF"
+  },
+  "subject_math_t3": {
+    "type": "art",
+    "value": "subject_math_t3",
+    "bg": "#E8E5FF"
+  },
+  "subject_language_t1": {
+    "type": "art",
+    "value": "subject_language_t1",
+    "bg": "#FEF3C7"
+  },
+  "subject_language_t2": {
+    "type": "art",
+    "value": "subject_language_t2",
+    "bg": "#DBEAFE"
+  },
+  "subject_language_t3": {
+    "type": "art",
+    "value": "subject_language_t3",
+    "bg": "#FEE2E2"
+  },
+  "subject_english_t2": {
+    "type": "art",
+    "value": "subject_english_t2",
+    "bg": "#DBEAFE"
+  },
+  "subject_crafts_t2": {
+    "type": "art",
+    "value": "subject_crafts_t2",
+    "bg": "#FFEDD5"
+  },
+  "subject_pe_t1": {
+    "type": "art",
+    "value": "subject_pe_t1",
+    "bg": "#DCFCE7"
+  },
+  "subject_pe_t2": {
+    "type": "art",
+    "value": "subject_pe_t2",
+    "bg": "#FFEDD5"
+  },
+  "subject_pe_t3": {
+    "type": "art",
+    "value": "subject_pe_t3",
+    "bg": "#E0F2FE"
+  },
+  "subject_memory_t1": {
+    "type": "art",
+    "value": "subject_memory_t1",
+    "bg": "#FCE7F3"
+  },
+  "subject_memory_t2": {
+    "type": "art",
+    "value": "subject_memory_t2",
+    "bg": "#EDE9FE"
+  },
+  "subject_memory_t3": {
+    "type": "art",
+    "value": "subject_memory_t3",
+    "bg": "#E0F2FE"
+  },
+  "subject_bio_music_t3": {
+    "type": "art",
+    "value": "subject_bio_music_t3",
+    "bg": "#FCE7F3"
+  },
+  "subject_it_t3": {
+    "type": "art",
+    "value": "subject_it_t3",
+    "bg": "#E0F2FE"
+  },
+  "sort_bio_0": {
+    "type": "art",
+    "value": "sort_bio_0",
+    "bg": "#DCFCE7"
+  },
+  "sort_bio_1": {
+    "type": "art",
+    "value": "sort_bio_1",
+    "bg": "#FEF3C7"
+  },
+  "sort_bio_2": {
+    "type": "art",
+    "value": "sort_bio_2",
+    "bg": "#FEE2E2"
+  },
+  "sort_bio_3": {
+    "type": "art",
+    "value": "sort_bio_3",
+    "bg": "#DCFCE7"
+  },
+  "sort_bio_4": {
+    "type": "art",
+    "value": "sort_bio_4",
+    "bg": "#E0F2FE"
+  },
+  "sort_bio_5": {
+    "type": "art",
+    "value": "sort_bio_5",
+    "bg": "#FEF9C3"
+  },
+  "sort_music_0": {
+    "type": "art",
+    "value": "sort_music_0",
+    "bg": "#FCE7F3"
+  },
+  "sort_music_1": {
+    "type": "art",
+    "value": "sort_music_1",
+    "bg": "#EDE9FE"
+  },
+  "sort_music_2": {
+    "type": "art",
+    "value": "sort_music_2",
+    "bg": "#FFEDD5"
+  },
+  "sort_music3": {
+    "type": "art",
+    "value": "sort_music3",
+    "bg": "#FEF3C7"
+  },
+  "sort_music_3": {
+    "type": "art",
+    "value": "sort_music_3",
+    "bg": "#FEF3C7"
+  },
+  "sort_music_4": {
+    "type": "art",
+    "value": "sort_music_4",
+    "bg": "#FFEDD5"
+  },
+  "sort_music_5": {
+    "type": "art",
+    "value": "sort_music_5",
+    "bg": "#DBEAFE"
+  },
+  "item_calculator": {
+    "type": "art",
+    "value": "item_calculator",
+    "bg": "#F0F4F8"
+  },
+  "item_sneakers": {
+    "type": "art",
+    "value": "item_sneakers",
+    "bg": "#DCFCE7"
+  },
+  "item_study_guide": {
+    "type": "art",
+    "value": "item_study_guide",
+    "bg": "#DBEAFE"
+  },
+  "item_backpack": {
+    "type": "art",
+    "value": "item_backpack",
+    "bg": "#FFEDD5"
+  },
+  "item_headphones": {
+    "type": "art",
+    "value": "item_headphones",
+    "bg": "#E2E8F0"
+  },
+  "item_fountain_pen": {
+    "type": "art",
+    "value": "item_fountain_pen",
+    "bg": "#FEF3C7"
+  },
+  "item_sketchbook": {
+    "type": "art",
+    "value": "item_sketchbook",
+    "bg": "#FCE7F3"
+  },
+  "item_stopwatch": {
+    "type": "art",
+    "value": "item_stopwatch",
+    "bg": "#E0F2FE"
+  },
+  "item_hoodie": {
+    "type": "art",
+    "value": "item_hoodie",
+    "bg": "#EDE9FE"
+  },
+  "item_pencil_case": {
+    "type": "art",
+    "value": "item_pencil_case",
+    "bg": "#FEF9C3"
+  },
+  "item_lucky_eraser": {
+    "type": "art",
+    "value": "item_lucky_eraser",
+    "bg": "#DCFCE7"
+  },
+  "item_tidy_notebook": {
+    "type": "art",
+    "value": "item_tidy_notebook",
+    "bg": "#FEF3C7"
+  },
+  "item_walkie_talkie": {
+    "type": "art",
+    "value": "item_walkie_talkie",
+    "bg": "#E0F2FE"
+  },
+  "item_energy_drink": {
+    "type": "art",
+    "value": "item_energy_drink",
+    "bg": "#E6FFFA"
+  },
+  "item_cheat_sheet": {
+    "type": "art",
+    "value": "item_cheat_sheet",
+    "bg": "#FEF9C3"
+  },
+  "item_apple": {
+    "type": "art",
+    "value": "item_apple",
+    "bg": "#FEE2E2"
+  },
+  "item_candy": {
+    "type": "art",
+    "value": "item_candy",
+    "bg": "#FCE7F3"
+  },
+  "item_salmiakki": {
+    "type": "art",
+    "value": "item_salmiakki",
+    "bg": "#E2E8F0"
+  },
+  "item_chewing_gum": {
+    "type": "art",
+    "value": "item_chewing_gum",
+    "bg": "#E0F2FE"
+  },
+  "item_milk_carton": {
+    "type": "art",
+    "value": "item_milk_carton",
+    "bg": "#F8FAFC"
+  },
+  "item_correction_tape": {
+    "type": "art",
+    "value": "item_correction_tape",
+    "bg": "#DCFCE7"
+  },
+  "item_bathroom_pass": {
+    "type": "art",
+    "value": "item_bathroom_pass",
+    "bg": "#F1F5F9"
+  },
+  "item_cram_notes": {
+    "type": "art",
+    "value": "item_cram_notes",
+    "bg": "#FEF3C7"
+  },
+  "item_chocolate_bar": {
+    "type": "art",
+    "value": "item_chocolate_bar",
+    "bg": "#FFEDD5"
+  },
+  "item_crib_eraser": {
+    "type": "art",
+    "value": "item_crib_eraser",
+    "bg": "#FEF9C3"
+  },
+  "item_coffee_thermos": {
+    "type": "art",
+    "value": "item_coffee_thermos",
+    "bg": "#FEF3C7"
+  },
+  "event_classroom": {
+    "type": "art",
+    "value": "event_classroom",
+    "bg": "#FEF3C7"
+  },
+  "event_food": {
+    "type": "art",
+    "value": "event_food",
+    "bg": "#DCFCE7"
+  },
+  "event_snow": {
+    "type": "art",
+    "value": "event_snow",
+    "bg": "#E0F2FE"
+  },
+  "event_music": {
+    "type": "art",
+    "value": "event_music",
+    "bg": "#EDE9FE"
+  },
+  "event_sports": {
+    "type": "art",
+    "value": "event_sports",
+    "bg": "#FFEDD5"
+  },
+  "event_craft": {
+    "type": "art",
+    "value": "event_craft",
+    "bg": "#FEF3C7"
+  },
+  "event_bus": {
+    "type": "art",
+    "value": "event_bus",
+    "bg": "#DBEAFE"
+  },
+  "event_phone": {
+    "type": "art",
+    "value": "event_phone",
+    "bg": "#E2E8F0"
+  },
+  "event_chem": {
+    "type": "art",
+    "value": "event_chem",
+    "bg": "#FEE2E2"
+  },
+  "event_party": {
+    "type": "art",
+    "value": "event_party",
+    "bg": "#FEF9C3"
+  },
+  "hustle_recess": {
+    "type": "art",
+    "value": "hustle_recess",
+    "bg": "#FEF3C7"
+  },
+  "diploma_doc": {
+    "type": "art",
+    "value": "diploma_doc",
+    "bg": "#FEF3C7"
+  },
+  "summer_school": {
+    "type": "art",
+    "value": "summer_school",
+    "bg": "#FFEDD5"
+  },
+  "held_back": {
+    "type": "art",
+    "value": "held_back",
+    "bg": "#FEE2E2"
+  },
+  "shop_cart": {
+    "type": "art",
+    "value": "shop_cart",
+    "bg": "#DBEAFE"
+  },
+  "shady_dealer": {
+    "type": "art",
+    "value": "shady_dealer",
+    "bg": "#E2E8F0"
+  },
+  "room_classroom": {
+    "type": "art",
+    "value": "room_classroom",
+    "bg": "#FEF3C7"
+  },
+  "room_art_science": {
+    "type": "art",
+    "value": "room_art_science",
+    "bg": "#DCFCE7"
+  },
+  "room_woodshop": {
+    "type": "art",
+    "value": "room_woodshop",
+    "bg": "#FFEDD5"
+  },
+  "room_music_bio": {
+    "type": "art",
+    "value": "room_music_bio",
+    "bg": "#EDE9FE"
+  },
+  "room_computer": {
+    "type": "art",
+    "value": "room_computer",
+    "bg": "#E0F2FE"
+  },
+  "room_lockers": {
+    "type": "art",
+    "value": "room_lockers",
+    "bg": "#E2E8F0"
+  },
+  "room_library": {
+    "type": "art",
+    "value": "room_library",
+    "bg": "#DBEAFE"
+  },
+  "room_nurse": {
+    "type": "art",
+    "value": "room_nurse",
+    "bg": "#FEE2E2"
+  },
+  "room_principal": {
+    "type": "art",
+    "value": "room_principal",
+    "bg": "#F1F5F9"
+  },
+  "room_gym": {
+    "type": "art",
+    "value": "room_gym",
+    "bg": "#E0F2FE"
+  },
+  "trophy": {
+    "type": "art",
+    "value": "trophy",
+    "bg": "#FEF9C3"
+  },
+  "locked_ending": {
+    "type": "art",
+    "value": "locked_ending",
+    "bg": "#E2E8F0"
+  },
+  "ending_skatepark_legend": {
+    "type": "art",
+    "value": "ending_skatepark_legend",
+    "bg": "#DCFCE7"
+  },
+  "ending_energy_reviewer": {
+    "type": "art",
+    "value": "ending_energy_reviewer",
+    "bg": "#E6FFFA"
+  },
+  "ending_con_artist": {
+    "type": "art",
+    "value": "ending_con_artist",
+    "bg": "#FEF3C7"
+  },
+  "ending_eternal_student": {
+    "type": "art",
+    "value": "ending_eternal_student",
+    "bg": "#FEE2E2"
+  },
+  "ending_principal": {
+    "type": "art",
+    "value": "ending_principal",
+    "bg": "#DBEAFE"
+  },
+  "ending_crypto_hustler": {
+    "type": "art",
+    "value": "ending_crypto_hustler",
+    "bg": "#EDE9FE"
+  },
+  "ending_nuclear_physicist": {
+    "type": "art",
+    "value": "ending_nuclear_physicist",
+    "bg": "#E0F2FE"
+  },
+  "ending_grammar_pedant": {
+    "type": "art",
+    "value": "ending_grammar_pedant",
+    "bg": "#FEF9C3"
+  },
+  "ending_pro_athlete": {
+    "type": "art",
+    "value": "ending_pro_athlete",
+    "bg": "#FFEDD5"
+  },
+  "ending_abstract_artist": {
+    "type": "art",
+    "value": "ending_abstract_artist",
+    "bg": "#FCE7F3"
+  },
+  "ending_chaos_chef": {
+    "type": "art",
+    "value": "ending_chaos_chef",
+    "bg": "#FFEDD5"
+  },
+  "ending_industrial_chemist": {
+    "type": "art",
+    "value": "ending_industrial_chemist",
+    "bg": "#E0F2FE"
+  },
+  "ending_overworked_ceo": {
+    "type": "art",
+    "value": "ending_overworked_ceo",
+    "bg": "#E2E8F0"
+  },
+  "ending_municipal_politician": {
+    "type": "art",
+    "value": "ending_municipal_politician",
+    "bg": "#DBEAFE"
+  },
+  "ending_reality_tv": {
+    "type": "art",
+    "value": "ending_reality_tv",
+    "bg": "#FCE7F3"
+  },
+  "ending_garage_rocker": {
+    "type": "art",
+    "value": "ending_garage_rocker",
+    "bg": "#FEE2E2"
+  },
+  "ending_cafe_owner": {
+    "type": "art",
+    "value": "ending_cafe_owner",
+    "bg": "#FEF3C7"
+  },
+  "ending_archive_curator": {
+    "type": "art",
+    "value": "ending_archive_curator",
+    "bg": "#E2E8F0"
+  },
+  "ending_municipal_worker": {
+    "type": "art",
+    "value": "ending_municipal_worker",
+    "bg": "#DCFCE7"
+  },
+  "ending_lottery_winner": {
+    "type": "art",
+    "value": "ending_lottery_winner",
+    "bg": "#FEF9C3"
+  }
 }

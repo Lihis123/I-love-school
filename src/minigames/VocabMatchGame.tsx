@@ -3,35 +3,36 @@ import { soundFx } from '../engine/audio';
 import { translate } from '../engine/i18n';
 import { shuffleArray } from '../engine/prng';
 import type { GradeLevel } from '../engine/types';
+import { GameArtIcon } from '../components/GameArt';
 import styles from './VocabMatchGame.module.css';
 import type { MiniGameProps } from './types';
 
 interface VocabPair {
   fi: string;
   en: string;
-  emoji?: string;
+  art?: string;
   group?: string;
 }
 
 const VOCAB_TIER1: VocabPair[] = [
-  { fi: 'omena', en: 'apple', emoji: '🍎' },
-  { fi: 'koira', en: 'dog', emoji: '🐶' },
-  { fi: 'kissa', en: 'cat', emoji: '🐱' },
-  { fi: 'kirja', en: 'book', emoji: '📘' },
-  { fi: 'koulu', en: 'school', emoji: '🏫' },
-  { fi: 'aurinko', en: 'sun', emoji: '☀️' },
-  { fi: 'vesi', en: 'water', emoji: '💧' },
-  { fi: 'pyörä', en: 'bicycle', emoji: '🚲' },
-  { fi: 'talo', en: 'house', emoji: '🏠' },
-  { fi: 'puu', en: 'tree', emoji: '🌳' },
-  { fi: 'kala', en: 'fish', emoji: '🐟' },
-  { fi: 'tähti', en: 'star', emoji: '⭐' },
-  { fi: 'avain', en: 'key', emoji: '🔑' },
-  { fi: 'juna', en: 'train', emoji: '🚆' },
-  { fi: 'kello', en: 'clock', emoji: '⏰' },
-  { fi: 'silta', en: 'bridge', emoji: '🌉' },
-  { fi: 'pilvi', en: 'cloud', emoji: '☁️' },
-  { fi: 'reppu', en: 'backpack', emoji: '🎒' },
+  { fi: 'omena', en: 'apple', art: 'item_apple' },
+  { fi: 'koira', en: 'dog', art: 'vocab_dog' },
+  { fi: 'kissa', en: 'cat', art: 'vocab_cat' },
+  { fi: 'kirja', en: 'book', art: 'item_study_guide' },
+  { fi: 'koulu', en: 'school', art: 'app_logo' },
+  { fi: 'aurinko', en: 'sun', art: 'vocab_sun' },
+  { fi: 'vesi', en: 'water', art: 'vocab_droplet' },
+  { fi: 'pyörä', en: 'bicycle', art: 'vocab_bicycle' },
+  { fi: 'talo', en: 'house', art: 'vocab_house' },
+  { fi: 'puu', en: 'tree', art: 'vocab_tree' },
+  { fi: 'kala', en: 'fish', art: 'vocab_fish' },
+  { fi: 'tähti', en: 'star', art: 'sticker_star' },
+  { fi: 'avain', en: 'key', art: 'vocab_key' },
+  { fi: 'juna', en: 'train', art: 'vocab_train' },
+  { fi: 'kello', en: 'clock', art: 'vocab_clock' },
+  { fi: 'silta', en: 'bridge', art: 'vocab_bridge' },
+  { fi: 'pilvi', en: 'cloud', art: 'vocab_cloud' },
+  { fi: 'reppu', en: 'backpack', art: 'phase_alakoulu' },
 ];
 
 const VOCAB_TIER2: VocabPair[] = [
@@ -122,7 +123,7 @@ export function VocabMatchGame({
         .slice(0, 3)
         .map((p) => (language === 'fi' ? p.fi : p.en));
       const options = shuffleArray([answerWord, ...distractors]);
-      return { promptWord, answerWord, emoji: item.emoji, options };
+      return { promptWord, answerWord, art: item.art, options };
     });
   }, [language, target, cfg.tier]);
 
@@ -216,7 +217,7 @@ export function VocabMatchGame({
         </span>
         {combo >= 2 ? (
           <span className={styles.comboPill}>
-            🔥 {translate(language, 'ui.comboLabel', { combo })}
+            <GameArtIcon id="flame" className="game-art-inline" /> {translate(language, 'ui.comboLabel', { combo })}
           </span>
         ) : (
           <span>{translate(language, 'subjects.english_mid.hint')}</span>
@@ -228,10 +229,8 @@ export function VocabMatchGame({
           flash === 'ok' ? styles.flashOk : flash === 'err' ? styles.flashErr : ''
         }`}
       >
-        {cfg.showEmoji && current.emoji && (
-          <span style={{ fontSize: '2rem' }} aria-hidden="true">
-            {current.emoji}
-          </span>
+        {cfg.showEmoji && current.art && (
+          <GameArtIcon id={current.art} className={styles.promptArt} />
         )}
         <span key={answered} className={styles.promptWord}>
           {current.promptWord}

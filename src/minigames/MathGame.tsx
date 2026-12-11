@@ -3,6 +3,7 @@ import { soundFx } from '../engine/audio';
 import { translate } from '../engine/i18n';
 import { shuffleArray } from '../engine/prng';
 import type { GradeLevel } from '../engine/types';
+import { GameArtIcon } from '../components/GameArt';
 import styles from './MathGame.module.css';
 import type { MiniGameProps } from './types';
 
@@ -274,10 +275,13 @@ export function MathGame({
           })}
         </span>
         {shieldPop ? (
-          <span className={styles.comboPill}>🛡️💥</span>
+          <span className={styles.comboPill}>
+            <GameArtIcon id="shield_icon" className="game-art-inline" />
+            <GameArtIcon id="bolt_icon" className="game-art-inline" />
+          </span>
         ) : combo >= 2 ? (
           <span className={styles.comboPill}>
-            🔥 {translate(language, 'ui.comboLabel', { combo })}
+            <GameArtIcon id="flame" className="game-art-inline" /> {translate(language, 'ui.comboLabel', { combo })}
           </span>
         ) : (
           <span>{translate(language, 'subjects.math_early.hint')}</span>
@@ -291,7 +295,7 @@ export function MathGame({
       >
         {isBonusWave && (
           <span className={styles.bonusBadge}>
-            ⚡ {translate(language, 'ui.bonusQuestion')}
+            <GameArtIcon id="bolt_icon" className="game-art-inline" /> {translate(language, 'ui.bonusQuestion')}
           </span>
         )}
         <span key={answered} className={styles.promptPop}>
@@ -299,7 +303,9 @@ export function MathGame({
         </span>
         {cfg.showApples && question.answer >= 1 && question.answer <= 8 && (
           <span className={styles.appleRow} aria-hidden="true">
-            {'🍎'.repeat(question.answer)}
+            {Array.from({ length: question.answer }, (_, i) => (
+              <GameArtIcon key={i} id="item_apple" className={styles.appleIcon} />
+            ))}
           </span>
         )}
       </div>

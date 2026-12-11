@@ -1,5 +1,6 @@
 import assetsData from '../data/assets.json';
 import type { AssetEntry } from '../engine/types';
+import { GameArtIcon, hasGameArt } from './GameArt';
 import styles from './AssetIcon.module.css';
 
 const manifest = assetsData as Record<string, AssetEntry>;
@@ -12,7 +13,7 @@ interface AssetIconProps {
 }
 
 export function AssetIcon({ id, size = 'md', label, className }: AssetIconProps) {
-  const entry = manifest[id] ?? { type: 'emoji', value: '❔', bg: '#E2E8F0' };
+  const entry = manifest[id] ?? { type: 'art' as const, value: id, bg: '#EEF2F7' };
 
   return (
     <span
@@ -24,6 +25,8 @@ export function AssetIcon({ id, size = 'md', label, className }: AssetIconProps)
     >
       {entry.type === 'image' ? (
         <img className={styles.img} src={entry.value} alt={label ?? ''} loading="lazy" />
+      ) : hasGameArt(id) ? (
+        <GameArtIcon id={id} className={styles.art} />
       ) : (
         <span>{entry.value}</span>
       )}

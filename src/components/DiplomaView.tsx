@@ -16,6 +16,7 @@ import { AssetIcon } from './AssetIcon';
 import { CharacterAvatar } from './CharacterAvatar';
 import { ConfettiBurst } from './ConfettiBurst';
 import { JohnPorkAttack } from './JohnPorkAttack';
+import { GameArtIcon } from './GameArt';
 import styles from './DiplomaView.module.css';
 
 interface DiplomaViewProps {
@@ -189,7 +190,11 @@ export function DiplomaView({
               run.gradeState.dareCompleted ? styles.dareDone : styles.dareMissed
             }`}
           >
-            {run.gradeState.dareCompleted ? '✅ ' : '❌ '}
+            {run.gradeState.dareCompleted ? (
+              <GameArtIcon id="check_badge" className="game-art-inline" />
+            ) : (
+              <GameArtIcon id="cross_badge" className="game-art-inline" />
+            )}{' '}
             {translate(language, `dares.${run.gradeState.dareId}`)}
           </div>
         )}

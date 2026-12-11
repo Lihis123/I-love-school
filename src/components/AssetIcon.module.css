@@ -39,3 +39,10 @@
   height: 72%;
   object-fit: contain;
 }
+
+.art {
+  width: 84%;
+  height: 84%;
+  display: block;
+  pointer-events: none;
+}

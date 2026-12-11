@@ -6,6 +6,7 @@ import type { CharacterProfile, GearItemId, GradeLevel, Language, LastMiniGameRe
 import { AssetIcon } from './AssetIcon';
 import { ConfettiBurst } from './ConfettiBurst';
 import { FunnyScene } from './FunnyScene';
+import { GameArtIcon } from './GameArt';
 import styles from './MiniGameResultView.module.css';
 
 interface MiniGameResultViewProps {
@@ -51,7 +52,7 @@ export function MiniGameResultView({
         ? 'ui.lessonResultBarely'
         : 'ui.lessonResultPass';
 
-  const bannerIcon = isFail ? '❌' : isAce ? '🏆' : isBarely ? '⚠️' : '✅';
+  const bannerIcon = isFail ? 'cross_badge' : isAce ? 'trophy' : isBarely ? 'sticker_warning' : 'check_badge';
 
   const fillColor = isFail
     ? 'var(--accent-danger)'
@@ -67,7 +68,7 @@ export function MiniGameResultView({
       <div className={`card ${styles.card} ${isFail ? 'shake-x' : ''}`}>
         {isAce && <ConfettiBurst />}
         <div className={`${styles.banner} ${bannerClass}`}>
-          <span aria-hidden="true">{bannerIcon}</span>
+          <GameArtIcon id={bannerIcon} className="game-art-icon-md" />
           <span>{translate(language, bannerKey)}</span>
         </div>
 

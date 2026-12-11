@@ -495,7 +495,7 @@ export interface MetaState {
 }
 
 export interface AssetEntry {
-  type: 'emoji' | 'image';
+  type: 'emoji' | 'image' | 'art';
   value: string;
   bg: string;
 }

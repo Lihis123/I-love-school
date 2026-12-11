@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { soundFx } from '../engine/audio';
 import { translate } from '../engine/i18n';
 import type { GradeLevel } from '../engine/types';
+import { GameArtIcon } from '../components/GameArt';
 import styles from './CraftsHammerGame.module.css';
 import type { MiniGameProps } from './types';
 
@@ -225,7 +226,10 @@ export function CraftsHammerGame({
                 key={kind !== 'empty' ? `${roundId}-${kind}` : 'empty'}
                 className={kind !== 'empty' ? styles.piecePop : undefined}
               >
-                {kind === 'nail' ? '🔩' : kind === 'hazard' ? '🖐️' : '🪵'}
+                <GameArtIcon
+                  id={kind === 'nail' ? 'craft_nail' : kind === 'hazard' ? 'craft_hand' : 'craft_wood'}
+                  className={styles.pieceArt}
+                />
               </span>
               {kind === 'nail' && !paused && (
                 <span

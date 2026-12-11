@@ -33,7 +33,14 @@ import {
 import type { SeasonId } from '../engine/environments';
 import { hasUsedRoomOption } from '../engine/gameState';
 import { translate } from '../engine/i18n';
-import type { ConsumableItemId, Language, RoomId, RunState } from '../engine/types';
+import type {
+  CharacterProfile,
+  ConsumableItemId,
+  Language,
+  RoomId,
+  RunState,
+} from '../engine/types';
+import { GameArtIcon } from './GameArt';
 import { usePresence } from './ViewTransition';
 import styles from './CampusMapView.module.css';
 
@@ -73,6 +80,57 @@ interface CampusMapViewProps {
 const DOUBLE_TAP_MS = 340;
 const DOUBLE_TAP_RADIUS_PX = 52;
 const DRAG_REPATH_MS = 55;
+
+/** Deterministic 0..1 hash per tile so floor texture is stable between frames. */
+function tileHash(tx: number, ty: number): number {
+  let h = (tx * 374761393 + ty * 668265263) ^ 0x5bf03635;
+  h = (h ^ (h >> 13)) * 1274126177;
+  return ((h ^ (h >> 16)) >>> 0) / 4294967295;
+}
+
+function traceRoundRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+): void {
+  const rad = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rad, y);
+  ctx.lineTo(x + w - rad, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+  ctx.lineTo(x + w, y + h - rad);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+  ctx.lineTo(x + rad, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+  ctx.lineTo(x, y + rad);
+  ctx.quadraticCurveTo(x, y, x + rad, y);
+  ctx.closePath();
+}
+
+const PATROL_TEACHER_PROFILE: Partial<CharacterProfile> = {
+  skinTone: 'light',
+  hairStyle: 'ponytail',
+  hairColor: 'auburn',
+  eyeColor: 'dark',
+  outfitStyle: 'sweater',
+  outfitColor: 'charcoal',
+  accessory: 'glasses',
+  backpackColor: 'charcoal',
+};
+
+const PATROL_MONITOR_PROFILE: Partial<CharacterProfile> = {
+  skinTone: 'warm',
+  hairStyle: 'short',
+  hairColor: 'dark_brown',
+  eyeColor: 'dark',
+  outfitStyle: 'jacket',
+  outfitColor: 'amber',
+  accessory: 'cap',
+  backpackColor: 'charcoal',
+};
 
 export function CampusMapView({
   run,
@@ -508,7 +566,15 @@ export function CampusMapView({
 
       ctx.save();
       ctx.scale(dpr, dpr);
-      ctx.fillStyle = run.grade >= 7 ? '#94A3B8' : '#D6C7B2';
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, viewH);
+      if (run.grade >= 7) {
+        bgGrad.addColorStop(0, '#A8B6C8');
+        bgGrad.addColorStop(1, '#7E90A8');
+      } else {
+        bgGrad.addColorStop(0, '#E3D3B8');
+        bgGrad.addColorStop(1, '#CBB99B');
+      }
+      ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, viewW, viewH);
 
       ctx.translate(-camX, -camY);
@@ -525,18 +591,115 @@ export function CampusMapView({
           const ch = row[tx] ?? '#';
           const rx = tx * ts;
           const ry = ty * ts;
+          const hsh = tileHash(tx, ty);
           if (ch === '#') {
+            // Brick/block wall with top highlight, mortar seams and soft base shadow
             ctx.fillStyle = wallFill;
             ctx.fillRect(rx, ry, ts, ts);
+            ctx.fillStyle = 'rgba(255,255,255,0.16)';
+            ctx.fillRect(rx, ry, ts, 3);
+            ctx.fillStyle = 'rgba(0,0,0,0.18)';
+            ctx.fillRect(rx, ry + ts - 3, ts, 3);
+            ctx.strokeStyle = 'rgba(15,23,42,0.28)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(rx, ry + ts / 2);
+            ctx.lineTo(rx + ts, ry + ts / 2);
+            const seamX = rx + ((tx + ty) % 2 === 0 ? ts * 0.35 : ts * 0.7);
+            ctx.moveTo(seamX, ry);
+            ctx.lineTo(seamX, ry + ts / 2);
+            ctx.moveTo(rx + ts - seamX + rx, ry + ts / 2);
+            ctx.lineTo(rx + ts - seamX + rx, ry + ts);
+            ctx.stroke();
+            if (hsh < 0.1) {
+              ctx.fillStyle = 'rgba(255,255,255,0.1)';
+              ctx.fillRect(rx + hsh * 200, ry + 6, 4, 4);
+            }
           } else if (ch === ',') {
             ctx.fillStyle = yardFloor;
             ctx.fillRect(rx, ry, ts, ts);
+            // Mottled ground patch
+            if (hsh < 0.22) {
+              ctx.fillStyle =
+                run.grade >= 7
+                  ? 'rgba(100,116,139,0.13)'
+                  : lp.season === 'winter'
+                    ? 'rgba(148,163,184,0.18)'
+                    : 'rgba(22,101,52,0.12)';
+              ctx.beginPath();
+              ctx.ellipse(
+                rx + 6 + hsh * 90,
+                ry + 8 + ((hsh * 7919) % 16),
+                7,
+                4.5,
+                hsh * 2,
+                0,
+                Math.PI * 2,
+              );
+              ctx.fill();
+            }
+            if (lp.season === 'winter') {
+              // Snow sparkle + occasional footprint pair
+              if (hsh < 0.3) {
+                ctx.fillStyle = 'rgba(255,255,255,0.9)';
+                ctx.fillRect(rx + 5 + hsh * 70, ry + 6 + ((hsh * 104729) % 20), 2, 2);
+              }
+              if (hsh > 0.82) {
+                ctx.fillStyle = 'rgba(148,163,184,0.4)';
+                ctx.beginPath();
+                ctx.ellipse(rx + 10, ry + 12, 3, 2, 0.4, 0, Math.PI * 2);
+                ctx.ellipse(rx + 18, ry + 20, 3, 2, 0.4, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            } else if (hsh < 0.45) {
+              // Grass tufts
+              ctx.strokeStyle = lp.season === 'spring' ? '#16A34A' : '#65A30D';
+              ctx.lineWidth = 1.3;
+              const gx = rx + 6 + hsh * 44;
+              const gy = ry + 10 + ((hsh * 31337) % 14);
+              ctx.beginPath();
+              ctx.moveTo(gx, gy);
+              ctx.lineTo(gx - 2, gy - 5);
+              ctx.moveTo(gx + 3, gy);
+              ctx.lineTo(gx + 3, gy - 6);
+              ctx.moveTo(gx + 6, gy);
+              ctx.lineTo(gx + 8, gy - 4);
+              ctx.stroke();
+              if (lp.season === 'spring' && hsh < 0.16) {
+                ctx.fillStyle = '#F472B6';
+                ctx.beginPath();
+                ctx.arc(gx + 3, gy - 7, 1.8, 0, Math.PI * 2);
+                ctx.fill();
+              }
+              if (lp.season === 'autumn' && hsh < 0.2) {
+                ctx.fillStyle = '#EA580C';
+                ctx.beginPath();
+                ctx.ellipse(gx + 2, gy - 3, 2.6, 1.6, 0.7, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+            ctx.strokeStyle = 'rgba(22,101,52,0.10)';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(rx + 0.5, ry + 0.5, ts - 1, ts - 1);
           } else {
+            // Indoor tile: subtle checker + grout + occasional scuff
             ctx.fillStyle = indoorFloor;
             ctx.fillRect(rx, ry, ts, ts);
-            ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+            if ((tx + ty) % 2 === 0) {
+              ctx.fillStyle = 'rgba(148,163,184,0.13)';
+              ctx.fillRect(rx, ry, ts, ts);
+            }
+            ctx.fillStyle = 'rgba(255,255,255,0.20)';
+            ctx.fillRect(rx, ry, ts, 2);
+            ctx.strokeStyle = 'rgba(100,116,139,0.28)';
             ctx.lineWidth = 1;
-            ctx.strokeRect(rx, ry, ts, ts);
+            ctx.strokeRect(rx + 0.5, ry + 0.5, ts - 1, ts - 1);
+            if (hsh < 0.07) {
+              ctx.strokeStyle = 'rgba(71,85,105,0.35)';
+              ctx.beginPath();
+              ctx.arc(rx + 16, ry + 16, 5, hsh * 20, hsh * 20 + 1.6);
+              ctx.stroke();
+            }
           }
         }
       }
@@ -552,13 +715,196 @@ export function CampusMapView({
         const bw = room.bounds.w * ts;
         const bh = room.bounds.h * ts;
 
+        // Room floor with soft top sheen + border
         ctx.fillStyle = locked ? '#CBD5E1' : room.color;
         ctx.fillRect(bx + 1, by + 1, bw - 2, bh - 2);
+        ctx.fillStyle = 'rgba(255,255,255,0.28)';
+        ctx.fillRect(bx + 1, by + 1, bw - 2, 5);
         ctx.strokeStyle = isTarget ? '#D97706' : '#64748B';
-        ctx.lineWidth = isTarget ? 2.5 : 1.2;
+        ctx.lineWidth = isTarget ? 2.5 : 1.4;
         ctx.strokeRect(bx + 1, by + 1, bw - 2, bh - 2);
+        if (isTarget) {
+          ctx.strokeStyle = `rgba(217,119,6,${0.35 + 0.3 * pulse})`;
+          ctx.lineWidth = 4;
+          ctx.strokeRect(bx - 1, by - 1, bw + 2, bh + 2);
+        }
 
-        // Doorway trigger mat
+        // Top-down furniture per room (visual only)
+        if (!locked) {
+          const fx = (x: number, y: number, w: number, h: number, fill: string, alpha = 1) => {
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = fill;
+            traceRoundRect(ctx, bx + x, by + y, w, h, 2.5);
+            ctx.fill();
+            ctx.restore();
+          };
+          const dot = (x: number, y: number, r: number, fill: string) => {
+            ctx.fillStyle = fill;
+            ctx.beginPath();
+            ctx.arc(bx + x, by + y, r, 0, Math.PI * 2);
+            ctx.fill();
+          };
+          const deskCol = 'rgba(146,64,14,0.5)';
+          switch (room.id) {
+            case 'classroom_desk': {
+              fx(4, 3, bw - 8, 7, 'rgba(20,83,45,0.6)'); // chalkboard strip
+              fx(10, 14, bw - 20, 7, 'rgba(120,53,15,0.55)'); // teacher desk
+              for (let r = 0; r < 2; r++)
+                for (let c = 0; c < 4; c++)
+                  fx(10 + c * ((bw - 24) / 4), 28 + r * 15, 17, 10, deskCol);
+              dot(bw - 16, 17, 2.5, '#EF4444'); // apple on teacher desk
+              break;
+            }
+            case 'art_science_room': {
+              fx(7, 6, 28, 11, 'rgba(22,101,52,0.5)'); // sink counter
+              fx(bw - 40, 8, 30, 13, 'rgba(109,40,217,0.45)'); // supply table
+              fx(10, bh - 18, 34, 11, deskCol);
+              fx(bw - 46, bh - 18, 34, 11, deskCol);
+              // Easel triangles
+              ctx.strokeStyle = 'rgba(120,53,15,0.7)';
+              ctx.lineWidth = 2;
+              for (const ex of [bw * 0.42, bw * 0.62]) {
+                ctx.beginPath();
+                ctx.moveTo(bx + ex, by + 22);
+                ctx.lineTo(bx + ex + 9, by + 40);
+                ctx.moveTo(bx + ex, by + 22);
+                ctx.lineTo(bx + ex - 9, by + 40);
+                ctx.stroke();
+              }
+              dot(bw - 24, 13, 3, '#EC4899');
+              dot(bw - 16, 13, 3, '#2563EB');
+              break;
+            }
+            case 'woodshop_workshop': {
+              fx(6, 5, bw - 12, 9, 'rgba(120,53,15,0.6)'); // tool cabinet
+              fx(10, 22, bw - 20, 12, deskCol); // benches
+              fx(10, 42, bw - 20, 12, deskCol);
+              fx(bw - 22, bh - 16, 14, 10, 'rgba(253,230,138,0.8)'); // plank stack
+              break;
+            }
+            case 'music_bio_lab': {
+              fx(6, 5, bw - 12, 8, 'rgba(124,58,237,0.5)'); // specimen shelf
+              dot(16, 9, 2.5, '#22C55E');
+              dot(26, 9, 2.5, '#38BDF8');
+              dot(36, 9, 2.5, '#F472B6');
+              fx(bw - 44, bh - 15, 36, 9, 'rgba(255,255,255,0.85)'); // keyboard
+              ctx.fillStyle = 'rgba(15,23,42,0.8)';
+              for (let k = 0; k < 5; k++) ctx.fillRect(bx + bw - 38 + k * 7, by + bh - 15, 3.5, 5);
+              fx(10, 24, 22, 26, 'rgba(5,150,105,0.45)'); // lab bench
+              break;
+            }
+            case 'computer_lab': {
+              for (let r = 0; r < 2; r++)
+                for (let c = 0; c < 3; c++) {
+                  const cx0 = 10 + c * ((bw - 24) / 3);
+                  fx(cx0, 14 + r * 20, 24, 13, 'rgba(30,41,59,0.75)');
+                  fx(cx0 + 4, 17 + r * 20, 16, 7, 'rgba(56,189,248,0.85)');
+                }
+              break;
+            }
+            case 'hallway_lockers': {
+              for (let c = 0; c < 6; c++) {
+                fx(4 + c * 10, 4, 8, 10, 'rgba(71,85,105,0.65)');
+                dot(10 + c * 10, 9, 1.1, '#FACC15');
+              }
+              break;
+            }
+            case 'library_study': {
+              fx(4, 4, bw - 8, 9, 'rgba(146,64,14,0.65)'); // shelves
+              for (let c = 0; c < 8; c++) fx(8 + c * ((bw - 16) / 8), 6, 5, 5, c % 3 ? 'rgba(239,68,68,0.7)' : 'rgba(37,99,235,0.7)');
+              fx(bw * 0.3, bh - 22, bw * 0.4, 12, deskCol); // reading table
+              fx(bw * 0.3, 24, bw * 0.4, 12, deskCol);
+              break;
+            }
+            case 'nurse_office': {
+              fx(8, 12, 30, 14, 'rgba(255,255,255,0.9)'); // beds
+              fx(8, 34, 30, 14, 'rgba(255,255,255,0.9)');
+              fx(11, 15, 9, 7, 'rgba(252,165,165,0.9)');
+              fx(11, 37, 9, 7, 'rgba(252,165,165,0.9)');
+              fx(bw - 30, 10, 20, 16, 'rgba(255,255,255,0.9)'); // cabinet
+              dot(bw - 20, 18, 3.2, '#EF4444');
+              break;
+            }
+            case 'kiosk_shop': {
+              // Awning stripes along the top edge
+              for (let c = 0; c < Math.floor(bw / 14); c++) {
+                ctx.fillStyle = c % 2 ? 'rgba(255,255,255,0.85)' : 'rgba(220,38,38,0.75)';
+                ctx.fillRect(bx + 4 + c * 14, by + 3, 13, 8);
+              }
+              fx(8, bh - 20, bw - 16, 12, 'rgba(146,64,14,0.6)'); // counter
+              dot(20, bh - 14, 3, '#FACC15');
+              dot(30, bh - 14, 2.4, '#EC4899');
+              dot(bw - 22, bh - 14, 3, '#06B6D4');
+              break;
+            }
+            case 'principals_office': {
+              fx(bw * 0.45, bh * 0.38, bw * 0.45, 18, 'rgba(120,53,15,0.65)'); // big desk
+              dot(bw * 0.38, bh * 0.5, 6, 'rgba(71,85,105,0.7)'); // chair
+              fx(8, 6, bw * 0.4, 9, 'rgba(146,64,14,0.55)'); // cabinet
+              fx(bw - 18, 6, 11, 16, 'rgba(37,99,235,0.55)'); // flag block
+              break;
+            }
+            case 'gym_track': {
+              ctx.strokeStyle = 'rgba(234,88,12,0.55)';
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.arc(bx + bw / 2, by + bh / 2, Math.min(bw, bh) * 0.22, 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+              ctx.beginPath();
+              ctx.moveTo(bx + 4, by + bh * 0.35);
+              ctx.lineTo(bx + bw - 4, by + bh * 0.35);
+              ctx.moveTo(bx + 4, by + bh * 0.65);
+              ctx.lineTo(bx + bw - 4, by + bh * 0.65);
+              ctx.stroke();
+              fx(6, 6, 18, 7, 'rgba(37,99,235,0.55)'); // mats
+              fx(bw - 24, bh - 13, 18, 7, 'rgba(220,38,38,0.5)');
+              break;
+            }
+            case 'cafeteria': {
+              fx(6, 5, bw - 12, 10, 'rgba(148,163,184,0.7)'); // serving counter
+              for (let r = 0; r < 2; r++)
+                for (let c = 0; c < 4; c++) {
+                  dot(24 + c * ((bw - 48) / 3), 34 + r * 26, 9, 'rgba(180,83,9,0.55)');
+                  dot(24 + c * ((bw - 48) / 3), 34 + r * 26, 5, 'rgba(255,255,255,0.75)');
+                }
+              break;
+            }
+            case 'auditorium_ceremony': {
+              fx(4, 3, bw - 8, 10, 'rgba(185,28,28,0.65)'); // curtain band
+              fx(bw * 0.25, 18, bw * 0.5, 12, 'rgba(146,64,14,0.55)'); // stage
+              ctx.fillStyle = 'rgba(220,38,38,0.45)';
+              for (let r = 0; r < 2; r++)
+                for (let c = 0; c < 8; c++) {
+                  traceRoundRect(ctx, bx + 12 + c * ((bw - 24) / 8), by + bh - 26 + r * 11, 12, 7, 3);
+                  ctx.fill();
+                }
+              break;
+            }
+            case 'recess_yard': {
+              // Swing frame + sandbox + balls (outdoor furniture)
+              ctx.strokeStyle = 'rgba(71,85,105,0.8)';
+              ctx.lineWidth = 2.5;
+              ctx.beginPath();
+              ctx.moveTo(bx + 14, by + 12);
+              ctx.lineTo(bx + bw - 14, by + 12);
+              ctx.moveTo(bx + 22, by + 12);
+              ctx.lineTo(bx + 22, by + 24);
+              ctx.moveTo(bx + 34, by + 12);
+              ctx.lineTo(bx + 34, by + 24);
+              ctx.stroke();
+              fx(Math.max(8, bw * 0.55), 10, 22, 12, 'rgba(253,224,71,0.5)'); // sandbox
+              dot(bw * 0.3, bh - 14, 5, '#EF4444');
+              dot(bw * 0.72, bh - 12, 4, '#2563EB');
+              break;
+            }
+            default:
+              break;
+          }
+        }
+
+        // Doorway trigger mat with chevrons
         const dx = room.doorTrigger.x * ts;
         const dy = room.doorTrigger.y * ts;
         const dw = room.doorTrigger.w * ts;
@@ -567,11 +913,35 @@ export function CampusMapView({
         if (locked) {
           ctx.fillStyle = '#94A3B8';
           ctx.fillRect(dx + 2, dy + 2, dw - 4, dh - 4);
+          // Drawn padlock on the mat
+          ctx.fillStyle = '#334155';
+          traceRoundRect(ctx, dx + dw / 2 - 5, dy + dh / 2 - 2, 10, 9, 2);
+          ctx.fill();
+          ctx.strokeStyle = '#334155';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(dx + dw / 2, dy + dh / 2 - 2, 4, Math.PI, 0);
+          ctx.stroke();
+          ctx.fillStyle = '#FACC15';
+          ctx.beginPath();
+          ctx.arc(dx + dw / 2, dy + dh / 2 + 2.5, 1.6, 0, Math.PI * 2);
+          ctx.fill();
         } else {
           ctx.fillStyle = isTarget
             ? `rgba(34, 197, 94, ${0.4 + 0.45 * pulse})`
             : 'rgba(59, 130, 246, 0.24)';
           ctx.fillRect(dx + 2, dy + 2, dw - 4, dh - 4);
+          ctx.strokeStyle = isTarget ? 'rgba(21,128,61,0.85)' : 'rgba(37,99,235,0.55)';
+          ctx.lineWidth = 1.8;
+          const chevN = Math.max(1, Math.floor(dw / 22));
+          for (let i = 0; i < chevN; i++) {
+            const cxp = dx + 8 + i * ((dw - 16) / Math.max(1, chevN - 1 || 1));
+            ctx.beginPath();
+            ctx.moveTo(cxp - 3, dy + dh / 2 - 4);
+            ctx.lineTo(cxp + 2, dy + dh / 2);
+            ctx.lineTo(cxp - 3, dy + dh / 2 + 4);
+            ctx.stroke();
+          }
           if (isTarget) {
             ctx.strokeStyle = '#15803D';
             ctx.lineWidth = 2;
@@ -579,33 +949,91 @@ export function CampusMapView({
           }
         }
 
-        // Room placeholder label
-        ctx.fillStyle = locked ? '#475569' : '#0F172A';
+        // Room label pill (legible backdrop) or locked pill with drawn lock
         ctx.font = 'bold 10px -apple-system, BlinkMacSystemFont, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         const label = locked
-          ? `🔒 ${translate(lp.language, 'ui.grade7Short')}`
+          ? translate(lp.language, 'ui.grade7Short')
           : translate(lp.language, `rooms.${room.id}.short`);
-        ctx.fillText(label, bx + bw / 2, by + bh / 2, bw - 6);
+        const labelW = Math.min(bw - 6, ctx.measureText(label).width + (locked ? 26 : 14));
+        const labelH = 15;
+        const labelX = bx + bw / 2 - labelW / 2;
+        const labelY = by + bh / 2 - labelH / 2;
+        ctx.save();
+        ctx.globalAlpha = locked ? 0.75 : 0.88;
+        ctx.fillStyle = '#FFFFFF';
+        traceRoundRect(ctx, labelX, labelY, labelW, labelH, 7.5);
+        ctx.fill();
+        ctx.restore();
+        ctx.strokeStyle = locked ? '#94A3B8' : 'rgba(100,116,139,0.5)';
+        ctx.lineWidth = 1;
+        traceRoundRect(ctx, labelX, labelY, labelW, labelH, 7.5);
+        ctx.stroke();
+        if (locked) {
+          ctx.fillStyle = '#475569';
+          traceRoundRect(ctx, labelX + 6, labelY + 5, 8, 7, 1.5);
+          ctx.fill();
+          ctx.strokeStyle = '#475569';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(labelX + 10, labelY + 5, 3, Math.PI, 0);
+          ctx.stroke();
+        }
+        ctx.fillStyle = locked ? '#475569' : '#0F172A';
+        ctx.fillText(label, bx + bw / 2 + (locked ? 7 : 0), by + bh / 2 + 0.5, labelW - 10);
       }
 
-      // 3. Shady Student Spot (if spawned)
+      // 3. Shady Student Spot (if spawned) — drawn hooded figure with shades + gold chain
       if (lp.shadySpawnSpotId) {
         const spot = CAMPUS_MAP.shadySpots.find((s) => s.id === lp.shadySpawnSpotId);
         if (spot) {
           const sp = tileToWorldCenter(spot.tx, spot.ty, ts);
+          const bob = Math.sin(performance.now() / 300) * 1.2;
+          // Pulsing dashed ring
+          ctx.strokeStyle = `rgba(250,204,21,${0.55 + 0.35 * pulse})`;
+          ctx.lineWidth = 2;
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, 15 + 2 * pulse, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          // Shadow + body (hoodie torso seen from above)
+          ctx.fillStyle = 'rgba(15,23,42,0.28)';
+          ctx.beginPath();
+          ctx.ellipse(sp.x, sp.y + 3, 11, 8, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#0F172A';
+          ctx.strokeStyle = '#FACC15';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.ellipse(sp.x, sp.y + bob, 9.5, 10.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          // Hood + head
           ctx.fillStyle = '#1E293B';
           ctx.beginPath();
-          ctx.arc(sp.x, sp.y, 11, 0, Math.PI * 2);
+          ctx.arc(sp.x, sp.y - 1 + bob, 7, 0, Math.PI * 2);
           ctx.fill();
+          ctx.fillStyle = '#F3C69F';
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y - 0.5 + bob, 5.2, 0, Math.PI * 2);
+          ctx.fill();
+          // Sunglasses (facing down-screen toward player approach)
+          ctx.fillStyle = '#0F172A';
+          traceRoundRect(ctx, sp.x - 4.6, sp.y + 0.6 + bob, 4, 2.8, 1);
+          ctx.fill();
+          traceRoundRect(ctx, sp.x + 0.6, sp.y + 0.6 + bob, 4, 2.8, 1);
+          ctx.fill();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(sp.x - 3.8, sp.y + 1.2 + bob, 1.4, 1);
+          ctx.fillRect(sp.x + 1.4, sp.y + 1.2 + bob, 1.4, 1);
+          // Gold chain glint
           ctx.strokeStyle = '#FACC15';
-          ctx.lineWidth = 2;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y + 4.5 + bob, 4.5, 0.3, Math.PI - 0.3);
           ctx.stroke();
-          ctx.font = '12px sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText('🕶️', sp.x, sp.y + 1);
         }
       }
 
@@ -623,12 +1051,27 @@ export function CampusMapView({
         ctx.setLineDash([]);
 
         const dest = waypointsRef.current[waypointsRef.current.length - 1];
-        ctx.fillStyle = sprintingRef.current ? '#0EA5E9' : '#2563EB';
+        const destCol = sprintingRef.current ? '#0EA5E9' : '#2563EB';
+        // Pulsing halo ring
+        ctx.strokeStyle = destCol;
+        ctx.globalAlpha = 0.45 + 0.3 * pulse;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(dest.x, dest.y, 8 + 2.5 * pulse, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = destCol;
         ctx.beginPath();
         ctx.arc(dest.x, dest.y, 4.5, 0, Math.PI * 2);
         ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.arc(dest.x - 1.2, dest.y - 1.2, 1.5, 0, Math.PI * 2);
+        ctx.fill();
         ctx.strokeStyle = '#FFFFFF';
         ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(dest.x, dest.y, 4.5, 0, Math.PI * 2);
         ctx.stroke();
       }
 
@@ -646,24 +1089,38 @@ export function CampusMapView({
         ctx.stroke();
       }
 
-      // 5. Patrol Agents & Vision Cones
-      for (const agent of patrolsRef.current) {
-        if (!agent.active) continue;
+      // 5. Patrol Agents & Vision Cones — drawn top-down teacher/monitor figures
+      patrolsRef.current.forEach((agent, agentIdx) => {
+        if (!agent.active) return;
         const coneLen = agent.def.visionRangePx * lp.stealthMult;
         const halfRad = (agent.def.visionHalfAngleDeg * Math.PI) / 180;
+        const isMonitor = agent.def.role === 'yard_monitor';
 
-        ctx.fillStyle = 'rgba(239, 68, 68, 0.16)';
+        // Vision cone with soft edge (two layered passes)
+        ctx.fillStyle = 'rgba(239, 68, 68, 0.08)';
         ctx.beginPath();
         ctx.moveTo(agent.x, agent.y);
-        ctx.arc(
-          agent.x,
-          agent.y,
-          coneLen,
-          agent.headingRad - halfRad,
-          agent.headingRad + halfRad
-        );
+        ctx.arc(agent.x, agent.y, coneLen * 1.06, agent.headingRad - halfRad, agent.headingRad + halfRad);
         ctx.closePath();
         ctx.fill();
+        ctx.fillStyle = 'rgba(239, 68, 68, 0.15)';
+        ctx.beginPath();
+        ctx.moveTo(agent.x, agent.y);
+        ctx.arc(agent.x, agent.y, coneLen, agent.headingRad - halfRad, agent.headingRad + halfRad);
+        ctx.closePath();
+        ctx.fill();
+        // Cone edge rays
+        ctx.strokeStyle = 'rgba(220,38,38,0.35)';
+        ctx.lineWidth = 1.2;
+        for (const aOff of [-halfRad, 0, halfRad]) {
+          ctx.beginPath();
+          ctx.moveTo(agent.x, agent.y);
+          ctx.lineTo(
+            agent.x + Math.cos(agent.headingRad + aOff) * coneLen,
+            agent.y + Math.sin(agent.headingRad + aOff) * coneLen,
+          );
+          ctx.stroke();
+        }
 
         if (lp.radarActive) {
           ctx.strokeStyle = 'rgba(239, 68, 68, 0.45)';
@@ -673,19 +1130,35 @@ export function CampusMapView({
           ctx.stroke();
         }
 
-        ctx.fillStyle = agent.def.role === 'yard_monitor' ? '#F59E0B' : '#DC2626';
+        // Role ring under the figure
+        ctx.fillStyle = isMonitor ? 'rgba(245,158,11,0.35)' : 'rgba(220,38,38,0.3)';
         ctx.beginPath();
-        ctx.arc(agent.x, agent.y, 10, 0, Math.PI * 2);
+        ctx.ellipse(agent.x, agent.y + 2, 12, 9, 0, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = '#FFFFFF';
-        ctx.lineWidth = 2;
-        ctx.stroke();
 
-        ctx.font = '11px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(agent.def.role === 'yard_monitor' ? '🦺' : '👩‍🏫', agent.x, agent.y + 1);
-      }
+        drawTopDownCharacter(ctx, {
+          x: agent.x,
+          y: agent.y,
+          headingRad: agent.headingRad,
+          radius: 10,
+          walkPhase: performance.now() / 110 + agentIdx * 1.7,
+          isMoving: true,
+          character: isMonitor ? PATROL_MONITOR_PROFILE : PATROL_TEACHER_PROFILE,
+        });
+
+        if (isMonitor) {
+          // Hi-vis vest band across the torso (rotated to heading)
+          ctx.save();
+          ctx.translate(agent.x, agent.y);
+          ctx.rotate(agent.headingRad);
+          ctx.fillStyle = '#F97316';
+          ctx.fillRect(-2, -8, 5, 16);
+          ctx.fillStyle = '#FDE047';
+          ctx.fillRect(-2, -8, 5, 3);
+          ctx.fillRect(-2, 5, 5, 3);
+          ctx.restore();
+        }
+      });
 
       // 6. Dynamic Top-Down Player Character
       const px = posRef.current.x;
@@ -1052,7 +1525,7 @@ export function CampusMapView({
             onUseCampusSprintItem(activeSprintId);
           }}
         >
-          ⚡ {translate(language, `items.${activeSprintId}.name`)}
+          <GameArtIcon id="bolt_icon" className="game-art-inline" /> {translate(language, `items.${activeSprintId}.name`)}
         </button>
       )}
 
@@ -1071,7 +1544,7 @@ export function CampusMapView({
             }`}
           >
             <div className={styles.minimapHeader}>
-              <h3>🗺️ {translate(language, 'ui.miniMapTitle')}</h3>
+              <h3>{translate(language, 'ui.miniMapTitle')}</h3>
               <button
                 type="button"
                 className={`btn-secondary ${styles.minimapClose}`}
@@ -1083,7 +1556,7 @@ export function CampusMapView({
             <p style={{ margin: 0, fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
               {translate(language, 'ui.miniMapHint')}
               {radarActive && activeShadySpotId
-                ? ` · 🕶️ ${translate(language, 'ui.shadyDetectedHint')}`
+                ? ` · ${translate(language, 'ui.shadyDetectedHint')}`
                 : ''}
             </p>
             <div className={styles.minimapGrid}>
@@ -1115,9 +1588,17 @@ export function CampusMapView({
                   >
                     <span>
                       {translate(language, `rooms.${room.id}.name`)}
-                      {shadyHere && radarActive ? ' 🕶️' : ''}
+                      {shadyHere && radarActive ? ' · ●' : ''}
                     </span>
-                    <span>{locked ? '🔒' : isTarget ? '🎯' : '➜'}</span>
+                    <span>
+                      {locked ? (
+                        <GameArtIcon id="lock_icon" className="game-art-inline" />
+                      ) : isTarget ? (
+                        <GameArtIcon id="target_icon" className="game-art-inline" />
+                      ) : (
+                        '➜'
+                      )}
+                    </span>
                   </button>
                 );
               })}

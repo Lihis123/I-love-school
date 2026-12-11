@@ -15,7 +15,10 @@ export function Candy({ variant, className }: CandyProps) {
           <path d="M14 32 4 22v20z" fill="#F9A8D4" />
           <path d="M50 32 60 22v20z" fill="#F9A8D4" />
           <circle cx="32" cy="32" r="17" fill="#F472B6" />
+          <path d="M18 38a17 17 0 0 0 28 4a20 20 0 0 1 -28 -4Z" fill="#DB2777" opacity="0.45" stroke="none" />
           <path d="M25 25q7-6 14 0" fill="none" stroke="#FBCFE8" strokeWidth="3.5" />
+          <ellipse cx="25" cy="24" rx="5" ry="3" fill="#FFFFFF" opacity="0.55" stroke="none" transform="rotate(-24 25 24)" />
+          <path d="M18 28l-3 4M46 28l3 4" fill="none" stroke="#FBCFE8" strokeWidth="2.5" />
         </g>
       </svg>
     );
@@ -33,6 +36,9 @@ export function Candy({ variant, className }: CandyProps) {
             strokeWidth="4"
           />
           <circle cx="26" cy="23" r="2.6" fill="#FEF3C7" stroke="none" />
+          <path d="M16 38a18 18 0 0 0 30 6a21 21 0 0 1 -30 -6Z" fill="#D97706" opacity="0.35" stroke="none" />
+          <ellipse cx="24" cy="22" rx="6" ry="3.4" fill="#FFFFFF" opacity="0.5" stroke="none" transform="rotate(-22 24 22)" />
+          <path d="M20 32q12 5 24 0M24 42q8 4 16 0" fill="none" stroke="#F59E0B" strokeWidth="2.4" opacity="0.8" />
         </g>
       </svg>
     );
@@ -49,6 +55,8 @@ export function Candy({ variant, className }: CandyProps) {
             stroke="#DBEAFE"
             strokeWidth="4"
           />
+          <path d="M16 40a18 18 0 0 0 30 5a21 21 0 0 1 -30 -5Z" fill="#1D4ED8" opacity="0.4" stroke="none" />
+          <ellipse cx="24" cy="22" rx="6" ry="3.2" fill="#FFFFFF" opacity="0.5" stroke="none" transform="rotate(-22 24 22)" />
         </g>
       </svg>
     );
@@ -67,6 +75,9 @@ export function Candy({ variant, className }: CandyProps) {
             stroke="#DCFCE7"
             strokeWidth="4"
           />
+          <path d="M17 34a17 17 0 0 0 28 6a20 20 0 0 1 -28 -6Z" fill="#15803D" opacity="0.4" stroke="none" />
+          <ellipse cx="25" cy="19" rx="5.4" ry="3" fill="#FFFFFF" opacity="0.55" stroke="none" transform="rotate(-22 25 19)" />
+          <path d="M30 38 L31 56" stroke="#FFFFFF" strokeWidth="1.6" opacity="0.6" fill="none" />
         </g>
       </svg>
     );
@@ -81,6 +92,9 @@ export function Candy({ variant, className }: CandyProps) {
             fill="#F87171"
           />
           <path d="M22 24q2-4 6-3" fill="none" stroke="#FECACA" strokeWidth="3.5" />
+          <path d="M20 38c4 5 9 8 12 11c3-3 8-6 12-11c-6 2-18 2-24 0Z" fill="#DC2626" opacity="0.35" stroke="none" />
+          <ellipse cx="25" cy="23" rx="4.6" ry="2.8" fill="#FFFFFF" opacity="0.55" stroke="none" transform="rotate(-20 25 23)" />
+          <circle cx="38" cy="28" r="1.8" fill="#FFFFFF" opacity="0.75" stroke="none" />
         </g>
       </svg>
     );
@@ -94,6 +108,8 @@ export function Candy({ variant, className }: CandyProps) {
           fill="#FB923C"
         />
         <path d="M28 22q4-3 8 0" fill="none" stroke="#FFEDD5" strokeWidth="3" />
+        <path d="M32 26 L32 43 M24 30 L32 43 M40 30 L32 43" stroke="#EA580C" strokeWidth="1.8" opacity="0.55" fill="none" />
+        <ellipse cx="27" cy="21" rx="4.4" ry="2.6" fill="#FFFFFF" opacity="0.55" stroke="none" transform="rotate(-20 27 21)" />
       </g>
     </svg>
   );
@@ -143,6 +159,10 @@ export function MonsterFace({ mood }: { mood: MonsterMood }) {
         {mood === 'sad' && (
           <path d="M170 40q-7 10 0 14 7-4 0-14z" fill="#60A5FA" />
         )}
+        {/* Cheek blush + horn shine */}
+        <ellipse cx="52" cy="44" rx="9" ry="5" fill="#F9A8D4" opacity="0.55" stroke="none" />
+        <ellipse cx="148" cy="44" rx="9" ry="5" fill="#F9A8D4" opacity="0.55" stroke="none" />
+        <path d="M38 2 l2 3 M158 0 l2 3" stroke="#FEF3C7" strokeWidth="2" opacity="0.8" fill="none" />
       </g>
     </svg>
   );
@@ -160,6 +180,15 @@ export function StarIcon({ filled }: { filled: boolean }) {
       />
       {filled && (
         <path d="M32 17 36 27 47 29 39 37 41 48 32 43 23 48 25 37 17 29 28 27z" fill="#FDE68A" />
+      )}
+      {filled && (
+        <g>
+          <path d="M32 17 L32 43 M17 29 L47 29" stroke="#D97706" strokeWidth="1.8" opacity="0.55" fill="none" />
+          <ellipse cx="26" cy="22" rx="5" ry="2.8" fill="#FFFFFF" opacity="0.6" stroke="none" transform="rotate(-22 26 22)" />
+        </g>
+      )}
+      {!filled && (
+        <path d="M32 17 36 27 47 29 39 37 41 48 32 43 23 48 25 37 17 29 28 27z" fill="none" stroke="#CBD5E1" strokeWidth="2" strokeDasharray="4 3" strokeLinejoin="round" />
       )}
     </svg>
   );

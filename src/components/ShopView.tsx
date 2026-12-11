@@ -9,6 +9,7 @@ import { translate } from '../engine/i18n';
 import type { Language, RunState, ShopItemId, VendorId } from '../engine/types';
 import { AssetIcon } from './AssetIcon';
 import { FunnyScene } from './FunnyScene';
+import { GameArtIcon } from './GameArt';
 import styles from './ShopView.module.css';
 
 interface ShopViewProps {
@@ -76,9 +77,14 @@ export function ShopView({
             count: run.consumables.length,
             max: maxBelt,
           })}
-          {run.lockerConsumables.length > 0
-            ? ` · 🗄️ ${run.lockerConsumables.length}`
-            : ''}
+          {run.lockerConsumables.length > 0 ? (
+            <>
+              {' · '}
+              <GameArtIcon id="room_lockers" className="game-art-inline" /> {run.lockerConsumables.length}
+            </>
+          ) : (
+            ''
+          )}
         </span>
       </div>
 
@@ -142,7 +148,7 @@ export function ShopView({
           if (isOwned) btnLabel = translate(language, 'ui.owned');
           else if (isSold) btnLabel = translate(language, 'ui.soldOut');
           else if (!canAfford) btnLabel = translate(language, 'ui.notEnoughCredits');
-          else if (routesToLocker) btnLabel = `${translate(language, 'ui.buy', { cost: slot.price })} 🗄️`;
+          else if (routesToLocker) btnLabel = `${translate(language, 'ui.buy', { cost: slot.price })} →`;
 
           return (
             <div

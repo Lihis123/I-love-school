@@ -3,6 +3,7 @@ import { AssetIcon } from '../components/AssetIcon';
 import { soundFx } from '../engine/audio';
 import { translate } from '../engine/i18n';
 import type { GradeLevel } from '../engine/types';
+import { GameArtIcon } from '../components/GameArt';
 import styles from './BioMusicSortGame.module.css';
 import type { MiniGameProps } from './types';
 
@@ -228,7 +229,7 @@ export function BioMusicSortGame({
         </span>
         {combo >= 2 ? (
           <span className={styles.comboPill}>
-            🔥 {translate(language, 'ui.comboLabel', { combo })}
+            <GameArtIcon id="flame" className="game-art-inline" /> {translate(language, 'ui.comboLabel', { combo })}
           </span>
         ) : cfg.showNextPeek && count + 1 < cfg.totalItems ? (
           <span className={styles.nextPeek}>

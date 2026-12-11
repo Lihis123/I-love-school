@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { getAvailableLocales, translate } from '../engine/i18n';
 import { APP_VERSION, forceAppUpdate } from '../engine/pwaUpdate';
 import type { Language } from '../engine/types';
+import { GameArtIcon } from './GameArt';
 import styles from './SettingsModal.module.css';
 
 interface SettingsModalProps {
@@ -114,7 +115,7 @@ export function SettingsModal({
               style={{ flex: 1 }}
               onClick={onOpenPatchNotes}
             >
-              📜 {translate(language, 'ui.patchNotesBtn', { version: APP_VERSION })}
+              <GameArtIcon id="diploma_doc" className="game-art-inline" /> {translate(language, 'ui.patchNotesBtn', { version: APP_VERSION })}
             </button>
           )}
           <button
@@ -124,7 +125,7 @@ export function SettingsModal({
             disabled={updating}
             onClick={handleForceUpdate}
           >
-            🔄{' '}
+            <GameArtIcon id="refresh_icon" className="game-art-inline" />{' '}
             {updating
               ? translate(language, 'ui.forceUpdateChecking')
               : translate(language, 'ui.forceUpdateBtn')}
@@ -140,7 +141,7 @@ export function SettingsModal({
             background: 'var(--bg-subtle)',
           }}
         >
-          💾 {translate(language, 'ui.deviceSaveNote')}
+          <GameArtIcon id="save_icon" className="game-art-inline" /> {translate(language, 'ui.deviceSaveNote')}
         </div>
 
         {onExportSave && onImportSave && (

@@ -3,6 +3,7 @@ import { soundFx } from '../engine/audio';
 import { getWordBank, translate, type WordBankEntry } from '../engine/i18n';
 import { shuffleArray } from '../engine/prng';
 import type { GradeLevel } from '../engine/types';
+import { GameArtIcon } from '../components/GameArt';
 import styles from './LanguageGame.module.css';
 import type { MiniGameProps } from './types';
 
@@ -197,7 +198,7 @@ export function LanguageGame({
         </span>
         {combo >= 2 ? (
           <span className={styles.comboPill}>
-            🔥 {translate(language, 'ui.comboLabel', { combo })}
+            <GameArtIcon id="flame" className="game-art-inline" /> {translate(language, 'ui.comboLabel', { combo })}
           </span>
         ) : (
           <span>{translate(language, 'subjects.language_early.hint')}</span>

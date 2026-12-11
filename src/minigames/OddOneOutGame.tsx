@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { soundFx } from '../engine/audio';
 import { translate } from '../engine/i18n';
 import type { GradeLevel } from '../engine/types';
+import { GameArtIcon } from '../components/GameArt';
 import styles from './OddOneOutGame.module.css';
 import type { MiniGameProps } from './types';
 
@@ -12,26 +13,26 @@ interface SymbolPair {
 }
 
 const EASY_PAIRS: SymbolPair[] = [
-  { a: '💻', b: '🖥️' },
-  { a: '🔒', b: '🔓' },
-  { a: '📁', b: '📂' },
-  { a: '🔋', b: '🪫' },
-  { a: '📡', b: '🛰️' },
-  { a: '⚙️', b: '🔧' },
-  { a: '🟦', b: '🟪' },
-  { a: '🟢', b: '🟡' },
-  { a: '📄', b: '📃' },
-  { a: '🔔', b: '🔕' },
+  { a: 'oo_laptop', b: 'oo_monitor' },
+  { a: 'oo_lock', b: 'oo_unlock' },
+  { a: 'oo_folder', b: 'oo_folder_open' },
+  { a: 'oo_battery', b: 'oo_battery_low' },
+  { a: 'oo_antenna', b: 'oo_satellite' },
+  { a: 'oo_gear', b: 'oo_wrench' },
+  { a: 'oo_square_blue', b: 'oo_square_purple' },
+  { a: 'oo_circle_green', b: 'oo_circle_yellow' },
+  { a: 'oo_page', b: 'oo_page_curl' },
+  { a: 'oo_bell', b: 'oo_bell_off' },
 ];
 
 const MEDIUM_PAIRS: SymbolPair[] = [
-  { a: '📄', b: '📃' },
-  { a: '📁', b: '📂' },
-  { a: '🔔', b: '🔕' },
-  { a: '🕒', b: '🕓' },
-  { a: '↗️', b: '↘️' },
-  { a: '⬅️', b: '↙️' },
-  { a: '⬛', b: '◾' },
+  { a: 'oo_page', b: 'oo_page_curl' },
+  { a: 'oo_folder', b: 'oo_folder_open' },
+  { a: 'oo_bell', b: 'oo_bell_off' },
+  { a: 'oo_clock3', b: 'oo_clock4' },
+  { a: 'oo_arrow_ne', b: 'oo_arrow_se' },
+  { a: 'oo_arrow_w', b: 'oo_arrow_sw' },
+  { a: 'oo_square_black', b: 'oo_dot_small' },
   { a: 'O', b: '0', mono: true },
   { a: 'I', b: 'l', mono: true },
   { a: 'B', b: '8', mono: true },
@@ -51,9 +52,9 @@ const HARD_PAIRS: SymbolPair[] = [
   { a: '()()', b: '(())', mono: true },
   { a: '{}', b: '[]', mono: true },
   { a: ':::', b: ':;:', mono: true },
-  { a: '🕒', b: '🕓' },
-  { a: '⬅️', b: '↙️' },
-  { a: '📄', b: '📃' },
+  { a: 'oo_clock3', b: 'oo_clock4' },
+  { a: 'oo_arrow_w', b: 'oo_arrow_sw' },
+  { a: 'oo_page', b: 'oo_page_curl' },
 ];
 
 interface GridRound {
@@ -189,7 +190,7 @@ export function OddOneOutGame({
         </span>
         {combo >= 2 ? (
           <span className={styles.comboPill}>
-            🔥 {translate(language, 'ui.comboLabel', { combo })}
+            <GameArtIcon id="flame" className="game-art-inline" /> {translate(language, 'ui.comboLabel', { combo })}
           </span>
         ) : (
           <span>{translate(language, 'subjects.it_late.hint')}</span>
@@ -212,7 +213,14 @@ export function OddOneOutGame({
               }`}
               onClick={() => handleCellTap(idx)}
             >
-              {idx === round.oddIdx ? round.odd : round.normal}
+              {round.mono ? (
+                idx === round.oddIdx ? round.odd : round.normal
+              ) : (
+                <GameArtIcon
+                  id={idx === round.oddIdx ? round.odd : round.normal}
+                  className={styles.cellArt}
+                />
+              )}
             </button>
           );
         })}

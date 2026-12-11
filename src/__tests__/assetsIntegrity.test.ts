@@ -35,9 +35,9 @@ describe('assets integrity', () => {
     }
   });
 
-  it('renders emoji asset entries cleanly via AssetIcon', () => {
+  it('renders illustrated art asset entries cleanly via AssetIcon', () => {
     render(createElement(AssetIcon, { id: 'item_calculator', label: 'Calculator' }));
     const el = screen.getByRole('img', { name: 'Calculator' });
-    expect(el.textContent).toBe('🖩');
+    expect(el.querySelector('svg')).toBeTruthy();
   });
 });

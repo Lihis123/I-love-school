@@ -586,7 +586,7 @@ export function drawJohnPorkFrame(
       ctx.font = '900 13px sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('OINK!! 🐷', 0, -1);
+      ctx.fillText('OINK!!', 0, -1);
       ctx.restore();
     }
   } else if (t < 2350) {

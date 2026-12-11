@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { soundFx } from '../engine/audio';
+import { GameArtIcon } from '../components/GameArt';
 import { Candy, MonsterFace, StarIcon, type MonsterMood } from './CandyArt';
 import styles from './karkkikouru.module.css';
 
@@ -417,14 +418,14 @@ export function KarkkikouruPage() {
     <main className={styles.page}>
       <header className={styles.hud}>
         <span className={`${styles.pill} ${styles.timerPill} ${urgent ? styles.timerUrgent : ''}`}>
-          <span aria-hidden="true">⏱</span> {secondsLeft}s
+          <GameArtIcon id="item_stopwatch" className="game-art-inline" /> {secondsLeft}s
         </span>
         <span className={styles.pill}>
-          <span aria-hidden="true">⭐</span> {points}
+          <StarIcon filled /> {points}
         </span>
         {streak >= 2 && (
           <span className={`${styles.pill} ${styles.streakPill}`}>
-            <span aria-hidden="true">🔥</span> x{streak}
+            <GameArtIcon id="flame" className="game-art-inline" /> x{streak}
           </span>
         )}
         <span className={styles.hudSpacer} />
