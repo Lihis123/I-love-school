@@ -11,12 +11,12 @@ export type PeMode = 'hurdles' | 'stars' | 'duck';
 
 export function getPeConfig(grade: GradeLevel) {
   if (grade <= 4) {
-    return { reps: 6, baseWidth: 22, shrinkPerRep: 0, speed: 0.95, fakeOut: false, mode: 'hurdles' as PeMode };
+    return { reps: 6, baseWidth: 22, shrinkPerRep: 0, speed: 0.78, fakeOut: false, mode: 'hurdles' as PeMode };
   }
   if (grade === 5) {
-    return { reps: 9, baseWidth: 15, shrinkPerRep: 0.35, speed: 1.32, fakeOut: true, mode: 'stars' as PeMode };
+    return { reps: 9, baseWidth: 15, shrinkPerRep: 0.35, speed: 1.08, fakeOut: true, mode: 'stars' as PeMode };
   }
-  return { reps: 12, baseWidth: 11.5, shrinkPerRep: 0.3, speed: 1.62, fakeOut: true, mode: 'duck' as PeMode };
+  return { reps: 12, baseWidth: 11.5, shrinkPerRep: 0.3, speed: 1.34, fakeOut: true, mode: 'duck' as PeMode };
 }
 
 interface Hurdle {

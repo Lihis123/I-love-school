@@ -115,9 +115,9 @@ describe('MiniGameHost pause preservation', () => {
       })
     );
 
-    // Advance past 45% of the 15s lesson (6.75s -> 7.2s = 90 ticks of 80ms)
+    // Advance past 45% of the 19s lesson (8.55s -> 8.8s = 110 ticks of 80ms)
     act(() => {
-      vi.advanceTimersByTime(7200);
+      vi.advanceTimersByTime(8800);
     });
 
     const noteText = screen.getByText(/A classmate slides you a secret note!/i);
@@ -161,7 +161,7 @@ describe('MiniGameHost pause preservation', () => {
     );
 
     act(() => {
-      vi.advanceTimersByTime(7600);
+      vi.advanceTimersByTime(9800);
     });
 
     const announcementEl = screen.getByText(/Principal announcement/i);

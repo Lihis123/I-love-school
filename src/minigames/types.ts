@@ -31,7 +31,7 @@ export function getBaseDurationSeconds(
   isSummerSchool: boolean,
   grade?: GradeLevel
 ): number {
-  if (isSummerSchool) return 12;
+  if (isSummerSchool) return 16;
   const def = getSubjectDefinition(subject);
   if (grade === undefined) return def.baseDurationSeconds;
   const offset = Math.max(0, grade - def.minGrade);

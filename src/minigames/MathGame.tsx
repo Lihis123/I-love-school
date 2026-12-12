@@ -230,7 +230,7 @@ function spawnBubbles(q: MathQuestion): Bubble[] {
 }
 
 function bubbleSpeedFor(grade: GradeLevel, timeMultiplier: number): number {
-  const base = grade <= 1 ? 15 : grade === 2 ? 21 : grade === 3 ? 28 : 34;
+  const base = grade <= 1 ? 11 : grade === 2 ? 16 : grade === 3 ? 22 : 29;
   return base / Math.max(0.6, timeMultiplier);
 }
 

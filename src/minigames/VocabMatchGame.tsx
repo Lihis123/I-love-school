@@ -185,8 +185,8 @@ export function VocabMatchGame({
   const [huntPromptKey, setHuntPromptKey] = useState<string | null>(null);
   const [quizIdx, setQuizIdx] = useState(0);
   const [quizRound, setQuizRound] = useState<QuizRound>(() => buildQuizRound(bank, language));
-  const [quizTimeLeft, setQuizTimeLeft] = useState(6000);
-  const quizMs = Math.round(6000 * Math.max(0.7, modifiers.timeMultiplier));
+  const [quizTimeLeft, setQuizTimeLeft] = useState(8000);
+  const quizMs = Math.round(8000 * Math.max(0.7, modifiers.timeMultiplier));
   const prevCheatRef = useRef(cheatSignal);
   const flashTimerRef = useRef<number | null>(null);
   const lockTimerRef = useRef<number | null>(null);

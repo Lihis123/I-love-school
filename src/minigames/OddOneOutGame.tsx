@@ -148,7 +148,7 @@ export function OddOneOutGame({
   const mode = cfg.mode;
   const variantKey = `oddG${Math.min(9, Math.max(7, grade))}` as const;
   const roundMs = Math.round(
-    (cfg.tier === 1 ? 5500 : cfg.mode === 'twin' ? 6800 : cfg.tier === 2 ? 4500 : 3600) *
+    (cfg.tier === 1 ? 7000 : cfg.mode === 'twin' ? 8500 : cfg.tier === 2 ? 5800 : 4800) *
       Math.max(0.7, modifiers.timeMultiplier),
   );
   const [roundIdx, setRoundIdx] = useState(0);

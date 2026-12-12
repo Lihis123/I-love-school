@@ -98,7 +98,7 @@ export function buildBalancedLanguageDeck(
 }
 
 function fallMsFor(grade: GradeLevel, timeMultiplier: number): number {
-  const base = grade <= 1 ? 3000 : grade === 2 ? 2250 : 1650;
+  const base = grade <= 1 ? 3800 : grade === 2 ? 2900 : 2200;
   return Math.round(base * Math.max(0.7, timeMultiplier));
 }
 
@@ -120,7 +120,7 @@ export function LanguageGame({
   const baseFallMs = fallMsFor(grade, modifiers.timeMultiplier);
   const fallMs =
     mode === 'spot'
-      ? Math.round(4200 * Math.max(0.7, modifiers.timeMultiplier))
+      ? Math.round(5200 * Math.max(0.7, modifiers.timeMultiplier))
       : mode === 'drag'
         ? Math.round(baseFallMs * 1.7)
         : baseFallMs;

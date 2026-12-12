@@ -15,9 +15,9 @@ afterEach(() => {
 describe('CraftsHammerGame timing & fairness', () => {
   it('enforces a >= 850ms dwell floor even under negative timeMultiplier debuffs', () => {
     const g6 = getCraftsConfig(6);
-    expect(g6.spawnMs).toBe(1050);
-    expect(getEffectiveCraftsDwellMs(g6.spawnMs, 0.7)).toBe(850);
-    expect(getEffectiveCraftsDwellMs(getCraftsConfig(4).spawnMs, 1.0)).toBe(1450);
+    expect(g6.spawnMs).toBe(1350);
+    expect(getEffectiveCraftsDwellMs(g6.spawnMs, 0.7)).toBe(945);
+    expect(getEffectiveCraftsDwellMs(getCraftsConfig(4).spawnMs, 1.0)).toBe(1800);
   });
 
   it('resets the dwell timer when clicking the first nail late in its window so the second nail does not vanish immediately', () => {
@@ -43,9 +43,9 @@ describe('CraftsHammerGame timing & fairness', () => {
       })
     );
 
-    // Advance 1200ms into the 1450ms window before tapping the first nail
+    // Advance 1500ms into the 1800ms window before tapping the first nail
     act(() => {
-      vi.advanceTimersByTime(1200);
+      vi.advanceTimersByTime(1500);
     });
 
     const findNailBtn = () =>
@@ -54,8 +54,8 @@ describe('CraftsHammerGame timing & fairness', () => {
     expect(firstNailBtn).toBeTruthy();
     fireEvent.click(firstNailBtn!);
 
-    // Second nail should now have a fresh 1450ms window:
-    // At +400ms (total 1600ms > 1450ms!), the second nail MUST still be present in its spawned slot
+    // Second nail should now have a fresh 1800ms window:
+    // At +400ms (total 1900ms > 1800ms!), the second nail MUST still be present in its spawned slot
     act(() => {
       vi.advanceTimersByTime(400);
     });
@@ -94,9 +94,9 @@ describe('CraftsHammerGame timing & fairness', () => {
     const prevNailIdx = buttonsBefore.findIndex((b) => b.className.includes('slotNail'));
     expect(prevNailIdx).toBeGreaterThanOrEqual(0);
 
-    // Let the nail expire after 1450ms and advance 80ms into the grace window
+    // Let the nail expire after 1800ms and advance 80ms into the grace window
     act(() => {
-      vi.advanceTimersByTime(1530);
+      vi.advanceTimersByTime(1880);
     });
 
     const buttonsAfter = screen.getAllByRole('button');

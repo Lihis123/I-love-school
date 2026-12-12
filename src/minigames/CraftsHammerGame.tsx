@@ -13,12 +13,12 @@ export type CraftsMode = 'single' | 'double' | 'order';
 
 export function getCraftsConfig(grade: GradeLevel) {
   if (grade <= 4) {
-    return { targetHits: 10, spawnMs: 1450, hazardChance: 0.2, maxHazards: 1, mistakePenalty: 7, nailsPerRound: 1, mode: 'single' as CraftsMode };
+    return { targetHits: 10, spawnMs: 1800, hazardChance: 0.2, maxHazards: 1, mistakePenalty: 7, nailsPerRound: 1, mode: 'single' as CraftsMode };
   }
   if (grade === 5) {
-    return { targetHits: 15, spawnMs: 1180, hazardChance: 0.55, maxHazards: 2, mistakePenalty: 10, nailsPerRound: 2, mode: 'double' as CraftsMode };
+    return { targetHits: 15, spawnMs: 1500, hazardChance: 0.55, maxHazards: 2, mistakePenalty: 10, nailsPerRound: 2, mode: 'double' as CraftsMode };
   }
-  return { targetHits: 19, spawnMs: 1050, hazardChance: 0.85, maxHazards: 3, mistakePenalty: 14, nailsPerRound: 3, mode: 'order' as CraftsMode };
+  return { targetHits: 19, spawnMs: 1350, hazardChance: 0.85, maxHazards: 3, mistakePenalty: 14, nailsPerRound: 3, mode: 'order' as CraftsMode };
 }
 
 export function getEffectiveCraftsDwellMs(baseMs: number, timeMultiplier: number): number {

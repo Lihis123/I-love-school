@@ -145,7 +145,7 @@ export function ColorMixGame({
   const mode = cfg.mode;
   const variantKey = `colorG${Math.min(3, Math.max(1, grade))}` as const;
   const roundMs = Math.round(
-    (grade <= 1 ? 9500 : grade === 2 ? 8000 : 6500) * Math.max(0.7, modifiers.timeMultiplier),
+    (grade <= 1 ? 12000 : grade === 2 ? 10000 : 8200) * Math.max(0.7, modifiers.timeMultiplier),
   );
 
   const deck = useMemo(() => buildColorMixDeck(grade), [grade]);

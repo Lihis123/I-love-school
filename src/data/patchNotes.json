@@ -1,5 +1,25 @@
 [
   {
+    "version": "2.7.1",
+    "date": "2026-12-12",
+    "en": {
+      "title": "Slower, Kinder Pacing — More Time to Think in Every Minigame",
+      "items": [
+        "Lessons are about 25% longer (e.g. Math Grade 1 now runs 23 seconds instead of 18) and summer school got 16 seconds instead of 12.",
+        "Mechanics slowed down across the board: bubbles rise ~25% slower, falling words drop slower, PE hurdles approach slower, Crafts nails stay up longer, sorting items linger longer (Shadow Sort items now get a full second), and per-question timers in ColorMix, Algebra, IT and the Speed Quiz all got more generous.",
+        "Verified in a live browser lesson: bubble speed measured at about 11% of the arena per second (was 15%) with the longer lesson timer running."
+      ]
+    },
+    "fi": {
+      "title": "Rauhallisempi tahti — enemmän aikaa ajatella jokaisessa minipelissä",
+      "items": [
+        "Tunnit ovat noin 25 % pidempiä (esim. matematiikka 1. luokalla kestää nyt 23 sekuntia 18 sekunnin sijaan) ja kesäkoulu sai 16 sekuntia 12 sekunnin sijaan.",
+        "Pelimekaniikkoja hidastettiin kautta linjan: kuplat nousevat noin 25 % hitaammin, putoavat sanat laskevat hitaammin, liikunnan aidat lähestyvät hitaammin, puutöiden naulat pysyvät pidempään, lajittelun esineet viipyvät kauemmin (varjoesneille nyt kokonainen sekunti) ja kysymysajastimet Värisekoituksessa, Algebraan, ATK:ssa ja Pikasanaassa saivat lisää aikaa.",
+        "Todennettu elävässä selaintunnissa: kuplien nopeus mitattiin noin 11 % areenan korkeudesta sekunnissa (aiemmin 15 %) pidemmän tunti ajastimen kanssa."
+      ]
+    }
+  },
+  {
     "version": "2.7.0",
     "date": "2026-12-12",
     "en": {

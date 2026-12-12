@@ -38,12 +38,12 @@ const ALL_SORT_ITEMS: SortItem[] = [...BIO_ITEMS, ...MUSIC_ITEMS];
 
 export function getSortConfig(grade: GradeLevel) {
   if (grade <= 7) {
-    return { totalItems: 15, itemMs: 1450, showNextPeek: true, mistakePenalty: 0, bins: 2 as const, mysteryChance: 0, mode: 'two-bin' as SortMode };
+    return { totalItems: 15, itemMs: 1800, showNextPeek: true, mistakePenalty: 0, bins: 2 as const, mysteryChance: 0, mode: 'two-bin' as SortMode };
   }
   if (grade === 8) {
-    return { totalItems: 21, itemMs: 1000, showNextPeek: true, mistakePenalty: 3, bins: 3 as const, mysteryChance: 0, mode: 'three-bin' as SortMode };
+    return { totalItems: 21, itemMs: 1300, showNextPeek: true, mistakePenalty: 3, bins: 3 as const, mysteryChance: 0, mode: 'three-bin' as SortMode };
   }
-  return { totalItems: 26, itemMs: 760, showNextPeek: false, mistakePenalty: 5, bins: 3 as const, mysteryChance: 0.35, mode: 'shadow' as SortMode };
+  return { totalItems: 26, itemMs: 1000, showNextPeek: false, mistakePenalty: 5, bins: 3 as const, mysteryChance: 0.35, mode: 'shadow' as SortMode };
 }
 
 function nextRandomItem(mode: SortMode): SortItem {

@@ -190,7 +190,7 @@ export function OperatorBlitzGame({
   const mode = cfg.mode;
   const variantKey = `opG${Math.min(9, Math.max(7, grade))}` as const;
   const questionMs = Math.round(
-    (grade <= 7 ? 9500 : grade === 8 ? 8000 : 6500) * Math.max(0.7, modifiers.timeMultiplier),
+    (grade <= 7 ? 12000 : grade === 8 ? 10000 : 8200) * Math.max(0.7, modifiers.timeMultiplier),
   );
   const [question, setQuestion] = useState<BlitzQuestion>(() => generateBlitzQuestion(grade, mode));
   const [stage, setStage] = useState<1 | 2>(1);
