@@ -7,20 +7,24 @@ import { GameArtIcon } from '../components/GameArt';
 import styles from './PeGame.module.css';
 import type { MiniGameProps } from './types';
 
+export type PeMode = 'hurdles' | 'stars' | 'duck';
+
 export function getPeConfig(grade: GradeLevel) {
   if (grade <= 4) {
-    return { reps: 6, baseWidth: 22, shrinkPerRep: 0, speed: 0.95, fakeOut: false };
+    return { reps: 6, baseWidth: 22, shrinkPerRep: 0, speed: 0.95, fakeOut: false, mode: 'hurdles' as PeMode };
   }
   if (grade === 5) {
-    return { reps: 9, baseWidth: 15, shrinkPerRep: 0.35, speed: 1.32, fakeOut: true };
+    return { reps: 9, baseWidth: 15, shrinkPerRep: 0.35, speed: 1.32, fakeOut: true, mode: 'stars' as PeMode };
   }
-  return { reps: 12, baseWidth: 11.5, shrinkPerRep: 0.3, speed: 1.62, fakeOut: true };
+  return { reps: 12, baseWidth: 11.5, shrinkPerRep: 0.3, speed: 1.62, fakeOut: true, mode: 'duck' as PeMode };
 }
 
 interface Hurdle {
   id: number;
   x: number; // percent of arena width
   resolved: boolean;
+  kind: 'jump' | 'duck';
+  star: boolean;
 }
 
 const RUNNER_X = 14; // percent
@@ -40,6 +44,9 @@ export function PeGame({
   onComplete,
 }: MiniGameProps) {
   const cfg = getPeConfig(grade);
+  const mode = cfg.mode;
+  const variantKey = `peG${Math.min(6, Math.max(4, grade))}` as const;
+  const [ducking, setDucking] = useState(false);
   const [resolved, setResolved] = useState(0);
   const [hits, setHits] = useState(0);
   const [hurdles, setHurdles] = useState<Hurdle[]>([]);
@@ -49,6 +56,7 @@ export function PeGame({
   const [dist, setDist] = useState(0);
 
   const jumpStartRef = useRef<number | null>(null);
+  const duckStartRef = useRef<number | null>(null);
   const stateRef = useRef({ resolved: 0, hits: 0 });
   const doneRef = useRef(false);
   const prevCheatRef = useRef(cheatSignal);
@@ -97,6 +105,21 @@ export function PeGame({
     soundFx.tap();
   }, [paused]);
 
+  const doDuck = useCallback(() => {
+    if (paused || doneRef.current) return;
+    const now = performance.now();
+    if (duckStartRef.current !== null && now - duckStartRef.current < JUMP_MS) return;
+    duckStartRef.current = now;
+    setDucking(true);
+    soundFx.tap();
+    window.setTimeout(() => {
+      if (duckStartRef.current === now) {
+        duckStartRef.current = null;
+        setDucking(false);
+      }
+    }, JUMP_MS);
+  }, [paused]);
+
   useEffect(() => {
     if (cheatSignal > prevCheatRef.current) {
       prevCheatRef.current = cheatSignal;
@@ -129,6 +152,18 @@ export function PeGame({
         }
       }
 
+      // Duck pose (Grade 6)
+      let duckT: number | null = null;
+      if (duckStartRef.current !== null) {
+        const t = (now - duckStartRef.current) / JUMP_MS;
+        if (t >= 1) {
+          duckStartRef.current = null;
+          setDucking(false);
+        } else {
+          duckT = t;
+        }
+      }
+
       // Speed with optional fake-out surges
       let speedFactor = 1.0;
       if (cfg.fakeOut) {
@@ -149,7 +184,16 @@ export function PeGame({
           stateRef.current.resolved + next.filter((h) => !h.resolved).length < cfg.reps &&
           (next.length === 0 || newest < 72)
         ) {
-          next = [...next, { id: ++hurdleSeq, x: 106, resolved: false }];
+          next = [
+            ...next,
+            {
+              id: ++hurdleSeq,
+              x: 106,
+              resolved: false,
+              kind: mode === 'duck' && Math.random() < 0.45 ? 'duck' : 'jump',
+              star: mode === 'stars' && Math.random() < 0.5,
+            },
+          ];
         }
         // Resolve crossings
         for (const h of next) {
@@ -159,10 +203,20 @@ export function PeGame({
             const perfectWindow = clamp(cfg.baseWidth * modifiers.zoneMultiplier, 8, 40);
             const jt = jumpT;
             const airborne = jt !== null && jt > 0.1 && jt < 0.92;
-            const perfect = airborne && jt !== null && jt > 0.5 - perfectWindow / 220 && jt < 0.5 + perfectWindow / 220;
+            const duckPose = duckT !== null;
+            const poseOk = h.kind === 'duck' ? duckPose : airborne;
+            const perfectWindowHit =
+              airborne &&
+              jt !== null &&
+              jt > 0.5 - perfectWindow / 220 &&
+              jt < 0.5 + perfectWindow / 220;
+            const perfect =
+              (h.kind === 'duck' && duckT !== null && duckT > 0.2 && duckT < 0.85) ||
+              perfectWindowHit ||
+              (mode === 'stars' && h.star && airborne);
             window.setTimeout(() => {
               if (doneRef.current) return;
-              if (airborne) {
+              if (poseOk) {
                 if (perfect) {
                   soundFx.whistle();
                   showFeedback('perfect');
@@ -196,6 +250,7 @@ export function PeGame({
     return () => window.clearInterval(iv);
   }, [
     paused,
+    mode,
     cfg.fakeOut,
     cfg.speed,
     cfg.baseWidth,
@@ -220,7 +275,7 @@ export function PeGame({
             total: cfg.reps,
           })}
         </span>
-        <span>{translate(language, 'ui.tapInZone')}</span>
+        <span>{translate(language, `minigames.variants.${variantKey}.how`)}</span>
       </div>
 
       <div className={styles.stageTrack} aria-hidden="true">
@@ -243,6 +298,7 @@ export function PeGame({
         onPointerDown={doJump}
         role="presentation"
       >
+        <span className={styles.modeRibbon}>{translate(language, `minigames.variants.${variantKey}.name`)}</span>
         <div className={styles.runSun} aria-hidden="true" />
         <div className={styles.runCrowd} aria-hidden="true">
           {Array.from({ length: 12 }, (_, i) => (
@@ -254,7 +310,8 @@ export function PeGame({
           key={crashKey}
           style={{
             left: `${RUNNER_X}%`,
-            transform: `translateY(${jumpY}px)${crashKey ? '' : ''}`,
+            transform: `translateY(${jumpY}px) scaleY(${ducking ? 0.58 : 1})`,
+            transformOrigin: 'bottom center',
           }}
         >
           <GameArtIcon id="pe_runner" className={styles.runnerArt} />
@@ -264,15 +321,36 @@ export function PeGame({
             <GameArtIcon id="sweat_drop" className={styles.stageArtSm} />
           </span>
         )}
-        {hurdles.map((h) => (
-          <div key={h.id} className={styles.hurdle} style={{ left: `${h.x}%` }} aria-hidden="true">
-            <div className={styles.hurdleBar} />
-            <div className={styles.hurdleLegs}>
-              <span />
-              <span />
+        {hurdles.map((h) =>
+          h.kind === 'duck' ? (
+            <div
+              key={h.id}
+              className={`${styles.hurdle} ${styles.hurdleDuck}`}
+              style={{ left: `${h.x}%` }}
+              aria-hidden="true"
+            >
+              <div className={styles.duckHangers}>
+                <span />
+                <span />
+              </div>
+              <div className={styles.duckBar} />
+              <span className={styles.duckSign}>▼</span>
             </div>
-          </div>
-        ))}
+          ) : (
+            <div key={h.id} className={styles.hurdle} style={{ left: `${h.x}%` }} aria-hidden="true">
+              {h.star && (
+                <span className={styles.hurdleStar}>
+                  <GameArtIcon id="sticker_star" className={styles.hurdleStarArt} />
+                </span>
+              )}
+              <div className={styles.hurdleBar} />
+              <div className={styles.hurdleLegs}>
+                <span />
+                <span />
+              </div>
+            </div>
+          ),
+        )}
         <div
           className={styles.runTrack}
           style={{ backgroundPositionX: `${-dist}px` }}
@@ -298,9 +376,20 @@ export function PeGame({
               : ''}
       </div>
 
-      <button type="button" className={`btn-primary ${styles.tapBtn}`} onClick={doJump}>
-        {translate(language, 'ui.jumpBtn')}
-      </button>
+      {mode === 'duck' ? (
+        <div className={styles.actionRow}>
+          <button type="button" className={`btn-primary ${styles.tapBtn}`} onClick={doJump}>
+            <span aria-hidden="true">▲</span> {translate(language, 'ui.jumpBtn')}
+          </button>
+          <button type="button" className={`${styles.tapBtn} ${styles.duckBtn}`} onClick={doDuck}>
+            <span aria-hidden="true">▼</span> {translate(language, 'ui.duckBtn')}
+          </button>
+        </div>
+      ) : (
+        <button type="button" className={`btn-primary ${styles.tapBtn}`} onClick={doJump}>
+          {translate(language, 'ui.jumpBtn')}
+        </button>
+      )}
     </div>
   );
 }

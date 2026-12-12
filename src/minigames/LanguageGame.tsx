@@ -7,14 +7,37 @@ import { GameArtIcon } from '../components/GameArt';
 import styles from './LanguageGame.module.css';
 import type { MiniGameProps } from './types';
 
+export type LanguageMode = 'fall' | 'drag' | 'spot';
+
 export function getLanguageConfig(grade: GradeLevel) {
   if (grade <= 1) {
-    return { target: 7, bankTier: 'tier1' as const, mistakePenalty: 0 };
+    return { target: 7, bankTier: 'tier1' as const, mistakePenalty: 0, mode: 'fall' as LanguageMode };
   }
   if (grade === 2) {
-    return { target: 11, bankTier: 'tier2' as const, mistakePenalty: 3 };
+    return { target: 11, bankTier: 'tier2' as const, mistakePenalty: 3, mode: 'drag' as LanguageMode };
   }
-  return { target: 15, bankTier: 'tier3' as const, mistakePenalty: 5 };
+  return { target: 15, bankTier: 'tier3' as const, mistakePenalty: 5, mode: 'spot' as LanguageMode };
+}
+
+export interface SpotRound {
+  tiles: WordBankEntry[];
+}
+
+/** Grade 3 "Spot the Mistake": each round is 3 correct words + exactly 1 misspelling. */
+export function buildSpotDeck(
+  bank: readonly WordBankEntry[],
+  count: number,
+  rng: () => number = Math.random,
+): SpotRound[] {
+  const truePool = bank.filter((w) => w.isCorrect);
+  const falsePool = bank.filter((w) => !w.isCorrect);
+  const rounds: SpotRound[] = [];
+  for (let i = 0; i < count; i++) {
+    const fake = falsePool[Math.floor(rng() * falsePool.length)] ?? { word: 'techer', isCorrect: false };
+    const goods = shuffleArray(truePool, rng).slice(0, 3);
+    rounds.push({ tiles: shuffleArray([fake, ...goods], rng) });
+  }
+  return rounds;
 }
 
 export function buildBalancedLanguageDeck(
@@ -92,11 +115,24 @@ export function LanguageGame({
 }: MiniGameProps) {
   const cfg = getLanguageConfig(grade);
   const target = cfg.target;
-  const fallMs = fallMsFor(grade, modifiers.timeMultiplier);
+  const mode = cfg.mode;
+  const variantKey = `languageG${Math.min(3, Math.max(1, grade))}` as const;
+  const baseFallMs = fallMsFor(grade, modifiers.timeMultiplier);
+  const fallMs =
+    mode === 'spot'
+      ? Math.round(4200 * Math.max(0.7, modifiers.timeMultiplier))
+      : mode === 'drag'
+        ? Math.round(baseFallMs * 1.7)
+        : baseFallMs;
 
   const deck = useMemo(() => {
     const bank = getWordBank(language, cfg.bankTier);
     return buildBalancedLanguageDeck(bank, target);
+  }, [language, cfg.bankTier, target]);
+
+  const spotDeck = useMemo(() => {
+    const bank = getWordBank(language, cfg.bankTier);
+    return buildSpotDeck(bank, target);
   }, [language, cfg.bankTier, target]);
 
   const [index, setIndex] = useState(0);
@@ -108,6 +144,8 @@ export function LanguageGame({
   const [stamp, setStamp] = useState<'✓' | '✗' | null>(null);
   const [fall, setFall] = useState(0);
   const touchStartX = useRef<number | null>(null);
+  const pointerStartX = useRef<number | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
   const prevCheatRef = useRef(cheatSignal);
   const flashTimerRef = useRef<number | null>(null);
   const doneRef = useRef(false);
@@ -184,6 +222,33 @@ export function LanguageGame({
     [paused, currentCard, combo, modifiers.mistakeShields, onConsumeShield, onActionFeedback, advance, triggerFlash]
   );
 
+  const handleSpotPick = useCallback(
+    (entry: WordBankEntry) => {
+      if (paused || doneRef.current) return;
+      const isHit = entry.isCorrect === false;
+      if (isHit) {
+        const nextCombo = combo + 1;
+        if (nextCombo >= 2) soundFx.streak(nextCombo);
+        else soundFx.correct();
+        triggerFlash('ok');
+        onActionFeedback?.('ok');
+        advance(true);
+      } else if (modifiers.mistakeShields > 0) {
+        onConsumeShield();
+        soundFx.tap();
+        triggerFlash('ok');
+        onActionFeedback?.('ok');
+        advance(true);
+      } else {
+        soundFx.wrong();
+        triggerFlash('err');
+        onActionFeedback?.('err');
+        advance(false);
+      }
+    },
+    [paused, combo, modifiers.mistakeShields, onConsumeShield, onActionFeedback, advance, triggerFlash],
+  );
+
   const handleTimeout = useCallback(() => {
     if (paused || doneRef.current) return;
     if (modifiers.mistakeShields > 0) {
@@ -250,76 +315,141 @@ export function LanguageGame({
             <GameArtIcon id="flame" className="game-art-inline" /> {translate(language, 'ui.comboLabel', { combo })}
           </span>
         ) : (
-          <span>{translate(language, 'subjects.language_early.hint')}</span>
+          <span>{translate(language, `minigames.variants.${variantKey}.how`)}</span>
         )}
       </div>
 
-      <div
-        className={`${styles.fallArena} ${
-          flash === 'ok' ? styles.flashOk : flash === 'err' ? styles.flashErr : ''
-        }`}
-      >
+      {mode === 'spot' ? (
         <div
-          className={`${styles.wordCard} ${styles.fallingWord}`}
-          style={{
-            top: `${fall * 68}%`,
-            ...(dragStyle ?? {}),
-          }}
-          onTouchStart={(e) => {
-            if (paused) return;
-            touchStartX.current = e.touches[0]?.clientX ?? null;
-          }}
-          onTouchMove={(e) => {
-            if (paused || touchStartX.current === null) return;
-            const x = e.touches[0]?.clientX ?? touchStartX.current;
-            setDragX(Math.max(-90, Math.min(90, x - touchStartX.current)));
-          }}
-          onTouchEnd={(e) => {
-            if (touchStartX.current === null) return;
-            const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
-            const dx = endX - touchStartX.current;
-            touchStartX.current = null;
-            setDragX(0);
-            if (paused) return;
-            if (dx > 45) handleChoice(true);
-            else if (dx < -45) handleChoice(false);
-          }}
+          className={`${styles.spotArena} ${
+            flash === 'ok' ? styles.flashOk : flash === 'err' ? styles.flashErr : ''
+          }`}
         >
-          {stamp && (
-            <span
-              className={`${styles.redPenStamp} ${
-                stamp === '✓' ? styles.stampOk : styles.stampErr
-              }`}
-              aria-hidden="true"
-            >
-              {stamp}
+          <span className={styles.modeRibbon}>{translate(language, `minigames.variants.${variantKey}.name`)}</span>
+          <div className={styles.spotGrid}>
+            {(spotDeck[Math.min(index, spotDeck.length - 1)]?.tiles ?? []).map((tile) => (
+              <button
+                key={`${index}-${tile.word}`}
+                type="button"
+                className={styles.spotTile}
+                onClick={() => handleSpotPick(tile)}
+              >
+                {tile.word}
+              </button>
+            ))}
+          </div>
+          <div className={styles.fallTimerTrack} aria-hidden="true">
+            <div className={styles.fallTimerFill} style={{ width: `${Math.round((1 - fall) * 100)}%` }} />
+          </div>
+        </div>
+      ) : (
+        <>
+          <div
+            className={`${styles.fallArena} ${
+              flash === 'ok' ? styles.flashOk : flash === 'err' ? styles.flashErr : ''
+            } ${mode === 'drag' ? styles.dragArena : ''}`}
+          >
+            <span className={styles.modeRibbon}>{translate(language, `minigames.variants.${variantKey}.name`)}</span>
+            <span className={styles.decoTopLeft} aria-hidden="true">
+              <GameArtIcon id="sticker_owl" className={styles.decoArt} />
             </span>
-          )}
-          <span key={index} className={styles.wordPop}>
-            {currentCard.word}
-          </span>
-        </div>
-        <div className={styles.fallTimerTrack} aria-hidden="true">
-          <div className={styles.fallTimerFill} style={{ width: `${Math.round((1 - fall) * 100)}%` }} />
-        </div>
-      </div>
+            <span className={styles.decoTopRight} aria-hidden="true">
+              <GameArtIcon id="sticker_star" className={styles.decoArt} />
+            </span>
+            <div
+              className={`${styles.wordCard} ${styles.fallingWord} ${mode === 'drag' ? styles.rescueCard : ''} ${
+                isDragging ? styles.cardDragging : ''
+              }`}
+              style={{
+                top: mode === 'drag' ? '22%' : `${fall * 62}%`,
+                ...(dragStyle ?? {}),
+              }}
+              onTouchStart={(e) => {
+                if (paused || mode === 'drag') return;
+                touchStartX.current = e.touches[0]?.clientX ?? null;
+              }}
+              onTouchMove={(e) => {
+                if (paused || mode === 'drag' || touchStartX.current === null) return;
+                const x = e.touches[0]?.clientX ?? touchStartX.current;
+                setDragX(Math.max(-90, Math.min(90, x - touchStartX.current)));
+              }}
+              onTouchEnd={(e) => {
+                if (mode === 'drag' || touchStartX.current === null) return;
+                const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
+                const dx = endX - touchStartX.current;
+                touchStartX.current = null;
+                setDragX(0);
+                if (paused) return;
+                if (dx > 45) handleChoice(true);
+                else if (dx < -45) handleChoice(false);
+              }}
+              onPointerDown={(e) => {
+                if (paused || mode !== 'drag') return;
+                pointerStartX.current = e.clientX;
+                setIsDragging(true);
+                (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+              }}
+              onPointerMove={(e) => {
+                if (paused || mode !== 'drag' || pointerStartX.current === null) return;
+                setDragX(Math.max(-130, Math.min(130, e.clientX - pointerStartX.current)));
+              }}
+              onPointerUp={(e) => {
+                if (mode !== 'drag' || pointerStartX.current === null) return;
+                const dx = e.clientX - pointerStartX.current;
+                pointerStartX.current = null;
+                setIsDragging(false);
+                setDragX(0);
+                if (paused) return;
+                if (dx > 55) handleChoice(true);
+                else if (dx < -55) handleChoice(false);
+              }}
+              onPointerCancel={() => {
+                pointerStartX.current = null;
+                setIsDragging(false);
+                setDragX(0);
+              }}
+            >
+              {stamp && (
+                <span
+                  className={`${styles.redPenStamp} ${
+                    stamp === '✓' ? styles.stampOk : styles.stampErr
+                  }`}
+                  aria-hidden="true"
+                >
+                  {stamp}
+                </span>
+              )}
+              <span key={index} className={styles.wordPop}>
+                {currentCard.word}
+              </span>
+            </div>
+            <div className={styles.fallTimerTrack} aria-hidden="true">
+              <div className={styles.fallTimerFill} style={{ width: `${Math.round((1 - fall) * 100)}%` }} />
+            </div>
+          </div>
 
-      <div className={styles.btnRow}>
-        <button
-          type="button"
-          className={styles.wrongBtn}
-          onClick={() => handleChoice(false)}
-        >
-          {translate(language, 'ui.wrongBtn')}
-        </button>
-        <button
-          type="button"
-          className={styles.correctBtn}
-          onClick={() => handleChoice(true)}
-        >
-          {translate(language, 'ui.correctBtn')}
-        </button>
-      </div>
+          <div className={`${styles.btnRow} ${mode === 'drag' ? styles.binRow : ''}`}>
+            <button
+              type="button"
+              className={`${styles.wrongBtn} ${mode === 'drag' ? styles.binBtn : ''} ${
+                mode === 'drag' && dragX < -24 ? styles.binHot : ''
+              }`}
+              onClick={() => handleChoice(false)}
+            >
+              <span aria-hidden="true">✗</span> {translate(language, 'ui.wrongBtn')}
+            </button>
+            <button
+              type="button"
+              className={`${styles.correctBtn} ${mode === 'drag' ? styles.binBtn : ''} ${
+                mode === 'drag' && dragX > 24 ? styles.binHot : ''
+              }`}
+              onClick={() => handleChoice(true)}
+            >
+              <span aria-hidden="true">✓</span> {translate(language, 'ui.correctBtn')}
+            </button>
+          </div>
+        </>
+      )}
     </div>
   );
 }

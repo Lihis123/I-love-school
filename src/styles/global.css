@@ -301,6 +301,21 @@ button:disabled {
   75% { transform: rotate(3deg) scale(1.02); }
 }
 
+@keyframes ilsFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes ilsSparkle {
+  0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  50% { transform: scale(1.35) rotate(18deg); opacity: 0.75; }
+}
+
+@keyframes ilsBob {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-5px) rotate(2deg); }
+}
+
 .screen-enter {
   animation: ilsScreenEnter 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }

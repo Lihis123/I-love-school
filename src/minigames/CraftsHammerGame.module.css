@@ -27,17 +27,66 @@
   position: relative;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  max-width: 264px;
+  gap: 10px;
+  max-width: 336px;
   width: 100%;
   margin: 4px auto;
-  padding: 12px;
-  border-radius: 18px;
-  border: 2px solid #92400e;
+  padding: 38px 14px 14px;
+  border-radius: 24px;
+  border: 3px solid #78350f;
   background:
-    repeating-linear-gradient(90deg, rgba(120, 53, 15, 0.16) 0 2px, transparent 2px 34px),
+    radial-gradient(circle at 12% 8%, rgba(255, 255, 255, 0.35), transparent 30%),
+    repeating-linear-gradient(90deg, rgba(120, 53, 15, 0.2) 0 2px, transparent 2px 34px),
+    repeating-linear-gradient(0deg, rgba(255, 237, 213, 0.12) 0 6px, transparent 6px 22px),
     linear-gradient(160deg, #d97706 0%, #b45309 48%, #92400e 100%);
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), 0 6px 14px rgba(120, 53, 15, 0.3);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.4),
+    inset 0 -10px 20px rgba(69, 26, 3, 0.35),
+    0 12px 24px rgba(120, 53, 15, 0.35);
+}
+
+.modeRibbon {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, #fbbf24, #f59e0b);
+  color: #451a03;
+  font-size: 0.68rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 5px 16px 6px;
+  border-radius: 0 0 14px 14px;
+  box-shadow: 0 3px 8px rgba(69, 26, 3, 0.45);
+  white-space: nowrap;
+  z-index: 6;
+}
+
+.orderBadge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fde68a, #f59e0b 65%, #b45309);
+  border: 2px solid #78350f;
+  color: #451a03;
+  font-size: 0.85rem;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 6px rgba(69, 26, 3, 0.4);
+  z-index: 3;
+}
+
+.slotNext {
+  box-shadow:
+    0 0 0 4px rgba(250, 204, 21, 0.85),
+    0 0 22px rgba(250, 204, 21, 0.75),
+    inset 0 0 14px rgba(250, 204, 21, 0.5) !important;
 }
 
 .comboPill {
@@ -103,15 +152,23 @@
   position: relative;
   overflow: hidden;
   aspect-ratio: 1;
-  min-height: 62px;
+  min-height: 68px;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 1.65rem;
-  background: #FEF3C7;
-  border: 2px solid #D97706;
-  border-radius: var(--radius-md);
+  background: radial-gradient(circle at 32% 28%, #fffbeb, #fef3c7 70%);
+  border: 3px solid #b45309;
+  border-radius: 18px;
+  box-shadow: inset 0 -6px 12px rgba(146, 64, 14, 0.18), inset 0 2px 0 rgba(255, 255, 255, 0.7), 0 4px 8px rgba(69, 26, 3, 0.3);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   transition: transform 0.1s ease, background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.slot:active {
+  transform: scale(0.94);
 }
 
 .slotNail {
@@ -179,9 +236,10 @@
 }
 
 .pieceArt {
-  width: 36px;
-  height: 36px;
+  width: 48px;
+  height: 48px;
   display: block;
+  filter: drop-shadow(0 3px 3px rgba(69, 26, 3, 0.35));
 }
 
 @media (prefers-reduced-motion: reduce) {

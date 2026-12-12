@@ -72,6 +72,8 @@ export const COLOR_RECIPES: readonly ColorRecipe[] = [
   { id: 'dark_purple', ingredients: ['black', 'blue', 'red'], hex: '#4C1D95', art: 'recipe_blueberries', tier: 3 },
 ];
 
+export type ColorMixMode = 'guided' | 'mystery' | 'master';
+
 export function getColorMixConfig(grade: GradeLevel) {
   if (grade <= 1) {
     return {
@@ -80,6 +82,7 @@ export function getColorMixConfig(grade: GradeLevel) {
       maxDrops: 2,
       minTier3Rounds: 0,
       mistakePenalty: 0,
+      mode: 'guided' as ColorMixMode,
     };
   }
   if (grade === 2) {
@@ -89,6 +92,7 @@ export function getColorMixConfig(grade: GradeLevel) {
       maxDrops: 2,
       minTier3Rounds: 0,
       mistakePenalty: 3,
+      mode: 'mystery' as ColorMixMode,
     };
   }
   return {
@@ -97,6 +101,7 @@ export function getColorMixConfig(grade: GradeLevel) {
     maxDrops: 3,
     minTier3Rounds: 6,
     mistakePenalty: 5,
+    mode: 'master' as ColorMixMode,
   };
 }
 
@@ -137,6 +142,8 @@ export function ColorMixGame({
 }: MiniGameProps) {
   const cfg = getColorMixConfig(grade);
   const target = cfg.target;
+  const mode = cfg.mode;
+  const variantKey = `colorG${Math.min(3, Math.max(1, grade))}` as const;
   const roundMs = Math.round(
     (grade <= 1 ? 9500 : grade === 2 ? 8000 : 6500) * Math.max(0.7, modifiers.timeMultiplier),
   );
@@ -240,7 +247,7 @@ export function ColorMixGame({
   }, [cheatSignal, advance, triggerFlash, onActionFeedback]);
 
   const handleRemoveSlot = (slotIdx: number) => {
-    if (paused) return;
+    if (paused || mode === 'master') return;
     if (slotIdx >= selected.length) return;
     soundFx.tap();
     setSelected((prev) => prev.filter((_, i) => i !== slotIdx));
@@ -249,6 +256,7 @@ export function ColorMixGame({
   const handlePigmentTap = (pigmentId: PigmentId, paletteIdx: number) => {
     if (paused) return;
     if (selected.includes(pigmentId)) {
+      if (mode === 'master') return;
       soundFx.tap();
       setSelected((prev) => prev.filter((p) => p !== pigmentId));
       return;
@@ -296,7 +304,7 @@ export function ColorMixGame({
             <GameArtIcon id="flame" className="game-art-inline" /> {translate(language, 'ui.comboLabel', { combo })}
           </span>
         ) : (
-          <span>{translate(language, 'subjects.memory_early.hint')}</span>
+          <span>{translate(language, `minigames.variants.${variantKey}.how`)}</span>
         )}
       </div>
 
@@ -311,6 +319,7 @@ export function ColorMixGame({
             style={{ width: `${Math.max(0, Math.min(100, (timeLeft / roundMs) * 100))}%` }}
           />
         </div>
+        <span className={styles.modeRibbon}>{translate(language, `minigames.variants.${variantKey}.name`)}</span>
         <div key={roundIdx} className={styles.targetRow}>
           <span
             className={`${styles.targetSwatch} ${roundIdx % 3 === 2 ? styles.goldenTarget : ''}`}
@@ -320,9 +329,15 @@ export function ColorMixGame({
             <GameArtIcon id={recipe.art} className={styles.targetArt} />
           </span>
           <div className={styles.targetMeta}>
-            <span className={styles.targetName}>
-              {translate(language, `minigames.colorMix.recipes.${recipe.id}`)}
-            </span>
+            {mode === 'mystery' ? (
+              <span className={styles.targetName} aria-hidden="true">
+                ???
+              </span>
+            ) : (
+              <span className={styles.targetName}>
+                {translate(language, `minigames.colorMix.recipes.${recipe.id}`)}
+              </span>
+            )}
             <span className={styles.mixBadge}>
               {translate(language, 'minigames.colorMix.mixCount', {
                 count: recipe.ingredients.length,
@@ -381,6 +396,7 @@ export function ColorMixGame({
               key={id}
               type="button"
               data-pigment={id}
+              aria-label={translate(language, `minigames.colorMix.pigments.${id}`)}
               aria-pressed={isSelected}
               className={`${styles.tubeBtn} ${isSelected ? styles.tubeSelected : ''}`}
               onClick={() => handlePigmentTap(id, idx)}
@@ -393,7 +409,9 @@ export function ColorMixGame({
                 }}
                 aria-hidden="true"
               />
-              <span>{translate(language, `minigames.colorMix.pigments.${id}`)}</span>
+              {mode === 'mystery' ? null : (
+                <span>{translate(language, `minigames.colorMix.pigments.${id}`)}</span>
+              )}
             </button>
           );
         })}

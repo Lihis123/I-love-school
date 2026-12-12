@@ -57,37 +57,79 @@ const HARD_PAIRS: SymbolPair[] = [
   { a: 'oo_page', b: 'oo_page_curl' },
 ];
 
-interface GridRound {
+export type OddMode = 'odd' | 'mirror' | 'twin';
+
+export interface GridRound {
   gridSize: number;
   cols: 3 | 4 | 5;
   normal: string;
   odd: string;
   oddIdx: number;
+  oddIdxs: number[];
   mono: boolean;
+  flipKind: 'mirror' | 'rotate' | null;
 }
 
 export function getItConfig(grade: GradeLevel) {
   if (grade <= 7) {
-    return { rounds: 7, gridSize: 9, cols: 3 as const, tier: 1 as const, mistakePenalty: 0 };
+    return { rounds: 7, gridSize: 9, cols: 3 as const, tier: 1 as const, mistakePenalty: 0, mode: 'odd' as OddMode };
   }
   if (grade === 8) {
-    return { rounds: 11, gridSize: 16, cols: 4 as const, tier: 2 as const, mistakePenalty: 3 };
+    return { rounds: 11, gridSize: 16, cols: 4 as const, tier: 2 as const, mistakePenalty: 3, mode: 'mirror' as OddMode };
   }
-  return { rounds: 15, gridSize: 25, cols: 5 as const, tier: 3 as const, mistakePenalty: 5 };
+  return { rounds: 15, gridSize: 25, cols: 5 as const, tier: 3 as const, mistakePenalty: 5, mode: 'twin' as OddMode };
 }
 
-function makeRound(grade: GradeLevel): GridRound {
+export function makeRound(grade: GradeLevel): GridRound {
   const cfg = getItConfig(grade);
+
+  // Grade 8 "Mirror Glitch": every cell identical, one is flipped/rotated.
+  // Only asymmetric icons are used so the flip is actually visible.
+  if (cfg.mode === 'mirror') {
+    const MIRROR_ICONS = [
+      'oo_folder',
+      'oo_folder_open',
+      'oo_page',
+      'oo_page_curl',
+      'oo_clock3',
+      'oo_arrow_ne',
+      'oo_arrow_w',
+      'oo_arrow_se',
+      'oo_arrow_sw',
+    ];
+    const icon = MIRROR_ICONS[Math.floor(Math.random() * MIRROR_ICONS.length)];
+    const oddIdx = Math.floor(Math.random() * cfg.gridSize);
+    return {
+      gridSize: cfg.gridSize,
+      cols: cfg.cols,
+      normal: icon,
+      odd: icon,
+      oddIdx,
+      oddIdxs: [oddIdx],
+      mono: false,
+      flipKind: Math.random() < 0.5 ? 'mirror' : 'rotate',
+    };
+  }
+
   const pool = cfg.tier === 1 ? EASY_PAIRS : cfg.tier === 2 ? MEDIUM_PAIRS : HARD_PAIRS;
   const pair = pool[Math.floor(Math.random() * pool.length)];
   const flip = Math.random() < 0.5;
+  const oddIdx = Math.floor(Math.random() * cfg.gridSize);
+  let oddIdxs = [oddIdx];
+  if (cfg.mode === 'twin') {
+    let second = Math.floor(Math.random() * cfg.gridSize);
+    if (second === oddIdx) second = (oddIdx + 1 + Math.floor(Math.random() * (cfg.gridSize - 1))) % cfg.gridSize;
+    oddIdxs = [oddIdx, second];
+  }
   return {
     gridSize: cfg.gridSize,
     cols: cfg.cols,
     normal: flip ? pair.a : pair.b,
     odd: flip ? pair.b : pair.a,
-    oddIdx: Math.floor(Math.random() * cfg.gridSize),
+    oddIdx,
+    oddIdxs,
     mono: Boolean(pair.mono),
+    flipKind: null,
   };
 }
 
@@ -103,8 +145,11 @@ export function OddOneOutGame({
   onComplete,
 }: MiniGameProps) {
   const cfg = getItConfig(grade);
+  const mode = cfg.mode;
+  const variantKey = `oddG${Math.min(9, Math.max(7, grade))}` as const;
   const roundMs = Math.round(
-    (cfg.tier === 1 ? 5500 : cfg.tier === 2 ? 4500 : 3600) * Math.max(0.7, modifiers.timeMultiplier),
+    (cfg.tier === 1 ? 5500 : cfg.mode === 'twin' ? 6800 : cfg.tier === 2 ? 4500 : 3600) *
+      Math.max(0.7, modifiers.timeMultiplier),
   );
   const [roundIdx, setRoundIdx] = useState(0);
   const [correct, setCorrect] = useState(0);
@@ -112,6 +157,9 @@ export function OddOneOutGame({
   const [combo, setCombo] = useState(0);
   const [round, setRound] = useState<GridRound>(() => makeRound(grade));
   const [cellFlash, setCellFlash] = useState<{ idx: number; kind: 'ok' | 'err' } | null>(null);
+  const [foundOdds, setFoundOdds] = useState<Set<number>>(new Set());
+  const foundOddsRef = useRef<Set<number>>(new Set());
+  const wrongsThisRoundRef = useRef(0);
   const [timeLeft, setTimeLeft] = useState(roundMs);
   const prevCheatRef = useRef(cheatSignal);
   const flashTimerRef = useRef<number | null>(null);
@@ -142,6 +190,9 @@ export function OddOneOutGame({
         onComplete(score);
         return;
       }
+      setFoundOdds(new Set());
+      foundOddsRef.current = new Set();
+      wrongsThisRoundRef.current = 0;
       setRound(makeRound(grade));
     },
     [roundIdx, correct, mistakes, cfg.rounds, cfg.mistakePenalty, onScoreChange, onComplete, grade]
@@ -189,6 +240,43 @@ export function OddOneOutGame({
 
   const handleCellTap = (idx: number) => {
     if (paused) return;
+    // Twin Glitch (Grade 9): find BOTH different cells in the same round.
+    if (mode === 'twin') {
+      if (foundOddsRef.current.has(idx)) return;
+      if (round.oddIdxs.includes(idx)) {
+        foundOddsRef.current.add(idx);
+        const nextFound = new Set(foundOddsRef.current);
+        setFoundOdds(nextFound);
+        setCellFlash({ idx, kind: 'ok' });
+        const nextCombo = combo + 1;
+        if (nextCombo >= 2) soundFx.streak(nextCombo);
+        else soundFx.correct();
+        onActionFeedback?.('ok');
+        if (flashTimerRef.current !== null) window.clearTimeout(flashTimerRef.current);
+        flashTimerRef.current = window.setTimeout(() => setCellFlash(null), 200);
+        if (nextFound.size >= round.oddIdxs.length) {
+          advance(wrongsThisRoundRef.current === 0);
+        }
+        return;
+      }
+      wrongsThisRoundRef.current += 1;
+      soundFx.wrong();
+      onActionFeedback?.('err');
+      setCellFlash({ idx, kind: 'err' });
+      if (modifiers.mistakeShields > 0) {
+        onConsumeShield();
+      } else {
+        const nextMistakes = mistakes + 1;
+        setMistakes(nextMistakes);
+        setCombo(0);
+        onScoreChange(
+          Math.max(0, Math.round((correct / cfg.rounds) * 100 - nextMistakes * cfg.mistakePenalty)),
+        );
+      }
+      if (flashTimerRef.current !== null) window.clearTimeout(flashTimerRef.current);
+      flashTimerRef.current = window.setTimeout(() => setCellFlash(null), 200);
+      return;
+    }
     const isHit = idx === round.oddIdx;
     if (isHit) {
       const nextCombo = combo + 1;
@@ -230,7 +318,7 @@ export function OddOneOutGame({
             <GameArtIcon id="flame" className="game-art-inline" /> {translate(language, 'ui.comboLabel', { combo })}
           </span>
         ) : (
-          <span>{translate(language, 'subjects.it_late.hint')}</span>
+          <span>{translate(language, `minigames.variants.${variantKey}.how`)}</span>
         )}
       </div>
 
@@ -242,13 +330,24 @@ export function OddOneOutGame({
       </div>
 
       <div key={roundIdx} className={`${gridClass} ${styles.gridPop}`}>
+        <span className={styles.modeRibbon}>{translate(language, `minigames.variants.${variantKey}.name`)}</span>
         {Array.from({ length: round.gridSize }, (_, idx) => {
           const isFlashed = cellFlash?.idx === idx;
+          const isOddCell = round.oddIdxs.includes(idx);
+          const isFound = foundOdds.has(idx);
+          const flipClass =
+            mode === 'mirror' && idx === round.oddIdx
+              ? round.flipKind === 'rotate'
+                ? styles.cellRotated
+                : styles.cellMirrored
+              : '';
           return (
             <button
               key={`${roundIdx}-${idx}`}
               type="button"
               className={`${styles.cell} ${styles.cellPop} ${round.mono ? styles.cellMono : ''} ${
+                isFound ? styles.cellFound : ''
+              } ${
                 isFlashed
                   ? cellFlash.kind === 'ok'
                     ? styles.cellOk
@@ -259,11 +358,11 @@ export function OddOneOutGame({
               onClick={() => handleCellTap(idx)}
             >
               {round.mono ? (
-                idx === round.oddIdx ? round.odd : round.normal
+                isOddCell ? round.odd : round.normal
               ) : (
                 <GameArtIcon
-                  id={idx === round.oddIdx ? round.odd : round.normal}
-                  className={styles.cellArt}
+                  id={mode === 'mirror' ? round.normal : isOddCell ? round.odd : round.normal}
+                  className={`${styles.cellArt} ${flipClass}`}
                 />
               )}
             </button>

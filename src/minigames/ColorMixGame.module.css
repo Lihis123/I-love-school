@@ -24,31 +24,63 @@
 }
 
 .comboPill {
-  color: #D97706;
+  color: #d97706;
   font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .mixStage {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 10px;
   min-height: clamp(104px, 18dvh, 146px);
-  background: var(--bg-subtle);
-  border: 2px solid var(--border-color);
-  border-radius: var(--radius-lg);
-  padding: 12px 14px;
+  background:
+    radial-gradient(circle at 12% 18%, rgba(248, 113, 113, 0.35), transparent 36%),
+    radial-gradient(circle at 88% 22%, rgba(56, 189, 248, 0.35), transparent 38%),
+    radial-gradient(circle at 78% 92%, rgba(251, 191, 36, 0.4), transparent 40%),
+    radial-gradient(circle at 20% 95%, rgba(74, 222, 128, 0.3), transparent 38%),
+    linear-gradient(160deg, #fffbeb, #ffffff 65%);
+  border: 3px solid #fbbf24;
+  border-radius: 26px;
+  padding: 34px 14px 14px;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -10px 20px rgba(217, 119, 6, 0.1),
+    0 10px 22px rgba(146, 64, 14, 0.14);
   transition: background-color 0.15s ease, border-color 0.15s ease;
+  overflow: hidden;
+}
+
+.modeRibbon {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, #f472b6, #db2777);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 5px 16px 6px;
+  border-radius: 0 0 14px 14px;
+  box-shadow: 0 3px 8px rgba(157, 23, 77, 0.4);
+  white-space: nowrap;
+  z-index: 4;
 }
 
 .flashOk {
-  background: var(--accent-success-bg);
+  background-color: var(--accent-success-bg);
   border-color: var(--accent-success);
 }
 
 .flashErr {
-  background: var(--accent-danger-bg);
+  background-color: var(--accent-danger-bg);
   border-color: var(--accent-danger);
   animation: mixShake 240ms ease-in-out;
 }
@@ -61,34 +93,39 @@
 
 .roundTimerTrack {
   width: 100%;
-  height: 7px;
+  height: 9px;
   border-radius: 999px;
   background: rgba(15, 23, 42, 0.12);
   overflow: hidden;
+  box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.2);
 }
 
 .roundTimerFill {
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #ec4899, #f59e0b, #22c55e);
+  background: repeating-linear-gradient(45deg, #ec4899 0 10px, #f59e0b 10px 20px, #22c55e 20px 30px);
   transition: width 110ms linear;
 }
 
 .goldenTarget {
   box-shadow:
-    0 0 0 3px #facc15,
-    0 0 18px rgba(250, 204, 21, 0.85),
-    0 3px 10px rgba(15, 23, 42, 0.14);
+    0 0 0 4px #facc15,
+    0 0 24px rgba(250, 204, 21, 0.9),
+    0 4px 12px rgba(15, 23, 42, 0.18);
+  animation: ilsSparkle 1.6s ease-in-out infinite;
 }
 
 @keyframes swatchPop {
   0% {
     opacity: 0;
-    transform: scale(0.9);
+    transform: scale(0.85) rotate(-3deg);
+  }
+  60% {
+    transform: scale(1.06) rotate(1deg);
   }
   100% {
     opacity: 1;
-    transform: scale(1);
+    transform: scale(1) rotate(0);
   }
 }
 
@@ -96,16 +133,19 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  animation: swatchPop 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  gap: 14px;
+  animation: swatchPop 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .targetSwatch {
-  width: 52px;
-  height: 52px;
+  width: 64px;
+  height: 64px;
   border-radius: 50%;
-  border: 3px solid rgba(15, 23, 42, 0.18);
-  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.14);
+  border: 4px solid rgba(255, 255, 255, 0.95);
+  box-shadow:
+    inset -6px -8px 14px rgba(15, 23, 42, 0.22),
+    inset 4px 6px 10px rgba(255, 255, 255, 0.55),
+    0 6px 16px rgba(15, 23, 42, 0.25);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -117,24 +157,26 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 3px;
+  gap: 4px;
 }
 
 .targetName {
-  font-size: 1.25rem;
+  font-size: 1.4rem;
   font-weight: 900;
   color: var(--text-primary);
   line-height: 1.15;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
 }
 
 .mixBadge {
-  font-size: 0.74rem;
-  font-weight: 800;
-  padding: 2px 8px;
+  font-size: 0.76rem;
+  font-weight: 900;
+  padding: 3px 10px;
   border-radius: var(--radius-pill);
-  background: var(--bg-card);
-  border: 1px solid var(--border-color);
-  color: var(--text-secondary);
+  background: linear-gradient(180deg, #ffffff, #fef3c7);
+  border: 2px solid #f59e0b;
+  color: #92400e;
+  box-shadow: 0 2px 0 #92400e;
 }
 
 .slotsRow {
@@ -146,50 +188,55 @@
 
 .plusSign {
   font-weight: 900;
-  font-size: 1.1rem;
-  color: var(--text-muted);
+  font-size: 1.3rem;
+  color: #d97706;
 }
 
 .dropSlot {
-  width: 40px;
-  height: 40px;
-  min-width: 40px;
-  min-height: 40px;
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  min-height: 48px;
   border-radius: 50%;
-  border: 2px dashed var(--border-strong);
-  background: var(--bg-card);
+  border: 3px dashed #d6b48a;
+  background: rgba(255, 255, 255, 0.85);
   color: var(--text-muted);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-weight: 900;
-  font-size: 0.95rem;
+  font-size: 1.05rem;
   padding: 0;
+  box-shadow: inset 0 2px 6px rgba(146, 64, 14, 0.15);
 }
 
 .dropSlotFilled {
   border-style: solid;
-  border-width: 2px;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14);
-  animation: splatPop 220ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  border-width: 3px;
+  box-shadow:
+    inset -4px -5px 9px rgba(15, 23, 42, 0.25),
+    inset 3px 4px 7px rgba(255, 255, 255, 0.5),
+    0 4px 10px rgba(15, 23, 42, 0.22);
+  animation: splatPop 240ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  cursor: pointer;
 }
 
 @keyframes splatPop {
   0% { transform: scale(0.4); }
-  60% { transform: scale(1.22); }
+  60% { transform: scale(1.25); }
   100% { transform: scale(1); }
 }
 
 .paletteGrid4 {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
+  gap: 10px;
 }
 
 .paletteGrid5 {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
-  gap: 8px;
+  gap: 10px;
 }
 
 .paletteGrid5 > button:nth-child(1),
@@ -204,48 +251,63 @@
 }
 
 .tubeBtn {
-  min-height: 48px;
-  padding: 6px 10px;
+  min-height: 58px;
+  padding: 8px 10px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: var(--bg-card);
+  background: linear-gradient(180deg, #ffffff, #fff7e0);
   color: var(--text-primary);
-  border: 2px solid var(--border-strong);
-  font-size: 0.95rem;
-  font-weight: 800;
-  transition: transform 0.08s ease, border-color 0.12s ease, box-shadow 0.12s ease,
+  border: 3px solid #d6b48a;
+  border-radius: 20px;
+  font-size: 1rem;
+  font-weight: 900;
+  box-shadow: 0 5px 0 #b98d54, 0 10px 18px rgba(146, 64, 14, 0.18);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.08s ease, border-color 0.12s ease, box-shadow 0.08s ease,
     background-color 0.12s ease;
 }
 
+.tubeBtn:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #b98d54, 0 6px 12px rgba(146, 64, 14, 0.18);
+}
+
 .tubeSelected {
-  border-color: var(--accent-primary);
-  background: var(--accent-warning-bg);
-  box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.22);
-  transform: translateY(-1px);
+  border-color: #d97706;
+  background: linear-gradient(180deg, #fef3c7, #fde68a);
+  box-shadow:
+    0 2px 0 #92400e,
+    0 0 0 3px rgba(245, 158, 11, 0.4),
+    0 0 18px rgba(245, 158, 11, 0.45);
+  transform: translateY(2px) scale(1.02);
 }
 
 .tubeDot {
-  width: 22px;
-  height: 22px;
+  width: 28px;
+  height: 28px;
   border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
   border: 2px solid;
   flex-shrink: 0;
   box-shadow:
-    inset -3px -4px 6px rgba(15, 23, 42, 0.28),
-    inset 3px 4px 6px rgba(255, 255, 255, 0.5),
-    0 2px 4px rgba(15, 23, 42, 0.18);
+    inset -4px -5px 8px rgba(15, 23, 42, 0.3),
+    inset 3px 4px 7px rgba(255, 255, 255, 0.55),
+    0 3px 5px rgba(15, 23, 42, 0.2);
 }
 
 .targetArt {
-  width: 80%;
-  height: 80%;
+  width: 82%;
+  height: 82%;
   display: block;
+  filter: drop-shadow(0 2px 2px rgba(15, 23, 42, 0.3));
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .targetRow {
+  .targetRow,
+  .goldenTarget {
     animation: none;
   }
 }

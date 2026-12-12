@@ -1,5 +1,29 @@
 [
   {
+    "version": "2.7.0",
+    "date": "2026-12-12",
+    "en": {
+      "title": "A New Game Every School Year — 27 Variants & a Full Visual Overhaul",
+      "items": [
+        "Every minigame is now a DIFFERENT game each year, not just harder numbers: Math goes Apple Pop -> Missing Number cards -> two-step Chain Quest; Language goes Falling Words -> drag-to-bin Word Rescue -> Spot the Mistake tiles.",
+        "ColorMix goes guided mixing -> nameless Mystery Mix -> no-undo Master Mix. PE goes Hurdle Dash -> Star Jumper (collect stars mid-jump) -> Jump or Duck with a second button. English goes Memory Snap -> face-up Pair Hunt -> timed Speed Quiz.",
+        "Crafts goes one nail -> Double Nails -> numbered Glow Order sequence. Sorting goes 2 bins -> 3 bins (Animals/Plants/Music) -> Shadow Sort silhouettes. Algebra goes Operator Hunt -> True or False -> two-stage Double Trouble (operator, then number). IT goes Odd One Out -> mirrored Mirror Glitch -> find-both Twin Glitch.",
+        "Every game now shows its variant name ribbon and a one-line how-to-play hint, with chunky 3D buttons, storybook scenes, mascots, and starburst feedback built for small hands and big touch targets.",
+        "Play-tested live in a real browser across all 27 variants; testing caught and fixed a silhouette-filter bug, an invisible-mirror icon pool, and a rapid double-tap bug in Twin Glitch."
+      ]
+    },
+    "fi": {
+      "title": "Uusi peli joka vuosi — 27 versiota & täysi visuaalinen uudistus",
+      "items": [
+        "Joka minipeli on nyt ERILAINEN peli joka vuosi, ei vain vaikeampia lukuja: Matematiikka kulkee Omenapop -> Puuttuva luku -kortit -> kaksivaiheinen Askelketju; Äidinkieli kulkee Putoavat sanat -> raahaa-koriin Sananspelastus -> Virheenmetsästys-laatat.",
+        "Värisekoitus kulkee ohjattu sekoitus -> nimetön Mysteerisekoitus -> peruuttamaton Mestarisekoitus. Liikunta kulkee Aitaesteet -> Tähtihyppääjä (kerää tähti hypätessä) -> Kyykkyesteet toisella napilla. Englanti kulkee Muistikortit -> Näkyvät parit -> aikarajoitteinen Pikasana.",
+        "Puutyöt kulkevat yksi naula -> Tuplanaulat -> numeroitu Hehkuva järjestys. Lajittelu kulkee 2 koria -> 3 koria (Eläimet/Kasvit/Musiikki) -> Varjolajittelu. Algebra kulkee Operaattorijahti -> Totta vai tarua -> kaksivaiheinen Kaksoishaaste (operaattori, sitten luku). ATK kulkee Löydä outo -> peilattu Peilivika -> molemmat löydettävät Kaksoisvika.",
+        "Jokainen peli näyttää nyt varianttinsa nimen ja yhden rivin peliohjeen, sekä paksut 3D-napit, satukuvat, maskotit ja tähtipurske-palautteen pienille käsille ja suurille kosketusalueille.",
+        "Pelitestattu elävänä selaimessa kaikissa 27 versiossa; testauksessa korjattiin varjosuodatinbugi, näkymätön peilikuvavalikoima ja Kaksoisvian nopean kaksoisnapautuksen bugi."
+      ]
+    }
+  },
+  {
     "version": "2.6.0",
     "date": "2026-12-12",
     "en": {

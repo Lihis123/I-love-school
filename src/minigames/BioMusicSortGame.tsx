@@ -7,42 +7,51 @@ import { GameArtIcon } from '../components/GameArt';
 import styles from './BioMusicSortGame.module.css';
 import type { MiniGameProps } from './types';
 
+export type SortCategory = 'animal' | 'plant' | 'music';
+export type SortMode = 'two-bin' | 'three-bin' | 'shadow';
+
 interface SortItem {
   assetId: string;
   bin: 'bio' | 'music';
+  category: SortCategory;
 }
 
 const BIO_ITEMS: SortItem[] = [
-  { assetId: 'sort_bio_0', bin: 'bio' },
-  { assetId: 'sort_bio_1', bin: 'bio' },
-  { assetId: 'sort_bio_2', bin: 'bio' },
-  { assetId: 'sort_bio_3', bin: 'bio' },
-  { assetId: 'sort_bio_4', bin: 'bio' },
-  { assetId: 'sort_bio_5', bin: 'bio' },
+  { assetId: 'sort_bio_0', bin: 'bio', category: 'animal' },
+  { assetId: 'sort_bio_1', bin: 'bio', category: 'animal' },
+  { assetId: 'sort_bio_2', bin: 'bio', category: 'plant' },
+  { assetId: 'sort_bio_3', bin: 'bio', category: 'plant' },
+  { assetId: 'sort_bio_4', bin: 'bio', category: 'animal' },
+  { assetId: 'sort_bio_5', bin: 'bio', category: 'animal' },
 ];
 
 const MUSIC_ITEMS: SortItem[] = [
-  { assetId: 'sort_music_0', bin: 'music' },
-  { assetId: 'sort_music_1', bin: 'music' },
-  { assetId: 'sort_music_2', bin: 'music' },
-  { assetId: 'sort_music_3', bin: 'music' },
-  { assetId: 'sort_music_4', bin: 'music' },
-  { assetId: 'sort_music_5', bin: 'music' },
+  { assetId: 'sort_music_0', bin: 'music', category: 'music' },
+  { assetId: 'sort_music_1', bin: 'music', category: 'music' },
+  { assetId: 'sort_music_2', bin: 'music', category: 'music' },
+  { assetId: 'sort_music_3', bin: 'music', category: 'music' },
+  { assetId: 'sort_music_4', bin: 'music', category: 'music' },
+  { assetId: 'sort_music_5', bin: 'music', category: 'music' },
 ];
+
+const ALL_SORT_ITEMS: SortItem[] = [...BIO_ITEMS, ...MUSIC_ITEMS];
 
 export function getSortConfig(grade: GradeLevel) {
   if (grade <= 7) {
-    return { totalItems: 15, itemMs: 1450, showNextPeek: true, mistakePenalty: 0 };
+    return { totalItems: 15, itemMs: 1450, showNextPeek: true, mistakePenalty: 0, bins: 2 as const, mysteryChance: 0, mode: 'two-bin' as SortMode };
   }
   if (grade === 8) {
-    return { totalItems: 21, itemMs: 1000, showNextPeek: true, mistakePenalty: 3 };
+    return { totalItems: 21, itemMs: 1000, showNextPeek: true, mistakePenalty: 3, bins: 3 as const, mysteryChance: 0, mode: 'three-bin' as SortMode };
   }
-  return { totalItems: 26, itemMs: 760, showNextPeek: false, mistakePenalty: 5 };
+  return { totalItems: 26, itemMs: 760, showNextPeek: false, mistakePenalty: 5, bins: 3 as const, mysteryChance: 0.35, mode: 'shadow' as SortMode };
 }
 
-function nextRandomItem(): SortItem {
-  const pool = Math.random() < 0.5 ? BIO_ITEMS : MUSIC_ITEMS;
-  return pool[Math.floor(Math.random() * pool.length)];
+function nextRandomItem(mode: SortMode): SortItem {
+  if (mode === 'two-bin') {
+    const pool = Math.random() < 0.5 ? BIO_ITEMS : MUSIC_ITEMS;
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+  return ALL_SORT_ITEMS[Math.floor(Math.random() * ALL_SORT_ITEMS.length)];
 }
 
 export function BioMusicSortGame({
@@ -57,11 +66,14 @@ export function BioMusicSortGame({
   onComplete,
 }: MiniGameProps) {
   const cfg = getSortConfig(grade);
+  const mode = cfg.mode;
+  const variantKey = `sortG${Math.min(9, Math.max(7, grade))}` as const;
   const effectiveItemMs = Math.round(cfg.itemMs * modifiers.timeMultiplier);
 
-  const [item, setItem] = useState<SortItem>(() => nextRandomItem());
-  const [nextItem, setNextItem] = useState<SortItem>(() => nextRandomItem());
+  const [item, setItem] = useState<SortItem>(() => nextRandomItem(mode));
+  const [nextItem, setNextItem] = useState<SortItem>(() => nextRandomItem(mode));
   const [isGolden, setIsGolden] = useState<boolean>(() => Math.random() < 0.12);
+  const [isMystery, setIsMystery] = useState<boolean>(() => Math.random() < cfg.mysteryChance);
   const [chaosEmoji, setChaosEmoji] = useState<string | null>(null);
   const [count, setCount] = useState(0);
   const [correct, setCorrect] = useState(0);
@@ -124,8 +136,9 @@ export function BioMusicSortGame({
       }
 
       setItem(nextItem);
-      setNextItem(nextRandomItem());
+      setNextItem(nextRandomItem(mode));
       setIsGolden(Math.random() < 0.12);
+      setIsMystery(Math.random() < cfg.mysteryChance);
       itemMsRef.current = effectiveItemMs;
       setItemMsLeft(effectiveItemMs);
     },
@@ -136,6 +149,8 @@ export function BioMusicSortGame({
       combo,
       cfg.totalItems,
       cfg.mistakePenalty,
+      cfg.mysteryChance,
+      mode,
       effectiveItemMs,
       onScoreChange,
       onComplete,
@@ -191,8 +206,8 @@ export function BioMusicSortGame({
     }
   }, [cheatSignal, advance, triggerFlash, onActionFeedback]);
 
-  const handleSort = (bin: 'bio' | 'music') => {
-    const isHit = bin === item.bin;
+  const handleSort = (target: 'bio' | 'music' | SortCategory) => {
+    const isHit = cfg.bins === 2 ? target === item.bin : target === item.category;
     if (isHit) {
       const nextCombo = combo + (isGolden ? 3 : 1);
       if (nextCombo >= 2) soundFx.streak(nextCombo);
@@ -241,7 +256,7 @@ export function BioMusicSortGame({
             <AssetIcon id={nextItem.assetId} size="sm" />
           </span>
         ) : (
-          <span />
+          <span>{translate(language, `minigames.variants.${variantKey}.how`)}</span>
         )}
       </div>
 
@@ -264,16 +279,21 @@ export function BioMusicSortGame({
           const dx = endX - touchStartX.current;
           touchStartX.current = null;
           setDragX(0);
-          if (dx < -40) handleSort('bio');
+          if (dx < -40) handleSort(cfg.bins === 2 ? 'bio' : 'animal');
           else if (dx > 40) handleSort('music');
         }}
       >
+        <span className={styles.modeRibbon}>{translate(language, `minigames.variants.${variantKey}.name`)}</span>
         <div className={styles.beltStrip} aria-hidden="true" />
         {chaosEmoji ? (
           <div className={styles.chaosPop}>{chaosEmoji}</div>
         ) : (
-          <div key={count} className={`${styles.itemPop} ${isGolden ? styles.goldenItem : ''}`}>
-            <AssetIcon id={item.assetId} size="xl" />
+          <div key={count} className={`${styles.itemPop} ${isGolden ? styles.goldenItem : ''} ${isMystery ? styles.shadowItem : ''}`}>
+            {isMystery ? (
+              <GameArtIcon id={item.assetId} className={styles.shadowArt} />
+            ) : (
+              <AssetIcon id={item.assetId} size="xl" />
+            )}
             {isGolden && (
               <span className={styles.goldenSpark} aria-hidden="true">
                 <GameArtIcon id="sticker_star" className={styles.goldenSparkArt} />
@@ -286,24 +306,53 @@ export function BioMusicSortGame({
         </div>
       </div>
 
-      <div className={styles.binRow}>
-        <button
-          type="button"
-          className={`${styles.bioBtn} ${urgent ? styles.urgentPulse : ''}`}
-          onClick={() => handleSort('bio')}
-        >
-          <AssetIcon id="sort_bio_0" size="sm" />
-          <span>{translate(language, 'ui.sortBio')}</span>
-        </button>
-        <button
-          type="button"
-          className={`${styles.musicBtn} ${urgent ? styles.urgentPulse : ''}`}
-          onClick={() => handleSort('music')}
-        >
-          <AssetIcon id="sort_music_0" size="sm" />
-          <span>{translate(language, 'ui.sortMusic')}</span>
-        </button>
-      </div>
+      {cfg.bins === 3 ? (
+        <div className={`${styles.binRow} ${styles.binRow3}`}>
+          <button
+            type="button"
+            className={`${styles.bioBtn} ${styles.animalBtn} ${urgent ? styles.urgentPulse : ''}`}
+            onClick={() => handleSort('animal')}
+          >
+            <AssetIcon id="sort_bio_0" size="sm" />
+            <span>{translate(language, 'ui.sortAnimals')}</span>
+          </button>
+          <button
+            type="button"
+            className={`${styles.plantBtn} ${urgent ? styles.urgentPulse : ''}`}
+            onClick={() => handleSort('plant')}
+          >
+            <AssetIcon id="sort_bio_3" size="sm" />
+            <span>{translate(language, 'ui.sortPlants')}</span>
+          </button>
+          <button
+            type="button"
+            className={`${styles.musicBtn} ${urgent ? styles.urgentPulse : ''}`}
+            onClick={() => handleSort('music')}
+          >
+            <AssetIcon id="sort_music_0" size="sm" />
+            <span>{translate(language, 'ui.sortMusic')}</span>
+          </button>
+        </div>
+      ) : (
+        <div className={styles.binRow}>
+          <button
+            type="button"
+            className={`${styles.bioBtn} ${urgent ? styles.urgentPulse : ''}`}
+            onClick={() => handleSort('bio')}
+          >
+            <AssetIcon id="sort_bio_0" size="sm" />
+            <span>{translate(language, 'ui.sortBio')}</span>
+          </button>
+          <button
+            type="button"
+            className={`${styles.musicBtn} ${urgent ? styles.urgentPulse : ''}`}
+            onClick={() => handleSort('music')}
+          >
+            <AssetIcon id="sort_music_0" size="sm" />
+            <span>{translate(language, 'ui.sortMusic')}</span>
+          </button>
+        </div>
+      )}
     </div>
   );
 }

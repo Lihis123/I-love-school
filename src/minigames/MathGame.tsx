@@ -13,10 +13,54 @@ interface MathQuestion {
   options: number[];
 }
 
+export type MathMode = 'pop' | 'missing' | 'chain';
+
 export function getMathConfig(grade: GradeLevel) {
-  if (grade <= 1) return { target: 7, showApples: true, mistakePenalty: 0 };
-  if (grade === 2) return { target: 10, showApples: false, mistakePenalty: 3 };
-  return { target: 13, showApples: false, mistakePenalty: 5 };
+  if (grade <= 1) return { target: 7, showApples: true, mistakePenalty: 0, mode: 'pop' as MathMode };
+  if (grade === 2) return { target: 10, showApples: false, mistakePenalty: 3, mode: 'missing' as MathMode };
+  return { target: 13, showApples: false, mistakePenalty: 5, mode: 'chain' as MathMode };
+}
+
+export interface ChainQuestion {
+  stepPrompt: string;
+  stepAnswer: number;
+  stepOptions: number[];
+  finalPrompt: string;
+  answer: number;
+  options: number[];
+}
+
+function makeOptions(answer: number, traps: number[] = []): number[] {
+  const set = new Set<number>([answer]);
+  for (const t of traps) {
+    if (set.size < 4 && t >= 0 && t !== answer) set.add(t);
+  }
+  const offsets = [-4, -3, -2, -1, 1, 2, 3, 4, 10, -10];
+  let guard = 0;
+  while (set.size < 4 && guard < 40) {
+    guard++;
+    const cand = answer + offsets[randInt(0, offsets.length - 1)];
+    if (cand >= 0) set.add(cand);
+  }
+  while (set.size < 4) set.add(answer + set.size + 1);
+  return shuffleArray(Array.from(set));
+}
+
+export function generateChainQuestion(): ChainQuestion {
+  const a = randInt(3, 9);
+  const b = randInt(3, 9);
+  const c = randInt(2, 15);
+  const stepAnswer = a * b;
+  const minus = Math.random() < 0.45 && stepAnswer > c;
+  const answer = minus ? stepAnswer - c : stepAnswer + c;
+  return {
+    stepPrompt: `${a} × ${b} = ?`,
+    stepAnswer,
+    stepOptions: makeOptions(stepAnswer, [answer, stepAnswer + b]),
+    finalPrompt: minus ? `${a} × ${b} − ${c} = ?` : `${a} × ${b} + ${c} = ?`,
+    answer,
+    options: makeOptions(answer, [a * (b + c), stepAnswer]),
+  };
 }
 
 function randInt(min: number, max: number): number {
@@ -41,8 +85,9 @@ function generateQuestion(grade: GradeLevel): MathQuestion {
       answer = hi - lo;
     }
   } else if (grade === 2) {
+    // Grade 2 "Missing Number": mostly unknowns, some plain multiplication/addition.
     const mode = Math.random();
-    if (mode < 0.38) {
+    if (mode < 0.2) {
       if (Math.random() < 0.55) {
         const a = randInt(14, 49);
         const b = randInt(8, 29);
@@ -55,7 +100,7 @@ function generateQuestion(grade: GradeLevel): MathQuestion {
         answer = a - b;
       }
       extraTraps.push(answer + 10, answer - 10);
-    } else if (mode < 0.75) {
+    } else if (mode < 0.45) {
       const a = randInt(3, 9);
       const b = randInt(3, 9);
       prompt = `${a} × ${b} = ?`;
@@ -174,7 +219,7 @@ interface Bubble {
 
 let bubbleSeq = 0;
 function spawnBubbles(q: MathQuestion): Bubble[] {
-  const slots = [13, 38, 63, 86];
+  const slots = [10, 36, 62, 84];
   return q.options.map((value, i) => ({
     id: ++bubbleSeq,
     value,
@@ -202,8 +247,15 @@ export function MathGame({
 }: MiniGameProps) {
   const cfg = getMathConfig(grade);
   const target = cfg.target;
+  const mode = cfg.mode;
+  const variantKey = `mathG${Math.min(3, Math.max(1, grade))}` as const;
   const [question, setQuestion] = useState<MathQuestion>(() => generateQuestion(grade));
-  const [bubbles, setBubbles] = useState<Bubble[]>(() => spawnBubbles(question));
+  const [chain, setChain] = useState<ChainQuestion>(() => generateChainQuestion());
+  const [stage, setStage] = useState<1 | 2>(1);
+  const initialOptions = mode === 'chain' ? chain.stepOptions : question.options;
+  const [bubbles, setBubbles] = useState<Bubble[]>(() =>
+    spawnBubbles({ prompt: '', answer: 0, options: initialOptions }),
+  );
   const [answered, setAnswered] = useState(0);
   const [correct, setCorrect] = useState(0);
   const [mistakes, setMistakes] = useState(0);
@@ -213,8 +265,11 @@ export function MathGame({
   const [popId, setPopId] = useState<number | null>(null);
   const prevCheatRef = useRef(cheatSignal);
   const flashTimerRef = useRef<number | null>(null);
-  const stateRef = useRef({ answered: 0, correct: 0, mistakes: 0, question });
-  stateRef.current = { answered, correct, mistakes, question };
+  const currentOptions = mode === 'chain' ? (stage === 1 ? chain.stepOptions : chain.options) : question.options;
+  const currentPrompt =
+    mode === 'chain' ? (stage === 1 ? chain.stepPrompt : chain.finalPrompt) : question.prompt;
+  const stateRef = useRef({ answered: 0, correct: 0, mistakes: 0, question, chain, stage });
+  stateRef.current = { answered, correct, mistakes, question, chain, stage };
   const doneRef = useRef(false);
 
   const isBonusWave = answered === 3;
@@ -250,6 +305,14 @@ export function MathGame({
     (wasCorrect: boolean, weight = 1) => {
       if (doneRef.current) return;
       const s = stateRef.current;
+      // Chain Quest (Grade 3): a correct step-1 answer only opens step 2.
+      if (mode === 'chain' && s.stage === 1 && wasCorrect) {
+        setStage(2);
+        setCombo((c) => c + 1);
+        stateRef.current = { ...s, stage: 2 };
+        setBubbles(spawnBubbles({ prompt: '', answer: 0, options: s.chain.options }));
+        return;
+      }
       const nextAnswered = s.answered + 1;
       const nextCorrect = s.correct + (wasCorrect ? weight : 0);
       const nextMistakes = s.mistakes + (wasCorrect ? 0 : 1);
@@ -257,6 +320,7 @@ export function MathGame({
       setCorrect(nextCorrect);
       setMistakes(nextMistakes);
       setCombo((c) => (wasCorrect ? c + 1 : 0));
+      if (mode === 'chain') setStage(1);
 
       const score = computeScore(nextCorrect, nextAnswered, nextMistakes);
       onScoreChange(score);
@@ -266,47 +330,69 @@ export function MathGame({
         onComplete(score);
         return;
       }
+      if (mode === 'chain') {
+        const nextChain = generateChainQuestion();
+        stateRef.current = {
+          answered: nextAnswered,
+          correct: nextCorrect,
+          mistakes: nextMistakes,
+          question: s.question,
+          chain: nextChain,
+          stage: 1,
+        };
+        setChain(nextChain);
+        setBubbles(spawnBubbles({ prompt: '', answer: 0, options: nextChain.stepOptions }));
+        return;
+      }
       const nextQ = generateQuestion(grade);
-      stateRef.current = { answered: nextAnswered, correct: nextCorrect, mistakes: nextMistakes, question: nextQ };
+      stateRef.current = { answered: nextAnswered, correct: nextCorrect, mistakes: nextMistakes, question: nextQ, chain: s.chain, stage: 1 };
       setQuestion(nextQ);
       setBubbles(spawnBubbles(nextQ));
     },
-    [computeScore, onScoreChange, target, onComplete, grade]
+    [computeScore, onScoreChange, target, onComplete, grade, mode]
   );
 
-  const handlePick = useCallback(
-    (bubble: Bubble) => {
+  const handlePickValue = useCallback(
+    (value: number, bubbleId?: number) => {
       if (paused || doneRef.current) return;
-      const isAnswer = bubble.value === stateRef.current.question.answer;
+      const s = stateRef.current;
+      const answerNow =
+        mode === 'chain' ? (s.stage === 1 ? s.chain.stepAnswer : s.chain.answer) : s.question.answer;
+      const isAnswer = value === answerNow;
       if (isAnswer) {
         const nextCombo = combo + 1;
         if (nextCombo >= 2) soundFx.streak(nextCombo);
         else soundFx.correct();
-        setPopId(bubble.id);
+        if (bubbleId !== undefined) setPopId(bubbleId);
         triggerFlash('ok');
         onActionFeedback?.('ok');
         window.setTimeout(() => advance(true, isBonusWave ? 2 : 1), 190);
       } else if (modifiers.mistakeShields > 0) {
         onConsumeShield();
         setShieldPop(true);
-        setPopId(bubble.id);
+        if (bubbleId !== undefined) setPopId(bubbleId);
         triggerFlash('ok');
         onActionFeedback?.('ok');
         window.setTimeout(() => advance(true, 1), 190);
       } else {
         soundFx.wrong();
-        setPopId(bubble.id);
+        if (bubbleId !== undefined) setPopId(bubbleId);
         triggerFlash('err');
         onActionFeedback?.('err');
         window.setTimeout(() => advance(false), 190);
       }
     },
-    [paused, combo, modifiers.mistakeShields, onConsumeShield, onActionFeedback, advance, isBonusWave, triggerFlash]
+    [paused, combo, modifiers.mistakeShields, onConsumeShield, onActionFeedback, advance, isBonusWave, triggerFlash, mode]
   );
 
-  // Bubble rise loop
+  const handlePick = useCallback(
+    (bubble: Bubble) => handlePickValue(bubble.value, bubble.id),
+    [handlePickValue],
+  );
+
+  // Bubble rise loop (pop + chain modes only; missing mode uses static cards)
   useEffect(() => {
-    if (paused) return;
+    if (paused || mode === 'missing') return;
     const speed = bubbleSpeedFor(grade, modifiers.timeMultiplier);
     const gauge = { last: performance.now() };
     const timer = window.setInterval(() => {
@@ -315,13 +401,18 @@ export function MathGame({
       gauge.last = now;
       setBubbles((prev) => {
         if (doneRef.current) return prev;
-        const answer = stateRef.current.question.answer;
+        const answer =
+          mode === 'chain'
+            ? stateRef.current.stage === 1
+              ? stateRef.current.chain.stepAnswer
+              : stateRef.current.chain.answer
+            : stateRef.current.question.answer;
         let missedCorrect = false;
         const next = prev.map((b) => {
           const y = b.y + speed * dt * (0.9 + ((b.id * 37) % 10) / 50);
           if (y > 112) {
             if (b.value === answer) missedCorrect = true;
-            return { ...b, id: ++bubbleSeq, y: -18 - Math.random() * 14, x: 10 + Math.random() * 76 };
+            return { ...b, id: ++bubbleSeq, y: -18 - Math.random() * 14, x: 8 + Math.random() * 78 };
           }
           return { ...b, y };
         });
@@ -347,7 +438,7 @@ export function MathGame({
       });
     }, 50);
     return () => window.clearInterval(timer);
-  }, [paused, grade, modifiers.timeMultiplier, modifiers.mistakeShields, onConsumeShield, onActionFeedback, advance, triggerFlash]);
+  }, [paused, grade, modifiers.timeMultiplier, modifiers.mistakeShields, onConsumeShield, onActionFeedback, advance, triggerFlash, mode]);
 
   useEffect(() => {
     if (cheatSignal > prevCheatRef.current) {
@@ -380,7 +471,7 @@ export function MathGame({
             <GameArtIcon id="flame" className="game-art-inline" /> {translate(language, 'ui.comboLabel', { combo })}
           </span>
         ) : (
-          <span>{translate(language, 'subjects.math_early.hint')}</span>
+          <span>{translate(language, `minigames.variants.${variantKey}.how`)}</span>
         )}
       </div>
 
@@ -389,13 +480,17 @@ export function MathGame({
           flash === 'ok' ? styles.flashOk : flash === 'err' ? styles.flashErr : ''
         } ${combo >= 3 ? styles.onFire : ''} ${isBonusWave ? styles.bonusPrompt : ''}`}
       >
+        <span className={styles.modeRibbon}>{translate(language, `minigames.variants.${variantKey}.name`)}</span>
         {isBonusWave && (
           <span className={styles.bonusBadge}>
             <GameArtIcon id="bolt_icon" className="game-art-inline" /> {translate(language, 'ui.bonusQuestion')}
           </span>
         )}
-        <span key={answered} className={styles.promptPop}>
-          {question.prompt}
+        {mode === 'chain' && (
+          <span className={styles.stepChip}>{translate(language, 'ui.stepLabel', { current: stage })}</span>
+        )}
+        <span key={`${answered}-${stage}`} className={styles.promptPop}>
+          {currentPrompt}
         </span>
         {cfg.showApples && question.answer >= 1 && question.answer <= 8 && (
           <span className={styles.appleRow} aria-hidden="true">
@@ -406,10 +501,30 @@ export function MathGame({
         )}
       </div>
 
+      {mode === 'missing' ? (
+        <div className={`${styles.answerGrid} ${flash === 'err' ? styles.arenaErr : ''}`} aria-label={currentPrompt}>
+          {currentOptions.map((value) => (
+            <button
+              key={value}
+              type="button"
+              className={styles.optBtn}
+              onClick={() => handlePickValue(value)}
+            >
+              {value}
+            </button>
+          ))}
+        </div>
+      ) : (
       <div
         className={`${styles.bubbleArena} ${flash === 'err' ? styles.arenaErr : ''}`}
-        aria-label={question.prompt}
+        aria-label={currentPrompt}
       >
+        <span className={styles.cloudA} aria-hidden="true">
+          <GameArtIcon id="vocab_cloud" className={styles.decoArt} />
+        </span>
+        <span className={styles.cloudB} aria-hidden="true">
+          <GameArtIcon id="vocab_sun" className={styles.decoArt} />
+        </span>
         {bubbles.map((b) => (
           <button
             key={b.id}
@@ -418,7 +533,9 @@ export function MathGame({
             style={{
               left: `${b.x}%`,
               bottom: `${b.y}%`,
-              transform: wobble ? `translateX(${Math.sin(b.y * 0.35 + b.drift) * 7}px)` : undefined,
+              transform: wobble
+                ? `translateX(calc(-50% + ${Math.sin(b.y * 0.35 + b.drift) * 7}px))`
+                : 'translateX(-50%)',
             }}
             onClick={() => handlePick(b)}
           >
@@ -426,6 +543,7 @@ export function MathGame({
           </button>
         ))}
       </div>
+      )}
     </div>
   );
 }

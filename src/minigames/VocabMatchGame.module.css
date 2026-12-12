@@ -82,16 +82,39 @@
 
 /* Memory snap pairs (redesign) */
 .snapGrid {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-  padding: 10px;
-  border-radius: var(--radius-lg);
-  border: 2px solid var(--border-color);
+  gap: 10px;
+  padding: 36px 12px 12px;
+  border-radius: 26px;
+  border: 3px solid #93c5fd;
   background:
-    radial-gradient(circle at 85% 12%, rgba(255, 255, 255, 0.7), transparent 45%),
-    linear-gradient(180deg, #dbeafe 0%, #eff6ff 70%, #fef9c3 130%);
+    radial-gradient(circle at 85% 12%, rgba(255, 255, 255, 0.85), transparent 45%),
+    radial-gradient(circle at 10% 95%, rgba(251, 191, 36, 0.35), transparent 42%),
+    linear-gradient(180deg, #dbeafe 0%, #eff6ff 70%, #fef9c3 140%);
+  box-shadow:
+    inset 0 -12px 22px rgba(37, 99, 235, 0.1),
+    0 10px 22px rgba(30, 58, 138, 0.14);
   transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.modeRibbon {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, #60a5fa, #2563eb);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 5px 16px 6px;
+  border-radius: 0 0 14px 14px;
+  box-shadow: 0 3px 8px rgba(30, 58, 138, 0.4);
+  white-space: nowrap;
+  z-index: 4;
 }
 
 .snapCard {
@@ -107,6 +130,7 @@
   align-items: center;
   justify-content: center;
   padding: 4px;
+  box-shadow: 0 5px 0 rgba(30, 58, 138, 0.55), 0 10px 18px rgba(30, 58, 138, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.45);
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
@@ -165,7 +189,153 @@
 
 @media (prefers-reduced-motion: reduce) {
   .snapCard.faceUp,
-  .snapCard.matched {
+  .snapCard.matched,
+  .quizPromptWord,
+  .huntCard.matched {
     animation: none !important;
   }
+}
+
+/* Pair Hunt (Grade 5): face-up matching columns */
+.huntBoard {
+  position: relative;
+  border-radius: 26px;
+  border: 3px solid #34d399;
+  background:
+    radial-gradient(circle at 85% 10%, rgba(255, 255, 255, 0.9), transparent 45%),
+    radial-gradient(circle at 8% 95%, rgba(56, 189, 248, 0.3), transparent 42%),
+    linear-gradient(180deg, #d1fae5, #ecfdf5 65%, #fef9c3 150%);
+  padding: 36px 12px 12px;
+  box-shadow:
+    inset 0 -12px 22px rgba(5, 150, 105, 0.1),
+    0 10px 22px rgba(6, 95, 70, 0.14);
+}
+
+.huntCols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.huntCol {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.huntCard {
+  min-height: 54px;
+  border-radius: 16px;
+  border: 3px solid #059669;
+  background: linear-gradient(180deg, #ffffff, #d1fae5);
+  box-shadow: 0 5px 0 #065f46, 0 10px 16px rgba(6, 95, 70, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.12s ease;
+}
+
+.huntCard:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #065f46, 0 6px 10px rgba(6, 95, 70, 0.2);
+}
+
+.huntSelected {
+  background: linear-gradient(180deg, #fef3c7, #fde68a);
+  border-color: #d97706;
+  box-shadow: 0 2px 0 #92400e, 0 0 0 3px rgba(245, 158, 11, 0.45), 0 0 18px rgba(245, 158, 11, 0.5);
+  transform: translateY(2px) scale(1.03);
+}
+
+.huntAnswer {
+  border-color: #2563eb;
+  background: linear-gradient(180deg, #ffffff, #dbeafe);
+  box-shadow: 0 5px 0 #1e3a8a, 0 10px 16px rgba(30, 58, 138, 0.2);
+}
+
+/* Speed Quiz (Grade 6) */
+.quizArena {
+  position: relative;
+  border-radius: 26px;
+  border: 3px solid #a78bfa;
+  background:
+    radial-gradient(circle at 85% 10%, rgba(255, 255, 255, 0.92), transparent 45%),
+    radial-gradient(circle at 8% 95%, rgba(251, 191, 36, 0.35), transparent 42%),
+    linear-gradient(180deg, #ede9fe, #f5f3ff 65%, #fef9c3 155%);
+  padding: 36px 14px 16px;
+  box-shadow:
+    inset 0 -12px 22px rgba(124, 58, 237, 0.1),
+    0 10px 22px rgba(76, 29, 149, 0.15);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.quizTimerTrack {
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(76, 29, 149, 0.14);
+  overflow: hidden;
+  box-shadow: inset 0 1px 3px rgba(76, 29, 149, 0.25);
+}
+
+.quizTimerFill {
+  height: 100%;
+  border-radius: 999px;
+  background: repeating-linear-gradient(45deg, #8b5cf6 0 10px, #ec4899 10px 20px);
+  transition: width 100ms linear;
+}
+
+.quizPrompt {
+  text-align: center;
+  padding: 16px 10px;
+  background: linear-gradient(180deg, #ffffff, #ede9fe);
+  border: 3px solid #7c3aed;
+  border-radius: 22px;
+  box-shadow: 0 6px 0 #5b21b6, 0 12px 20px rgba(91, 33, 182, 0.25);
+}
+
+.quizPromptWord {
+  display: inline-block;
+  font-size: 1.9rem;
+  font-weight: 900;
+  color: #4c1d95;
+  word-break: break-word;
+  animation: snapFlip 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.quizOptions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.quizOption {
+  min-height: 62px;
+  padding: 10px 8px;
+  font-size: 1.12rem;
+  font-weight: 900;
+  color: #1e3a8a;
+  background: linear-gradient(180deg, #ffffff, #dbeafe);
+  border: 3px solid #2563eb;
+  border-radius: 20px;
+  box-shadow: 0 6px 0 #1e3a8a, 0 12px 20px rgba(30, 58, 138, 0.22);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  word-break: break-word;
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+
+.quizOption:hover {
+  filter: brightness(1.05);
+}
+
+.quizOption:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 #1e3a8a, 0 6px 12px rgba(30, 58, 138, 0.22);
 }

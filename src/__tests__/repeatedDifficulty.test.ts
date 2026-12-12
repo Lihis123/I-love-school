@@ -62,9 +62,9 @@ describe('Repeated minigame difficulty progression across each 3-grade band', ()
     const l1 = getLanguageConfig(1);
     const l2 = getLanguageConfig(2);
     const l3 = getLanguageConfig(3);
-    expect(l1).toEqual({ target: 7, bankTier: 'tier1', mistakePenalty: 0 });
-    expect(l2).toEqual({ target: 11, bankTier: 'tier2', mistakePenalty: 3 });
-    expect(l3).toEqual({ target: 15, bankTier: 'tier3', mistakePenalty: 5 });
+    expect(l1).toEqual({ target: 7, bankTier: 'tier1', mistakePenalty: 0, mode: 'fall' });
+    expect(l2).toEqual({ target: 11, bankTier: 'tier2', mistakePenalty: 3, mode: 'drag' });
+    expect(l3).toEqual({ target: 15, bankTier: 'tier3', mistakePenalty: 5, mode: 'spot' });
 
     const cm1 = getColorMixConfig(1);
     const cm2 = getColorMixConfig(2);
@@ -83,6 +83,11 @@ describe('Repeated minigame difficulty progression across each 3-grade band', ()
     expect(cm3.minTier3Rounds).toBe(6);
     expect(cm3.mistakePenalty).toBeGreaterThan(cm2.mistakePenalty);
     expect(cm2.mistakePenalty).toBeGreaterThan(cm1.mistakePenalty);
+
+    // Each school year is a different GAME variant, not just harder numbers.
+    expect(new Set([m1.mode, m2.mode, m3.mode])).toEqual(new Set(['pop', 'missing', 'chain']));
+    expect(new Set([l1.mode, l2.mode, l3.mode])).toEqual(new Set(['fall', 'drag', 'spot']));
+    expect(new Set([cm1.mode, cm2.mode, cm3.mode])).toEqual(new Set(['guided', 'mystery', 'master']));
   });
 
   it('scales Band 2 (Grades 4 -> 5 -> 6) significantly harder each time', () => {
@@ -120,6 +125,13 @@ describe('Repeated minigame difficulty progression across each 3-grade band', ()
     expect(c6.maxHazards).toBeGreaterThan(c5.maxHazards);
     expect(c5.maxHazards).toBeGreaterThan(c4.maxHazards);
     expect(c6.mistakePenalty).toBeGreaterThan(c5.mistakePenalty);
+
+    expect(new Set([p4.mode, p5.mode, p6.mode])).toEqual(new Set(['hurdles', 'stars', 'duck']));
+    expect(new Set([v4.mode, v5.mode, v6.mode])).toEqual(new Set(['memory', 'pairs', 'quiz']));
+    expect(new Set([c4.mode, c5.mode, c6.mode])).toEqual(new Set(['single', 'double', 'order']));
+    expect(c4.nailsPerRound).toBe(1);
+    expect(c5.nailsPerRound).toBe(2);
+    expect(c6.nailsPerRound).toBe(3);
   });
 
   it('scales Band 3 (Grades 7 -> 8 -> 9) significantly harder each time', () => {
@@ -152,6 +164,13 @@ describe('Repeated minigame difficulty progression across each 3-grade band', ()
     expect(it7.gridSize).toBe(9);
     expect(it8.gridSize).toBe(16);
     expect(it9.gridSize).toBe(25);
+
+    expect(new Set([s7.mode, s8.mode, s9.mode])).toEqual(new Set(['two-bin', 'three-bin', 'shadow']));
+    expect(s7.bins).toBe(2);
+    expect(s8.bins).toBe(3);
+    expect(s9.mysteryChance).toBeGreaterThan(0);
+    expect(new Set([o7.mode, o8.mode, o9.mode])).toEqual(new Set(['hunt', 'truefalse', 'double']));
+    expect(new Set([it7.mode, it8.mode, it9.mode])).toEqual(new Set(['odd', 'mirror', 'twin']));
   });
 
   it('renders LanguageGame with tier3 words on Grade 3 and OddOneOutGame with 25 cells on Grade 9', () => {
@@ -204,10 +223,10 @@ describe('Repeated minigame difficulty progression across each 3-grade band', ()
       })
     );
     expect(screen.getByText('Wave 1/14')).toBeTruthy();
-    // Memory-snap redesign: wave 1 at Grade 6 has 5 pairs = 10 face-down cards, no emoji/art at tier 3
-    const snapGrid = container.querySelector('[class*="snapGrid"]');
-    expect(snapGrid).toBeTruthy();
-    expect(container.querySelectorAll('button')).toHaveLength(10);
+    // Grade 6 is now a Speed Quiz: one prompt word + four translation choices.
+    const quizOptions = container.querySelectorAll('button[class*="quizOption_"]');
+    expect(quizOptions.length).toBe(4);
+    expect(container.querySelector('[class*="quizPromptWord"]')).toBeTruthy();
     unmount();
 
     // Verify all other minigames mount cleanly at their hardest tier

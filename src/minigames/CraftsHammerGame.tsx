@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { soundFx } from '../engine/audio';
+import { shuffleArray } from '../engine/prng';
 import { translate } from '../engine/i18n';
 import type { GradeLevel } from '../engine/types';
 import { GameArtIcon } from '../components/GameArt';
@@ -8,18 +9,49 @@ import type { MiniGameProps } from './types';
 
 type SlotKind = 'empty' | 'nail' | 'hazard';
 
+export type CraftsMode = 'single' | 'double' | 'order';
+
 export function getCraftsConfig(grade: GradeLevel) {
   if (grade <= 4) {
-    return { targetHits: 10, spawnMs: 1450, hazardChance: 0.2, maxHazards: 1, mistakePenalty: 7 };
+    return { targetHits: 10, spawnMs: 1450, hazardChance: 0.2, maxHazards: 1, mistakePenalty: 7, nailsPerRound: 1, mode: 'single' as CraftsMode };
   }
   if (grade === 5) {
-    return { targetHits: 15, spawnMs: 1180, hazardChance: 0.55, maxHazards: 2, mistakePenalty: 10 };
+    return { targetHits: 15, spawnMs: 1180, hazardChance: 0.55, maxHazards: 2, mistakePenalty: 10, nailsPerRound: 2, mode: 'double' as CraftsMode };
   }
-  return { targetHits: 19, spawnMs: 1050, hazardChance: 0.85, maxHazards: 3, mistakePenalty: 14 };
+  return { targetHits: 19, spawnMs: 1050, hazardChance: 0.85, maxHazards: 3, mistakePenalty: 14, nailsPerRound: 3, mode: 'order' as CraftsMode };
 }
 
 export function getEffectiveCraftsDwellMs(baseMs: number, timeMultiplier: number): number {
   return Math.max(850, Math.round(baseMs * timeMultiplier));
+}
+
+export function buildCraftsBoard(
+  nailsPerRound: number,
+  hazardChance: number,
+  maxHazards: number,
+  prevNails: readonly number[],
+  fromExpiry: boolean,
+): { slots: SlotKind[]; order: number[] } {
+  const slots: SlotKind[] = Array(9).fill('empty');
+  const candidates = Array.from({ length: 9 }, (_, i) => i).filter((i) => !prevNails.includes(i));
+  const nailIdxs = shuffleArray(candidates).slice(0, nailsPerRound);
+  for (const idx of nailIdxs) slots[idx] = 'nail';
+  const order = shuffleArray(nailIdxs);
+
+  if (Math.random() < hazardChance) {
+    const hazardPool = Array.from({ length: 9 }, (_, i) => i).filter(
+      (i) => !nailIdxs.includes(i) && !(fromExpiry && prevNails.includes(i)),
+    );
+    const minHazards = maxHazards >= 3 ? 2 : 1;
+    const desiredHazards =
+      maxHazards <= 1 ? 1 : minHazards + Math.floor(Math.random() * (maxHazards - minHazards + 1));
+    for (let h = 0; h < desiredHazards && hazardPool.length > 0; h++) {
+      const pickIdx = Math.floor(Math.random() * hazardPool.length);
+      const hazardIdx = hazardPool.splice(pickIdx, 1)[0];
+      slots[hazardIdx] = 'hazard';
+    }
+  }
+  return { slots, order };
 }
 
 export function CraftsHammerGame({
@@ -34,17 +66,22 @@ export function CraftsHammerGame({
   onComplete,
 }: MiniGameProps) {
   const cfg = getCraftsConfig(grade);
+  const mode = cfg.mode;
+  const variantKey = `craftsG${Math.min(6, Math.max(4, grade))}` as const;
   const spawnIntervalMs = getEffectiveCraftsDwellMs(cfg.spawnMs, modifiers.timeMultiplier);
 
-  const [slots, setSlots] = useState<SlotKind[]>(() => {
-    const init: SlotKind[] = Array(9).fill('empty');
-    init[4] = 'nail';
-    return init;
-  });
+  const [initialBoard] = useState(() =>
+    buildCraftsBoard(cfg.nailsPerRound, cfg.hazardChance, cfg.maxHazards, [], false),
+  );
+  const [slots, setSlots] = useState<SlotKind[]>(initialBoard.slots);
   const [hits, setHits] = useState(0);
   const [roundId, setRoundId] = useState(0);
   const [combo, setCombo] = useState(0);
   const [hammerPos, setHammerPos] = useState<{ x: number; y: number } | null>(null);
+  const [nailOrder, setNailOrder] = useState<number[]>(initialBoard.order);
+  const [step, setStep] = useState(0);
+  const stepRef = useRef(0);
+  const nailOrderRef = useRef<number[]>(initialBoard.order);
   const [slotFlash, setSlotFlash] = useState<{ idx: number; kind: 'ok' | 'err' | 'perfect' } | null>(null);
 
   const slotsRef = useRef<SlotKind[]>(slots);
@@ -53,7 +90,7 @@ export function CraftsHammerGame({
   const prevCheatRef = useRef(cheatSignal);
   const flashTimerRef = useRef<number | null>(null);
   const spawnTimerRef = useRef<number | null>(null);
-  const graceRef = useRef<{ idx: number; until: number } | null>(null);
+  const graceRef = useRef<{ idxs: number[]; until: number } | null>(null);
   const nailSpawnAtRef = useRef(performance.now());
 
   slotsRef.current = slots;
@@ -80,33 +117,23 @@ export function CraftsHammerGame({
 
   const spawnRound = useCallback(
     (fromExpiry = false) => {
-      const prevNailIdx = slotsRef.current.indexOf('nail');
-      const next: SlotKind[] = Array(9).fill('empty');
-
-      const candidates = Array.from({ length: 9 }, (_, i) => i).filter(
-        (i) => i !== prevNailIdx
+      const prevNails = slotsRef.current
+        .map((s, i) => (s === 'nail' ? i : -1))
+        .filter((i) => i >= 0);
+      const { slots: next, order } = buildCraftsBoard(
+        cfg.nailsPerRound,
+        cfg.hazardChance,
+        cfg.maxHazards,
+        prevNails,
+        fromExpiry,
       );
-      const nailIdx = candidates[Math.floor(Math.random() * candidates.length)] ?? 0;
-      next[nailIdx] = 'nail';
+      nailOrderRef.current = order;
+      stepRef.current = 0;
+      setNailOrder(order);
+      setStep(0);
 
-      if (Math.random() < cfg.hazardChance) {
-        const hazardPool = Array.from({ length: 9 }, (_, i) => i).filter(
-          (i) => i !== nailIdx && !(fromExpiry && i === prevNailIdx)
-        );
-        const minHazards = cfg.maxHazards >= 3 ? 2 : 1;
-        const desiredHazards =
-          cfg.maxHazards <= 1
-            ? 1
-            : minHazards + Math.floor(Math.random() * (cfg.maxHazards - minHazards + 1));
-        for (let h = 0; h < desiredHazards && hazardPool.length > 0; h++) {
-          const pickIdx = Math.floor(Math.random() * hazardPool.length);
-          const hazardIdx = hazardPool.splice(pickIdx, 1)[0];
-          next[hazardIdx] = 'hazard';
-        }
-      }
-
-      if (fromExpiry && prevNailIdx !== -1) {
-        graceRef.current = { idx: prevNailIdx, until: Date.now() + 180 };
+      if (fromExpiry && prevNails.length > 0) {
+        graceRef.current = { idxs: prevNails, until: Date.now() + 180 };
       } else {
         graceRef.current = null;
       }
@@ -116,7 +143,7 @@ export function CraftsHammerGame({
       setSlots(next);
       setRoundId((r) => r + 1);
     },
-    [cfg.hazardChance, cfg.maxHazards]
+    [cfg.hazardChance, cfg.maxHazards, cfg.nailsPerRound]
   );
 
   // Resettable timeout per spawn: every nail stays put for 100% of spawnIntervalMs
@@ -146,7 +173,7 @@ export function CraftsHammerGame({
       prevCheatRef.current = cheatSignal;
       soundFx.correct();
       onActionFeedback?.('ok');
-      const nextHits = hitsRef.current + 2;
+      const nextHits = hitsRef.current + cfg.nailsPerRound;
       hitsRef.current = nextHits;
       setHits(nextHits);
       updateScore(nextHits, mistakesRef.current);
@@ -154,32 +181,79 @@ export function CraftsHammerGame({
     }
   }, [cheatSignal, updateScore, spawnRound, onActionFeedback]);
 
+  const clearSlot = (clearedIdx: number) => {
+    const nextSlots = slotsRef.current.map((s, i) => (i === clearedIdx ? 'empty' : s));
+    slotsRef.current = nextSlots;
+    setSlots(nextSlots);
+  };
+
   const handleTap = (idx: number) => {
     if (paused) return;
     const kind = slotsRef.current[idx];
     if (kind === 'nail') {
-      const elapsed = performance.now() - nailSpawnAtRef.current;
-      const perfect = elapsed < spawnIntervalMs * 0.4;
-      if (perfect) {
-        soundFx.streak(2);
-        onActionFeedback?.('perfect');
-        setSlotFlash({ idx, kind: 'perfect' });
-        setCombo((c) => c + 2);
+      // Glow Order (Grade 6): nails must be hammered in the numbered sequence.
+      if (mode === 'order') {
+        const expected = nailOrderRef.current[stepRef.current];
+        if (idx !== expected) {
+          if (modifiers.mistakeShields > 0) {
+            onConsumeShield();
+            spawnRound(false);
+          } else {
+            soundFx.wrong();
+            onActionFeedback?.('err');
+            setCombo(0);
+            setSlotFlash({ idx, kind: 'err' });
+            const nextMistakes = mistakesRef.current + 1;
+            mistakesRef.current = nextMistakes;
+            updateScore(hitsRef.current, nextMistakes);
+          }
+        } else {
+          soundFx.correct();
+          onActionFeedback?.('ok');
+          setSlotFlash({ idx, kind: 'ok' });
+          setCombo((c) => c + 1);
+          const nextHits = hitsRef.current + 1;
+          hitsRef.current = nextHits;
+          setHits(nextHits);
+          updateScore(nextHits, mistakesRef.current);
+          const nextStep = stepRef.current + 1;
+          stepRef.current = nextStep;
+          setStep(nextStep);
+          if (nextStep >= nailOrderRef.current.length) {
+            spawnRound(false);
+          } else {
+            clearSlot(idx);
+          }
+        }
       } else {
-        soundFx.correct();
-        onActionFeedback?.('ok');
-        setSlotFlash({ idx, kind: 'ok' });
-        setCombo((c) => c + 1);
+        const elapsed = performance.now() - nailSpawnAtRef.current;
+        const perfect = elapsed < spawnIntervalMs * 0.4;
+        if (perfect) {
+          soundFx.streak(2);
+          onActionFeedback?.('perfect');
+          setSlotFlash({ idx, kind: 'perfect' });
+          setCombo((c) => c + 2);
+        } else {
+          soundFx.correct();
+          onActionFeedback?.('ok');
+          setSlotFlash({ idx, kind: 'ok' });
+          setCombo((c) => c + 1);
+        }
+        const nextHits = hitsRef.current + 1;
+        hitsRef.current = nextHits;
+        setHits(nextHits);
+        updateScore(nextHits, mistakesRef.current);
+        if (mode === 'double') {
+          clearSlot(idx);
+          if (!slotsRef.current.includes('nail')) spawnRound(false);
+        } else {
+          spawnRound(false);
+        }
       }
-      const nextHits = hitsRef.current + 1;
-      hitsRef.current = nextHits;
-      setHits(nextHits);
-      updateScore(nextHits, mistakesRef.current);
-      spawnRound(false);
     } else if (
       kind === 'empty' &&
       graceRef.current &&
-      graceRef.current.idx === idx &&
+      graceRef.current.idxs.includes(idx) &&
       Date.now() <= graceRef.current.until
     ) {
       // Brief grace window if the nail just moved milliseconds before the tap landed
@@ -221,7 +295,7 @@ export function CraftsHammerGame({
             <GameArtIcon id="flame" className="game-art-inline" /> {translate(language, 'ui.comboLabel', { combo })}
           </span>
         ) : (
-          <span>{translate(language, 'subjects.crafts_mid.hint')}</span>
+          <span>{translate(language, `minigames.variants.${variantKey}.how`)}</span>
         )}
       </div>
 
@@ -236,6 +310,7 @@ export function CraftsHammerGame({
         }}
         onPointerLeave={() => setHammerPos(null)}
       >
+        <span className={styles.modeRibbon}>{translate(language, `minigames.variants.${variantKey}.name`)}</span>
         {hammerPos && (
           <span
             key={hits}
@@ -254,7 +329,7 @@ export function CraftsHammerGame({
               type="button"
               className={`${styles.slot} ${
                 kind === 'nail' ? styles.slotNail : kind === 'hazard' ? styles.slotHazard : ''
-              } ${
+              } ${mode === 'order' && kind === 'nail' && nailOrder[step] === idx ? styles.slotNext : ''} ${
                 isFlashed
                   ? slotFlash.kind === 'perfect'
                     ? styles.slotPerfect
@@ -274,6 +349,11 @@ export function CraftsHammerGame({
                   className={styles.pieceArt}
                 />
               </span>
+              {mode === 'order' && kind === 'nail' && nailOrder.indexOf(idx) >= step && (
+                <span className={styles.orderBadge} aria-hidden="true">
+                  {nailOrder.indexOf(idx) + 1}
+                </span>
+              )}
               {kind === 'nail' && !paused && (
                 <span
                   key={roundId}

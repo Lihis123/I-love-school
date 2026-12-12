@@ -9,10 +9,23 @@ import type { MiniGameProps } from './types';
 type OpSymbol = '+' | '−' | '×' | '÷';
 const OPS: OpSymbol[] = ['+', '−', '×', '÷'];
 
-interface OpQuestion {
+export interface OpQuestion {
+  kind: 'op';
   prompt: string;
   answer: OpSymbol;
+  result: number;
+  leftLabel: string;
+  rightLabel: string;
 }
+
+export interface TrueFalseQuestion {
+  kind: 'truefalse';
+  prompt: string;
+  isTrue: boolean;
+}
+
+export type BlitzQuestion = OpQuestion | TrueFalseQuestion;
+export type OperatorMode = 'hunt' | 'truefalse' | 'double';
 
 function randInt(min: number, max: number): number {
   return min + Math.floor(Math.random() * (max - min + 1));
@@ -20,12 +33,45 @@ function randInt(min: number, max: number): number {
 
 export function getOpConfig(grade: GradeLevel) {
   if (grade <= 7) {
-    return { target: 9, twoStepChance: 0, mistakePenalty: 0 };
+    return { target: 9, twoStepChance: 0, mistakePenalty: 0, mode: 'hunt' as OperatorMode };
   }
   if (grade === 8) {
-    return { target: 12, twoStepChance: 0.35, mistakePenalty: 3 };
+    return { target: 12, twoStepChance: 0.35, mistakePenalty: 3, mode: 'truefalse' as OperatorMode };
   }
-  return { target: 15, twoStepChance: 0.65, mistakePenalty: 5 };
+  return { target: 15, twoStepChance: 0.65, mistakePenalty: 5, mode: 'double' as OperatorMode };
+}
+
+export function generateTrueFalseQuestion(grade: GradeLevel): TrueFalseQuestion {
+  const fmt = (n: number) => (n < 0 ? `(${n})` : `${n}`);
+  const op = OPS[randInt(0, OPS.length - 1)];
+  let a = randInt(2, grade >= 9 ? 18 : 14);
+  let b = randInt(2, grade >= 9 ? 12 : 10);
+  if (op === '÷') {
+    const q = randInt(2, 12);
+    a = b * q;
+  }
+  const result =
+    op === '+' ? a + b : op === '−' ? a - b : op === '×' ? a * b : a / b;
+  const isTrue = Math.random() < 0.5;
+  const shown = isTrue ? result : result + (Math.random() < 0.5 ? randInt(1, 4) : -randInt(1, 4));
+  return { kind: 'truefalse', prompt: `${fmt(a)} ${op} ${fmt(b)} = ${shown}`, isTrue };
+}
+
+export function makeNumberOptions(result: number): number[] {
+  const set = new Set<number>([result]);
+  const offsets = [1, -1, 2, -2, 10, -10, 3, -3, 5, -5];
+  let guard = 0;
+  while (set.size < 4 && guard < 40) {
+    guard++;
+    set.add(result + offsets[randInt(0, offsets.length - 1)]);
+  }
+  while (set.size < 4) set.add(result + set.size + 1);
+  const arr = Array.from(set);
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
 }
 
 function generateOpQuestion(grade: GradeLevel): OpQuestion {
@@ -73,7 +119,14 @@ function generateOpQuestion(grade: GradeLevel): OpQuestion {
       if (targetVal === null) continue;
       const matches = OPS.filter((o) => results[o] === targetVal);
       if (matches.length === 1) {
-        return { prompt: `${exprPrefix} ? ${fmt(right)} = ${targetVal}`, answer: op };
+        return {
+          kind: 'op',
+          prompt: `${exprPrefix} ? ${fmt(right)} = ${targetVal}`,
+          answer: op,
+          result: targetVal,
+          leftLabel: exprPrefix,
+          rightLabel: fmt(right),
+        };
       }
       continue;
     }
@@ -101,10 +154,24 @@ function generateOpQuestion(grade: GradeLevel): OpQuestion {
     if (targetVal === null) continue;
     const matches = OPS.filter((o) => results[o] === targetVal);
     if (matches.length === 1) {
-      return { prompt: `${fmt(a)} ? ${fmt(b)} = ${targetVal}`, answer: op };
+      return {
+        kind: 'op',
+        prompt: `${fmt(a)} ? ${fmt(b)} = ${targetVal}`,
+        answer: op,
+        result: targetVal,
+        leftLabel: fmt(a),
+        rightLabel: fmt(b),
+      };
     }
   }
-  return { prompt: '6 ? 4 = 24', answer: '×' };
+  return { kind: 'op', prompt: '6 ? 4 = 24', answer: '×', result: 24, leftLabel: '6', rightLabel: '4' };
+}
+
+export function generateBlitzQuestion(grade: GradeLevel, mode: OperatorMode): BlitzQuestion {
+  if (mode === 'truefalse' && Math.random() < 0.5) {
+    return generateTrueFalseQuestion(grade);
+  }
+  return generateOpQuestion(grade);
 }
 
 export function OperatorBlitzGame({
@@ -120,10 +187,16 @@ export function OperatorBlitzGame({
 }: MiniGameProps) {
   const cfg = getOpConfig(grade);
   const target = cfg.target;
+  const mode = cfg.mode;
+  const variantKey = `opG${Math.min(9, Math.max(7, grade))}` as const;
   const questionMs = Math.round(
     (grade <= 7 ? 9500 : grade === 8 ? 8000 : 6500) * Math.max(0.7, modifiers.timeMultiplier),
   );
-  const [question, setQuestion] = useState<OpQuestion>(() => generateOpQuestion(grade));
+  const [question, setQuestion] = useState<BlitzQuestion>(() => generateBlitzQuestion(grade, mode));
+  const [stage, setStage] = useState<1 | 2>(1);
+  const [chosenOp, setChosenOp] = useState<OpSymbol | null>(null);
+  const [numberOptions, setNumberOptions] = useState<number[]>([]);
+  const opQuestion = question.kind === 'op' ? question : null;
   const [answered, setAnswered] = useState(0);
   const [correct, setCorrect] = useState(0);
   const [mistakes, setMistakes] = useState(0);
@@ -170,9 +243,11 @@ export function OperatorBlitzGame({
         onComplete(score);
         return;
       }
-      setQuestion(generateOpQuestion(grade));
+      setStage(1);
+      setChosenOp(null);
+      setQuestion(generateBlitzQuestion(grade, mode));
     },
-    [answered, correct, mistakes, target, cfg.mistakePenalty, onScoreChange, onComplete, grade]
+    [answered, correct, mistakes, target, cfg.mistakePenalty, onScoreChange, onComplete, grade, mode]
   );
 
   const handleTimeout = useCallback(() => {
@@ -207,7 +282,7 @@ export function OperatorBlitzGame({
       }
     }, 100);
     return () => window.clearInterval(iv);
-  }, [answered, paused, questionMs, handleTimeout]);
+  }, [answered, paused, questionMs, handleTimeout, stage]);
 
   useEffect(() => {
     if (cheatSignal > prevCheatRef.current) {
@@ -220,8 +295,42 @@ export function OperatorBlitzGame({
   }, [cheatSignal, advance, triggerFlash, onActionFeedback]);
 
   const handlePick = (op: OpSymbol) => {
-    if (paused) return;
-    if (op === question.answer) {
+    if (paused || !opQuestion) return;
+    if (op === opQuestion.answer) {
+      const nextCombo = combo + 1;
+      if (nextCombo >= 2) soundFx.streak(nextCombo);
+      else soundFx.correct();
+      triggerFlash('ok');
+      onActionFeedback?.('ok');
+      // Double Trouble (Grade 9): correct operator opens the number stage.
+      if (mode === 'double' && stage === 1) {
+        setChosenOp(op);
+        setNumberOptions(makeNumberOptions(opQuestion.result));
+        setStage(2);
+        return;
+      }
+      advance(true);
+    } else if (modifiers.mistakeShields > 0) {
+      onConsumeShield();
+      triggerFlash('ok');
+      if (mode === 'double' && stage === 1) {
+        setChosenOp(opQuestion.answer);
+        setNumberOptions(makeNumberOptions(opQuestion.result));
+        setStage(2);
+        return;
+      }
+      advance(true);
+    } else {
+      soundFx.wrong();
+      triggerFlash('err');
+      onActionFeedback?.('err');
+      advance(false);
+    }
+  };
+
+  const handlePickBool = (value: boolean) => {
+    if (paused || question.kind !== 'truefalse') return;
+    if (value === question.isTrue) {
       const nextCombo = combo + 1;
       if (nextCombo >= 2) soundFx.streak(nextCombo);
       else soundFx.correct();
@@ -240,6 +349,32 @@ export function OperatorBlitzGame({
     }
   };
 
+  const handlePickNumber = (value: number) => {
+    if (paused || !opQuestion) return;
+    if (value === opQuestion.result) {
+      const nextCombo = combo + 1;
+      if (nextCombo >= 2) soundFx.streak(nextCombo);
+      else soundFx.correct();
+      triggerFlash('ok');
+      onActionFeedback?.('ok');
+      advance(true);
+    } else if (modifiers.mistakeShields > 0) {
+      onConsumeShield();
+      triggerFlash('ok');
+      advance(true);
+    } else {
+      soundFx.wrong();
+      triggerFlash('err');
+      onActionFeedback?.('err');
+      advance(false);
+    }
+  };
+
+  const displayPrompt =
+    mode === 'double' && stage === 2 && opQuestion && chosenOp
+      ? `${opQuestion.leftLabel} ${chosenOp} ${opQuestion.rightLabel} = ?`
+      : question.prompt;
+
   return (
     <div className={styles.wrap}>
       <div className={styles.statusRow}>
@@ -254,7 +389,7 @@ export function OperatorBlitzGame({
             <GameArtIcon id="flame" className="game-art-inline" /> {translate(language, 'ui.comboLabel', { combo })}
           </span>
         ) : (
-          <span>{translate(language, 'subjects.algebra_late.hint')}</span>
+          <span>{translate(language, `minigames.variants.${variantKey}.how`)}</span>
         )}
       </div>
 
@@ -263,8 +398,14 @@ export function OperatorBlitzGame({
           flash === 'ok' ? styles.flashOk : flash === 'err' ? styles.flashErr : ''
         }`}
       >
-        <span key={answered} className={styles.promptPop}>
-          {question.prompt}
+        <span className={styles.modeRibbon}>{translate(language, `minigames.variants.${variantKey}.name`)}</span>
+        {mode === 'double' && (
+          <span className={styles.stepChip}>
+            {translate(language, 'ui.stepLabel', { current: stage })}
+          </span>
+        )}
+        <span key={`${answered}-${stage}`} className={styles.promptPop}>
+          {displayPrompt}
         </span>
         <div className={styles.opTimerTrack} aria-hidden="true">
           <div
@@ -274,18 +415,42 @@ export function OperatorBlitzGame({
         </div>
       </div>
 
-      <div className={styles.opRow}>
-        {OPS.map((op) => (
-          <button
-            key={op}
-            type="button"
-            className={styles.opBtn}
-            onClick={() => handlePick(op)}
-          >
-            {op}
+      {question.kind === 'truefalse' ? (
+        <div className={styles.tfRow}>
+          <button type="button" className={styles.tfTrue} onClick={() => handlePickBool(true)}>
+            ✓ {translate(language, 'ui.trueBtn')}
           </button>
-        ))}
-      </div>
+          <button type="button" className={styles.tfFalse} onClick={() => handlePickBool(false)}>
+            ✗ {translate(language, 'ui.falseBtn')}
+          </button>
+        </div>
+      ) : mode === 'double' && stage === 2 ? (
+        <div className={styles.numGrid}>
+          {numberOptions.map((value) => (
+            <button
+              key={value}
+              type="button"
+              className={styles.numBtn}
+              onClick={() => handlePickNumber(value)}
+            >
+              {value}
+            </button>
+          ))}
+        </div>
+      ) : (
+        <div className={styles.opRow}>
+          {OPS.map((op) => (
+            <button
+              key={op}
+              type="button"
+              className={styles.opBtn}
+              onClick={() => handlePick(op)}
+            >
+              {op}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

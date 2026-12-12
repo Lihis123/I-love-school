@@ -79,14 +79,38 @@ const VOCAB_TIER3: VocabPair[] = [
   { fi: 'huolimatta', en: 'despite', group: 'adv' },
 ];
 
+export type VocabMode = 'memory' | 'pairs' | 'quiz';
+
 export function getVocabConfig(grade: GradeLevel) {
   if (grade <= 4) {
-    return { target: 7, tier: 1 as const, showEmoji: true, mistakePenalty: 0 };
+    return { target: 7, tier: 1 as const, showEmoji: true, mistakePenalty: 0, mode: 'memory' as VocabMode };
   }
   if (grade === 5) {
-    return { target: 10, tier: 2 as const, showEmoji: false, mistakePenalty: 3 };
+    return { target: 10, tier: 2 as const, showEmoji: false, mistakePenalty: 3, mode: 'pairs' as VocabMode };
   }
-  return { target: 14, tier: 3 as const, showEmoji: false, mistakePenalty: 5 };
+  return { target: 14, tier: 3 as const, showEmoji: false, mistakePenalty: 5, mode: 'quiz' as VocabMode };
+}
+
+export interface QuizRound {
+  promptWord: string;
+  answerWord: string;
+  answerFi: string;
+  options: string[];
+}
+
+/** Grade 6 "Speed Quiz" round: one prompt word + four translation choices. */
+export function buildQuizRound(bank: readonly VocabPair[], language: string, rng: () => number = Math.random): QuizRound {
+  const shuffled = shuffleArray(bank, rng);
+  const answer = shuffled[0];
+  const distractors = shuffled.slice(1, 4);
+  const promptWord = language === 'fi' ? answer.en : answer.fi;
+  const answerWord = language === 'fi' ? answer.fi : answer.en;
+  return {
+    promptWord,
+    answerWord,
+    answerFi: answer.fi,
+    options: shuffleArray([answerWord, ...distractors.map((d) => (language === 'fi' ? d.fi : d.en))], rng),
+  };
 }
 
 interface SnapCard {
@@ -123,6 +147,8 @@ export function VocabMatchGame({
 }: MiniGameProps) {
   const cfg = getVocabConfig(grade);
   const target = cfg.target;
+  const mode = cfg.mode;
+  const variantKey = `vocabG${Math.min(6, Math.max(4, grade))}` as const;
   const bank = cfg.tier === 1 ? VOCAB_TIER1 : cfg.tier === 2 ? VOCAB_TIER2 : VOCAB_TIER3;
   const waveCounts = useMemo(() => wavePairCounts(target), [target]);
 
@@ -155,6 +181,12 @@ export function VocabMatchGame({
   const [combo, setCombo] = useState(0);
   const [flash, setFlash] = useState<'ok' | 'err' | null>(null);
   const [lock, setLock] = useState(false);
+  // Pair Hunt (Grade 5) + Speed Quiz (Grade 6) state
+  const [huntPromptKey, setHuntPromptKey] = useState<string | null>(null);
+  const [quizIdx, setQuizIdx] = useState(0);
+  const [quizRound, setQuizRound] = useState<QuizRound>(() => buildQuizRound(bank, language));
+  const [quizTimeLeft, setQuizTimeLeft] = useState(6000);
+  const quizMs = Math.round(6000 * Math.max(0.7, modifiers.timeMultiplier));
   const prevCheatRef = useRef(cheatSignal);
   const flashTimerRef = useRef<number | null>(null);
   const lockTimerRef = useRef<number | null>(null);
@@ -207,6 +239,7 @@ export function VocabMatchGame({
       setCards(buildWave(nextWave));
       setMatched(new Set());
       setFlipped([]);
+      setHuntPromptKey(null);
       stateRef.current = { ...stateRef.current, wave: nextWave, matched: new Set() };
     }
   }, [scoreFor, onScoreChange, onComplete, target, waveCounts, cards, buildWave]);
@@ -259,12 +292,130 @@ export function VocabMatchGame({
     }
   };
 
+  const handleHuntCard = (card: SnapCard) => {
+    if (paused || doneRef.current) return;
+    if (matched.has(card.pairId)) return;
+    soundFx.tap();
+    if (card.kind === 'pic') {
+      setHuntPromptKey(card.key);
+      return;
+    }
+    if (!huntPromptKey) return;
+    const prompt = cards.find((c) => c.key === huntPromptKey);
+    if (prompt && prompt.pairId === card.pairId) {
+      const nextCombo = combo + 1;
+      if (nextCombo >= 2) soundFx.streak(nextCombo);
+      else soundFx.correct();
+      setCombo(nextCombo);
+      triggerFlash('ok');
+      onActionFeedback?.('ok');
+      const nextMatched = new Set(stateRef.current.matched);
+      nextMatched.add(card.pairId);
+      setMatched(nextMatched);
+      stateRef.current = { ...stateRef.current, matched: nextMatched };
+      setHuntPromptKey(null);
+      registerMatch();
+    } else if (modifiers.mistakeShields > 0) {
+      onConsumeShield();
+      triggerFlash('ok');
+      onActionFeedback?.('ok');
+      setHuntPromptKey(null);
+    } else {
+      soundFx.wrong();
+      triggerFlash('err');
+      onActionFeedback?.('err');
+      const nextMistakes = mistakes + 1;
+      setMistakes(nextMistakes);
+      setCombo(0);
+      stateRef.current = { ...stateRef.current, mistakes: nextMistakes };
+      onScoreChange(scoreFor(pairsFound, nextMistakes));
+      setHuntPromptKey(null);
+    }
+  };
+
+  const advanceQuiz = useCallback(
+    (wasCorrect: boolean) => {
+      if (doneRef.current) return;
+      const nextQ = quizIdx + 1;
+      const nextCorrect = pairsFound + (wasCorrect ? 1 : 0);
+      const nextMistakes = mistakes + (wasCorrect ? 0 : 1);
+      setPairsFound(nextCorrect);
+      setMistakes(nextMistakes);
+      setCombo((c) => (wasCorrect ? c + 1 : 0));
+      setQuizIdx(nextQ);
+      stateRef.current = { ...stateRef.current, pairsFound: nextCorrect, mistakes: nextMistakes };
+      const score = scoreFor(nextCorrect, nextMistakes);
+      onScoreChange(score);
+      if (nextQ >= target) {
+        doneRef.current = true;
+        onComplete(score);
+        return;
+      }
+      setQuizRound(buildQuizRound(bank, language));
+    },
+    [quizIdx, pairsFound, mistakes, scoreFor, onScoreChange, onComplete, target, bank, language],
+  );
+
+  const handleQuizPick = (option: string) => {
+    if (paused || doneRef.current) return;
+    if (option === quizRound.answerWord) {
+      const nextCombo = combo + 1;
+      if (nextCombo >= 2) soundFx.streak(nextCombo);
+      else soundFx.correct();
+      triggerFlash('ok');
+      onActionFeedback?.('ok');
+      advanceQuiz(true);
+    } else if (modifiers.mistakeShields > 0) {
+      onConsumeShield();
+      triggerFlash('ok');
+      onActionFeedback?.('ok');
+      advanceQuiz(true);
+    } else {
+      soundFx.wrong();
+      triggerFlash('err');
+      onActionFeedback?.('err');
+      advanceQuiz(false);
+    }
+  };
+
+  // Speed Quiz per-question timer
+  useEffect(() => {
+    if (mode !== 'quiz' || paused) return;
+    setQuizTimeLeft(quizMs);
+    const t0 = performance.now();
+    const iv = window.setInterval(() => {
+      const left = quizMs - (performance.now() - t0);
+      if (left <= 0) {
+        window.clearInterval(iv);
+        setQuizTimeLeft(0);
+        if (doneRef.current) return;
+        if (modifiers.mistakeShields > 0) {
+          onConsumeShield();
+          triggerFlash('ok');
+          advanceQuiz(true);
+        } else {
+          soundFx.wrong();
+          triggerFlash('err');
+          onActionFeedback?.('err');
+          advanceQuiz(false);
+        }
+      } else {
+        setQuizTimeLeft(left);
+      }
+    }, 100);
+    return () => window.clearInterval(iv);
+  }, [mode, quizIdx, paused, quizMs, advanceQuiz, modifiers.mistakeShields, onConsumeShield, triggerFlash, onActionFeedback]);
+
   useEffect(() => {
     if (cheatSignal > prevCheatRef.current) {
       prevCheatRef.current = cheatSignal;
       soundFx.correct();
       triggerFlash('ok');
       onActionFeedback?.('ok');
+      if (mode === 'quiz') {
+        advanceQuiz(true);
+        return;
+      }
       const nextMatched = new Set(stateRef.current.matched);
       const pair = cards.find((c) => !nextMatched.has(c.pairId));
       if (pair) {
@@ -275,14 +426,14 @@ export function VocabMatchGame({
         registerMatch();
       }
     }
-  }, [cheatSignal, cards, registerMatch, triggerFlash, onActionFeedback]);
+  }, [cheatSignal, cards, registerMatch, triggerFlash, onActionFeedback, mode, advanceQuiz]);
 
   return (
     <div className={styles.wrap}>
       <div className={styles.statusRow}>
         <span>
           {translate(language, 'ui.waveLabel', {
-            current: Math.min(target, pairsFound + 1),
+            current: Math.min(target, (mode === 'quiz' ? quizIdx : pairsFound) + 1),
             total: target,
           })}
         </span>
@@ -291,13 +442,88 @@ export function VocabMatchGame({
             <GameArtIcon id="flame" className="game-art-inline" /> {translate(language, 'ui.comboLabel', { combo })}
           </span>
         ) : (
-          <span>{translate(language, 'subjects.english_mid.hint')}</span>
+          <span>{translate(language, `minigames.variants.${variantKey}.how`)}</span>
         )}
       </div>
 
+      {mode === 'quiz' ? (
+        <div className={`${styles.quizArena} ${flash === 'ok' ? styles.flashOk : flash === 'err' ? styles.flashErr : ''}`}>
+          <span className={styles.modeRibbon}>{translate(language, `minigames.variants.${variantKey}.name`)}</span>
+          <div className={styles.quizTimerTrack} aria-hidden="true">
+            <div
+              className={styles.quizTimerFill}
+              style={{ width: `${Math.max(0, Math.min(100, (quizTimeLeft / quizMs) * 100))}%` }}
+            />
+          </div>
+          <div key={quizIdx} className={styles.quizPrompt}>
+            <span className={styles.quizPromptWord}>{quizRound.promptWord}</span>
+          </div>
+          <div className={styles.quizOptions}>
+            {quizRound.options.map((option) => (
+              <button
+                key={option}
+                type="button"
+                className={styles.quizOption}
+                onClick={() => handleQuizPick(option)}
+              >
+                {option}
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : mode === 'pairs' ? (
+        <div className={`${styles.huntBoard} ${flash === 'ok' ? styles.flashOk : flash === 'err' ? styles.flashErr : ''}`}>
+          <span className={styles.modeRibbon}>{translate(language, `minigames.variants.${variantKey}.name`)}</span>
+          <div className={styles.huntCols}>
+            <div className={styles.huntCol}>
+              {cards
+                .filter((c) => c.kind === 'pic')
+                .map((card) => {
+                  const isMatched = matched.has(card.pairId);
+                  const isSelected = huntPromptKey === card.key;
+                  return (
+                    <button
+                      key={card.key}
+                      type="button"
+                      className={`${styles.huntCard} ${isSelected ? styles.huntSelected : ''} ${isMatched ? styles.matched : ''}`}
+                      onClick={() => handleHuntCard(card)}
+                      aria-label={card.word}
+                      aria-pressed={isSelected}
+                    >
+                      {card.art ? (
+                        <GameArtIcon id={card.art} className={styles.snapArt} />
+                      ) : (
+                        <span className={styles.snapWord}>{card.word}</span>
+                      )}
+                    </button>
+                  );
+                })}
+            </div>
+            <div className={styles.huntCol}>
+              {cards
+                .filter((c) => c.kind === 'word')
+                .map((card) => {
+                  const isMatched = matched.has(card.pairId);
+                  return (
+                    <button
+                      key={card.key}
+                      type="button"
+                      className={`${styles.huntCard} ${styles.huntAnswer} ${isMatched ? styles.matched : ''}`}
+                      onClick={() => handleHuntCard(card)}
+                      aria-label={card.word}
+                    >
+                      <span className={styles.snapWord}>{card.word}</span>
+                    </button>
+                  );
+                })}
+            </div>
+          </div>
+        </div>
+      ) : (
       <div
         className={`${styles.snapGrid} ${flash === 'ok' ? styles.flashOk : flash === 'err' ? styles.flashErr : ''}`}
       >
+        <span className={styles.modeRibbon}>{translate(language, `minigames.variants.${variantKey}.name`)}</span>
         {cards.map((card) => {
           const isMatched = matched.has(card.pairId);
           const isFaceUp = isMatched || flipped.includes(card.key);
@@ -324,6 +550,7 @@ export function VocabMatchGame({
           );
         })}
       </div>
+      )}
     </div>
   );
 }
