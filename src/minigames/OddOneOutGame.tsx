@@ -94,6 +94,7 @@ function makeRound(grade: GradeLevel): GridRound {
 export function OddOneOutGame({
   grade,
   language,
+  paused,
   modifiers,
   cheatSignal,
   onConsumeShield,
@@ -102,12 +103,16 @@ export function OddOneOutGame({
   onComplete,
 }: MiniGameProps) {
   const cfg = getItConfig(grade);
+  const roundMs = Math.round(
+    (cfg.tier === 1 ? 5500 : cfg.tier === 2 ? 4500 : 3600) * Math.max(0.7, modifiers.timeMultiplier),
+  );
   const [roundIdx, setRoundIdx] = useState(0);
   const [correct, setCorrect] = useState(0);
   const [mistakes, setMistakes] = useState(0);
   const [combo, setCombo] = useState(0);
   const [round, setRound] = useState<GridRound>(() => makeRound(grade));
   const [cellFlash, setCellFlash] = useState<{ idx: number; kind: 'ok' | 'err' } | null>(null);
+  const [timeLeft, setTimeLeft] = useState(roundMs);
   const prevCheatRef = useRef(cheatSignal);
   const flashTimerRef = useRef<number | null>(null);
 
@@ -142,6 +147,37 @@ export function OddOneOutGame({
     [roundIdx, correct, mistakes, cfg.rounds, cfg.mistakePenalty, onScoreChange, onComplete, grade]
   );
 
+  const handleTimeout = useCallback(() => {
+    if (paused) return;
+    if (modifiers.mistakeShields > 0) {
+      onConsumeShield();
+      onActionFeedback?.('ok');
+      advance(true);
+    } else {
+      soundFx.wrong();
+      onActionFeedback?.('err');
+      advance(false);
+    }
+  }, [paused, modifiers.mistakeShields, onConsumeShield, onActionFeedback, advance]);
+
+  // Per-round rush timer
+  useEffect(() => {
+    setTimeLeft(roundMs);
+    if (paused) return;
+    const t0 = performance.now();
+    const iv = window.setInterval(() => {
+      const left = roundMs - (performance.now() - t0);
+      if (left <= 0) {
+        window.clearInterval(iv);
+        setTimeLeft(0);
+        handleTimeout();
+      } else {
+        setTimeLeft(left);
+      }
+    }, 100);
+    return () => window.clearInterval(iv);
+  }, [roundIdx, paused, roundMs, handleTimeout]);
+
   useEffect(() => {
     if (cheatSignal > prevCheatRef.current) {
       prevCheatRef.current = cheatSignal;
@@ -152,6 +188,7 @@ export function OddOneOutGame({
   }, [cheatSignal, advance, onActionFeedback]);
 
   const handleCellTap = (idx: number) => {
+    if (paused) return;
     const isHit = idx === round.oddIdx;
     if (isHit) {
       const nextCombo = combo + 1;
@@ -197,6 +234,13 @@ export function OddOneOutGame({
         )}
       </div>
 
+      <div className={styles.roundTimerTrack} aria-hidden="true">
+        <div
+          className={styles.roundTimerFill}
+          style={{ width: `${Math.max(0, Math.min(100, (timeLeft / roundMs) * 100))}%` }}
+        />
+      </div>
+
       <div key={roundIdx} className={`${gridClass} ${styles.gridPop}`}>
         {Array.from({ length: round.gridSize }, (_, idx) => {
           const isFlashed = cellFlash?.idx === idx;
@@ -204,13 +248,14 @@ export function OddOneOutGame({
             <button
               key={`${roundIdx}-${idx}`}
               type="button"
-              className={`${styles.cell} ${round.mono ? styles.cellMono : ''} ${
+              className={`${styles.cell} ${styles.cellPop} ${round.mono ? styles.cellMono : ''} ${
                 isFlashed
                   ? cellFlash.kind === 'ok'
                     ? styles.cellOk
                     : styles.cellErr
                   : ''
               }`}
+              style={{ animationDelay: `${idx * 18}ms` }}
               onClick={() => handleCellTap(idx)}
             >
               {round.mono ? (

@@ -204,9 +204,10 @@ describe('Repeated minigame difficulty progression across each 3-grade band', ()
       })
     );
     expect(screen.getByText('Wave 1/14')).toBeTruthy();
-    // Only the prompt word span inside promptCard (no emoji span)
-    const promptCard = container.querySelector('[class*="promptCard"]');
-    expect(promptCard?.children).toHaveLength(1);
+    // Memory-snap redesign: wave 1 at Grade 6 has 5 pairs = 10 face-down cards, no emoji/art at tier 3
+    const snapGrid = container.querySelector('[class*="snapGrid"]');
+    expect(snapGrid).toBeTruthy();
+    expect(container.querySelectorAll('button')).toHaveLength(10);
     unmount();
 
     // Verify all other minigames mount cleanly at their hardest tier
@@ -233,10 +234,11 @@ describe('Repeated minigame difficulty progression across each 3-grade band', ()
       u();
     }
 
-    // Verify PE consumes shield when missing the target zone
+    // Verify PE (hurdle runner): tapping JUMP while paused is a no-op,
+    // and the cheat signal clears a hurdle for 1/12 progress.
     const onConsumeShield = vi.fn();
     const onScoreChange = vi.fn();
-    render(
+    const { rerender } = render(
       createElement(PeGame, {
         grade: 6,
         language: 'en',
@@ -248,9 +250,20 @@ describe('Repeated minigame difficulty progression across each 3-grade band', ()
         onComplete: vi.fn(),
       })
     );
-    // Marker starts at 10% while randomZoneStart is >= 12%, so tapping while paused misses
-    fireEvent.click(screen.getByRole('button', { name: 'Tap inside the green zone!' }));
-    expect(onConsumeShield).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: 'JUMP!' }));
+    expect(onConsumeShield).not.toHaveBeenCalled();
+    rerender(
+      createElement(PeGame, {
+        grade: 6,
+        language: 'en',
+        paused: false,
+        modifiers: { ...DEFAULT_MODS, mistakeShields: 1 },
+        cheatSignal: 1,
+        onConsumeShield,
+        onScoreChange,
+        onComplete: vi.fn(),
+      })
+    );
     expect(onScoreChange).toHaveBeenLastCalledWith(Math.round((1 / 12) * 100));
   });
 });

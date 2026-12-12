@@ -111,6 +111,7 @@
     "comboLabel": "Streak ×{{combo}}",
     "waveLabel": "Wave {{current}}/{{total}}",
     "tapInZone": "Tap inside the green zone!",
+    "jumpBtn": "JUMP!",
     "sortBio": "Biology",
     "sortMusic": "Music",
     "correctBtn": "Correct",

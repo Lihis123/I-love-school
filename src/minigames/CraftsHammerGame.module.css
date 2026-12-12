@@ -24,12 +24,79 @@
 }
 
 .board {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
-  max-width: 240px;
+  max-width: 264px;
   width: 100%;
   margin: 4px auto;
+  padding: 12px;
+  border-radius: 18px;
+  border: 2px solid #92400e;
+  background:
+    repeating-linear-gradient(90deg, rgba(120, 53, 15, 0.16) 0 2px, transparent 2px 34px),
+    linear-gradient(160deg, #d97706 0%, #b45309 48%, #92400e 100%);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), 0 6px 14px rgba(120, 53, 15, 0.3);
+}
+
+.comboPill {
+  color: #d97706;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.hammerCursor {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  margin-left: -14px;
+  margin-top: -34px;
+  z-index: 5;
+  pointer-events: none;
+  animation: hammerSwing 180ms ease-out both;
+}
+
+.hammerArt {
+  width: 100%;
+  height: 100%;
+  display: block;
+  transform: rotate(-24deg);
+  filter: drop-shadow(0 3px 3px rgba(15, 23, 42, 0.4));
+}
+
+@keyframes hammerSwing {
+  0% { transform: rotate(0deg); }
+  40% { transform: rotate(-26deg); }
+  100% { transform: rotate(0deg); }
+}
+
+.sparkBurst {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #f59e0b;
+  font-size: 1.3rem;
+  letter-spacing: 6px;
+  pointer-events: none;
+  animation: sparkPop 240ms ease-out both;
+  text-shadow: 0 0 8px rgba(245, 158, 11, 0.9);
+}
+
+@keyframes sparkPop {
+  0% { transform: scale(0.5); opacity: 0; }
+  45% { transform: scale(1.25); opacity: 1; }
+  100% { transform: scale(1); opacity: 0.9; }
+}
+
+.slotPerfect {
+  background: #fef3c7;
+  border-color: #f59e0b;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.45), inset 0 0 12px rgba(245, 158, 11, 0.5);
 }
 
 .slot {
@@ -50,7 +117,12 @@
 .slotNail {
   background: #DCFCE7;
   border-color: var(--accent-success);
-  transform: scale(1.04);
+  animation: nailPulse 700ms ease-in-out infinite alternate;
+}
+
+@keyframes nailPulse {
+  from { transform: scale(1.02); }
+  to { transform: scale(1.09); }
 }
 
 .slotHazard {

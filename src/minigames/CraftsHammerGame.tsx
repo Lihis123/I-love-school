@@ -43,7 +43,9 @@ export function CraftsHammerGame({
   });
   const [hits, setHits] = useState(0);
   const [roundId, setRoundId] = useState(0);
-  const [slotFlash, setSlotFlash] = useState<{ idx: number; kind: 'ok' | 'err' } | null>(null);
+  const [combo, setCombo] = useState(0);
+  const [hammerPos, setHammerPos] = useState<{ x: number; y: number } | null>(null);
+  const [slotFlash, setSlotFlash] = useState<{ idx: number; kind: 'ok' | 'err' | 'perfect' } | null>(null);
 
   const slotsRef = useRef<SlotKind[]>(slots);
   const hitsRef = useRef(0);
@@ -52,6 +54,7 @@ export function CraftsHammerGame({
   const flashTimerRef = useRef<number | null>(null);
   const spawnTimerRef = useRef<number | null>(null);
   const graceRef = useRef<{ idx: number; until: number } | null>(null);
+  const nailSpawnAtRef = useRef(performance.now());
 
   slotsRef.current = slots;
 
@@ -109,6 +112,7 @@ export function CraftsHammerGame({
       }
 
       slotsRef.current = next;
+      nailSpawnAtRef.current = performance.now();
       setSlots(next);
       setRoundId((r) => r + 1);
     },
@@ -154,9 +158,19 @@ export function CraftsHammerGame({
     if (paused) return;
     const kind = slotsRef.current[idx];
     if (kind === 'nail') {
-      soundFx.correct();
-      onActionFeedback?.('ok');
-      setSlotFlash({ idx, kind: 'ok' });
+      const elapsed = performance.now() - nailSpawnAtRef.current;
+      const perfect = elapsed < spawnIntervalMs * 0.4;
+      if (perfect) {
+        soundFx.streak(2);
+        onActionFeedback?.('perfect');
+        setSlotFlash({ idx, kind: 'perfect' });
+        setCombo((c) => c + 2);
+      } else {
+        soundFx.correct();
+        onActionFeedback?.('ok');
+        setSlotFlash({ idx, kind: 'ok' });
+        setCombo((c) => c + 1);
+      }
       const nextHits = hitsRef.current + 1;
       hitsRef.current = nextHits;
       setHits(nextHits);
@@ -179,6 +193,7 @@ export function CraftsHammerGame({
       } else {
         soundFx.wrong();
         onActionFeedback?.('err');
+        setCombo(0);
         setSlotFlash({ idx, kind: 'err' });
         const nextMistakes = mistakesRef.current + 1;
         mistakesRef.current = nextMistakes;
@@ -201,10 +216,36 @@ export function CraftsHammerGame({
             total: cfg.targetHits,
           })}
         </span>
-        <span>{translate(language, 'subjects.crafts_mid.hint')}</span>
+        {combo >= 2 ? (
+          <span className={styles.comboPill}>
+            <GameArtIcon id="flame" className="game-art-inline" /> {translate(language, 'ui.comboLabel', { combo })}
+          </span>
+        ) : (
+          <span>{translate(language, 'subjects.crafts_mid.hint')}</span>
+        )}
       </div>
 
-      <div className={styles.board}>
+      <div
+        className={styles.board}
+        onPointerMove={(e) => {
+          const rect = e.currentTarget.getBoundingClientRect();
+          setHammerPos({
+            x: ((e.clientX - rect.left) / rect.width) * 100,
+            y: ((e.clientY - rect.top) / rect.height) * 100,
+          });
+        }}
+        onPointerLeave={() => setHammerPos(null)}
+      >
+        {hammerPos && (
+          <span
+            key={hits}
+            className={styles.hammerCursor}
+            style={{ left: `${hammerPos.x}%`, top: `${hammerPos.y}%` }}
+            aria-hidden="true"
+          >
+            <GameArtIcon id="subject_crafts_t2" className={styles.hammerArt} />
+          </span>
+        )}
         {slots.map((kind, idx) => {
           const isFlashed = slotFlash?.idx === idx;
           return (
@@ -215,9 +256,11 @@ export function CraftsHammerGame({
                 kind === 'nail' ? styles.slotNail : kind === 'hazard' ? styles.slotHazard : ''
               } ${
                 isFlashed
-                  ? slotFlash.kind === 'ok'
-                    ? styles.slotHit
-                    : styles.slotErr
+                  ? slotFlash.kind === 'perfect'
+                    ? styles.slotPerfect
+                    : slotFlash.kind === 'ok'
+                      ? styles.slotHit
+                      : styles.slotErr
                   : ''
               }`}
               onClick={() => handleTap(idx)}
@@ -238,6 +281,11 @@ export function CraftsHammerGame({
                   style={{ animationDuration: `${spawnIntervalMs}ms` }}
                   aria-hidden="true"
                 />
+              )}
+              {isFlashed && slotFlash.kind !== 'err' && (
+                <span className={styles.sparkBurst} aria-hidden="true">
+                  ✦ ✦
+                </span>
               )}
             </button>
           );

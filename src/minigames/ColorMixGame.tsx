@@ -137,6 +137,9 @@ export function ColorMixGame({
 }: MiniGameProps) {
   const cfg = getColorMixConfig(grade);
   const target = cfg.target;
+  const roundMs = Math.round(
+    (grade <= 1 ? 9500 : grade === 2 ? 8000 : 6500) * Math.max(0.7, modifiers.timeMultiplier),
+  );
 
   const deck = useMemo(() => buildColorMixDeck(grade), [grade]);
 
@@ -146,6 +149,7 @@ export function ColorMixGame({
   const [combo, setCombo] = useState(0);
   const [selected, setSelected] = useState<PigmentId[]>([]);
   const [flash, setFlash] = useState<'ok' | 'err' | null>(null);
+  const [timeLeft, setTimeLeft] = useState(roundMs);
   const prevCheatRef = useRef(cheatSignal);
   const flashTimerRef = useRef<number | null>(null);
 
@@ -190,6 +194,40 @@ export function ColorMixGame({
     },
     [roundIdx, correct, mistakes, target, cfg.mistakePenalty, onScoreChange, onComplete]
   );
+
+  const handleTimeout = useCallback(() => {
+    if (paused) return;
+    if (modifiers.mistakeShields > 0) {
+      onConsumeShield();
+      soundFx.tap();
+      triggerFlash('ok');
+      onActionFeedback?.('ok');
+      advance(true);
+    } else {
+      soundFx.wrong();
+      triggerFlash('err');
+      onActionFeedback?.('err');
+      advance(false);
+    }
+  }, [paused, modifiers.mistakeShields, onConsumeShield, onActionFeedback, advance, triggerFlash]);
+
+  // Per-round rush timer
+  useEffect(() => {
+    setTimeLeft(roundMs);
+    if (paused) return;
+    const t0 = performance.now();
+    const iv = window.setInterval(() => {
+      const left = roundMs - (performance.now() - t0);
+      if (left <= 0) {
+        window.clearInterval(iv);
+        setTimeLeft(0);
+        handleTimeout();
+      } else {
+        setTimeLeft(left);
+      }
+    }, 100);
+    return () => window.clearInterval(iv);
+  }, [roundIdx, paused, roundMs, handleTimeout]);
 
   useEffect(() => {
     if (cheatSignal > prevCheatRef.current) {
@@ -267,9 +305,15 @@ export function ColorMixGame({
           flash === 'ok' ? styles.flashOk : flash === 'err' ? styles.flashErr : ''
         }`}
       >
+        <div className={styles.roundTimerTrack} aria-hidden="true">
+          <div
+            className={styles.roundTimerFill}
+            style={{ width: `${Math.max(0, Math.min(100, (timeLeft / roundMs) * 100))}%` }}
+          />
+        </div>
         <div key={roundIdx} className={styles.targetRow}>
           <span
-            className={styles.targetSwatch}
+            className={`${styles.targetSwatch} ${roundIdx % 3 === 2 ? styles.goldenTarget : ''}`}
             style={{ backgroundColor: recipe.hex }}
             aria-hidden="true"
           >

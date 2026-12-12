@@ -110,6 +110,7 @@ function generateOpQuestion(grade: GradeLevel): OpQuestion {
 export function OperatorBlitzGame({
   grade,
   language,
+  paused,
   modifiers,
   cheatSignal,
   onConsumeShield,
@@ -119,12 +120,16 @@ export function OperatorBlitzGame({
 }: MiniGameProps) {
   const cfg = getOpConfig(grade);
   const target = cfg.target;
+  const questionMs = Math.round(
+    (grade <= 7 ? 9500 : grade === 8 ? 8000 : 6500) * Math.max(0.7, modifiers.timeMultiplier),
+  );
   const [question, setQuestion] = useState<OpQuestion>(() => generateOpQuestion(grade));
   const [answered, setAnswered] = useState(0);
   const [correct, setCorrect] = useState(0);
   const [mistakes, setMistakes] = useState(0);
   const [combo, setCombo] = useState(0);
   const [flash, setFlash] = useState<'ok' | 'err' | null>(null);
+  const [timeLeft, setTimeLeft] = useState(questionMs);
   const prevCheatRef = useRef(cheatSignal);
   const flashTimerRef = useRef<number | null>(null);
 
@@ -170,6 +175,40 @@ export function OperatorBlitzGame({
     [answered, correct, mistakes, target, cfg.mistakePenalty, onScoreChange, onComplete, grade]
   );
 
+  const handleTimeout = useCallback(() => {
+    if (paused) return;
+    if (modifiers.mistakeShields > 0) {
+      onConsumeShield();
+      soundFx.tap();
+      triggerFlash('ok');
+      onActionFeedback?.('ok');
+      advance(true);
+    } else {
+      soundFx.wrong();
+      triggerFlash('err');
+      onActionFeedback?.('err');
+      advance(false);
+    }
+  }, [paused, modifiers.mistakeShields, onConsumeShield, onActionFeedback, advance, triggerFlash]);
+
+  // Per-question rush timer
+  useEffect(() => {
+    setTimeLeft(questionMs);
+    if (paused) return;
+    const t0 = performance.now();
+    const iv = window.setInterval(() => {
+      const left = questionMs - (performance.now() - t0);
+      if (left <= 0) {
+        window.clearInterval(iv);
+        setTimeLeft(0);
+        handleTimeout();
+      } else {
+        setTimeLeft(left);
+      }
+    }, 100);
+    return () => window.clearInterval(iv);
+  }, [answered, paused, questionMs, handleTimeout]);
+
   useEffect(() => {
     if (cheatSignal > prevCheatRef.current) {
       prevCheatRef.current = cheatSignal;
@@ -181,6 +220,7 @@ export function OperatorBlitzGame({
   }, [cheatSignal, advance, triggerFlash, onActionFeedback]);
 
   const handlePick = (op: OpSymbol) => {
+    if (paused) return;
     if (op === question.answer) {
       const nextCombo = combo + 1;
       if (nextCombo >= 2) soundFx.streak(nextCombo);
@@ -226,6 +266,12 @@ export function OperatorBlitzGame({
         <span key={answered} className={styles.promptPop}>
           {question.prompt}
         </span>
+        <div className={styles.opTimerTrack} aria-hidden="true">
+          <div
+            className={styles.opTimerFill}
+            style={{ width: `${Math.max(0, Math.min(100, (timeLeft / questionMs) * 100))}%` }}
+          />
+        </div>
       </div>
 
       <div className={styles.opRow}>

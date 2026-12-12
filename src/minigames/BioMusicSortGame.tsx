@@ -61,6 +61,7 @@ export function BioMusicSortGame({
 
   const [item, setItem] = useState<SortItem>(() => nextRandomItem());
   const [nextItem, setNextItem] = useState<SortItem>(() => nextRandomItem());
+  const [isGolden, setIsGolden] = useState<boolean>(() => Math.random() < 0.12);
   const [chaosEmoji, setChaosEmoji] = useState<string | null>(null);
   const [count, setCount] = useState(0);
   const [correct, setCorrect] = useState(0);
@@ -95,11 +96,11 @@ export function BioMusicSortGame({
   }, []);
 
   const advance = useCallback(
-    (wasCorrect: boolean) => {
+    (wasCorrect: boolean, comboIncrement = 1) => {
       const nextCount = count + 1;
       const nextCorrect = correct + (wasCorrect ? 1 : 0);
       const nextMistakes = mistakes + (wasCorrect ? 0 : 1);
-      const nextCombo = wasCorrect ? combo + 1 : 0;
+      const nextCombo = wasCorrect ? combo + comboIncrement : 0;
 
       setCount(nextCount);
       setCorrect(nextCorrect);
@@ -124,6 +125,7 @@ export function BioMusicSortGame({
 
       setItem(nextItem);
       setNextItem(nextRandomItem());
+      setIsGolden(Math.random() < 0.12);
       itemMsRef.current = effectiveItemMs;
       setItemMsLeft(effectiveItemMs);
     },
@@ -192,12 +194,12 @@ export function BioMusicSortGame({
   const handleSort = (bin: 'bio' | 'music') => {
     const isHit = bin === item.bin;
     if (isHit) {
-      const nextCombo = combo + 1;
+      const nextCombo = combo + (isGolden ? 3 : 1);
       if (nextCombo >= 2) soundFx.streak(nextCombo);
       else soundFx.correct();
       triggerFlash('ok');
-      onActionFeedback?.('ok');
-      advance(true);
+      onActionFeedback?.(isGolden ? 'perfect' : 'ok');
+      advance(true, isGolden ? 3 : 1);
     } else if (modifiers.mistakeShields > 0) {
       onConsumeShield();
       triggerFlash('ok');
@@ -217,6 +219,8 @@ export function BioMusicSortGame({
           transform: `translateX(${dragX}px) rotate(${Math.max(-10, Math.min(10, dragX * 0.08))}deg)`,
         }
       : undefined;
+
+  const urgent = itemPct < 32;
 
   return (
     <div className={styles.wrap}>
@@ -264,11 +268,17 @@ export function BioMusicSortGame({
           else if (dx > 40) handleSort('music');
         }}
       >
+        <div className={styles.beltStrip} aria-hidden="true" />
         {chaosEmoji ? (
           <div className={styles.chaosPop}>{chaosEmoji}</div>
         ) : (
-          <div key={count} className={styles.itemPop}>
+          <div key={count} className={`${styles.itemPop} ${isGolden ? styles.goldenItem : ''}`}>
             <AssetIcon id={item.assetId} size="xl" />
+            {isGolden && (
+              <span className={styles.goldenSpark} aria-hidden="true">
+                <GameArtIcon id="sticker_star" className={styles.goldenSparkArt} />
+              </span>
+            )}
           </div>
         )}
         <div className={styles.itemTimerTrack}>
@@ -279,7 +289,7 @@ export function BioMusicSortGame({
       <div className={styles.binRow}>
         <button
           type="button"
-          className={styles.bioBtn}
+          className={`${styles.bioBtn} ${urgent ? styles.urgentPulse : ''}`}
           onClick={() => handleSort('bio')}
         >
           <AssetIcon id="sort_bio_0" size="sm" />
@@ -287,7 +297,7 @@ export function BioMusicSortGame({
         </button>
         <button
           type="button"
-          className={styles.musicBtn}
+          className={`${styles.musicBtn} ${urgent ? styles.urgentPulse : ''}`}
           onClick={() => handleSort('music')}
         >
           <AssetIcon id="sort_music_0" size="sm" />

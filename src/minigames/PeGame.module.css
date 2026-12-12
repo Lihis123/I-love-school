@@ -145,3 +145,141 @@
   margin-left: auto;
   line-height: 1;
 }
+
+/* Hurdle runner arena (redesign) */
+.runArena {
+  position: relative;
+  height: 148px;
+  border-radius: var(--radius-lg);
+  border: 2px solid var(--border-color);
+  background: linear-gradient(180deg, #7dd3fc 0%, #bae6fd 52%, #fef9c3 78%, #fed7aa 100%);
+  overflow: hidden;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow: inset 0 -18px 24px rgba(234, 88, 12, 0.16);
+}
+
+.runSun {
+  position: absolute;
+  top: 10px;
+  right: 16px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 35%, #fef08a, #facc15 60%, #f59e0b);
+  box-shadow: 0 0 18px rgba(250, 204, 21, 0.75);
+}
+
+.runCrowd {
+  position: absolute;
+  top: 8px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-around;
+  opacity: 0.85;
+}
+
+.crowdDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f472b6;
+  animation: crowdBounce 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes crowdBounce {
+  from { transform: translateY(0); }
+  to { transform: translateY(-4px); }
+}
+
+.runTrack {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 42px;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.85) 0 26px, transparent 26px 56px),
+    linear-gradient(180deg, #fdba74 0%, #fb923c 55%, #ea580c 100%);
+  background-size: 56px 8px, 100% 100%;
+  background-repeat: repeat-x, no-repeat;
+  background-position-y: 6px, 0;
+  border-top: 3px solid #c2410c;
+}
+
+.runner {
+  position: absolute;
+  bottom: 30px;
+  width: 62px;
+  height: 62px;
+  margin-left: -31px;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.runnerArt {
+  width: 100%;
+  height: 100%;
+  display: block;
+  animation: runnerBob 0.32s ease-in-out infinite alternate;
+}
+
+@keyframes runnerBob {
+  from { transform: translateY(0) rotate(-2deg); }
+  to { transform: translateY(-5px) rotate(2deg); }
+}
+
+.hurdle {
+  position: absolute;
+  bottom: 34px;
+  width: 34px;
+  margin-left: -17px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.hurdleBar {
+  height: 12px;
+  border-radius: 6px;
+  background: repeating-linear-gradient(90deg, #f8fafc 0 10px, #1e293b 10px 20px);
+  border: 2px solid #1e293b;
+  box-shadow: 0 3px 6px rgba(15, 23, 42, 0.3);
+}
+
+.hurdleLegs {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 3px;
+}
+
+.hurdleLegs span {
+  width: 5px;
+  height: 22px;
+  background: repeating-linear-gradient(180deg, #f8fafc 0 6px, #1e293b 6px 12px);
+  border: 1.5px solid #1e293b;
+  border-radius: 2px;
+}
+
+.crashBurst {
+  position: absolute;
+  left: calc(14% + 26px);
+  bottom: 78px;
+  z-index: 4;
+  animation: crashPop 400ms ease-out both;
+  pointer-events: none;
+}
+
+@keyframes crashPop {
+  0% { transform: scale(0.5) rotate(-14deg); opacity: 1; }
+  100% { transform: scale(1.25) rotate(10deg); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .runnerArt,
+  .crowdDot,
+  .crashBurst {
+    animation: none !important;
+  }
+}

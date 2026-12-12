@@ -81,6 +81,49 @@
   pointer-events: none;
 }
 
+.roundTimerTrack {
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.12);
+  overflow: hidden;
+}
+
+.roundTimerFill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #06b6d4, #8b5cf6, #ec4899);
+  transition: width 110ms linear;
+}
+
+.cellPop {
+  animation: cellPopIn 220ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes cellPopIn {
+  0% { transform: scale(0.7); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.cellOk {
+  animation: cellZoom 260ms ease-out both;
+}
+
+@keyframes cellZoom {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.22); }
+  100% { transform: scale(1.05); }
+}
+
+.cellErr {
+  animation: cellShake 240ms ease-in-out both;
+}
+
+@keyframes cellShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  60% { transform: translateX(4px); }
+}
+
 .cellMono {
   font-family: var(--font-mono);
   font-weight: 800;

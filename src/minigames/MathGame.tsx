@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { soundFx } from '../engine/audio';
 import { translate } from '../engine/i18n';
 import { shuffleArray } from '../engine/prng';
@@ -162,9 +162,37 @@ function generateQuestion(grade: GradeLevel): MathQuestion {
   return { prompt, answer, options };
 }
 
+/* ---------------- Bubble Pop redesign ---------------- */
+
+interface Bubble {
+  id: number;
+  value: number;
+  x: number; // percent left
+  y: number; // percent from bottom (-15..115)
+  drift: number; // wobble amplitude %
+}
+
+let bubbleSeq = 0;
+function spawnBubbles(q: MathQuestion): Bubble[] {
+  const slots = [13, 38, 63, 86];
+  return q.options.map((value, i) => ({
+    id: ++bubbleSeq,
+    value,
+    x: slots[i % slots.length] + (Math.random() * 4 - 2),
+    y: -16 - i * 20,
+    drift: Math.random() * Math.PI * 2,
+  }));
+}
+
+function bubbleSpeedFor(grade: GradeLevel, timeMultiplier: number): number {
+  const base = grade <= 1 ? 15 : grade === 2 ? 21 : grade === 3 ? 28 : 34;
+  return base / Math.max(0.6, timeMultiplier);
+}
+
 export function MathGame({
   grade,
   language,
+  paused,
   modifiers,
   cheatSignal,
   onConsumeShield,
@@ -175,14 +203,19 @@ export function MathGame({
   const cfg = getMathConfig(grade);
   const target = cfg.target;
   const [question, setQuestion] = useState<MathQuestion>(() => generateQuestion(grade));
+  const [bubbles, setBubbles] = useState<Bubble[]>(() => spawnBubbles(question));
   const [answered, setAnswered] = useState(0);
   const [correct, setCorrect] = useState(0);
   const [mistakes, setMistakes] = useState(0);
   const [combo, setCombo] = useState(0);
   const [flash, setFlash] = useState<'ok' | 'err' | null>(null);
   const [shieldPop, setShieldPop] = useState(false);
+  const [popId, setPopId] = useState<number | null>(null);
   const prevCheatRef = useRef(cheatSignal);
   const flashTimerRef = useRef<number | null>(null);
+  const stateRef = useRef({ answered: 0, correct: 0, mistakes: 0, question });
+  stateRef.current = { answered, correct, mistakes, question };
+  const doneRef = useRef(false);
 
   const isBonusWave = answered === 3;
 
@@ -192,6 +225,7 @@ export function MathGame({
     flashTimerRef.current = window.setTimeout(() => {
       setFlash(null);
       setShieldPop(false);
+      setPopId(null);
       flashTimerRef.current = null;
     }, 320);
   }, []);
@@ -214,9 +248,11 @@ export function MathGame({
 
   const advance = useCallback(
     (wasCorrect: boolean, weight = 1) => {
-      const nextAnswered = answered + 1;
-      const nextCorrect = correct + (wasCorrect ? weight : 0);
-      const nextMistakes = mistakes + (wasCorrect ? 0 : 1);
+      if (doneRef.current) return;
+      const s = stateRef.current;
+      const nextAnswered = s.answered + 1;
+      const nextCorrect = s.correct + (wasCorrect ? weight : 0);
+      const nextMistakes = s.mistakes + (wasCorrect ? 0 : 1);
       setAnswered(nextAnswered);
       setCorrect(nextCorrect);
       setMistakes(nextMistakes);
@@ -226,13 +262,92 @@ export function MathGame({
       onScoreChange(score);
 
       if (nextCorrect >= target || nextAnswered >= target + 3) {
+        doneRef.current = true;
         onComplete(score);
         return;
       }
-      setQuestion(generateQuestion(grade));
+      const nextQ = generateQuestion(grade);
+      stateRef.current = { answered: nextAnswered, correct: nextCorrect, mistakes: nextMistakes, question: nextQ };
+      setQuestion(nextQ);
+      setBubbles(spawnBubbles(nextQ));
     },
-    [answered, correct, mistakes, computeScore, onScoreChange, target, onComplete, grade]
+    [computeScore, onScoreChange, target, onComplete, grade]
   );
+
+  const handlePick = useCallback(
+    (bubble: Bubble) => {
+      if (paused || doneRef.current) return;
+      const isAnswer = bubble.value === stateRef.current.question.answer;
+      if (isAnswer) {
+        const nextCombo = combo + 1;
+        if (nextCombo >= 2) soundFx.streak(nextCombo);
+        else soundFx.correct();
+        setPopId(bubble.id);
+        triggerFlash('ok');
+        onActionFeedback?.('ok');
+        window.setTimeout(() => advance(true, isBonusWave ? 2 : 1), 190);
+      } else if (modifiers.mistakeShields > 0) {
+        onConsumeShield();
+        setShieldPop(true);
+        setPopId(bubble.id);
+        triggerFlash('ok');
+        onActionFeedback?.('ok');
+        window.setTimeout(() => advance(true, 1), 190);
+      } else {
+        soundFx.wrong();
+        setPopId(bubble.id);
+        triggerFlash('err');
+        onActionFeedback?.('err');
+        window.setTimeout(() => advance(false), 190);
+      }
+    },
+    [paused, combo, modifiers.mistakeShields, onConsumeShield, onActionFeedback, advance, isBonusWave, triggerFlash]
+  );
+
+  // Bubble rise loop
+  useEffect(() => {
+    if (paused) return;
+    const speed = bubbleSpeedFor(grade, modifiers.timeMultiplier);
+    const gauge = { last: performance.now() };
+    const timer = window.setInterval(() => {
+      const now = performance.now();
+      const dt = Math.min(0.1, (now - gauge.last) / 1000);
+      gauge.last = now;
+      setBubbles((prev) => {
+        if (doneRef.current) return prev;
+        const answer = stateRef.current.question.answer;
+        let missedCorrect = false;
+        const next = prev.map((b) => {
+          const y = b.y + speed * dt * (0.9 + ((b.id * 37) % 10) / 50);
+          if (y > 112) {
+            if (b.value === answer) missedCorrect = true;
+            return { ...b, id: ++bubbleSeq, y: -18 - Math.random() * 14, x: 10 + Math.random() * 76 };
+          }
+          return { ...b, y };
+        });
+        if (missedCorrect) {
+          // Correct bubble escaped: count as miss (shield saves it)
+          window.setTimeout(() => {
+            if (doneRef.current) return;
+            if (modifiers.mistakeShields > 0) {
+              onConsumeShield();
+              setShieldPop(true);
+              triggerFlash('ok');
+              onActionFeedback?.('ok');
+              advance(true, 1);
+            } else {
+              soundFx.wrong();
+              triggerFlash('err');
+              onActionFeedback?.('err');
+              advance(false);
+            }
+          }, 0);
+        }
+        return next;
+      });
+    }, 50);
+    return () => window.clearInterval(timer);
+  }, [paused, grade, modifiers.timeMultiplier, modifiers.mistakeShields, onConsumeShield, onActionFeedback, advance, triggerFlash]);
 
   useEffect(() => {
     if (cheatSignal > prevCheatRef.current) {
@@ -244,26 +359,7 @@ export function MathGame({
     }
   }, [cheatSignal, advance, triggerFlash, isBonusWave, onActionFeedback]);
 
-  const handlePick = (opt: number) => {
-    if (opt === question.answer) {
-      const nextCombo = combo + 1;
-      if (nextCombo >= 2) soundFx.streak(nextCombo);
-      else soundFx.correct();
-      triggerFlash('ok');
-      onActionFeedback?.('ok');
-      advance(true, isBonusWave ? 2 : 1);
-    } else if (modifiers.mistakeShields > 0) {
-      onConsumeShield();
-      setShieldPop(true);
-      triggerFlash('ok');
-      advance(true, 1);
-    } else {
-      soundFx.wrong();
-      triggerFlash('err');
-      onActionFeedback?.('err');
-      advance(false);
-    }
-  };
+  const wobble = useMemo(() => grade >= 3, [grade]);
 
   return (
     <div className={styles.wrap}>
@@ -310,15 +406,23 @@ export function MathGame({
         )}
       </div>
 
-      <div className={styles.grid}>
-        {question.options.map((opt, idx) => (
+      <div
+        className={`${styles.bubbleArena} ${flash === 'err' ? styles.arenaErr : ''}`}
+        aria-label={question.prompt}
+      >
+        {bubbles.map((b) => (
           <button
-            key={`${idx}-${opt}`}
+            key={b.id}
             type="button"
-            className={styles.optBtn}
-            onClick={() => handlePick(opt)}
+            className={`${styles.bubble} ${popId === b.id ? styles.bubblePop : ''}`}
+            style={{
+              left: `${b.x}%`,
+              bottom: `${b.y}%`,
+              transform: wobble ? `translateX(${Math.sin(b.y * 0.35 + b.drift) * 7}px)` : undefined,
+            }}
+            onClick={() => handlePick(b)}
           >
-            {opt}
+            {b.value}
           </button>
         ))}
       </div>

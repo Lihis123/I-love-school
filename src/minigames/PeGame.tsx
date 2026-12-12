@@ -17,11 +17,16 @@ export function getPeConfig(grade: GradeLevel) {
   return { reps: 12, baseWidth: 11.5, shrinkPerRep: 0.3, speed: 1.62, fakeOut: true };
 }
 
-function randomZoneStart(width: number): number {
-  const minStart = 12;
-  const maxStart = Math.max(minStart, 88 - width);
-  return minStart + Math.random() * (maxStart - minStart);
+interface Hurdle {
+  id: number;
+  x: number; // percent of arena width
+  resolved: boolean;
 }
+
+const RUNNER_X = 14; // percent
+const JUMP_MS = 560;
+
+let hurdleSeq = 0;
 
 export function PeGame({
   grade,
@@ -35,138 +40,173 @@ export function PeGame({
   onComplete,
 }: MiniGameProps) {
   const cfg = getPeConfig(grade);
-  const [rep, setRep] = useState(0);
+  const [resolved, setResolved] = useState(0);
   const [hits, setHits] = useState(0);
-  const zoneWidth = clamp(
-    (cfg.baseWidth - rep * cfg.shrinkPerRep) * modifiers.zoneMultiplier,
-    7.5,
-    60
-  );
-  const [zoneStart, setZoneStart] = useState(() => randomZoneStart(zoneWidth));
-  const [markerPos, setMarkerPos] = useState(10);
+  const [hurdles, setHurdles] = useState<Hurdle[]>([]);
   const [feedback, setFeedback] = useState<'perfect' | 'ok' | 'err' | null>(null);
-  const [hitSpot, setHitSpot] = useState<{ pos: number; ok: boolean } | null>(null);
+  const [jumpY, setJumpY] = useState(0);
+  const [crashKey, setCrashKey] = useState(0);
+  const [dist, setDist] = useState(0);
 
-  const posRef = useRef(10);
-  const dirRef = useRef(1);
+  const jumpStartRef = useRef<number | null>(null);
+  const stateRef = useRef({ resolved: 0, hits: 0 });
+  const doneRef = useRef(false);
   const prevCheatRef = useRef(cheatSignal);
   const feedbackTimerRef = useRef<number | null>(null);
+  const distRef = useRef(0);
 
   useEffect(() => {
     return () => {
-      if (feedbackTimerRef.current !== null) {
-        window.clearTimeout(feedbackTimerRef.current);
-      }
+      if (feedbackTimerRef.current !== null) window.clearTimeout(feedbackTimerRef.current);
     };
   }, []);
 
-  useEffect(() => {
-    if (paused) return;
-    let rafId = 0;
-    let last = performance.now();
+  const showFeedback = useCallback((kind: 'perfect' | 'ok' | 'err') => {
+    setFeedback(kind);
+    if (feedbackTimerRef.current !== null) window.clearTimeout(feedbackTimerRef.current);
+    feedbackTimerRef.current = window.setTimeout(() => {
+      setFeedback(null);
+      setCrashKey(0);
+    }, 420);
+  }, []);
 
-    const tick = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000);
-      last = now;
-
-      let speedFactor = 1.0;
-      if (cfg.fakeOut) {
-        const wave = Math.sin(now * 0.0085);
-        speedFactor = wave > 0.72 ? 0.38 : wave < -0.45 ? 1.52 : 1.08;
-      }
-
-      let next = posRef.current + dirRef.current * cfg.speed * 100 * speedFactor * dt;
-      if (next >= 98) {
-        next = 98;
-        dirRef.current = -1;
-      } else if (next <= 2) {
-        next = 2;
-        dirRef.current = 1;
-      }
-      posRef.current = next;
-      setMarkerPos(next);
-      rafId = requestAnimationFrame(tick);
-    };
-
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
-  }, [paused, cfg.speed, cfg.fakeOut]);
-
-  const recordRep = useCallback(
-    (isHit: boolean, isPerfect = false, spotPos?: number) => {
-      const nextRep = rep + 1;
-      const nextHits = hits + (isHit ? 1 : 0);
-      setRep(nextRep);
+  const recordResolve = useCallback(
+    (wasHit: boolean, _wasPerfect = false) => {
+      if (doneRef.current) return;
+      const s = stateRef.current;
+      const nextResolved = s.resolved + 1;
+      const nextHits = s.hits + (wasHit ? 1 : 0);
+      stateRef.current = { resolved: nextResolved, hits: nextHits };
+      setResolved(nextResolved);
       setHits(nextHits);
-      setFeedback(isHit ? (isPerfect ? 'perfect' : 'ok') : 'err');
-      onActionFeedback?.(isHit ? (isPerfect ? 'perfect' : 'ok') : 'err');
-      if (spotPos !== undefined) {
-        setHitSpot({ pos: spotPos, ok: isHit });
-      }
-      if (feedbackTimerRef.current !== null) {
-        window.clearTimeout(feedbackTimerRef.current);
-      }
-      feedbackTimerRef.current = window.setTimeout(() => {
-        setFeedback(null);
-        setHitSpot(null);
-        feedbackTimerRef.current = null;
-      }, 360);
-
       const score = Math.round((nextHits / cfg.reps) * 100);
       onScoreChange(score);
-
-      if (nextRep >= cfg.reps) {
+      if (nextResolved >= cfg.reps) {
+        doneRef.current = true;
         onComplete(score);
-        return;
       }
-      const nextWidth = clamp(
-        (cfg.baseWidth - nextRep * cfg.shrinkPerRep) * modifiers.zoneMultiplier,
-        7.5,
-        60
-      );
-      setZoneStart(randomZoneStart(nextWidth));
     },
-    [
-      rep,
-      hits,
-      cfg.reps,
-      cfg.baseWidth,
-      cfg.shrinkPerRep,
-      modifiers.zoneMultiplier,
-      onScoreChange,
-      onComplete,
-      onActionFeedback,
-    ]
+    [cfg.reps, onScoreChange, onComplete]
   );
+
+  const doJump = useCallback(() => {
+    if (paused || doneRef.current) return;
+    const now = performance.now();
+    if (jumpStartRef.current !== null && now - jumpStartRef.current < JUMP_MS) return;
+    jumpStartRef.current = now;
+    soundFx.tap();
+  }, [paused]);
 
   useEffect(() => {
     if (cheatSignal > prevCheatRef.current) {
       prevCheatRef.current = cheatSignal;
       soundFx.correct();
-      recordRep(true, true);
+      showFeedback('perfect');
+      onActionFeedback?.('perfect');
+      recordResolve(true, true);
     }
-  }, [cheatSignal, recordRep]);
+  }, [cheatSignal, recordResolve, showFeedback, onActionFeedback]);
 
-  const handleTap = () => {
-    const pos = posRef.current;
-    const isHit = pos >= zoneStart && pos <= zoneStart + zoneWidth;
-    const center = zoneStart + zoneWidth / 2;
-    const isPerfect = isHit && Math.abs(pos - center) <= zoneWidth * 0.22;
+  // Main runner loop: move hurdles, animate jump, resolve crossings.
+  // Interval (not rAF) so the game keeps running in background/occluded tabs like other minigames.
+  useEffect(() => {
+    if (paused) return;
+    let last = performance.now();
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
 
-    if (isPerfect) {
-      soundFx.whistle();
-      recordRep(true, true, pos);
-    } else if (isHit) {
-      soundFx.correct();
-      recordRep(true, false, pos);
-    } else if (modifiers.mistakeShields > 0) {
-      onConsumeShield();
-      recordRep(true, false, pos);
-    } else {
-      soundFx.wrong();
-      recordRep(false, false, pos);
-    }
-  };
+      // Jump arc
+      let jumpT: number | null = null;
+      if (jumpStartRef.current !== null) {
+        const t = (now - jumpStartRef.current) / JUMP_MS;
+        if (t >= 1) {
+          jumpStartRef.current = null;
+          setJumpY(0);
+        } else {
+          jumpT = t;
+          setJumpY(-Math.sin(Math.PI * t) * 54);
+        }
+      }
+
+      // Speed with optional fake-out surges
+      let speedFactor = 1.0;
+      if (cfg.fakeOut) {
+        const wave = Math.sin(now * 0.0085);
+        speedFactor = wave > 0.72 ? 0.38 : wave < -0.45 ? 1.52 : 1.08;
+      }
+      const speedPct = cfg.speed * 26 * speedFactor * modifiers.zoneMultiplier;
+      distRef.current += speedPct * dt * 6;
+      setDist(distRef.current);
+
+      setHurdles((prev) => {
+        if (doneRef.current) return prev;
+        let next = prev.map((h) => ({ ...h, x: h.x - speedPct * dt }));
+        // Spawn the next hurdle once the most recently spawned hurdle (max x) has
+        // travelled far enough in, keeping ~34% spacing between hurdles.
+        const newest = next.reduce((m, h) => Math.max(m, h.x), -999);
+        if (
+          stateRef.current.resolved + next.filter((h) => !h.resolved).length < cfg.reps &&
+          (next.length === 0 || newest < 72)
+        ) {
+          next = [...next, { id: ++hurdleSeq, x: 106, resolved: false }];
+        }
+        // Resolve crossings
+        for (const h of next) {
+          if (h.resolved) continue;
+          if (h.x <= RUNNER_X + 1) {
+            h.resolved = true;
+            const perfectWindow = clamp(cfg.baseWidth * modifiers.zoneMultiplier, 8, 40);
+            const jt = jumpT;
+            const airborne = jt !== null && jt > 0.1 && jt < 0.92;
+            const perfect = airborne && jt !== null && jt > 0.5 - perfectWindow / 220 && jt < 0.5 + perfectWindow / 220;
+            window.setTimeout(() => {
+              if (doneRef.current) return;
+              if (airborne) {
+                if (perfect) {
+                  soundFx.whistle();
+                  showFeedback('perfect');
+                  onActionFeedback?.('perfect');
+                } else {
+                  soundFx.correct();
+                  showFeedback('ok');
+                  onActionFeedback?.('ok');
+                }
+                recordResolve(true, perfect);
+              } else if (modifiers.mistakeShields > 0) {
+                onConsumeShield();
+                setCrashKey(Date.now());
+                showFeedback('ok');
+                onActionFeedback?.('ok');
+                recordResolve(true);
+              } else {
+                soundFx.wrong();
+                setCrashKey(Date.now());
+                showFeedback('err');
+                onActionFeedback?.('err');
+                recordResolve(false);
+              }
+            }, 0);
+          }
+        }
+        return next.filter((h) => h.x > -8);
+      });
+    };
+    const iv = window.setInterval(() => tick(performance.now()), 50);
+    return () => window.clearInterval(iv);
+  }, [
+    paused,
+    cfg.fakeOut,
+    cfg.speed,
+    cfg.baseWidth,
+    cfg.reps,
+    modifiers.zoneMultiplier,
+    modifiers.mistakeShields,
+    onConsumeShield,
+    onActionFeedback,
+    recordResolve,
+    showFeedback,
+  ]);
 
   const runnerPct = Math.min(92, Math.round((hits / cfg.reps) * 90));
   const stageGoalArt = grade <= 3 ? 'pe_startblock' : grade <= 6 ? 'subject_pe_t2' : 'pe_flag';
@@ -176,7 +216,7 @@ export function PeGame({
       <div className={styles.statusRow}>
         <span>
           {translate(language, 'ui.waveLabel', {
-            current: Math.min(cfg.reps, rep + 1),
+            current: Math.min(cfg.reps, resolved + 1),
             total: cfg.reps,
           })}
         </span>
@@ -185,63 +225,81 @@ export function PeGame({
 
       <div className={styles.stageTrack} aria-hidden="true">
         <span className={styles.stageRunner} style={{ left: `${runnerPct}%` }}>
-          {feedback === 'err' ? (
-            <GameArtIcon id="sweat_drop" className={styles.stageArtSm} />
-          ) : (
-            <GameArtIcon id="pe_runner" className={styles.stageArt} />
-          )}
+          <GameArtIcon id="pe_runner" className={styles.stageArt} />
         </span>
         <span className={styles.stageGoal}>
           <GameArtIcon id={stageGoalArt} className={styles.stageArt} />
         </span>
       </div>
 
-      <div className={styles.trackArea}>
-        <div
-          className={`${styles.track} ${
-            feedback === 'perfect' || feedback === 'ok'
-              ? styles.trackOk
-              : feedback === 'err'
-                ? styles.trackErr
-                : ''
-          }`}
-        >
-          <div
-            className={styles.targetZone}
-            style={{ left: `${zoneStart}%`, width: `${zoneWidth}%` }}
-          />
-          {hitSpot && (
-            <div
-              className={`${styles.ghostMarker} ${
-                hitSpot.ok ? styles.ghostOk : styles.ghostErr
-              }`}
-              style={{ left: `${hitSpot.pos}%` }}
-            />
-          )}
-          <div className={styles.marker} style={{ left: `${markerPos}%` }} />
+      <div
+        className={`${styles.runArena} ${
+          feedback === 'perfect' || feedback === 'ok'
+            ? styles.trackOk
+            : feedback === 'err'
+              ? styles.trackErr
+              : ''
+        }`}
+        onPointerDown={doJump}
+        role="presentation"
+      >
+        <div className={styles.runSun} aria-hidden="true" />
+        <div className={styles.runCrowd} aria-hidden="true">
+          {Array.from({ length: 12 }, (_, i) => (
+            <span key={i} className={styles.crowdDot} style={{ animationDelay: `${i * 0.13}s` }} />
+          ))}
         </div>
-
         <div
-          className={`${styles.feedback} ${
-            feedback === 'perfect' || feedback === 'ok'
-              ? styles.ok
-              : feedback === 'err'
-                ? styles.err
-                : ''
-          }`}
+          className={styles.runner}
+          key={crashKey}
+          style={{
+            left: `${RUNNER_X}%`,
+            transform: `translateY(${jumpY}px)${crashKey ? '' : ''}`,
+          }}
         >
-          {feedback === 'perfect'
-            ? translate(language, 'ui.perfectHit')
-            : feedback === 'ok'
-              ? translate(language, 'ui.correctBtn')
-              : feedback === 'err'
-                ? translate(language, 'ui.wrongBtn')
-                : ''}
+          <GameArtIcon id="pe_runner" className={styles.runnerArt} />
         </div>
+        {crashKey > 0 && feedback === 'err' && (
+          <span className={styles.crashBurst} aria-hidden="true">
+            <GameArtIcon id="sweat_drop" className={styles.stageArtSm} />
+          </span>
+        )}
+        {hurdles.map((h) => (
+          <div key={h.id} className={styles.hurdle} style={{ left: `${h.x}%` }} aria-hidden="true">
+            <div className={styles.hurdleBar} />
+            <div className={styles.hurdleLegs}>
+              <span />
+              <span />
+            </div>
+          </div>
+        ))}
+        <div
+          className={styles.runTrack}
+          style={{ backgroundPositionX: `${-dist}px` }}
+          aria-hidden="true"
+        />
       </div>
 
-      <button type="button" className={`btn-primary ${styles.tapBtn}`} onClick={handleTap}>
-        {translate(language, 'ui.tapInZone')}
+      <div
+        className={`${styles.feedback} ${
+          feedback === 'perfect' || feedback === 'ok'
+            ? styles.ok
+            : feedback === 'err'
+              ? styles.err
+              : ''
+        }`}
+      >
+        {feedback === 'perfect'
+          ? translate(language, 'ui.perfectHit')
+          : feedback === 'ok'
+            ? translate(language, 'ui.correctBtn')
+            : feedback === 'err'
+              ? translate(language, 'ui.wrongBtn')
+              : ''}
+      </div>
+
+      <button type="button" className={`btn-primary ${styles.tapBtn}`} onClick={doJump}>
+        {translate(language, 'ui.jumpBtn')}
       </button>
     </div>
   );

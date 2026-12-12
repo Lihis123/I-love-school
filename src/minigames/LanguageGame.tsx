@@ -74,6 +74,11 @@ export function buildBalancedLanguageDeck(
   return deck;
 }
 
+function fallMsFor(grade: GradeLevel, timeMultiplier: number): number {
+  const base = grade <= 1 ? 3000 : grade === 2 ? 2250 : 1650;
+  return Math.round(base * Math.max(0.7, timeMultiplier));
+}
+
 export function LanguageGame({
   grade,
   language,
@@ -87,6 +92,7 @@ export function LanguageGame({
 }: MiniGameProps) {
   const cfg = getLanguageConfig(grade);
   const target = cfg.target;
+  const fallMs = fallMsFor(grade, modifiers.timeMultiplier);
 
   const deck = useMemo(() => {
     const bank = getWordBank(language, cfg.bankTier);
@@ -100,9 +106,11 @@ export function LanguageGame({
   const [dragX, setDragX] = useState(0);
   const [flash, setFlash] = useState<'ok' | 'err' | null>(null);
   const [stamp, setStamp] = useState<'✓' | '✗' | null>(null);
+  const [fall, setFall] = useState(0);
   const touchStartX = useRef<number | null>(null);
   const prevCheatRef = useRef(cheatSignal);
   const flashTimerRef = useRef<number | null>(null);
+  const doneRef = useRef(false);
 
   const triggerFlash = useCallback((kind: 'ok' | 'err') => {
     setFlash(kind);
@@ -125,6 +133,7 @@ export function LanguageGame({
 
   const advance = useCallback(
     (wasCorrect: boolean) => {
+      if (doneRef.current) return;
       const nextIdx = index + 1;
       const nextCorrect = correct + (wasCorrect ? 1 : 0);
       const nextMistakes = mistakes + (wasCorrect ? 0 : 1);
@@ -132,6 +141,7 @@ export function LanguageGame({
       setCorrect(nextCorrect);
       setMistakes(nextMistakes);
       setCombo((c) => (wasCorrect ? c + 1 : 0));
+      setFall(0);
 
       const score = Math.max(
         0,
@@ -140,11 +150,73 @@ export function LanguageGame({
       onScoreChange(score);
 
       if (nextIdx >= target) {
+        doneRef.current = true;
         onComplete(score);
       }
     },
     [index, correct, mistakes, target, cfg.mistakePenalty, onScoreChange, onComplete]
   );
+
+  const handleChoice = useCallback(
+    (claimedCorrect: boolean) => {
+      if (paused || doneRef.current) return;
+      const isHit = claimedCorrect === currentCard.isCorrect;
+      if (isHit) {
+        const nextCombo = combo + 1;
+        if (nextCombo >= 2) soundFx.streak(nextCombo);
+        else soundFx.correct();
+        triggerFlash('ok');
+        onActionFeedback?.('ok');
+        advance(true);
+      } else if (modifiers.mistakeShields > 0) {
+        onConsumeShield();
+        soundFx.tap();
+        triggerFlash('ok');
+        onActionFeedback?.('ok');
+        advance(true);
+      } else {
+        soundFx.wrong();
+        triggerFlash('err');
+        onActionFeedback?.('err');
+        advance(false);
+      }
+    },
+    [paused, currentCard, combo, modifiers.mistakeShields, onConsumeShield, onActionFeedback, advance, triggerFlash]
+  );
+
+  const handleTimeout = useCallback(() => {
+    if (paused || doneRef.current) return;
+    if (modifiers.mistakeShields > 0) {
+      onConsumeShield();
+      soundFx.tap();
+      triggerFlash('ok');
+      onActionFeedback?.('ok');
+      advance(true);
+    } else {
+      soundFx.wrong();
+      triggerFlash('err');
+      onActionFeedback?.('err');
+      advance(false);
+    }
+  }, [paused, modifiers.mistakeShields, onConsumeShield, onActionFeedback, advance, triggerFlash]);
+
+  // Falling progress for the current word
+  useEffect(() => {
+    setFall(0);
+    if (paused || doneRef.current) return;
+    const t0 = performance.now();
+    const iv = window.setInterval(() => {
+      const p = (performance.now() - t0) / fallMs;
+      if (p >= 1) {
+        window.clearInterval(iv);
+        setFall(1);
+        handleTimeout();
+      } else {
+        setFall(p);
+      }
+    }, 50);
+    return () => window.clearInterval(iv);
+  }, [index, paused, fallMs, handleTimeout]);
 
   useEffect(() => {
     if (cheatSignal > prevCheatRef.current) {
@@ -156,33 +228,10 @@ export function LanguageGame({
     }
   }, [cheatSignal, advance, triggerFlash, onActionFeedback]);
 
-  const handleChoice = (claimedCorrect: boolean) => {
-    if (paused) return;
-    const isHit = claimedCorrect === currentCard.isCorrect;
-    if (isHit) {
-      const nextCombo = combo + 1;
-      if (nextCombo >= 2) soundFx.streak(nextCombo);
-      else soundFx.correct();
-      triggerFlash('ok');
-      onActionFeedback?.('ok');
-      advance(true);
-    } else if (modifiers.mistakeShields > 0) {
-      onConsumeShield();
-      soundFx.tap();
-      triggerFlash('ok');
-      advance(true);
-    } else {
-      soundFx.wrong();
-      triggerFlash('err');
-      onActionFeedback?.('err');
-      advance(false);
-    }
-  };
-
   const dragStyle =
     dragX !== 0
       ? {
-          transform: `translateX(${dragX}px) rotate(${Math.max(-10, Math.min(10, dragX * 0.08))}deg)`,
+          transform: `translateX(calc(-50% + ${dragX}px)) rotate(${Math.max(-10, Math.min(10, dragX * 0.08))}deg)`,
           borderColor: dragX > 24 ? 'var(--accent-success)' : dragX < -24 ? 'var(--accent-danger)' : undefined,
         }
       : undefined;
@@ -206,43 +255,53 @@ export function LanguageGame({
       </div>
 
       <div
-        className={`${styles.wordCard} ${
+        className={`${styles.fallArena} ${
           flash === 'ok' ? styles.flashOk : flash === 'err' ? styles.flashErr : ''
         }`}
-        style={dragStyle}
-        onTouchStart={(e) => {
-          if (paused) return;
-          touchStartX.current = e.touches[0]?.clientX ?? null;
-        }}
-        onTouchMove={(e) => {
-          if (paused || touchStartX.current === null) return;
-          const x = e.touches[0]?.clientX ?? touchStartX.current;
-          setDragX(Math.max(-90, Math.min(90, x - touchStartX.current)));
-        }}
-        onTouchEnd={(e) => {
-          if (touchStartX.current === null) return;
-          const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
-          const dx = endX - touchStartX.current;
-          touchStartX.current = null;
-          setDragX(0);
-          if (paused) return;
-          if (dx > 45) handleChoice(true);
-          else if (dx < -45) handleChoice(false);
-        }}
       >
-        {stamp && (
-          <span
-            className={`${styles.redPenStamp} ${
-              stamp === '✓' ? styles.stampOk : styles.stampErr
-            }`}
-            aria-hidden="true"
-          >
-            {stamp}
+        <div
+          className={`${styles.wordCard} ${styles.fallingWord}`}
+          style={{
+            top: `${fall * 68}%`,
+            ...(dragStyle ?? {}),
+          }}
+          onTouchStart={(e) => {
+            if (paused) return;
+            touchStartX.current = e.touches[0]?.clientX ?? null;
+          }}
+          onTouchMove={(e) => {
+            if (paused || touchStartX.current === null) return;
+            const x = e.touches[0]?.clientX ?? touchStartX.current;
+            setDragX(Math.max(-90, Math.min(90, x - touchStartX.current)));
+          }}
+          onTouchEnd={(e) => {
+            if (touchStartX.current === null) return;
+            const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
+            const dx = endX - touchStartX.current;
+            touchStartX.current = null;
+            setDragX(0);
+            if (paused) return;
+            if (dx > 45) handleChoice(true);
+            else if (dx < -45) handleChoice(false);
+          }}
+        >
+          {stamp && (
+            <span
+              className={`${styles.redPenStamp} ${
+                stamp === '✓' ? styles.stampOk : styles.stampErr
+              }`}
+              aria-hidden="true"
+            >
+              {stamp}
+            </span>
+          )}
+          <span key={index} className={styles.wordPop}>
+            {currentCard.word}
           </span>
-        )}
-        <span key={index} className={styles.wordPop}>
-          {currentCard.word}
-        </span>
+        </div>
+        <div className={styles.fallTimerTrack} aria-hidden="true">
+          <div className={styles.fallTimerFill} style={{ width: `${Math.round((1 - fall) * 100)}%` }} />
+        </div>
       </div>
 
       <div className={styles.btnRow}>

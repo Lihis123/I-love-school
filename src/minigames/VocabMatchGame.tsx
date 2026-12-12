@@ -89,6 +89,27 @@ export function getVocabConfig(grade: GradeLevel) {
   return { target: 14, tier: 3 as const, showEmoji: false, mistakePenalty: 5 };
 }
 
+interface SnapCard {
+  key: string;
+  pairId: string;
+  kind: 'pic' | 'word';
+  art?: string;
+  word: string;
+}
+
+function wavePairCounts(target: number): number[] {
+  const waves = Math.max(1, Math.ceil(target / 6));
+  const counts: number[] = [];
+  let remaining = target;
+  for (let w = 0; w < waves; w++) {
+    const left = waves - w;
+    const c = Math.ceil(remaining / left);
+    counts.push(c);
+    remaining -= c;
+  }
+  return counts;
+}
+
 export function VocabMatchGame({
   grade,
   language,
@@ -102,40 +123,44 @@ export function VocabMatchGame({
 }: MiniGameProps) {
   const cfg = getVocabConfig(grade);
   const target = cfg.target;
+  const bank = cfg.tier === 1 ? VOCAB_TIER1 : cfg.tier === 2 ? VOCAB_TIER2 : VOCAB_TIER3;
+  const waveCounts = useMemo(() => wavePairCounts(target), [target]);
 
-  const questions = useMemo(() => {
-    const bank =
-      cfg.tier === 1 ? VOCAB_TIER1 : cfg.tier === 2 ? VOCAB_TIER2 : VOCAB_TIER3;
-    const shuffled = shuffleArray(bank);
-    return Array.from({ length: target + 3 }, (_, i) => {
-      const item = shuffled[i % shuffled.length];
-      const promptWord = language === 'fi' ? item.en : item.fi;
-      const answerWord = language === 'fi' ? item.fi : item.en;
-      const sameGroup = item.group
-        ? bank.filter((p) => p.fi !== item.fi && p.group === item.group)
-        : [];
-      const fallback = bank.filter((p) => p.fi !== item.fi && p.group !== item.group);
-      const distractorPool = [
-        ...shuffleArray(sameGroup),
-        ...shuffleArray(fallback),
-      ];
-      const distractors = distractorPool
-        .slice(0, 3)
-        .map((p) => (language === 'fi' ? p.fi : p.en));
-      const options = shuffleArray([answerWord, ...distractors]);
-      return { promptWord, answerWord, art: item.art, options };
-    });
-  }, [language, target, cfg.tier]);
+  const buildWave = useCallback(
+    (waveIdx: number): SnapCard[] => {
+      const shuffled = shuffleArray(bank);
+      const pairs = shuffled.slice(0, waveCounts[waveIdx] ?? 0);
+      const cards: SnapCard[] = [];
+      for (const item of pairs) {
+        const promptWord = language === 'fi' ? item.en : item.fi;
+        const answerWord = language === 'fi' ? item.fi : item.en;
+        if (cfg.tier === 1 && item.art) {
+          cards.push({ key: `pic-${item.fi}`, pairId: item.fi, kind: 'pic', art: item.art, word: item.art });
+        } else {
+          cards.push({ key: `pic-${item.fi}`, pairId: item.fi, kind: 'pic', word: promptWord });
+        }
+        cards.push({ key: `word-${item.fi}`, pairId: item.fi, kind: 'word', word: answerWord });
+      }
+      return shuffleArray(cards);
+    },
+    [bank, waveCounts, language, cfg.tier]
+  );
 
-  const [answered, setAnswered] = useState(0);
-  const [correct, setCorrect] = useState(0);
+  const [wave, setWave] = useState(0);
+  const [cards, setCards] = useState<SnapCard[]>(() => buildWave(0));
+  const [flipped, setFlipped] = useState<string[]>([]);
+  const [matched, setMatched] = useState<Set<string>>(new Set());
+  const [pairsFound, setPairsFound] = useState(0);
   const [mistakes, setMistakes] = useState(0);
   const [combo, setCombo] = useState(0);
   const [flash, setFlash] = useState<'ok' | 'err' | null>(null);
+  const [lock, setLock] = useState(false);
   const prevCheatRef = useRef(cheatSignal);
   const flashTimerRef = useRef<number | null>(null);
-
-  const current = questions[answered % questions.length];
+  const lockTimerRef = useRef<number | null>(null);
+  const doneRef = useRef(false);
+  const stateRef = useRef({ pairsFound: 0, mistakes: 0, wave: 0, matched: new Set<string>() });
+  stateRef.current = { pairsFound, mistakes, wave, matched };
 
   const triggerFlash = useCallback((kind: 'ok' | 'err') => {
     setFlash(kind);
@@ -149,31 +174,90 @@ export function VocabMatchGame({
   useEffect(() => {
     return () => {
       if (flashTimerRef.current !== null) window.clearTimeout(flashTimerRef.current);
+      if (lockTimerRef.current !== null) window.clearTimeout(lockTimerRef.current);
     };
   }, []);
 
-  const advance = useCallback(
-    (wasCorrect: boolean) => {
-      const nextAnswered = answered + 1;
-      const nextCorrect = correct + (wasCorrect ? 1 : 0);
-      const nextMistakes = mistakes + (wasCorrect ? 0 : 1);
-      setAnswered(nextAnswered);
-      setCorrect(nextCorrect);
-      setMistakes(nextMistakes);
-      setCombo((c) => (wasCorrect ? c + 1 : 0));
-
-      const score = Math.max(
-        0,
-        Math.round((nextCorrect / target) * 100 - nextMistakes * cfg.mistakePenalty)
-      );
-      onScoreChange(score);
-
-      if (nextAnswered >= target) {
-        onComplete(score);
-      }
-    },
-    [answered, correct, mistakes, target, cfg.mistakePenalty, onScoreChange, onComplete]
+  const scoreFor = useCallback(
+    (found: number, miss: number) =>
+      Math.max(0, Math.round((found / target) * 100 - miss * cfg.mistakePenalty)),
+    [target, cfg.mistakePenalty]
   );
+
+  const registerMatch = useCallback(() => {
+    const s = stateRef.current;
+    const nextFound = s.pairsFound + 1;
+    setPairsFound(nextFound);
+    stateRef.current = { ...s, pairsFound: nextFound };
+    const score = scoreFor(nextFound, s.mistakes);
+    onScoreChange(score);
+    if (nextFound >= target) {
+      doneRef.current = true;
+      onComplete(score);
+      return;
+    }
+    // Wave cleared?
+    const waveTotal = waveCounts[s.wave] ?? 0;
+    const matchedInWave = [...s.matched].filter((id) =>
+      cards.some((c) => c.pairId === id)
+    ).length;
+    if (matchedInWave + 1 >= waveTotal && s.wave + 1 < waveCounts.length) {
+      const nextWave = s.wave + 1;
+      setWave(nextWave);
+      setCards(buildWave(nextWave));
+      setMatched(new Set());
+      setFlipped([]);
+      stateRef.current = { ...stateRef.current, wave: nextWave, matched: new Set() };
+    }
+  }, [scoreFor, onScoreChange, onComplete, target, waveCounts, cards, buildWave]);
+
+  const handleCard = (card: SnapCard) => {
+    if (paused || doneRef.current || lock) return;
+    if (matched.has(card.pairId) || flipped.includes(card.key)) return;
+    soundFx.tap();
+    const nextFlipped = [...flipped, card.key];
+    if (nextFlipped.length < 2) {
+      setFlipped(nextFlipped);
+      return;
+    }
+    const first = cards.find((c) => c.key === nextFlipped[0]);
+    setFlipped(nextFlipped);
+    if (first && first.pairId === card.pairId && first.kind !== card.kind) {
+      const nextCombo = combo + 1;
+      if (nextCombo >= 2) soundFx.streak(nextCombo);
+      else soundFx.correct();
+      setCombo(nextCombo);
+      triggerFlash('ok');
+      onActionFeedback?.('ok');
+      const nextMatched = new Set(stateRef.current.matched);
+      nextMatched.add(card.pairId);
+      setMatched(nextMatched);
+      stateRef.current = { ...stateRef.current, matched: nextMatched };
+      setFlipped([]);
+      registerMatch();
+    } else {
+      setLock(true);
+      lockTimerRef.current = window.setTimeout(() => {
+        setFlipped([]);
+        setLock(false);
+        lockTimerRef.current = null;
+      }, 650);
+      if (modifiers.mistakeShields > 0) {
+        onConsumeShield();
+        triggerFlash('ok');
+        onActionFeedback?.('ok');
+      } else {
+        soundFx.wrong();
+        triggerFlash('err');
+        onActionFeedback?.('err');
+        const nextMistakes = mistakes + 1;
+        setMistakes(nextMistakes);
+        setCombo(0);
+        stateRef.current = { ...stateRef.current, mistakes: nextMistakes };
+        onScoreChange(scoreFor(pairsFound, nextMistakes));
+      }
+    }
+  };
 
   useEffect(() => {
     if (cheatSignal > prevCheatRef.current) {
@@ -181,37 +265,24 @@ export function VocabMatchGame({
       soundFx.correct();
       triggerFlash('ok');
       onActionFeedback?.('ok');
-      advance(true);
+      const nextMatched = new Set(stateRef.current.matched);
+      const pair = cards.find((c) => !nextMatched.has(c.pairId));
+      if (pair) {
+        nextMatched.add(pair.pairId);
+        setMatched(nextMatched);
+        stateRef.current = { ...stateRef.current, matched: nextMatched };
+        setCombo((c) => c + 1);
+        registerMatch();
+      }
     }
-  }, [cheatSignal, advance, triggerFlash, onActionFeedback]);
-
-  const handlePick = (opt: string) => {
-    if (paused) return;
-    if (opt === current.answerWord) {
-      const nextCombo = combo + 1;
-      if (nextCombo >= 2) soundFx.streak(nextCombo);
-      else soundFx.correct();
-      triggerFlash('ok');
-      onActionFeedback?.('ok');
-      advance(true);
-    } else if (modifiers.mistakeShields > 0) {
-      onConsumeShield();
-      triggerFlash('ok');
-      advance(true);
-    } else {
-      soundFx.wrong();
-      triggerFlash('err');
-      onActionFeedback?.('err');
-      advance(false);
-    }
-  };
+  }, [cheatSignal, cards, registerMatch, triggerFlash, onActionFeedback]);
 
   return (
     <div className={styles.wrap}>
       <div className={styles.statusRow}>
         <span>
           {translate(language, 'ui.waveLabel', {
-            current: Math.min(target, answered + 1),
+            current: Math.min(target, pairsFound + 1),
             total: target,
           })}
         </span>
@@ -225,29 +296,33 @@ export function VocabMatchGame({
       </div>
 
       <div
-        className={`${styles.promptCard} ${
-          flash === 'ok' ? styles.flashOk : flash === 'err' ? styles.flashErr : ''
-        }`}
+        className={`${styles.snapGrid} ${flash === 'ok' ? styles.flashOk : flash === 'err' ? styles.flashErr : ''}`}
       >
-        {cfg.showEmoji && current.art && (
-          <GameArtIcon id={current.art} className={styles.promptArt} />
-        )}
-        <span key={answered} className={styles.promptWord}>
-          {current.promptWord}
-        </span>
-      </div>
-
-      <div className={styles.grid}>
-        {current.options.map((opt, idx) => (
-          <button
-            key={`${idx}-${opt}`}
-            type="button"
-            className={styles.optBtn}
-            onClick={() => handlePick(opt)}
-          >
-            {opt}
-          </button>
-        ))}
+        {cards.map((card) => {
+          const isMatched = matched.has(card.pairId);
+          const isFaceUp = isMatched || flipped.includes(card.key);
+          return (
+            <button
+              key={card.key}
+              type="button"
+              className={`${styles.snapCard} ${isFaceUp ? styles.faceUp : ''} ${isMatched ? styles.matched : ''}`}
+              onClick={() => handleCard(card)}
+              aria-label={isFaceUp ? card.word : undefined}
+            >
+              {isFaceUp ? (
+                card.kind === 'pic' && card.art ? (
+                  <GameArtIcon id={card.art} className={styles.snapArt} />
+                ) : (
+                  <span className={styles.snapWord}>{card.word}</span>
+                )
+              ) : (
+                <span className={styles.cardBack} aria-hidden="true">
+                  ?
+                </span>
+              )}
+            </button>
+          );
+        })}
       </div>
     </div>
   );

@@ -1,5 +1,31 @@
 [
   {
+    "version": "2.6.0",
+    "date": "2026-12-12",
+    "en": {
+      "title": "All Minigames Redesigned — Faster, Juicier, Different Every Year",
+      "items": [
+        "Math is now Bubble Pop: tap the rising answer bubble before it floats away (apples in Grade 1, drifting bubbles in Grade 2, wobbling fast bubbles in Grade 3).",
+        "Language is now Falling Words: judge each falling word before it drops, with faster falls and tougher words every grade.",
+        "PE is now a Hurdle Runner: tap to jump over approaching hurdles with perfect-timing bonuses, speed-surge fake-outs in later grades, crowd and finish-line visuals.",
+        "English is now Memory Snap: flip pairs of picture/word cards to match translations in timed waves (pictures in Grade 4, word-vs-word memory in Grades 5–6).",
+        "ColorMix gained a per-round rush timer with splat animations, shake feedback, and golden target rounds; Crafts gained perfect-hit timing, combos, spark bursts, and a hammer cursor; Bio/Music sorting runs on an animated conveyor with golden bonus items; Algebra battles asteroid operator planets against a per-question timer; IT Spotter got staggered pop-ins, zoom/shake feedback, and a per-round timer.",
+        "Every game was play-tested live in the browser across all nine redesigned minigames; two real bugs found during testing (hurdle burst-spawning and rAF stalls in background tabs) were fixed and re-verified."
+      ]
+    },
+    "fi": {
+      "title": "Kaikki minipelit suunniteltu uudelleen — nopeampia, mehevämpiä, erilaisia joka vuosi",
+      "items": [
+        "Matematiikka on nyt Kuplapoksautus: puhkaise nouseva vastauskupla ennen kuin se karkaa (omenat 1. luokalla, ajautuvat kuplat 2. luokalla, heiluvat nopeat kuplat 3. luokalla).",
+        "Äidinkieli on nyt Putoavat sanat: arvioi jokainen putoava sana ennen maahan ehtimistä, nopeammin ja vaikeammilla sanoilla joka luokalla.",
+        "Liikunta on nyt Aitajuoksu: hyppää saapuvien aitojen yli napautuksella, täydellisestä ajoituksesta bonus, myöhemmillä luokilla vauhtiyllätyksiä, yleisöä ja maaliviivaa.",
+        "Englanti on nyt Muistipari-peli: käännä kuva- ja sanakortteja löytääksesi käännösparit aikarajoitteisissa aalloissa (kuvat 4. luokalla, sana-sana-muisti 5.–6. luokalla).",
+        "Värisekoitus sai kierroskohtaisen kiireajastimen, läiskähdysanimaatiot, tärinän ja kultakierrokset; Puukäsi sai täydellisen osuman ajoituksen, kombot, kipinät ja vasarakursorin; Bio/Musiikki-lajittelu kulkee animoidulla hihnalla kultaboonuksilla; Algebra taistelee asteroidilaskuplaneettoja vastaan kysymysajastimella; IT-bongaus sai porrastetut sisääntulot, zoomaus/tärinäpalautteen ja kierrosajastimen.",
+        "Kaikki pelit pelitestattiin elävänä selaimessa kaikissa yhdeksässä uudistetussa minipelissä; testauksessa löytyneet kaksi oikeaa bugia (aitojen ryöpsähdysjako ja rAF-jumi taustavälilehdillä) korjattiin ja todennettiin uudelleen."
+      ]
+    }
+  },
+  {
     "version": "2.5.1",
     "date": "2026-12-12",
     "en": {
