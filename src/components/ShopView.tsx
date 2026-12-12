@@ -157,7 +157,7 @@ export function ShopView({
               style={{ animationDelay: `${35 + idx * 45}ms` }}
             >
               <div className={styles.itemTop}>
-                <AssetIcon id={item.assetId} size="sm" />
+                <AssetIcon id={item.assetId} size="lg" />
                 <div className={styles.itemMeta}>
                   <h3>
                     {translate(language, `items.${item.id}.name`)}

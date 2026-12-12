@@ -1,5 +1,23 @@
 [
   {
+    "version": "2.5.1",
+    "date": "2026-12-12",
+    "en": {
+      "title": "AI Menu Hero & Larger Shop Icons",
+      "items": [
+        "The main menu now opens with a full AI-illustrated autumn schoolyard hero image (schoolhouse, child with backpack, fall trees) instead of the small vector strip.",
+        "Shop items now display at a larger size so the generated artwork is easy to see at a glance. If you still see the old menu, open Settings and tap Force Update (Pakota päivitys), then reopen the game."
+      ]
+    },
+    "fi": {
+      "title": "Tekoälyinen päävalikon kuva & suuremmat kauppaikonit",
+      "items": [
+        "Päävalikko avautuu nyt täysleveällä tekoälykuvituksella syksyisestä koulupihasta (koulurakennus, reppulapsi, värikkäät puut) pienen vektorinauhan sijaan.",
+        "Kaupan tavarat näkyvät nyt suurempina, jotta generoitu kuvitus erottuu selkeästi. Jos näet vielä vanhan valikon, avaa Asetukset ja paina Pakota päivitys, ja avaa peli uudelleen."
+      ]
+    }
+  },
+  {
     "version": "2.5.0",
     "date": "2026-12-12",
     "en": {

@@ -3,8 +3,8 @@ import { ALL_ENDINGS } from '../engine/endingMatcher';
 import { translate } from '../engine/i18n';
 import { APP_VERSION } from '../engine/pwaUpdate';
 import type { CharacterProfile, Language } from '../engine/types';
+import menuHeroUrl from '../assets/hero/menu_school.jpg';
 import { AssetIcon } from './AssetIcon';
-import { EnvironmentStage } from './EnvironmentStage';
 import { GameArtIcon } from './GameArt';
 import styles from './MainMenuView.module.css';
 
@@ -25,7 +25,6 @@ export function MainMenuView({
   language,
   hasSavedRun,
   savedGrade,
-  character,
   unlockedCount,
   onStartNew,
   onContinue,
@@ -46,7 +45,7 @@ export function MainMenuView({
   return (
     <div className={styles.menu}>
       <div className={`card card-rise ${styles.hero}`}>
-        <EnvironmentStage environment="school_exterior" playerMood="happy" character={character} />
+        <img className={styles.heroImg} src={menuHeroUrl} alt="" draggable={false} />
         <h1 className={styles.title}>{translate(language, 'ui.appTitle')}</h1>
         <p className={styles.subtitle}>{translate(language, 'ui.appSubtitle')}</p>
       </div>
