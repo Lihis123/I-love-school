@@ -1,5 +1,29 @@
 [
   {
+    "version": "2.9.0",
+    "date": "2026-12-13",
+    "en": {
+      "title": "Basketball Shootout — PE Is Now a Real Drag-to-Shoot Arcade Game",
+      "items": [
+        "Replaced the hurdle runner with a proper basketball shootout: drag from the ball, watch the live trajectory preview, and release to shoot. The preview turns green when the arc is lined up, yellow when it is close, and red when it will miss.",
+        "Each grade is a different challenge: Rookie Shots has a static hoop, Moving Hoop glides up and down, and Windy All-Star adds a moving rim plus a wind gauge that bends the ball in flight. Shots per lesson are 4, 5, and 6.",
+        "Added a full arena presentation: animated crowd, shooter mascot, backboard and net with a swish animation, spinning basketball, shot clock, power meter, shot pips, combo streaks, confetti bursts, SWISH/MISS banners, and the classic cheesy arena lighting.",
+        "PE lessons are now longer (30/28/26 seconds by grade) so the shot-based game fits comfortably, and mistake shields now save a missed shot and count it as a basket.",
+        "Verified by dragging and releasing real shots in Chromium: a 61% power shot swished, a 75% shot banked in, and over-powered shots missed with a red preview. All 116 automated tests pass."
+      ]
+    },
+    "fi": {
+      "title": "Koripallohaaste — liikunta on nyt oikea raahaa-ja-heita -pelikone",
+      "items": [
+        "Aitaestejuoksu vaihtui kunnon koripallohaasteeseen: raahaa pallosta, seuraa lentoradan esikatselua ja päästä irti heittääksesi. Esikatselu muuttuu vihreäksi, kun rata osuu koriin, keltaiseksi kun se on lähellä ja punaiseksi kun se menee ohi.",
+        "Jokainen luokka on eri haaste: Aloittelijan heitot -pelissä kori on paikallaan, Liikkuva kori liukuu ylös ja alas ja Tuulitähti lisää liikkuvan korin sekä tuulimittarin, joka taivuttaa palloa lennossa. Heittoja tunnilla on 4, 5 ja 6.",
+        "Uusi areenailme: liikkuva yleisö, heittäjä-hahmo, levy ja verkko swish-animaatiolla, pyörivä koripallo, heittokello, voimamittari, heittomerkit, putkibonuussarjat, konfetit, SWISH/OHI-bannerit ja kunnon hallivalot.",
+        "Liikunnan tunnit pidennettiin (30/28/26 sekuntia luokan mukaan), jotta heittopeli ehtii hyvin mukaan. Virhekilvet pelastavat nyt ohi menneen heiton ja laskevat sen koriksi.",
+        "Testattu oikeilla raahaus- ja irrotusheitoilla Chromiumissa: 61 %:n voimaheitto meni sisään, 75 %:n heitto pankkitilanteen kautta sisään ja ylivoimaiset heitot menivät ohi punaisella esikatselulla. Kaikki 116 automaattista testiä menevät läpi."
+      ]
+    }
+  },
+  {
     "version": "2.8.0",
     "date": "2026-12-13",
     "en": {

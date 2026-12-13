@@ -139,16 +139,34 @@ describe('Per-year minigame variants (different game each school year)', () => {
     expect(getColorMixConfig(2).mode).toBe('mystery');
   });
 
-  it('PE Grade 5 collects stars and Grade 6 adds a duck action', () => {
-    const { unmount } = render(createElement(PeGame, props(5)));
-    expect(screen.getByText('Star Jumper')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'DUCK!' })).toBeNull();
+  it('PE Grade 5 moves the hoop and Grade 6 adds wind to the shot', () => {
+    const { container, unmount } = render(createElement(PeGame, props(5)));
+    expect(screen.getByText('Moving Hoop')).toBeTruthy();
+    expect(container.querySelector('[data-court]')).toBeTruthy();
+    expect(container.querySelector('[data-ball]')).toBeTruthy();
+    expect(container.querySelector('[data-wind]')).toBeNull();
     unmount();
 
-    render(createElement(PeGame, props(6)));
-    expect(screen.getByText('Jump or Duck')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'JUMP!' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'DUCK!' })).toBeTruthy();
+    const { container: c6 } = render(createElement(PeGame, props(6)));
+    expect(screen.getByText('Windy All-Star')).toBeTruthy();
+    expect(c6.querySelector('[data-wind]')).toBeTruthy();
+    expect(c6.querySelector('[data-ball]')).toBeTruthy();
+  });
+
+  it('PE supports drag-to-shoot aiming with a live trajectory preview', () => {
+    const { container } = render(createElement(PeGame, props(4)));
+    const court = container.querySelector('[data-court]') as HTMLElement;
+    expect(court.getAttribute('data-phase')).toBe('aim');
+
+    fireEvent.mouseDown(court, { clientX: 120, clientY: 220 });
+    fireEvent.mouseMove(court, { clientX: 220, clientY: 140 });
+    expect(court.getAttribute('data-aim')).toBe('true');
+    expect(court.getAttribute('data-preview')).toBe('true');
+    expect(container.querySelector('[data-power]')).toBeTruthy();
+
+    fireEvent.mouseUp(court, { clientX: 220, clientY: 140 });
+    expect(court.getAttribute('data-phase')).toBe('flight');
+    expect(court.getAttribute('data-aim')).toBeNull();
   });
 
   it('Vocab Grade 5 is face-up pair hunt and Grade 6 is a speed quiz', () => {
