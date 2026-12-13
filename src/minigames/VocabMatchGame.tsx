@@ -4,6 +4,7 @@ import { translate } from '../engine/i18n';
 import { shuffleArray } from '../engine/prng';
 import type { GradeLevel } from '../engine/types';
 import { GameArtIcon } from '../components/GameArt';
+import { FxLayer, useArcadeFx } from './arcade/ArcadeFx';
 import styles from './VocabMatchGame.module.css';
 import type { MiniGameProps } from './types';
 
@@ -191,6 +192,7 @@ export function VocabMatchGame({
   const flashTimerRef = useRef<number | null>(null);
   const lockTimerRef = useRef<number | null>(null);
   const doneRef = useRef(false);
+  const { bursts, burst } = useArcadeFx();
   const stateRef = useRef({ pairsFound: 0, mistakes: 0, wave: 0, matched: new Set<string>() });
   stateRef.current = { pairsFound, mistakes, wave, matched };
 
@@ -260,6 +262,7 @@ export function VocabMatchGame({
       if (nextCombo >= 2) soundFx.streak(nextCombo);
       else soundFx.correct();
       setCombo(nextCombo);
+      burst(nextCombo >= 3 ? 'perfect' : 'ok', 50, 46);
       triggerFlash('ok');
       onActionFeedback?.('ok');
       const nextMatched = new Set(stateRef.current.matched);
@@ -277,10 +280,12 @@ export function VocabMatchGame({
       }, 650);
       if (modifiers.mistakeShields > 0) {
         onConsumeShield();
+        burst('gold', 50, 46);
         triggerFlash('ok');
         onActionFeedback?.('ok');
       } else {
         soundFx.wrong();
+        burst('err', 50, 46);
         triggerFlash('err');
         onActionFeedback?.('err');
         const nextMistakes = mistakes + 1;
@@ -307,6 +312,7 @@ export function VocabMatchGame({
       if (nextCombo >= 2) soundFx.streak(nextCombo);
       else soundFx.correct();
       setCombo(nextCombo);
+      burst(nextCombo >= 3 ? 'perfect' : 'ok', 50, 46);
       triggerFlash('ok');
       onActionFeedback?.('ok');
       const nextMatched = new Set(stateRef.current.matched);
@@ -317,11 +323,13 @@ export function VocabMatchGame({
       registerMatch();
     } else if (modifiers.mistakeShields > 0) {
       onConsumeShield();
+      burst('gold', 50, 46);
       triggerFlash('ok');
       onActionFeedback?.('ok');
       setHuntPromptKey(null);
     } else {
       soundFx.wrong();
+      burst('err', 50, 46);
       triggerFlash('err');
       onActionFeedback?.('err');
       const nextMistakes = mistakes + 1;
@@ -362,16 +370,19 @@ export function VocabMatchGame({
       const nextCombo = combo + 1;
       if (nextCombo >= 2) soundFx.streak(nextCombo);
       else soundFx.correct();
+      burst(nextCombo >= 3 ? 'perfect' : 'ok', 50, 46);
       triggerFlash('ok');
       onActionFeedback?.('ok');
       advanceQuiz(true);
     } else if (modifiers.mistakeShields > 0) {
       onConsumeShield();
+      burst('gold', 50, 46);
       triggerFlash('ok');
       onActionFeedback?.('ok');
       advanceQuiz(true);
     } else {
       soundFx.wrong();
+      burst('err', 50, 46);
       triggerFlash('err');
       onActionFeedback?.('err');
       advanceQuiz(false);
@@ -391,10 +402,12 @@ export function VocabMatchGame({
         if (doneRef.current) return;
         if (modifiers.mistakeShields > 0) {
           onConsumeShield();
+          burst('gold', 50, 46);
           triggerFlash('ok');
           advanceQuiz(true);
         } else {
           soundFx.wrong();
+          burst('err', 50, 46);
           triggerFlash('err');
           onActionFeedback?.('err');
           advanceQuiz(false);
@@ -404,12 +417,13 @@ export function VocabMatchGame({
       }
     }, 100);
     return () => window.clearInterval(iv);
-  }, [mode, quizIdx, paused, quizMs, advanceQuiz, modifiers.mistakeShields, onConsumeShield, triggerFlash, onActionFeedback]);
+  }, [mode, quizIdx, paused, quizMs, advanceQuiz, modifiers.mistakeShields, onConsumeShield, triggerFlash, onActionFeedback, burst]);
 
   useEffect(() => {
     if (cheatSignal > prevCheatRef.current) {
       prevCheatRef.current = cheatSignal;
       soundFx.correct();
+      burst('gold', 50, 46);
       triggerFlash('ok');
       onActionFeedback?.('ok');
       if (mode === 'quiz') {
@@ -426,54 +440,74 @@ export function VocabMatchGame({
         registerMatch();
       }
     }
-  }, [cheatSignal, cards, registerMatch, triggerFlash, onActionFeedback, mode, advanceQuiz]);
+  }, [cheatSignal, cards, registerMatch, triggerFlash, onActionFeedback, mode, advanceQuiz, burst]);
 
   return (
     <div className={styles.wrap}>
       <div className={styles.statusRow}>
-        <span>
+        <span className={styles.waveChip}>
           {translate(language, 'ui.waveLabel', {
             current: Math.min(target, (mode === 'quiz' ? quizIdx : pairsFound) + 1),
             total: target,
           })}
         </span>
-        {combo >= 2 ? (
-          <span className={styles.comboPill}>
-            <GameArtIcon id="flame" className="game-art-inline" /> {translate(language, 'ui.comboLabel', { combo })}
+        <div className={styles.statusRight}>
+          {combo >= 2 ? (
+            <span className={`${styles.comboPill} ${combo >= 4 ? styles.comboHot : ''}`}>
+              <GameArtIcon id="flame" className="game-art-inline" /> {translate(language, 'ui.comboLabel', { combo })}
+            </span>
+          ) : (
+            <span className={styles.hintText}>{translate(language, `minigames.variants.${variantKey}.how`)}</span>
+          )}
+          <span className={styles.streakDots} aria-hidden="true">
+            {Array.from({ length: 5 }, (_, i) => (
+              <span key={i} className={i < Math.min(5, combo) ? styles.dotLit : ''} />
+            ))}
           </span>
-        ) : (
-          <span>{translate(language, `minigames.variants.${variantKey}.how`)}</span>
-        )}
+        </div>
       </div>
 
       {mode === 'quiz' ? (
         <div className={`${styles.quizArena} ${flash === 'ok' ? styles.flashOk : flash === 'err' ? styles.flashErr : ''}`}>
+          <span className={styles.quizBackdrop} aria-hidden="true" />
           <span className={styles.modeRibbon}>{translate(language, `minigames.variants.${variantKey}.name`)}</span>
           <div className={styles.quizTimerTrack} aria-hidden="true">
             <div
               className={styles.quizTimerFill}
               style={{ width: `${Math.max(0, Math.min(100, (quizTimeLeft / quizMs) * 100))}%` }}
             />
+            <span className={styles.quizFuse} />
           </div>
-          <div key={quizIdx} className={styles.quizPrompt}>
-            <span className={styles.quizPromptWord}>{quizRound.promptWord}</span>
+          <div key={quizIdx} className={styles.promptCard}>
+            <span className={styles.promptLights} aria-hidden="true" />
+            <span className={styles.quizPrompt}>
+              <span className={styles.quizPromptWord}>{quizRound.promptWord}</span>
+            </span>
+            <span className={styles.promptArrow} aria-hidden="true">▼</span>
           </div>
           <div className={styles.quizOptions}>
-            {quizRound.options.map((option) => (
+            {quizRound.options.map((option, idx) => (
               <button
                 key={option}
                 type="button"
                 className={styles.quizOption}
                 onClick={() => handleQuizPick(option)}
               >
-                {option}
+                <span className={styles.optionKey} aria-hidden="true">
+                  {String.fromCharCode(65 + idx)}
+                </span>
+                <span className={styles.optionText}>{option}</span>
               </button>
             ))}
           </div>
+          <FxLayer bursts={bursts} />
         </div>
       ) : mode === 'pairs' ? (
         <div className={`${styles.huntBoard} ${flash === 'ok' ? styles.flashOk : flash === 'err' ? styles.flashErr : ''}`}>
+          <span className={styles.deskBackdrop} aria-hidden="true" />
           <span className={styles.modeRibbon}>{translate(language, `minigames.variants.${variantKey}.name`)}</span>
+          <span className={styles.huntLabelLeft} aria-hidden="true">PICTURE</span>
+          <span className={styles.huntLabelRight} aria-hidden="true">WORD</span>
           <div className={styles.huntCols}>
             <div className={styles.huntCol}>
               {cards
@@ -490,11 +524,13 @@ export function VocabMatchGame({
                       aria-label={card.word}
                       aria-pressed={isSelected}
                     >
+                      <span className={styles.cardTape} aria-hidden="true" />
                       {card.art ? (
                         <GameArtIcon id={card.art} className={styles.snapArt} />
                       ) : (
                         <span className={styles.snapWord}>{card.word}</span>
                       )}
+                      {isMatched && <span className={styles.matchGlow} aria-hidden="true" />}
                     </button>
                   );
                 })}
@@ -513,43 +549,52 @@ export function VocabMatchGame({
                       aria-label={card.word}
                     >
                       <span className={styles.snapWord}>{card.word}</span>
+                      {isMatched && <span className={styles.matchCheck} aria-hidden="true">✓</span>}
                     </button>
                   );
                 })}
             </div>
           </div>
+          <FxLayer bursts={bursts} />
         </div>
       ) : (
-      <div
-        className={`${styles.snapGrid} ${flash === 'ok' ? styles.flashOk : flash === 'err' ? styles.flashErr : ''}`}
-      >
-        <span className={styles.modeRibbon}>{translate(language, `minigames.variants.${variantKey}.name`)}</span>
-        {cards.map((card) => {
-          const isMatched = matched.has(card.pairId);
-          const isFaceUp = isMatched || flipped.includes(card.key);
-          return (
-            <button
-              key={card.key}
-              type="button"
-              className={`${styles.snapCard} ${isFaceUp ? styles.faceUp : ''} ${isMatched ? styles.matched : ''}`}
-              onClick={() => handleCard(card)}
-              aria-label={isFaceUp ? card.word : undefined}
-            >
-              {isFaceUp ? (
-                card.kind === 'pic' && card.art ? (
-                  <GameArtIcon id={card.art} className={styles.snapArt} />
+        <div
+          className={`${styles.snapGrid} ${flash === 'ok' ? styles.flashOk : flash === 'err' ? styles.flashErr : ''}`}
+        >
+          <span className={styles.deskBackdrop} aria-hidden="true" />
+          <span className={styles.modeRibbon}>{translate(language, `minigames.variants.${variantKey}.name`)}</span>
+          {cards.map((card) => {
+            const isMatched = matched.has(card.pairId);
+            const isFaceUp = isMatched || flipped.includes(card.key);
+            return (
+              <button
+                key={card.key}
+                type="button"
+                className={`${styles.snapCard} ${isFaceUp ? styles.faceUp : ''} ${isMatched ? styles.matched : ''}`}
+                onClick={() => handleCard(card)}
+                aria-label={isFaceUp ? card.word : undefined}
+              >
+                {isFaceUp ? (
+                  <>
+                    {card.kind === 'pic' && card.art ? (
+                      <GameArtIcon id={card.art} className={styles.snapArt} />
+                    ) : (
+                      <span className={styles.snapWord}>{card.word}</span>
+                    )}
+                    {isMatched && <span className={styles.matchGlow} aria-hidden="true" />}
+                  </>
                 ) : (
-                  <span className={styles.snapWord}>{card.word}</span>
-                )
-              ) : (
-                <span className={styles.cardBack} aria-hidden="true">
-                  ?
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </div>
+                  <span className={styles.cardBack} aria-hidden="true">
+                    <span className={styles.backStars}>✦ ✦ ✦</span>
+                    <span className={styles.backLogo}>ILS</span>
+                    <span className={styles.backRule} />
+                  </span>
+                )}
+              </button>
+            );
+          })}
+          <FxLayer bursts={bursts} />
+        </div>
       )}
     </div>
   );

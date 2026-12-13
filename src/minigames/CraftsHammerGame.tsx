@@ -4,6 +4,7 @@ import { shuffleArray } from '../engine/prng';
 import { translate } from '../engine/i18n';
 import type { GradeLevel } from '../engine/types';
 import { GameArtIcon } from '../components/GameArt';
+import { FxLayer, useArcadeFx } from './arcade/ArcadeFx';
 import styles from './CraftsHammerGame.module.css';
 import type { MiniGameProps } from './types';
 
@@ -83,6 +84,8 @@ export function CraftsHammerGame({
   const stepRef = useRef(0);
   const nailOrderRef = useRef<number[]>(initialBoard.order);
   const [slotFlash, setSlotFlash] = useState<{ idx: number; kind: 'ok' | 'err' | 'perfect' } | null>(null);
+  const [swingTick, setSwingTick] = useState(0);
+  const { bursts, burst } = useArcadeFx();
 
   const slotsRef = useRef<SlotKind[]>(slots);
   const hitsRef = useRef(0);
@@ -172,6 +175,7 @@ export function CraftsHammerGame({
     if (cheatSignal > prevCheatRef.current) {
       prevCheatRef.current = cheatSignal;
       soundFx.correct();
+      burst('gold', 50, 50);
       onActionFeedback?.('ok');
       const nextHits = hitsRef.current + cfg.nailsPerRound;
       hitsRef.current = nextHits;
@@ -190,6 +194,9 @@ export function CraftsHammerGame({
   const handleTap = (idx: number) => {
     if (paused) return;
     const kind = slotsRef.current[idx];
+    setSwingTick((t) => t + 1);
+    const px = (((idx % 3) + 0.5) / 3) * 100;
+    const py = ((Math.floor(idx / 3) + 0.5) / 3) * 100;
     if (kind === 'nail') {
       // Glow Order (Grade 6): nails must be hammered in the numbered sequence.
       if (mode === 'order') {
@@ -197,9 +204,11 @@ export function CraftsHammerGame({
         if (idx !== expected) {
           if (modifiers.mistakeShields > 0) {
             onConsumeShield();
+            burst('gold', px, py);
             spawnRound(false);
           } else {
             soundFx.wrong();
+            burst('err', px, py);
             onActionFeedback?.('err');
             setCombo(0);
             setSlotFlash({ idx, kind: 'err' });
@@ -209,6 +218,7 @@ export function CraftsHammerGame({
           }
         } else {
           soundFx.correct();
+          burst('ok', px, py);
           onActionFeedback?.('ok');
           setSlotFlash({ idx, kind: 'ok' });
           setCombo((c) => c + 1);
@@ -230,11 +240,13 @@ export function CraftsHammerGame({
         const perfect = elapsed < spawnIntervalMs * 0.4;
         if (perfect) {
           soundFx.streak(2);
+          burst('perfect', px, py);
           onActionFeedback?.('perfect');
           setSlotFlash({ idx, kind: 'perfect' });
           setCombo((c) => c + 2);
         } else {
           soundFx.correct();
+          burst('ok', px, py);
           onActionFeedback?.('ok');
           setSlotFlash({ idx, kind: 'ok' });
           setCombo((c) => c + 1);
@@ -263,9 +275,11 @@ export function CraftsHammerGame({
     } else if (kind === 'hazard' || kind === 'empty') {
       if (modifiers.mistakeShields > 0 && kind === 'hazard') {
         onConsumeShield();
+        burst('gold', px, py);
         spawnRound(false);
       } else {
         soundFx.wrong();
+        burst('err', px, py);
         onActionFeedback?.('err');
         setCombo(0);
         setSlotFlash({ idx, kind: 'err' });
@@ -284,19 +298,26 @@ export function CraftsHammerGame({
   return (
     <div className={styles.wrap}>
       <div className={styles.statusRow}>
-        <span>
+        <span className={styles.waveChip}>
           {translate(language, 'ui.waveLabel', {
             current: Math.min(cfg.targetHits, hits + 1),
             total: cfg.targetHits,
           })}
         </span>
-        {combo >= 2 ? (
-          <span className={styles.comboPill}>
-            <GameArtIcon id="flame" className="game-art-inline" /> {translate(language, 'ui.comboLabel', { combo })}
+        <div className={styles.statusRight}>
+          {combo >= 2 ? (
+            <span className={`${styles.comboPill} ${combo >= 5 ? styles.comboHot : ''}`}>
+              <GameArtIcon id="flame" className="game-art-inline" /> {translate(language, 'ui.comboLabel', { combo })}
+            </span>
+          ) : (
+            <span className={styles.hintText}>{translate(language, `minigames.variants.${variantKey}.how`)}</span>
+          )}
+          <span className={styles.streakDots} aria-hidden="true">
+            {Array.from({ length: 5 }, (_, i) => (
+              <span key={i} className={i < Math.min(5, combo) ? styles.dotLit : ''} />
+            ))}
           </span>
-        ) : (
-          <span>{translate(language, `minigames.variants.${variantKey}.how`)}</span>
-        )}
+        </div>
       </div>
 
       <div
@@ -310,10 +331,21 @@ export function CraftsHammerGame({
         }}
         onPointerLeave={() => setHammerPos(null)}
       >
+        <span className={styles.pegboard} aria-hidden="true" />
+        <span className={styles.benchShadow} aria-hidden="true" />
         <span className={styles.modeRibbon}>{translate(language, `minigames.variants.${variantKey}.name`)}</span>
+        <span className={styles.toolRail} aria-hidden="true">
+          <span className={styles.toolHangA}>
+            <GameArtIcon id="subject_crafts_t2" className={styles.toolArt} />
+          </span>
+          <span className={styles.toolHangB}>
+            <GameArtIcon id="craft_wood" className={styles.toolArt} />
+          </span>
+        </span>
+        <span className={styles.woodGrain} aria-hidden="true" />
         {hammerPos && (
           <span
-            key={hits}
+            key={swingTick}
             className={styles.hammerCursor}
             style={{ left: `${hammerPos.x}%`, top: `${hammerPos.y}%` }}
             aria-hidden="true"
@@ -340,14 +372,19 @@ export function CraftsHammerGame({
               }`}
               onClick={() => handleTap(idx)}
             >
+              <span className={styles.slotInset} aria-hidden="true" />
               <span
                 key={kind !== 'empty' ? `${roundId}-${kind}` : 'empty'}
                 className={kind !== 'empty' ? styles.piecePop : undefined}
               >
-                <GameArtIcon
-                  id={kind === 'nail' ? 'craft_nail' : kind === 'hazard' ? 'craft_hand' : 'craft_wood'}
-                  className={styles.pieceArt}
-                />
+                {kind === 'empty' ? (
+                  <span className={styles.emptyPeg} aria-hidden="true" />
+                ) : (
+                  <GameArtIcon
+                    id={kind === 'nail' ? 'craft_nail' : 'craft_hand'}
+                    className={styles.pieceArt}
+                  />
+                )}
               </span>
               {mode === 'order' && kind === 'nail' && nailOrder.indexOf(idx) >= step && (
                 <span className={styles.orderBadge} aria-hidden="true">
@@ -367,9 +404,13 @@ export function CraftsHammerGame({
                   ✦ ✦
                 </span>
               )}
+              {isFlashed && slotFlash.kind === 'err' && (
+                <span className={styles.errCross} aria-hidden="true">✗</span>
+              )}
             </button>
           );
         })}
+        <FxLayer bursts={bursts} />
       </div>
     </div>
   );

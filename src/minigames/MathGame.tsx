@@ -4,6 +4,7 @@ import { translate } from '../engine/i18n';
 import { shuffleArray } from '../engine/prng';
 import type { GradeLevel } from '../engine/types';
 import { GameArtIcon } from '../components/GameArt';
+import { eventPosition, FxLayer, useArcadeFx } from './arcade/ArcadeFx';
 import styles from './MathGame.module.css';
 import type { MiniGameProps } from './types';
 
@@ -263,6 +264,8 @@ export function MathGame({
   const [flash, setFlash] = useState<'ok' | 'err' | null>(null);
   const [shieldPop, setShieldPop] = useState(false);
   const [popId, setPopId] = useState<number | null>(null);
+  const { bursts, burst } = useArcadeFx();
+  const arenaRef = useRef<HTMLDivElement | null>(null);
   const prevCheatRef = useRef(cheatSignal);
   const flashTimerRef = useRef<number | null>(null);
   const currentOptions = mode === 'chain' ? (stage === 1 ? chain.stepOptions : chain.options) : question.options;
@@ -353,22 +356,25 @@ export function MathGame({
   );
 
   const handlePickValue = useCallback(
-    (value: number, bubbleId?: number) => {
+    (value: number, bubbleId?: number, point?: { x: number; y: number }) => {
       if (paused || doneRef.current) return;
       const s = stateRef.current;
       const answerNow =
         mode === 'chain' ? (s.stage === 1 ? s.chain.stepAnswer : s.chain.answer) : s.question.answer;
       const isAnswer = value === answerNow;
+      const popPoint = point ?? { x: 50, y: 50 };
       if (isAnswer) {
         const nextCombo = combo + 1;
         if (nextCombo >= 2) soundFx.streak(nextCombo);
         else soundFx.correct();
+        burst(nextCombo >= 3 ? 'perfect' : 'ok', popPoint.x, popPoint.y);
         if (bubbleId !== undefined) setPopId(bubbleId);
         triggerFlash('ok');
-        onActionFeedback?.('ok');
+        onActionFeedback?.(nextCombo >= 3 ? 'perfect' : 'ok');
         window.setTimeout(() => advance(true, isBonusWave ? 2 : 1), 190);
       } else if (modifiers.mistakeShields > 0) {
         onConsumeShield();
+        burst('gold', popPoint.x, popPoint.y);
         setShieldPop(true);
         if (bubbleId !== undefined) setPopId(bubbleId);
         triggerFlash('ok');
@@ -376,17 +382,21 @@ export function MathGame({
         window.setTimeout(() => advance(true, 1), 190);
       } else {
         soundFx.wrong();
+        burst('err', popPoint.x, popPoint.y);
         if (bubbleId !== undefined) setPopId(bubbleId);
         triggerFlash('err');
         onActionFeedback?.('err');
         window.setTimeout(() => advance(false), 190);
       }
     },
-    [paused, combo, modifiers.mistakeShields, onConsumeShield, onActionFeedback, advance, isBonusWave, triggerFlash, mode]
+    [paused, combo, modifiers.mistakeShields, onConsumeShield, onActionFeedback, advance, isBonusWave, triggerFlash, mode, burst]
   );
 
   const handlePick = useCallback(
-    (bubble: Bubble) => handlePickValue(bubble.value, bubble.id),
+    (bubble: Bubble, event?: { clientX: number; clientY: number }) => {
+      const point = event ? eventPosition(event, arenaRef.current) : undefined;
+      handlePickValue(bubble.value, bubble.id, point);
+    },
     [handlePickValue],
   );
 
@@ -422,12 +432,14 @@ export function MathGame({
             if (doneRef.current) return;
             if (modifiers.mistakeShields > 0) {
               onConsumeShield();
+              burst('gold', 50, 90);
               setShieldPop(true);
               triggerFlash('ok');
               onActionFeedback?.('ok');
               advance(true, 1);
             } else {
               soundFx.wrong();
+              burst('err', 50, 92);
               triggerFlash('err');
               onActionFeedback?.('err');
               advance(false);
@@ -444,35 +456,48 @@ export function MathGame({
     if (cheatSignal > prevCheatRef.current) {
       prevCheatRef.current = cheatSignal;
       soundFx.correct();
+      burst('gold', 50, 50);
       triggerFlash('ok');
       onActionFeedback?.('ok');
       advance(true, isBonusWave ? 2 : 1);
     }
-  }, [cheatSignal, advance, triggerFlash, isBonusWave, onActionFeedback]);
+  }, [cheatSignal, advance, triggerFlash, isBonusWave, onActionFeedback, burst]);
 
   const wobble = useMemo(() => grade >= 3, [grade]);
+  const streakLit = Math.min(5, combo);
 
   return (
     <div className={styles.wrap}>
       <div className={styles.statusRow}>
-        <span>
+        <span className={styles.waveChip}>
           {translate(language, 'ui.waveLabel', {
             current: Math.min(target, correct + 1),
             total: target,
           })}
         </span>
-        {shieldPop ? (
-          <span className={styles.comboPill}>
-            <GameArtIcon id="shield_icon" className="game-art-inline" />
-            <GameArtIcon id="bolt_icon" className="game-art-inline" />
+        <div className={styles.streakZone}>
+          {shieldPop ? (
+            <span className={styles.comboPill}>
+              <GameArtIcon id="shield_icon" className="game-art-inline" />
+              <GameArtIcon id="bolt_icon" className="game-art-inline" />
+            </span>
+          ) : combo >= 2 ? (
+            <span className={`${styles.comboPill} ${combo >= 4 ? styles.comboHot : ''}`}>
+              <GameArtIcon id="flame" className="game-art-inline" />
+              {translate(language, 'ui.comboLabel', { combo })}
+              <span className={styles.comboMult}>×{Math.min(3, 1 + Math.floor(combo / 3))}</span>
+            </span>
+          ) : (
+            <span className={styles.hintText}>
+              {translate(language, `minigames.variants.${variantKey}.how`)}
+            </span>
+          )}
+          <span className={styles.streakTrack} aria-hidden="true">
+            {Array.from({ length: 5 }, (_, i) => (
+              <span key={i} className={i < streakLit ? styles.streakLit : ''} />
+            ))}
           </span>
-        ) : combo >= 2 ? (
-          <span className={styles.comboPill}>
-            <GameArtIcon id="flame" className="game-art-inline" /> {translate(language, 'ui.comboLabel', { combo })}
-          </span>
-        ) : (
-          <span>{translate(language, `minigames.variants.${variantKey}.how`)}</span>
-        )}
+        </div>
       </div>
 
       <div
@@ -480,15 +505,20 @@ export function MathGame({
           flash === 'ok' ? styles.flashOk : flash === 'err' ? styles.flashErr : ''
         } ${combo >= 3 ? styles.onFire : ''} ${isBonusWave ? styles.bonusPrompt : ''}`}
       >
+        <span className={styles.promptGlow} aria-hidden="true" />
         <span className={styles.modeRibbon}>{translate(language, `minigames.variants.${variantKey}.name`)}</span>
-        {isBonusWave && (
-          <span className={styles.bonusBadge}>
-            <GameArtIcon id="bolt_icon" className="game-art-inline" /> {translate(language, 'ui.bonusQuestion')}
-          </span>
-        )}
-        {mode === 'chain' && (
-          <span className={styles.stepChip}>{translate(language, 'ui.stepLabel', { current: stage })}</span>
-        )}
+        <span className={styles.cornerMarkA} aria-hidden="true">+</span>
+        <span className={styles.cornerMarkB} aria-hidden="true">×</span>
+        <div className={styles.promptTopLine}>
+          {isBonusWave && (
+            <span className={styles.bonusBadge}>
+              <GameArtIcon id="bolt_icon" className="game-art-inline" /> {translate(language, 'ui.bonusQuestion')}
+            </span>
+          )}
+          {mode === 'chain' && (
+            <span className={styles.stepChip}>{translate(language, 'ui.stepLabel', { current: stage })}</span>
+          )}
+        </div>
         <span key={`${answered}-${stage}`} className={styles.promptPop}>
           {currentPrompt}
         </span>
@@ -499,50 +529,70 @@ export function MathGame({
             ))}
           </span>
         )}
+        <span className={styles.promptBolt} aria-hidden="true">
+          <GameArtIcon id="bolt_icon" className={styles.promptBoltArt} />
+        </span>
       </div>
 
       {mode === 'missing' ? (
-        <div className={`${styles.answerGrid} ${flash === 'err' ? styles.arenaErr : ''}`} aria-label={currentPrompt}>
-          {currentOptions.map((value) => (
+        <div className={`${styles.codePad} ${styles.answerGrid} ${flash === 'err' ? styles.arenaErr : ''}`} aria-label={currentPrompt}>
+          <span className={styles.keyPadGlow} aria-hidden="true" />
+          {currentOptions.map((value, idx) => (
             <button
               key={value}
               type="button"
+              data-code-key={idx}
               className={styles.optBtn}
               onClick={() => handlePickValue(value)}
             >
               {value}
             </button>
           ))}
+          <FxLayer bursts={bursts} />
         </div>
       ) : (
-      <div
-        className={`${styles.bubbleArena} ${flash === 'err' ? styles.arenaErr : ''}`}
-        aria-label={currentPrompt}
-      >
-        <span className={styles.cloudA} aria-hidden="true">
-          <GameArtIcon id="vocab_cloud" className={styles.decoArt} />
-        </span>
-        <span className={styles.cloudB} aria-hidden="true">
-          <GameArtIcon id="vocab_sun" className={styles.decoArt} />
-        </span>
-        {bubbles.map((b) => (
-          <button
-            key={b.id}
-            type="button"
-            className={`${styles.bubble} ${popId === b.id ? styles.bubblePop : ''}`}
-            style={{
-              left: `${b.x}%`,
-              bottom: `${b.y}%`,
-              transform: wobble
-                ? `translateX(calc(-50% + ${Math.sin(b.y * 0.35 + b.drift) * 7}px))`
-                : 'translateX(-50%)',
-            }}
-            onClick={() => handlePick(b)}
-          >
-            {b.value}
-          </button>
-        ))}
-      </div>
+        <div
+          ref={arenaRef}
+          className={`${styles.bubbleArena} ${flash === 'err' ? styles.arenaErr : ''} ${
+            combo >= 4 ? styles.arenaHot : ''
+          }`}
+          aria-label={currentPrompt}
+        >
+          <span className={styles.arenaSky} aria-hidden="true" />
+          <span className={styles.arenaSun} aria-hidden="true" />
+          <span className={styles.arenaHills} aria-hidden="true" />
+          <span className={styles.arenaSchool} aria-hidden="true" />
+          <span className={styles.cloudA} aria-hidden="true">
+            <GameArtIcon id="vocab_cloud" className={styles.decoArt} />
+          </span>
+          <span className={styles.cloudB} aria-hidden="true">
+            <GameArtIcon id="vocab_sun" className={styles.decoArt} />
+          </span>
+          <span className={styles.floatSymbolA} aria-hidden="true">÷</span>
+          <span className={styles.floatSymbolB} aria-hidden="true">−</span>
+          <span className={styles.floatSymbolC} aria-hidden="true">=</span>
+          {bubbles.map((b, i) => (
+            <button
+              key={b.id}
+              type="button"
+              data-bubble={i}
+              className={`${styles.bubble} ${popId === b.id ? styles.bubblePop : ''}`}
+              style={{
+                left: `${b.x}%`,
+                bottom: `${b.y}%`,
+                transform: wobble
+                  ? `translateX(calc(-50% + ${Math.sin(b.y * 0.35 + b.drift) * 7}px))`
+                  : 'translateX(-50%)',
+              }}
+              onClick={(e) => handlePick(b, e)}
+            >
+              <span className={styles.bubbleShine} aria-hidden="true" />
+              <span className={styles.bubbleRim} aria-hidden="true" />
+              {b.value}
+            </button>
+          ))}
+          <FxLayer bursts={bursts} />
+        </div>
       )}
     </div>
   );

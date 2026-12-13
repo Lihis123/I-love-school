@@ -3,6 +3,7 @@ import { soundFx } from '../engine/audio';
 import { translate } from '../engine/i18n';
 import type { GradeLevel } from '../engine/types';
 import { GameArtIcon } from '../components/GameArt';
+import { FxLayer, useArcadeFx } from './arcade/ArcadeFx';
 import styles from './OddOneOutGame.module.css';
 import type { MiniGameProps } from './types';
 
@@ -161,6 +162,7 @@ export function OddOneOutGame({
   const foundOddsRef = useRef<Set<number>>(new Set());
   const wrongsThisRoundRef = useRef(0);
   const [timeLeft, setTimeLeft] = useState(roundMs);
+  const { bursts, burst } = useArcadeFx();
   const prevCheatRef = useRef(cheatSignal);
   const flashTimerRef = useRef<number | null>(null);
 
@@ -202,14 +204,16 @@ export function OddOneOutGame({
     if (paused) return;
     if (modifiers.mistakeShields > 0) {
       onConsumeShield();
+      burst('gold', 50, 50);
       onActionFeedback?.('ok');
       advance(true);
     } else {
       soundFx.wrong();
+      burst('err', 50, 50);
       onActionFeedback?.('err');
       advance(false);
     }
-  }, [paused, modifiers.mistakeShields, onConsumeShield, onActionFeedback, advance]);
+  }, [paused, modifiers.mistakeShields, onConsumeShield, onActionFeedback, advance, burst]);
 
   // Per-round rush timer
   useEffect(() => {
@@ -233,13 +237,18 @@ export function OddOneOutGame({
     if (cheatSignal > prevCheatRef.current) {
       prevCheatRef.current = cheatSignal;
       soundFx.correct();
+      burst('gold', 50, 50);
       onActionFeedback?.('ok');
       advance(true);
     }
-  }, [cheatSignal, advance, onActionFeedback]);
+  }, [cheatSignal, advance, onActionFeedback, burst]);
 
   const handleCellTap = (idx: number) => {
     if (paused) return;
+    const cols = round.cols;
+    const rows = Math.ceil(round.gridSize / cols);
+    const px = (((idx % cols) + 0.5) / cols) * 100;
+    const py = ((Math.floor(idx / cols) + 0.5) / rows) * 100;
     // Twin Glitch (Grade 9): find BOTH different cells in the same round.
     if (mode === 'twin') {
       if (foundOddsRef.current.has(idx)) return;
@@ -251,6 +260,7 @@ export function OddOneOutGame({
         const nextCombo = combo + 1;
         if (nextCombo >= 2) soundFx.streak(nextCombo);
         else soundFx.correct();
+        burst('ok', px, py);
         onActionFeedback?.('ok');
         if (flashTimerRef.current !== null) window.clearTimeout(flashTimerRef.current);
         flashTimerRef.current = window.setTimeout(() => setCellFlash(null), 200);
@@ -261,6 +271,7 @@ export function OddOneOutGame({
       }
       wrongsThisRoundRef.current += 1;
       soundFx.wrong();
+      burst('err', px, py);
       onActionFeedback?.('err');
       setCellFlash({ idx, kind: 'err' });
       if (modifiers.mistakeShields > 0) {
@@ -282,14 +293,17 @@ export function OddOneOutGame({
       const nextCombo = combo + 1;
       if (nextCombo >= 2) soundFx.streak(nextCombo);
       else soundFx.correct();
+      burst(nextCombo >= 3 ? 'perfect' : 'ok', px, py);
       onActionFeedback?.('ok');
       setCellFlash({ idx, kind: 'ok' });
       advance(true);
     } else if (modifiers.mistakeShields > 0) {
       onConsumeShield();
+      burst('gold', px, py);
       advance(true);
     } else {
       soundFx.wrong();
+      burst('err', px, py);
       onActionFeedback?.('err');
       setCellFlash({ idx, kind: 'err' });
       advance(false);
@@ -307,19 +321,26 @@ export function OddOneOutGame({
   return (
     <div className={styles.wrap}>
       <div className={styles.statusRow}>
-        <span>
+        <span className={styles.waveChip}>
           {translate(language, 'ui.waveLabel', {
             current: Math.min(cfg.rounds, roundIdx + 1),
             total: cfg.rounds,
           })}
         </span>
-        {combo >= 2 ? (
-          <span className={styles.comboPill}>
-            <GameArtIcon id="flame" className="game-art-inline" /> {translate(language, 'ui.comboLabel', { combo })}
+        <div className={styles.statusRight}>
+          {combo >= 2 ? (
+            <span className={`${styles.comboPill} ${combo >= 4 ? styles.comboHot : ''}`}>
+              <GameArtIcon id="flame" className="game-art-inline" /> {translate(language, 'ui.comboLabel', { combo })}
+            </span>
+          ) : (
+            <span className={styles.hintText}>{translate(language, `minigames.variants.${variantKey}.how`)}</span>
+          )}
+          <span className={styles.streakDots} aria-hidden="true">
+            {Array.from({ length: 5 }, (_, i) => (
+              <span key={i} className={i < Math.min(5, combo) ? styles.dotLit : ''} />
+            ))}
           </span>
-        ) : (
-          <span>{translate(language, `minigames.variants.${variantKey}.how`)}</span>
-        )}
+        </div>
       </div>
 
       <div className={styles.roundTimerTrack} aria-hidden="true">
@@ -327,47 +348,67 @@ export function OddOneOutGame({
           className={styles.roundTimerFill}
           style={{ width: `${Math.max(0, Math.min(100, (timeLeft / roundMs) * 100))}%` }}
         />
+        <span className={styles.signalBars}>
+          <span />
+          <span />
+          <span />
+          <span />
+        </span>
       </div>
 
-      <div key={roundIdx} className={`${gridClass} ${styles.gridPop}`}>
+      <div className={styles.monitor}>
+        <span className={styles.monitorBackdrop} aria-hidden="true" />
+        <span className={styles.crtScan} aria-hidden="true" />
+        <span className={styles.crtNoise} aria-hidden="true" />
+        <span className={styles.monitorLed} aria-hidden="true" />
         <span className={styles.modeRibbon}>{translate(language, `minigames.variants.${variantKey}.name`)}</span>
-        {Array.from({ length: round.gridSize }, (_, idx) => {
-          const isFlashed = cellFlash?.idx === idx;
-          const isOddCell = round.oddIdxs.includes(idx);
-          const isFound = foundOdds.has(idx);
-          const flipClass =
-            mode === 'mirror' && idx === round.oddIdx
-              ? round.flipKind === 'rotate'
-                ? styles.cellRotated
-                : styles.cellMirrored
-              : '';
-          return (
-            <button
-              key={`${roundIdx}-${idx}`}
-              type="button"
-              className={`${styles.cell} ${styles.cellPop} ${round.mono ? styles.cellMono : ''} ${
-                isFound ? styles.cellFound : ''
-              } ${
-                isFlashed
-                  ? cellFlash.kind === 'ok'
-                    ? styles.cellOk
-                    : styles.cellErr
-                  : ''
-              }`}
-              style={{ animationDelay: `${idx * 18}ms` }}
-              onClick={() => handleCellTap(idx)}
-            >
-              {round.mono ? (
-                isOddCell ? round.odd : round.normal
-              ) : (
-                <GameArtIcon
-                  id={mode === 'mirror' ? round.normal : isOddCell ? round.odd : round.normal}
-                  className={`${styles.cellArt} ${flipClass}`}
-                />
-              )}
-            </button>
-          );
-        })}
+        <div key={roundIdx} className={`${gridClass} ${styles.gridPop}`}>
+          {Array.from({ length: round.gridSize }, (_, idx) => {
+            const isFlashed = cellFlash?.idx === idx;
+            const isOddCell = round.oddIdxs.includes(idx);
+            const isFound = foundOdds.has(idx);
+            const flipClass =
+              mode === 'mirror' && idx === round.oddIdx
+                ? round.flipKind === 'rotate'
+                  ? styles.cellRotated
+                  : styles.cellMirrored
+                : '';
+            return (
+              <button
+                key={`${roundIdx}-${idx}`}
+                type="button"
+                className={`${styles.cell} ${styles.cellPop} ${round.mono ? styles.cellMono : ''} ${
+                  isFound ? styles.cellFound : ''
+                } ${
+                  isFlashed
+                    ? cellFlash.kind === 'ok'
+                      ? styles.cellOk
+                      : styles.cellErr
+                    : ''
+                }`}
+                style={{ animationDelay: `${idx * 18}ms` }}
+                onClick={() => handleCellTap(idx)}
+              >
+                <span className={styles.cellGlow} aria-hidden="true" />
+                {round.mono ? (
+                  isOddCell ? round.odd : round.normal
+                ) : (
+                  <GameArtIcon
+                    id={mode === 'mirror' ? round.normal : isOddCell ? round.odd : round.normal}
+                    className={`${styles.cellArt} ${flipClass}`}
+                  />
+                )}
+                {isFound && <span className={styles.foundRing} aria-hidden="true" />}
+              </button>
+            );
+          })}
+          <FxLayer bursts={bursts} />
+        </div>
+      </div>
+      <div className={styles.monitorFooter} aria-hidden="true">
+        <span className={styles.footerDot} />
+        <span>SCAN {String(Math.min(cfg.rounds, roundIdx + 1)).padStart(2, '0')}/{cfg.rounds}</span>
+        <span className={styles.footerBlink}>{mode === 'twin' ? 'DUAL GLITCH' : mode === 'mirror' ? 'MIRROR' : 'ODD'}</span>
       </div>
     </div>
   );

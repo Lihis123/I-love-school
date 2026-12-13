@@ -11,6 +11,18 @@ npm test         # Run Vitest unit & data-integrity suites
 npm run build    # Type-check + build offline PWA bundle (dist/)
 ```
 
+### Arcade QA gallery (development only)
+
+All nine subject minigames can be played directly from a hidden gallery while the
+dev server is running:
+
+```
+http://localhost:5173/?arcade=1
+```
+
+Use the subject and grade buttons to jump between every year variant. The gallery
+is dev-only and is not included in the production bundle.
+
 ---
 
 ## Content Expansion Guide (Zero-Code Extensions)

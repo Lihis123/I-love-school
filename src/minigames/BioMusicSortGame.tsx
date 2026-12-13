@@ -4,6 +4,7 @@ import { soundFx } from '../engine/audio';
 import { translate } from '../engine/i18n';
 import type { GradeLevel } from '../engine/types';
 import { GameArtIcon } from '../components/GameArt';
+import { FxLayer, useArcadeFx } from './arcade/ArcadeFx';
 import styles from './BioMusicSortGame.module.css';
 import type { MiniGameProps } from './types';
 
@@ -87,6 +88,7 @@ export function BioMusicSortGame({
   const touchStartX = useRef<number | null>(null);
   const prevCheatRef = useRef(cheatSignal);
   const flashTimerRef = useRef<number | null>(null);
+  const { bursts, burst } = useArcadeFx();
 
   const triggerFlash = useCallback((kind: 'ok' | 'err', chaos?: string) => {
     setFlash(kind);
@@ -171,10 +173,12 @@ export function BioMusicSortGame({
         setItemMsLeft(effectiveItemMs);
         if (modifiers.mistakeShields > 0) {
           onConsumeShield();
+          burst('gold', 50, 50);
           triggerFlash('ok');
           advance(true);
         } else {
           soundFx.wrong();
+          burst('err', 50, 50);
           triggerFlash('err', '⏱️');
           onActionFeedback?.('err');
           advance(false);
@@ -194,17 +198,19 @@ export function BioMusicSortGame({
     onActionFeedback,
     modifiers.mistakeShields,
     onConsumeShield,
+    burst,
   ]);
 
   useEffect(() => {
     if (cheatSignal > prevCheatRef.current) {
       prevCheatRef.current = cheatSignal;
       soundFx.correct();
+      burst('gold', 50, 44);
       triggerFlash('ok');
       onActionFeedback?.('ok');
       advance(true);
     }
-  }, [cheatSignal, advance, triggerFlash, onActionFeedback]);
+  }, [cheatSignal, advance, triggerFlash, onActionFeedback, burst]);
 
   const handleSort = (target: 'bio' | 'music' | SortCategory) => {
     const isHit = cfg.bins === 2 ? target === item.bin : target === item.category;
@@ -212,15 +218,18 @@ export function BioMusicSortGame({
       const nextCombo = combo + (isGolden ? 3 : 1);
       if (nextCombo >= 2) soundFx.streak(nextCombo);
       else soundFx.correct();
+      burst(isGolden ? 'perfect' : nextCombo >= 3 ? 'perfect' : 'ok', 50, 44);
       triggerFlash('ok');
       onActionFeedback?.(isGolden ? 'perfect' : 'ok');
       advance(true, isGolden ? 3 : 1);
     } else if (modifiers.mistakeShields > 0) {
       onConsumeShield();
+      burst('gold', 50, 44);
       triggerFlash('ok');
       advance(true);
     } else {
       soundFx.wrong();
+      burst('err', 50, 44);
       triggerFlash('err', '✗');
       onActionFeedback?.('err');
       advance(false);
@@ -240,24 +249,31 @@ export function BioMusicSortGame({
   return (
     <div className={styles.wrap}>
       <div className={styles.statusRow}>
-        <span>
+        <span className={styles.waveChip}>
           {translate(language, 'ui.waveLabel', {
             current: Math.min(cfg.totalItems, count + 1),
             total: cfg.totalItems,
           })}
         </span>
-        {combo >= 2 ? (
-          <span className={styles.comboPill}>
-            <GameArtIcon id="flame" className="game-art-inline" /> {translate(language, 'ui.comboLabel', { combo })}
+        <div className={styles.statusRight}>
+          {combo >= 2 ? (
+            <span className={`${styles.comboPill} ${combo >= 4 ? styles.comboHot : ''}`}>
+              <GameArtIcon id="flame" className="game-art-inline" /> {translate(language, 'ui.comboLabel', { combo })}
+            </span>
+          ) : cfg.showNextPeek && count + 1 < cfg.totalItems ? (
+            <span className={styles.nextPeek}>
+              {translate(language, 'ui.nextItemLabel')}{' '}
+              <AssetIcon id={nextItem.assetId} size="sm" />
+            </span>
+          ) : (
+            <span className={styles.hintText}>{translate(language, `minigames.variants.${variantKey}.how`)}</span>
+          )}
+          <span className={styles.streakDots} aria-hidden="true">
+            {Array.from({ length: 5 }, (_, i) => (
+              <span key={i} className={i < Math.min(5, combo) ? styles.dotLit : ''} />
+            ))}
           </span>
-        ) : cfg.showNextPeek && count + 1 < cfg.totalItems ? (
-          <span className={styles.nextPeek}>
-            {translate(language, 'ui.nextItemLabel')}{' '}
-            <AssetIcon id={nextItem.assetId} size="sm" />
-          </span>
-        ) : (
-          <span>{translate(language, `minigames.variants.${variantKey}.how`)}</span>
-        )}
+        </div>
       </div>
 
       <div
@@ -283,27 +299,38 @@ export function BioMusicSortGame({
           else if (dx > 40) handleSort('music');
         }}
       >
+        <span className={styles.factoryBackdrop} aria-hidden="true" />
+        <span className={styles.factoryPipeA} aria-hidden="true" />
+        <span className={styles.factoryPipeB} aria-hidden="true" />
+        <span className={styles.spotlight} aria-hidden="true" />
         <span className={styles.modeRibbon}>{translate(language, `minigames.variants.${variantKey}.name`)}</span>
-        <div className={styles.beltStrip} aria-hidden="true" />
+        <span className={styles.conveyorBelt} aria-hidden="true" />
+        <span className={styles.beltRollerLeft} aria-hidden="true" />
+        <span className={styles.beltRollerRight} aria-hidden="true" />
+        <span className={styles.scanBeam} aria-hidden="true" />
         {chaosEmoji ? (
           <div className={styles.chaosPop}>{chaosEmoji}</div>
         ) : (
           <div key={count} className={`${styles.itemPop} ${isGolden ? styles.goldenItem : ''} ${isMystery ? styles.shadowItem : ''}`}>
+            <span className={styles.itemTray} aria-hidden="true" />
             {isMystery ? (
               <GameArtIcon id={item.assetId} className={styles.shadowArt} />
             ) : (
-              <AssetIcon id={item.assetId} size="xl" />
+              <AssetIcon id={item.assetId} size="xl" className={styles.itemArt} />
             )}
             {isGolden && (
               <span className={styles.goldenSpark} aria-hidden="true">
                 <GameArtIcon id="sticker_star" className={styles.goldenSparkArt} />
               </span>
             )}
+            {isGolden && <span className={styles.goldenAura} aria-hidden="true" />}
           </div>
         )}
         <div className={styles.itemTimerTrack}>
           <div className={styles.itemTimerFill} style={{ width: `${itemPct}%` }} />
+          <span className={styles.timerCap} aria-hidden="true" />
         </div>
+        <FxLayer bursts={bursts} />
       </div>
 
       {cfg.bins === 3 ? (
@@ -313,24 +340,30 @@ export function BioMusicSortGame({
             className={`${styles.bioBtn} ${styles.animalBtn} ${urgent ? styles.urgentPulse : ''}`}
             onClick={() => handleSort('animal')}
           >
+            <span className={styles.binCrate} aria-hidden="true" />
             <AssetIcon id="sort_bio_0" size="sm" />
-            <span>{translate(language, 'ui.sortAnimals')}</span>
+            <span className={styles.binLabel}>{translate(language, 'ui.sortAnimals')}</span>
+            <span className={styles.binChute} aria-hidden="true" />
           </button>
           <button
             type="button"
             className={`${styles.plantBtn} ${urgent ? styles.urgentPulse : ''}`}
             onClick={() => handleSort('plant')}
           >
+            <span className={styles.binCrate} aria-hidden="true" />
             <AssetIcon id="sort_bio_3" size="sm" />
-            <span>{translate(language, 'ui.sortPlants')}</span>
+            <span className={styles.binLabel}>{translate(language, 'ui.sortPlants')}</span>
+            <span className={styles.binChute} aria-hidden="true" />
           </button>
           <button
             type="button"
             className={`${styles.musicBtn} ${urgent ? styles.urgentPulse : ''}`}
             onClick={() => handleSort('music')}
           >
+            <span className={styles.binCrate} aria-hidden="true" />
             <AssetIcon id="sort_music_0" size="sm" />
-            <span>{translate(language, 'ui.sortMusic')}</span>
+            <span className={styles.binLabel}>{translate(language, 'ui.sortMusic')}</span>
+            <span className={styles.binChute} aria-hidden="true" />
           </button>
         </div>
       ) : (
@@ -340,16 +373,20 @@ export function BioMusicSortGame({
             className={`${styles.bioBtn} ${urgent ? styles.urgentPulse : ''}`}
             onClick={() => handleSort('bio')}
           >
+            <span className={styles.binCrate} aria-hidden="true" />
             <AssetIcon id="sort_bio_0" size="sm" />
-            <span>{translate(language, 'ui.sortBio')}</span>
+            <span className={styles.binLabel}>{translate(language, 'ui.sortBio')}</span>
+            <span className={styles.binChute} aria-hidden="true" />
           </button>
           <button
             type="button"
             className={`${styles.musicBtn} ${urgent ? styles.urgentPulse : ''}`}
             onClick={() => handleSort('music')}
           >
+            <span className={styles.binCrate} aria-hidden="true" />
             <AssetIcon id="sort_music_0" size="sm" />
-            <span>{translate(language, 'ui.sortMusic')}</span>
+            <span className={styles.binLabel}>{translate(language, 'ui.sortMusic')}</span>
+            <span className={styles.binChute} aria-hidden="true" />
           </button>
         </div>
       )}

@@ -3,6 +3,7 @@ import { soundFx } from '../engine/audio';
 import { translate } from '../engine/i18n';
 import type { GradeLevel } from '../engine/types';
 import { GameArtIcon } from '../components/GameArt';
+import { FxLayer, useArcadeFx } from './arcade/ArcadeFx';
 import styles from './OperatorBlitzGame.module.css';
 import type { MiniGameProps } from './types';
 
@@ -203,6 +204,7 @@ export function OperatorBlitzGame({
   const [combo, setCombo] = useState(0);
   const [flash, setFlash] = useState<'ok' | 'err' | null>(null);
   const [timeLeft, setTimeLeft] = useState(questionMs);
+  const { bursts, burst } = useArcadeFx();
   const prevCheatRef = useRef(cheatSignal);
   const flashTimerRef = useRef<number | null>(null);
 
@@ -255,16 +257,18 @@ export function OperatorBlitzGame({
     if (modifiers.mistakeShields > 0) {
       onConsumeShield();
       soundFx.tap();
+      burst('gold', 50, 50);
       triggerFlash('ok');
       onActionFeedback?.('ok');
       advance(true);
     } else {
       soundFx.wrong();
+      burst('err', 50, 50);
       triggerFlash('err');
       onActionFeedback?.('err');
       advance(false);
     }
-  }, [paused, modifiers.mistakeShields, onConsumeShield, onActionFeedback, advance, triggerFlash]);
+  }, [paused, modifiers.mistakeShields, onConsumeShield, onActionFeedback, advance, triggerFlash, burst]);
 
   // Per-question rush timer
   useEffect(() => {
@@ -288,11 +292,12 @@ export function OperatorBlitzGame({
     if (cheatSignal > prevCheatRef.current) {
       prevCheatRef.current = cheatSignal;
       soundFx.correct();
+      burst('gold', 50, 50);
       triggerFlash('ok');
       onActionFeedback?.('ok');
       advance(true);
     }
-  }, [cheatSignal, advance, triggerFlash, onActionFeedback]);
+  }, [cheatSignal, advance, triggerFlash, onActionFeedback, burst]);
 
   const handlePick = (op: OpSymbol) => {
     if (paused || !opQuestion) return;
@@ -300,6 +305,7 @@ export function OperatorBlitzGame({
       const nextCombo = combo + 1;
       if (nextCombo >= 2) soundFx.streak(nextCombo);
       else soundFx.correct();
+      burst('ok', 50, 62);
       triggerFlash('ok');
       onActionFeedback?.('ok');
       // Double Trouble (Grade 9): correct operator opens the number stage.
@@ -312,6 +318,7 @@ export function OperatorBlitzGame({
       advance(true);
     } else if (modifiers.mistakeShields > 0) {
       onConsumeShield();
+      burst('gold', 50, 62);
       triggerFlash('ok');
       if (mode === 'double' && stage === 1) {
         setChosenOp(opQuestion.answer);
@@ -322,6 +329,7 @@ export function OperatorBlitzGame({
       advance(true);
     } else {
       soundFx.wrong();
+      burst('err', 50, 62);
       triggerFlash('err');
       onActionFeedback?.('err');
       advance(false);
@@ -334,15 +342,18 @@ export function OperatorBlitzGame({
       const nextCombo = combo + 1;
       if (nextCombo >= 2) soundFx.streak(nextCombo);
       else soundFx.correct();
+      burst('ok', 50, 62);
       triggerFlash('ok');
       onActionFeedback?.('ok');
       advance(true);
     } else if (modifiers.mistakeShields > 0) {
       onConsumeShield();
+      burst('gold', 50, 62);
       triggerFlash('ok');
       advance(true);
     } else {
       soundFx.wrong();
+      burst('err', 50, 62);
       triggerFlash('err');
       onActionFeedback?.('err');
       advance(false);
@@ -355,15 +366,18 @@ export function OperatorBlitzGame({
       const nextCombo = combo + 1;
       if (nextCombo >= 2) soundFx.streak(nextCombo);
       else soundFx.correct();
+      burst(nextCombo >= 3 ? 'perfect' : 'ok', 50, 62);
       triggerFlash('ok');
       onActionFeedback?.('ok');
       advance(true);
     } else if (modifiers.mistakeShields > 0) {
       onConsumeShield();
+      burst('gold', 50, 62);
       triggerFlash('ok');
       advance(true);
     } else {
       soundFx.wrong();
+      burst('err', 50, 62);
       triggerFlash('err');
       onActionFeedback?.('err');
       advance(false);
@@ -378,19 +392,26 @@ export function OperatorBlitzGame({
   return (
     <div className={styles.wrap}>
       <div className={styles.statusRow}>
-        <span>
+        <span className={styles.waveChip}>
           {translate(language, 'ui.waveLabel', {
             current: Math.min(target, correct + 1),
             total: target,
           })}
         </span>
-        {combo >= 2 ? (
-          <span className={styles.comboPill}>
-            <GameArtIcon id="flame" className="game-art-inline" /> {translate(language, 'ui.comboLabel', { combo })}
+        <div className={styles.statusRight}>
+          {combo >= 2 ? (
+            <span className={`${styles.comboPill} ${combo >= 4 ? styles.comboHot : ''}`}>
+              <GameArtIcon id="flame" className="game-art-inline" /> {translate(language, 'ui.comboLabel', { combo })}
+            </span>
+          ) : (
+            <span className={styles.hintText}>{translate(language, `minigames.variants.${variantKey}.how`)}</span>
+          )}
+          <span className={styles.streakDots} aria-hidden="true">
+            {Array.from({ length: 5 }, (_, i) => (
+              <span key={i} className={i < Math.min(5, combo) ? styles.dotLit : ''} />
+            ))}
           </span>
-        ) : (
-          <span>{translate(language, `minigames.variants.${variantKey}.how`)}</span>
-        )}
+        </div>
       </div>
 
       <div
@@ -398,7 +419,12 @@ export function OperatorBlitzGame({
           flash === 'ok' ? styles.flashOk : flash === 'err' ? styles.flashErr : ''
         }`}
       >
+        <span className={styles.consoleGlow} aria-hidden="true" />
+        <span className={styles.consoleRivets} aria-hidden="true" />
         <span className={styles.modeRibbon}>{translate(language, `minigames.variants.${variantKey}.name`)}</span>
+        <span className={styles.displayScan} aria-hidden="true" />
+        <span className={styles.warningLampA} aria-hidden="true" />
+        <span className={styles.warningLampB} aria-hidden="true" />
         {mode === 'double' && (
           <span className={styles.stepChip}>
             {translate(language, 'ui.stepLabel', { current: stage })}
@@ -412,16 +438,22 @@ export function OperatorBlitzGame({
             className={styles.opTimerFill}
             style={{ width: `${Math.max(0, Math.min(100, (timeLeft / questionMs) * 100))}%` }}
           />
+          <span className={styles.timerGlow} />
         </div>
+        <FxLayer bursts={bursts} />
       </div>
 
       {question.kind === 'truefalse' ? (
         <div className={styles.tfRow}>
           <button type="button" className={styles.tfTrue} onClick={() => handlePickBool(true)}>
-            ✓ {translate(language, 'ui.trueBtn')}
+            <span className={styles.tfIcon} aria-hidden="true">✓</span>
+            <span className={styles.tfLabel}>{translate(language, 'ui.trueBtn')}</span>
+            <span className={styles.tfSub} aria-hidden="true">TRUE</span>
           </button>
           <button type="button" className={styles.tfFalse} onClick={() => handlePickBool(false)}>
-            ✗ {translate(language, 'ui.falseBtn')}
+            <span className={styles.tfIcon} aria-hidden="true">✗</span>
+            <span className={styles.tfLabel}>{translate(language, 'ui.falseBtn')}</span>
+            <span className={styles.tfSub} aria-hidden="true">FALSE</span>
           </button>
         </div>
       ) : mode === 'double' && stage === 2 ? (

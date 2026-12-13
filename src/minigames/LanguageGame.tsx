@@ -4,6 +4,7 @@ import { getWordBank, translate, type WordBankEntry } from '../engine/i18n';
 import { shuffleArray } from '../engine/prng';
 import type { GradeLevel } from '../engine/types';
 import { GameArtIcon } from '../components/GameArt';
+import { FxLayer, useArcadeFx } from './arcade/ArcadeFx';
 import styles from './LanguageGame.module.css';
 import type { MiniGameProps } from './types';
 
@@ -149,6 +150,7 @@ export function LanguageGame({
   const prevCheatRef = useRef(cheatSignal);
   const flashTimerRef = useRef<number | null>(null);
   const doneRef = useRef(false);
+  const { bursts, burst } = useArcadeFx();
 
   const triggerFlash = useCallback((kind: 'ok' | 'err') => {
     setFlash(kind);
@@ -203,23 +205,26 @@ export function LanguageGame({
         const nextCombo = combo + 1;
         if (nextCombo >= 2) soundFx.streak(nextCombo);
         else soundFx.correct();
+        burst(nextCombo >= 3 ? 'perfect' : 'ok', 50, 38);
         triggerFlash('ok');
         onActionFeedback?.('ok');
         advance(true);
       } else if (modifiers.mistakeShields > 0) {
         onConsumeShield();
         soundFx.tap();
+        burst('gold', 50, 38);
         triggerFlash('ok');
         onActionFeedback?.('ok');
         advance(true);
       } else {
         soundFx.wrong();
+        burst('err', 50, 38);
         triggerFlash('err');
         onActionFeedback?.('err');
         advance(false);
       }
     },
-    [paused, currentCard, combo, modifiers.mistakeShields, onConsumeShield, onActionFeedback, advance, triggerFlash]
+    [paused, currentCard, combo, modifiers.mistakeShields, onConsumeShield, onActionFeedback, advance, triggerFlash, burst]
   );
 
   const handleSpotPick = useCallback(
@@ -230,23 +235,26 @@ export function LanguageGame({
         const nextCombo = combo + 1;
         if (nextCombo >= 2) soundFx.streak(nextCombo);
         else soundFx.correct();
+        burst(nextCombo >= 3 ? 'perfect' : 'ok', 50, 44);
         triggerFlash('ok');
         onActionFeedback?.('ok');
         advance(true);
       } else if (modifiers.mistakeShields > 0) {
         onConsumeShield();
         soundFx.tap();
+        burst('gold', 50, 44);
         triggerFlash('ok');
         onActionFeedback?.('ok');
         advance(true);
       } else {
         soundFx.wrong();
+        burst('err', 50, 44);
         triggerFlash('err');
         onActionFeedback?.('err');
         advance(false);
       }
     },
-    [paused, combo, modifiers.mistakeShields, onConsumeShield, onActionFeedback, advance, triggerFlash],
+    [paused, combo, modifiers.mistakeShields, onConsumeShield, onActionFeedback, advance, triggerFlash, burst],
   );
 
   const handleTimeout = useCallback(() => {
@@ -254,16 +262,18 @@ export function LanguageGame({
     if (modifiers.mistakeShields > 0) {
       onConsumeShield();
       soundFx.tap();
+      burst('gold', 50, 50);
       triggerFlash('ok');
       onActionFeedback?.('ok');
       advance(true);
     } else {
       soundFx.wrong();
+      burst('err', 50, 50);
       triggerFlash('err');
       onActionFeedback?.('err');
       advance(false);
     }
-  }, [paused, modifiers.mistakeShields, onConsumeShield, onActionFeedback, advance, triggerFlash]);
+  }, [paused, modifiers.mistakeShields, onConsumeShield, onActionFeedback, advance, triggerFlash, burst]);
 
   // Falling progress for the current word
   useEffect(() => {
@@ -287,11 +297,12 @@ export function LanguageGame({
     if (cheatSignal > prevCheatRef.current) {
       prevCheatRef.current = cheatSignal;
       soundFx.correct();
+      burst('gold', 50, 42);
       triggerFlash('ok');
       onActionFeedback?.('ok');
       advance(true);
     }
-  }, [cheatSignal, advance, triggerFlash, onActionFeedback]);
+  }, [cheatSignal, advance, triggerFlash, onActionFeedback, burst]);
 
   const dragStyle =
     dragX !== 0
@@ -304,19 +315,26 @@ export function LanguageGame({
   return (
     <div className={styles.wrap}>
       <div className={styles.statusRow}>
-        <span>
+        <span className={styles.waveChip}>
           {translate(language, 'ui.waveLabel', {
             current: Math.min(target, index + 1),
             total: target,
           })}
         </span>
-        {combo >= 2 ? (
-          <span className={styles.comboPill}>
-            <GameArtIcon id="flame" className="game-art-inline" /> {translate(language, 'ui.comboLabel', { combo })}
+        <div className={styles.statusRight}>
+          {combo >= 2 ? (
+            <span className={`${styles.comboPill} ${combo >= 4 ? styles.comboHot : ''}`}>
+              <GameArtIcon id="flame" className="game-art-inline" /> {translate(language, 'ui.comboLabel', { combo })}
+            </span>
+          ) : (
+            <span className={styles.hintText}>{translate(language, `minigames.variants.${variantKey}.how`)}</span>
+          )}
+          <span className={styles.streakDots} aria-hidden="true">
+            {Array.from({ length: 5 }, (_, i) => (
+              <span key={i} className={i < Math.min(5, combo) ? styles.dotLit : ''} />
+            ))}
           </span>
-        ) : (
-          <span>{translate(language, `minigames.variants.${variantKey}.how`)}</span>
-        )}
+        </div>
       </div>
 
       {mode === 'spot' ? (
@@ -325,7 +343,16 @@ export function LanguageGame({
             flash === 'ok' ? styles.flashOk : flash === 'err' ? styles.flashErr : ''
           }`}
         >
+          <span className={styles.spotCork} aria-hidden="true" />
           <span className={styles.modeRibbon}>{translate(language, `minigames.variants.${variantKey}.name`)}</span>
+          <span className={styles.scanLine} aria-hidden="true" />
+          <span className={styles.spotPinA} aria-hidden="true" />
+          <span className={styles.spotPinB} aria-hidden="true" />
+          <div className={styles.spotHeader} aria-hidden="true">
+            <GameArtIcon id="eye_icon" className={styles.spotLabelArt} />
+            <span className={styles.spotLabel}>EXAM PAPER</span>
+            <span className={styles.spotScore}>?</span>
+          </div>
           <div className={styles.spotGrid}>
             {(spotDeck[Math.min(index, spotDeck.length - 1)]?.tiles ?? []).map((tile) => (
               <button
@@ -334,6 +361,7 @@ export function LanguageGame({
                 className={styles.spotTile}
                 onClick={() => handleSpotPick(tile)}
               >
+                <span className={styles.tileRule} aria-hidden="true" />
                 {tile.word}
               </button>
             ))}
@@ -341,6 +369,7 @@ export function LanguageGame({
           <div className={styles.fallTimerTrack} aria-hidden="true">
             <div className={styles.fallTimerFill} style={{ width: `${Math.round((1 - fall) * 100)}%` }} />
           </div>
+          <FxLayer bursts={bursts} />
         </div>
       ) : (
         <>
@@ -349,12 +378,19 @@ export function LanguageGame({
               flash === 'ok' ? styles.flashOk : flash === 'err' ? styles.flashErr : ''
             } ${mode === 'drag' ? styles.dragArena : ''}`}
           >
+            <span className={styles.boardGlow} aria-hidden="true" />
             <span className={styles.modeRibbon}>{translate(language, `minigames.variants.${variantKey}.name`)}</span>
+            <span className={styles.boardDoodleA} aria-hidden="true">A</span>
+            <span className={styles.boardDoodleB} aria-hidden="true">?</span>
+            <span className={styles.boardDoodleC} aria-hidden="true">✓</span>
             <span className={styles.decoTopLeft} aria-hidden="true">
               <GameArtIcon id="sticker_owl" className={styles.decoArt} />
             </span>
             <span className={styles.decoTopRight} aria-hidden="true">
               <GameArtIcon id="sticker_star" className={styles.decoArt} />
+            </span>
+            <span className={styles.paperPlane} aria-hidden="true">
+              <GameArtIcon id="chat_icon" className={styles.paperPlaneArt} />
             </span>
             <div
               className={`${styles.wordCard} ${styles.fallingWord} ${mode === 'drag' ? styles.rescueCard : ''} ${
@@ -409,6 +445,10 @@ export function LanguageGame({
                 setDragX(0);
               }}
             >
+              <span className={styles.cardTape} aria-hidden="true" />
+              <span className={styles.cardClip} aria-hidden="true" />
+              <span className={styles.cardRule} aria-hidden="true" />
+              <span className={styles.cardMarginLine} aria-hidden="true" />
               {stamp && (
                 <span
                   className={`${styles.redPenStamp} ${
@@ -422,10 +462,16 @@ export function LanguageGame({
               <span key={index} className={styles.wordPop}>
                 {currentCard.word}
               </span>
+              <span className={styles.cardDots} aria-hidden="true">
+                {Array.from({ length: 3 }, (_, i) => (
+                  <span key={i} />
+                ))}
+              </span>
             </div>
             <div className={styles.fallTimerTrack} aria-hidden="true">
               <div className={styles.fallTimerFill} style={{ width: `${Math.round((1 - fall) * 100)}%` }} />
             </div>
+            <FxLayer bursts={bursts} />
           </div>
 
           <div className={`${styles.btnRow} ${mode === 'drag' ? styles.binRow : ''}`}>
@@ -436,7 +482,9 @@ export function LanguageGame({
               }`}
               onClick={() => handleChoice(false)}
             >
-              <span aria-hidden="true">✗</span> {translate(language, 'ui.wrongBtn')}
+              <span className={styles.btnIcon} aria-hidden="true">✗</span>
+              <span className={styles.btnLabel}>{translate(language, 'ui.wrongBtn')}</span>
+              <span className={styles.btnSub} aria-hidden="true">SPELLING</span>
             </button>
             <button
               type="button"
@@ -445,7 +493,9 @@ export function LanguageGame({
               }`}
               onClick={() => handleChoice(true)}
             >
-              <span aria-hidden="true">✓</span> {translate(language, 'ui.correctBtn')}
+              <span className={styles.btnIcon} aria-hidden="true">✓</span>
+              <span className={styles.btnLabel}>{translate(language, 'ui.correctBtn')}</span>
+              <span className={styles.btnSub} aria-hidden="true">SPELLING</span>
             </button>
           </div>
         </>

@@ -4,6 +4,7 @@ import { clamp } from '../engine/grading';
 import { translate } from '../engine/i18n';
 import type { GradeLevel } from '../engine/types';
 import { GameArtIcon } from '../components/GameArt';
+import { FxLayer, useArcadeFx } from './arcade/ArcadeFx';
 import styles from './PeGame.module.css';
 import type { MiniGameProps } from './types';
 
@@ -62,6 +63,7 @@ export function PeGame({
   const prevCheatRef = useRef(cheatSignal);
   const feedbackTimerRef = useRef<number | null>(null);
   const distRef = useRef(0);
+  const { bursts, burst } = useArcadeFx();
 
   useEffect(() => {
     return () => {
@@ -79,7 +81,7 @@ export function PeGame({
   }, []);
 
   const recordResolve = useCallback(
-    (wasHit: boolean, _wasPerfect = false) => {
+    (wasHit: boolean, wasPerfect = false) => {
       if (doneRef.current) return;
       const s = stateRef.current;
       const nextResolved = s.resolved + 1;
@@ -87,6 +89,8 @@ export function PeGame({
       stateRef.current = { resolved: nextResolved, hits: nextHits };
       setResolved(nextResolved);
       setHits(nextHits);
+      if (wasHit) burst(wasPerfect ? 'perfect' : 'ok', 26, 58);
+      else burst('err', 26, 58);
       const score = Math.round((nextHits / cfg.reps) * 100);
       onScoreChange(score);
       if (nextResolved >= cfg.reps) {
@@ -94,7 +98,7 @@ export function PeGame({
         onComplete(score);
       }
     },
-    [cfg.reps, onScoreChange, onComplete]
+    [cfg.reps, onScoreChange, onComplete, burst]
   );
 
   const doJump = useCallback(() => {
@@ -269,22 +273,28 @@ export function PeGame({
   return (
     <div className={styles.wrap}>
       <div className={styles.statusRow}>
-        <span>
+        <span className={styles.waveChip}>
           {translate(language, 'ui.waveLabel', {
             current: Math.min(cfg.reps, resolved + 1),
             total: cfg.reps,
           })}
         </span>
-        <span>{translate(language, `minigames.variants.${variantKey}.how`)}</span>
+        <span className={styles.hintText}>
+          {translate(language, `minigames.variants.${variantKey}.how`)}
+        </span>
       </div>
 
-      <div className={styles.stageTrack} aria-hidden="true">
-        <span className={styles.stageRunner} style={{ left: `${runnerPct}%` }}>
-          <GameArtIcon id="pe_runner" className={styles.stageArt} />
-        </span>
-        <span className={styles.stageGoal}>
-          <GameArtIcon id={stageGoalArt} className={styles.stageArt} />
-        </span>
+      <div className={styles.trackArea}>
+        <div className={styles.stageTrack} aria-hidden="true">
+          <span className={styles.stageStart} />
+          <span className={styles.stageRunner} style={{ left: `${runnerPct}%` }}>
+            <GameArtIcon id="pe_runner" className={styles.stageArt} />
+          </span>
+          <span className={styles.stageGoal}>
+            <GameArtIcon id={stageGoalArt} className={styles.stageArt} />
+          </span>
+          <span className={styles.stageFinish} />
+        </div>
       </div>
 
       <div
@@ -294,19 +304,27 @@ export function PeGame({
             : feedback === 'err'
               ? styles.trackErr
               : ''
-        }`}
+        } ${grade >= 5 ? styles.arenaFast : ''}`}
         onPointerDown={doJump}
         role="presentation"
       >
         <span className={styles.modeRibbon}>{translate(language, `minigames.variants.${variantKey}.name`)}</span>
-        <div className={styles.runSun} aria-hidden="true" />
+        <span className={styles.skyLayer} aria-hidden="true" />
+        <span className={styles.runSun} aria-hidden="true" />
+        <span className={styles.cloudDriftA} aria-hidden="true" />
+        <span className={styles.cloudDriftB} aria-hidden="true" />
+        <span className={styles.skyline} aria-hidden="true" />
+        <span className={styles.fence} aria-hidden="true" />
         <div className={styles.runCrowd} aria-hidden="true">
-          {Array.from({ length: 12 }, (_, i) => (
+          {Array.from({ length: 14 }, (_, i) => (
             <span key={i} className={styles.crowdDot} style={{ animationDelay: `${i * 0.13}s` }} />
           ))}
         </div>
+        <span className={styles.speedLineA} aria-hidden="true" />
+        <span className={styles.speedLineB} aria-hidden="true" />
+        <span className={styles.speedLineC} aria-hidden="true" />
         <div
-          className={styles.runner}
+          className={`${styles.runner} ${ducking ? styles.runnerDuck : ''}`}
           key={crashKey}
           style={{
             left: `${RUNNER_X}%`,
@@ -314,6 +332,10 @@ export function PeGame({
             transformOrigin: 'bottom center',
           }}
         >
+          <span className={styles.runnerShadow} aria-hidden="true" />
+          <span className={styles.dustA} aria-hidden="true" />
+          <span className={styles.dustB} aria-hidden="true" />
+          <span className={styles.dustC} aria-hidden="true" />
           <GameArtIcon id="pe_runner" className={styles.runnerArt} />
         </div>
         {crashKey > 0 && feedback === 'err' && (
@@ -333,7 +355,9 @@ export function PeGame({
                 <span />
                 <span />
               </div>
-              <div className={styles.duckBar} />
+              <div className={styles.duckBar}>
+                <span className={styles.cautionStripe} />
+              </div>
               <span className={styles.duckSign}>▼</span>
             </div>
           ) : (
@@ -343,7 +367,9 @@ export function PeGame({
                   <GameArtIcon id="sticker_star" className={styles.hurdleStarArt} />
                 </span>
               )}
-              <div className={styles.hurdleBar} />
+              <div className={styles.hurdleBar}>
+                <span className={styles.cautionStripe} />
+              </div>
               <div className={styles.hurdleLegs}>
                 <span />
                 <span />
@@ -356,6 +382,7 @@ export function PeGame({
           style={{ backgroundPositionX: `${-dist}px` }}
           aria-hidden="true"
         />
+        <FxLayer bursts={bursts} />
       </div>
 
       <div
@@ -367,18 +394,23 @@ export function PeGame({
               : ''
         }`}
       >
-        {feedback === 'perfect'
-          ? translate(language, 'ui.perfectHit')
-          : feedback === 'ok'
-            ? translate(language, 'ui.correctBtn')
-            : feedback === 'err'
-              ? translate(language, 'ui.wrongBtn')
-              : ''}
+        {feedback === 'perfect' ? (
+          <span className={styles.perfectBadge}>
+            <GameArtIcon id="sticker_star" className="game-art-inline" />
+            {translate(language, 'ui.perfectHit')}
+          </span>
+        ) : feedback === 'ok' ? (
+          <span className={styles.okBadge}>✓ {translate(language, 'ui.correctBtn')}</span>
+        ) : feedback === 'err' ? (
+          <span className={styles.errBadge}>✗ {translate(language, 'ui.wrongBtn')}</span>
+        ) : (
+          <span className={styles.idleHint}>READY, SET…</span>
+        )}
       </div>
 
       {mode === 'duck' ? (
         <div className={styles.actionRow}>
-          <button type="button" className={`btn-primary ${styles.tapBtn}`} onClick={doJump}>
+          <button type="button" className={`btn-primary ${styles.tapBtn} ${styles.jumpBtn}`} onClick={doJump}>
             <span aria-hidden="true">▲</span> {translate(language, 'ui.jumpBtn')}
           </button>
           <button type="button" className={`${styles.tapBtn} ${styles.duckBtn}`} onClick={doDuck}>
@@ -386,7 +418,7 @@ export function PeGame({
           </button>
         </div>
       ) : (
-        <button type="button" className={`btn-primary ${styles.tapBtn}`} onClick={doJump}>
+        <button type="button" className={`btn-primary ${styles.tapBtn} ${styles.jumpBtn}`} onClick={doJump}>
           {translate(language, 'ui.jumpBtn')}
         </button>
       )}

@@ -7,96 +7,93 @@
 .statusRow {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
   gap: 8px;
-  font-size: 0.82rem;
+  font-size: 0.78rem;
   font-weight: 700;
   color: var(--text-secondary);
+  min-height: 22px;
 }
 
-.statusRow > span:first-child {
+.waveChip {
   flex-shrink: 0;
   white-space: nowrap;
+  background: linear-gradient(180deg, #fef3c7, #fde68a);
+  border: 2px solid #fbbf24;
+  color: #78350f;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  font-weight: 900;
+  font-size: 0.76rem;
+  box-shadow: inset 0 1px 0 #fff;
 }
 
-.statusRow > span:last-child {
+.statusRight {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+  min-width: 0;
+}
+
+.hintText {
   text-align: right;
+  font-size: 0.73rem;
+  line-height: 1.15;
 }
 
 .comboPill {
-  color: #D97706;
+  color: #b45309;
   font-weight: 900;
-}
-
-.promptCard {
-  display: flex;
-  flex-direction: column;
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: clamp(92px, 16dvh, 136px);
-  background: var(--bg-subtle);
-  border: 2px solid var(--border-color);
-  border-radius: var(--radius-lg);
-  padding: 14px;
-  text-align: center;
-  transition: background-color 0.15s ease;
+  gap: 4px;
+  background: linear-gradient(180deg, #fff7ed, #fed7aa);
+  border: 2px solid #fb923c;
+  border-radius: var(--radius-pill);
+  padding: 2px 9px;
+  box-shadow: 0 2px 0 #c2410c;
+  animation: vocabCombo 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.promptArt {
-  width: 52px;
-  height: 52px;
-  display: block;
-  flex-shrink: 0;
+.comboHot {
+  background: linear-gradient(180deg, #fef08a, #fb923c);
+  box-shadow: 0 0 14px rgba(249, 115, 22, 0.6), 0 2px 0 #c2410c;
 }
 
-.promptWord {
-  font-size: 1.6rem;
-  font-weight: 900;
+@keyframes vocabCombo {
+  0% { transform: scale(0.75); }
+  60% { transform: scale(1.12); }
+  100% { transform: scale(1); }
 }
 
-.flashOk {
-  background: var(--accent-success-bg);
-  border-color: var(--accent-success);
+.streakDots {
+  display: flex;
+  gap: 3px;
 }
 
-.flashErr {
-  background: var(--accent-danger-bg);
-  border-color: var(--accent-danger);
+.streakDots > span {
+  width: 12px;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(148, 163, 184, 0.35);
 }
 
-.grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
+.streakDots > .dotLit {
+  background: linear-gradient(90deg, #fbbf24, #ec4899);
+  box-shadow: 0 0 6px rgba(236, 72, 153, 0.7);
 }
 
-.optBtn {
-  min-height: 52px;
-  font-size: 1rem;
-  font-weight: 800;
-  background: var(--bg-card);
-  border: 2px solid var(--border-strong);
-  color: var(--text-primary);
-}
+/* ---------- Shared desk surface ---------- */
 
-/* Memory snap pairs (redesign) */
-.snapGrid {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
-  padding: 36px 12px 12px;
-  border-radius: 26px;
-  border: 3px solid #93c5fd;
+.deskBackdrop {
+  position: absolute;
+  inset: 0;
   background:
-    radial-gradient(circle at 85% 12%, rgba(255, 255, 255, 0.85), transparent 45%),
-    radial-gradient(circle at 10% 95%, rgba(251, 191, 36, 0.35), transparent 42%),
-    linear-gradient(180deg, #dbeafe 0%, #eff6ff 70%, #fef9c3 140%);
-  box-shadow:
-    inset 0 -12px 22px rgba(37, 99, 235, 0.1),
-    0 10px 22px rgba(30, 58, 138, 0.14);
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+    radial-gradient(circle at 20% 10%, rgba(255, 255, 255, 0.25), transparent 30%),
+    repeating-linear-gradient(90deg, rgba(120, 72, 20, 0.09) 0 2px, transparent 2px 14px, rgba(120, 72, 20, 0.05) 14px 16px, transparent 16px 40px),
+    linear-gradient(160deg, #e7c9a0 0%, #d9b382 55%, #c79a66 100%);
+  pointer-events: none;
 }
 
 .modeRibbon {
@@ -104,238 +101,507 @@
   top: 0;
   left: 50%;
   transform: translateX(-50%);
-  background: linear-gradient(180deg, #60a5fa, #2563eb);
-  color: #fff;
-  font-size: 0.68rem;
+  background: linear-gradient(180deg, #fef08a, #f59e0b);
+  color: #422006;
+  font-size: 0.66rem;
   font-weight: 900;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  padding: 5px 16px 6px;
-  border-radius: 0 0 14px 14px;
-  box-shadow: 0 3px 8px rgba(30, 58, 138, 0.4);
+  padding: 5px 17px 6px;
+  border-radius: 0 0 12px 12px;
+  box-shadow: 0 3px 8px rgba(120, 72, 20, 0.4);
   white-space: nowrap;
-  z-index: 4;
+  z-index: 8;
+}
+
+/* ---------- Memory snap ---------- */
+
+.snapGrid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  padding: 26px 10px 12px;
+  border-radius: 22px;
+  border: 8px solid #92511f;
+  background: transparent;
+  box-shadow:
+    inset 0 0 24px rgba(120, 72, 20, 0.3),
+    0 0 0 1px rgba(255, 255, 255, 0.2),
+    0 8px 18px rgba(30, 41, 59, 0.25);
+  overflow: hidden;
+  isolation: isolate;
 }
 
 .snapCard {
-  aspect-ratio: 1;
+  position: relative;
+  aspect-ratio: 4 / 5;
   min-height: 58px;
-  border-radius: 14px;
-  border: 2.5px solid var(--border-strong);
-  background:
-    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.16) 0 8px, transparent 8px 16px),
-    linear-gradient(150deg, #2563eb, #7c3aed);
-  color: #ffffff;
+  border-radius: 9px;
+  border: 2px solid #cbd5e1;
+  background: linear-gradient(160deg, #ffffff, #f1f5f9);
+  color: #1e293b;
+  padding: 4px;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 4px;
-  box-shadow: 0 5px 0 rgba(30, 58, 138, 0.55), 0 10px 18px rgba(30, 58, 138, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.45);
-  cursor: pointer;
+  box-shadow:
+    0 3px 0 #b45309,
+    0 6px 10px rgba(120, 72, 20, 0.3);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.15s ease;
+  z-index: 2;
+  overflow: hidden;
   touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-  transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
 }
 
-.snapCard:active {
-  transform: scale(0.94);
+.snapCard:not(.faceUp) {
+  background: linear-gradient(160deg, #1e3a8a, #1d4ed8 52%, #1e40af);
+  border-color: #1e3a8a;
+  box-shadow:
+    0 3px 0 #172554,
+    0 6px 10px rgba(30, 58, 138, 0.35);
 }
 
-.snapCard.faceUp {
-  background: var(--bg-card);
-  border-color: var(--accent-secondary);
-  animation: snapFlip 180ms ease-out both;
+.snapCard:hover:not(:disabled) {
+  transform: translateY(-2px);
 }
 
-.snapCard.matched {
-  border-color: var(--accent-success);
-  background: var(--accent-success-bg);
-  animation: snapMatch 260ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+.snapCard:active:not(:disabled) {
+  transform: translateY(1px) scale(0.98);
 }
 
-@keyframes snapFlip {
-  0% { transform: scaleX(0.55); }
-  100% { transform: scaleX(1); }
+.faceUp {
+  animation: cardFlipIn 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  background: linear-gradient(160deg, #fffdf7, #ffffff 60%, #f1f5f9);
+  border-color: #93c5fd;
 }
 
-@keyframes snapMatch {
+@keyframes cardFlipIn {
+  0% { transform: perspective(300px) rotateY(80deg) scale(0.94); opacity: 0.6; }
+  100% { transform: perspective(300px) rotateY(0) scale(1); opacity: 1; }
+}
+
+.matched {
+  border-color: #4ade80;
+  background: linear-gradient(160deg, #f0fdf4, #dcfce7);
+  box-shadow:
+    0 3px 0 #15803d,
+    0 0 0 2px rgba(74, 222, 128, 0.45),
+    0 0 16px rgba(74, 222, 128, 0.55);
+  animation: matchPulse 420ms ease-out;
+}
+
+@keyframes matchPulse {
   0% { transform: scale(1); }
-  45% { transform: scale(1.12); }
+  45% { transform: scale(1.08); }
   100% { transform: scale(1); }
 }
 
 .cardBack {
-  font-size: 1.5rem;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  color: #dbeafe;
+  background:
+    radial-gradient(circle at 15% 12%, rgba(255, 255, 255, 0.2), transparent 30%),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.07) 0 3px, transparent 3px 8px);
+}
+
+.backStars {
+  font-size: 0.52rem;
+  color: #fde68a;
+  letter-spacing: 0.08em;
+}
+
+.backLogo {
+  font-size: 0.72rem;
   font-weight: 900;
-  text-shadow: 0 2px 4px rgba(15, 23, 42, 0.4);
+  letter-spacing: 0.08em;
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 4px;
+  padding: 0 4px;
+  background: rgba(15, 23, 42, 0.25);
+}
+
+.backRule {
+  width: 60%;
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(253, 230, 138, 0.5);
 }
 
 .snapArt {
-  width: 76%;
-  height: 76%;
+  width: 82%;
+  height: 82%;
   display: block;
-  pointer-events: none;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 2px rgba(30, 41, 59, 0.18));
 }
 
 .snapWord {
-  font-size: 0.92rem;
+  font-size: 0.74rem;
   font-weight: 900;
-  color: var(--text-primary);
   text-align: center;
+  line-height: 1.05;
   word-break: break-word;
-  line-height: 1.15;
+  color: #1e293b;
+  padding: 0 2px;
+}
+
+.matchGlow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 40%, rgba(255, 255, 255, 0.55), transparent 65%);
   pointer-events: none;
+  animation: glowFade 600ms ease-out both;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .snapCard.faceUp,
-  .snapCard.matched,
-  .quizPromptWord,
-  .huntCard.matched {
-    animation: none !important;
-  }
+@keyframes glowFade {
+  0% { opacity: 0; }
+  40% { opacity: 1; }
+  100% { opacity: 0; }
 }
 
-/* Pair Hunt (Grade 5): face-up matching columns */
+/* ---------- Pair hunt ---------- */
+
 .huntBoard {
   position: relative;
-  border-radius: 26px;
-  border: 3px solid #34d399;
-  background:
-    radial-gradient(circle at 85% 10%, rgba(255, 255, 255, 0.9), transparent 45%),
-    radial-gradient(circle at 8% 95%, rgba(56, 189, 248, 0.3), transparent 42%),
-    linear-gradient(180deg, #d1fae5, #ecfdf5 65%, #fef9c3 150%);
-  padding: 36px 12px 12px;
+  padding: 32px 10px 12px;
+  border-radius: 22px;
+  border: 8px solid #92511f;
   box-shadow:
-    inset 0 -12px 22px rgba(5, 150, 105, 0.1),
-    0 10px 22px rgba(6, 95, 70, 0.14);
+    inset 0 0 24px rgba(120, 72, 20, 0.3),
+    0 0 0 1px rgba(255, 255, 255, 0.2),
+    0 8px 18px rgba(30, 41, 59, 0.25);
+  overflow: hidden;
+  isolation: isolate;
 }
 
+.huntLabelLeft,
+.huntLabelRight {
+  position: absolute;
+  top: 26px;
+  font-size: 0.48rem;
+  font-weight: 900;
+  letter-spacing: 0.18em;
+  color: #78350f;
+  opacity: 0.7;
+  z-index: 3;
+}
+
+.huntLabelLeft { left: 16%; }
+.huntLabelRight { right: 14%; }
+
 .huntCols {
+  position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 14px;
+  gap: 10px;
+  z-index: 2;
 }
 
 .huntCol {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px;
 }
 
 .huntCard {
-  min-height: 54px;
-  border-radius: 16px;
-  border: 3px solid #059669;
-  background: linear-gradient(180deg, #ffffff, #d1fae5);
-  box-shadow: 0 5px 0 #065f46, 0 10px 16px rgba(6, 95, 70, 0.2);
+  position: relative;
+  min-height: 44px;
+  padding: 4px;
+  border-radius: 8px;
+  border: 2px solid #cbd5e1;
+  background: linear-gradient(160deg, #ffffff, #f8fafc);
+  color: #1e293b;
+  box-shadow:
+    0 2px 0 #b45309,
+    0 4px 7px rgba(120, 72, 20, 0.25);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 6px;
-  cursor: pointer;
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
   touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-  transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.12s ease;
+  overflow: hidden;
 }
 
-.huntCard:active {
-  transform: translateY(3px);
-  box-shadow: 0 2px 0 #065f46, 0 6px 10px rgba(6, 95, 70, 0.2);
-}
-
-.huntSelected {
-  background: linear-gradient(180deg, #fef3c7, #fde68a);
-  border-color: #d97706;
-  box-shadow: 0 2px 0 #92400e, 0 0 0 3px rgba(245, 158, 11, 0.45), 0 0 18px rgba(245, 158, 11, 0.5);
-  transform: translateY(2px) scale(1.03);
+.huntCard:hover:not(:disabled) {
+  transform: translateY(-2px);
 }
 
 .huntAnswer {
-  border-color: #2563eb;
-  background: linear-gradient(180deg, #ffffff, #dbeafe);
-  box-shadow: 0 5px 0 #1e3a8a, 0 10px 16px rgba(30, 58, 138, 0.2);
+  border-color: #93c5fd;
+  background: linear-gradient(160deg, #eff6ff, #dbeafe);
 }
 
-/* Speed Quiz (Grade 6) */
+.huntSelected {
+  border-color: #f59e0b;
+  box-shadow:
+    0 2px 0 #b45309,
+    0 0 0 3px rgba(251, 191, 36, 0.55),
+    0 0 16px rgba(251, 191, 36, 0.6);
+  transform: translateY(-2px) scale(1.02);
+}
+
+.cardTape {
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  width: 28px;
+  height: 10px;
+  transform: translateX(-50%) rotate(-4deg);
+  background: rgba(253, 230, 138, 0.85);
+  box-shadow: 0 1px 2px rgba(146, 64, 14, 0.25);
+}
+
+.matchCheck {
+  position: absolute;
+  right: 2px;
+  top: 0;
+  color: #16a34a;
+  font-weight: 900;
+  font-size: 0.9rem;
+}
+
+/* ---------- Speed quiz ---------- */
+
 .quizArena {
   position: relative;
-  border-radius: 26px;
-  border: 3px solid #a78bfa;
+  padding: 34px 12px 14px;
+  border-radius: 22px;
+  border: 3px solid #4338ca;
   background:
-    radial-gradient(circle at 85% 10%, rgba(255, 255, 255, 0.92), transparent 45%),
-    radial-gradient(circle at 8% 95%, rgba(251, 191, 36, 0.35), transparent 42%),
-    linear-gradient(180deg, #ede9fe, #f5f3ff 65%, #fef9c3 155%);
-  padding: 36px 14px 16px;
+    radial-gradient(circle at 50% -10%, rgba(56, 189, 248, 0.35), transparent 55%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 4px),
+    linear-gradient(180deg, #1e1b4b, #312e81 60%, #1e1b4b);
   box-shadow:
-    inset 0 -12px 22px rgba(124, 58, 237, 0.1),
-    0 10px 22px rgba(76, 29, 149, 0.15);
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
+    inset 0 2px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -20px 30px rgba(2, 6, 23, 0.6),
+    0 10px 22px rgba(49, 46, 129, 0.35);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.quizBackdrop {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 120%, rgba(167, 139, 250, 0.4), transparent 60%);
+  pointer-events: none;
 }
 
 .quizTimerTrack {
-  height: 10px;
-  border-radius: 999px;
-  background: rgba(76, 29, 149, 0.14);
+  position: absolute;
+  top: 40px;
+  left: 14px;
+  right: 14px;
+  height: 7px;
+  border-radius: 5px;
+  background: rgba(2, 6, 23, 0.65);
   overflow: hidden;
-  box-shadow: inset 0 1px 3px rgba(76, 29, 149, 0.25);
+  z-index: 4;
 }
 
 .quizTimerFill {
   height: 100%;
-  border-radius: 999px;
-  background: repeating-linear-gradient(45deg, #8b5cf6 0 10px, #ec4899 10px 20px);
-  transition: width 100ms linear;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #22c55e, #facc15 55%, #ef4444);
+  box-shadow: 0 0 10px rgba(250, 204, 21, 0.8);
+  transition: width 0.1s linear;
+}
+
+.quizFuse {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 10px;
+  background: radial-gradient(circle, #fff, #fde047 45%, transparent 70%);
+  animation: fuseSpark 0.35s ease-in-out infinite alternate;
+}
+
+@keyframes fuseSpark {
+  0% { opacity: 0.5; transform: scale(0.8); }
+  100% { opacity: 1; transform: scale(1.15); }
+}
+
+.promptCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: clamp(82px, 14dvh, 112px);
+  margin: 4px auto 12px;
+  width: min(320px, 92%);
+  border-radius: 14px;
+  border: 3px solid #fbbf24;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.8), transparent 55%),
+    linear-gradient(180deg, #fffbeb, #fef3c7 70%, #fde68a);
+  box-shadow:
+    0 0 24px rgba(251, 191, 36, 0.4),
+    inset 0 2px 0 rgba(255, 255, 255, 0.9),
+    0 8px 16px rgba(2, 6, 23, 0.35);
+  animation: promptCardIn 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 3;
+}
+
+@keyframes promptCardIn {
+  0% { opacity: 0; transform: scale(0.9) translateY(-6px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.promptLights {
+  position: absolute;
+  top: -4px;
+  left: 10px;
+  right: 10px;
+  height: 6px;
+  background: repeating-linear-gradient(90deg, #fbbf24 0 5px, transparent 5px 11px);
+  opacity: 0.8;
+  border-radius: 3px;
 }
 
 .quizPrompt {
+  display: block;
   text-align: center;
-  padding: 16px 10px;
-  background: linear-gradient(180deg, #ffffff, #ede9fe);
-  border: 3px solid #7c3aed;
-  border-radius: 22px;
-  box-shadow: 0 6px 0 #5b21b6, 0 12px 20px rgba(91, 33, 182, 0.25);
 }
 
 .quizPromptWord {
-  display: inline-block;
-  font-size: 1.9rem;
+  font-size: 1.55rem;
   font-weight: 900;
-  color: #4c1d95;
+  color: #1e293b;
+  letter-spacing: 0.01em;
+  text-shadow: 0 2px 0 rgba(255, 255, 255, 0.9);
   word-break: break-word;
-  animation: snapFlip 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.promptArrow {
+  color: #b45309;
+  font-size: 0.72rem;
+  line-height: 1;
 }
 
 .quizOptions {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  gap: 9px;
+  position: relative;
+  z-index: 3;
 }
 
 .quizOption {
-  min-height: 62px;
-  padding: 10px 8px;
-  font-size: 1.12rem;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 54px;
+  padding: 6px 9px;
+  border-radius: 12px;
+  border: 2px solid #6366f1;
+  background: linear-gradient(180deg, #ffffff, #e0e7ff 70%, #c7d2fe);
+  color: #1e1b4b;
+  font-size: 0.92rem;
   font-weight: 900;
-  color: #1e3a8a;
-  background: linear-gradient(180deg, #ffffff, #dbeafe);
-  border: 3px solid #2563eb;
-  border-radius: 20px;
-  box-shadow: 0 6px 0 #1e3a8a, 0 12px 20px rgba(30, 58, 138, 0.22);
-  cursor: pointer;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-  word-break: break-word;
-  transition: transform 0.08s ease, box-shadow 0.08s ease;
+  text-align: left;
+  box-shadow:
+    0 4px 0 #3730a3,
+    0 8px 14px rgba(2, 6, 23, 0.35),
+    inset 0 2px 0 #fff;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
 }
 
-.quizOption:hover {
-  filter: brightness(1.05);
+.quizOption:nth-child(2) {
+  border-color: #db2777;
+  box-shadow: 0 4px 0 #9d174d, 0 8px 14px rgba(2, 6, 23, 0.35), inset 0 2px 0 #fff;
+  background: linear-gradient(180deg, #ffffff, #fce7f3 70%, #fbcfe8);
+  color: #831843;
+}
+
+.quizOption:nth-child(3) {
+  border-color: #0891b2;
+  box-shadow: 0 4px 0 #155e75, 0 8px 14px rgba(2, 6, 23, 0.35), inset 0 2px 0 #fff;
+  background: linear-gradient(180deg, #ffffff, #cffafe 70%, #a5f3fc);
+  color: #164e63;
+}
+
+.quizOption:nth-child(4) {
+  border-color: #d97706;
+  box-shadow: 0 4px 0 #92400e, 0 8px 14px rgba(2, 6, 23, 0.35), inset 0 2px 0 #fff;
+  background: linear-gradient(180deg, #ffffff, #fef3c7 70%, #fde68a);
+  color: #78350f;
+}
+
+.quizOption:hover:not(:disabled) {
+  filter: brightness(1.06);
 }
 
 .quizOption:active {
-  transform: translateY(4px);
-  box-shadow: 0 2px 0 #1e3a8a, 0 6px 12px rgba(30, 58, 138, 0.22);
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #3730a3, 0 4px 8px rgba(2, 6, 23, 0.3);
+}
+
+.optionKey {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(30, 27, 75, 0.14);
+  font-size: 0.68rem;
+  font-weight: 900;
+}
+
+.optionText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.flashOk {
+  box-shadow:
+    inset 0 0 0 4px rgba(74, 222, 128, 0.7),
+    inset 0 0 34px rgba(74, 222, 128, 0.4),
+    0 0 22px rgba(74, 222, 128, 0.45);
+}
+
+.flashErr {
+  box-shadow:
+    inset 0 0 0 4px rgba(248, 113, 113, 0.75),
+    inset 0 0 34px rgba(239, 68, 68, 0.45),
+    0 0 22px rgba(239, 68, 68, 0.45);
+  animation: vocabShake 240ms ease-in-out;
+}
+
+@keyframes vocabShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  65% { transform: translateX(4px); }
+}
+
+@media (max-width: 380px) {
+  .snapWord { font-size: 0.62rem; }
+  .huntCard { min-height: 38px; }
+  .quizPromptWord { font-size: 1.3rem; }
+  .quizOption { min-height: 48px; font-size: 0.8rem; }
+  .snapGrid { gap: 6px; padding: 24px 8px 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .faceUp,
+  .matched,
+  .matchGlow,
+  .promptCard,
+  .quizFuse,
+  .comboPill,
+  .flashErr {
+    animation: none !important;
+  }
 }

@@ -1,5 +1,29 @@
 [
   {
+    "version": "2.8.0",
+    "date": "2026-12-13",
+    "en": {
+      "title": "School Arcade 2.0 — Nine Minigames Rebuilt to Feel Like Real Arcade Cabinets",
+      "items": [
+        "Every subject minigame got a full visual redesign with its own themed stage: a sunshine bubble blaster for Math, a chalkboard paper-drop for Language, a bubbling potion lab for Art & Nature, a stadium dash for PE, flip-card and quiz-show desks for English, a woodshop bench for Crafts, a factory conveyor for Biology & Music, a neon reactor console for Algebra, and a CRT glitch monitor for IT.",
+        "Added a shared particle engine: correct answers burst into sparks, perfect hits explode into confetti, mistakes shake the cabinet, and shield saves pop gold. Combo streaks now light up a five-pip meter and scale the combo badge with heat.",
+        "New motion and art details throughout: glossy bubbles and drifting clouds, paper cards with tape and red-pen stamps, a cauldron with fire glow and rising bubbles, a parallax stadium with crowd, dust and speed lines, a swinging hammer cursor with sawdust sparks, moving conveyor rollers and spotlight, scanline consoles, and glitching CRT cells.",
+        "Added a hidden development-only Arcade QA gallery at ?arcade=1 with subject/grade switching, used to play every minigame in a real browser at desktop and mobile sizes.",
+        "Verified all 27 year variants in a live Chromium browser (desktop 480x980 and emulated mobile 390x844), including real clicks, combo/score updates, and zero console errors. All 115 automated tests pass."
+      ]
+    },
+    "fi": {
+      "title": "Koulun pelihalli 2.0 — yhdeksän minipeliä rakennettiin uudelleen kuin oikeiksi pelikoneiksi",
+      "items": [
+        "Jokainen oppiaineen minipeli sai täyden visuaalisen uudistuksen ja oman teemalavansa: auringonpaisteinen kuplapeli matematiikkaan, liitutaulu ja paperilaput äidinkieleen, kupliva taikajuomalaboratorio ympäristö- ja taideaineisiin, stadionjuoksu liikuntaan, korttien kääntö ja visa-pöytä englantiin, puutyöpöytä käsityöhön, tehtaan liukuhihna biologiaan ja musiikkiin, neonreaktori algebraan sekä CRT-glitch-näyttö ATK:hon.",
+        "Lisättiin yhteinen hiukkasjärjestelmä: oikeat vastaukset räjähtävät kipinöiksi, täydelliset osumat konfeteiksi, virheet ravistavat pelikoneen koteloa ja kilpipelastukset välähtävät kultaisina. Putket sytyttävät viiden merkin mittarin ja kombo-merkin hehkun.",
+        "Uusia liikkeitä ja yksityiskohtia: kiiltävät kuplat ja lipuvat pilvet, teipatut paperikortit ja punakynän leimat, tulihehkuinen padallinen kuplia, parallaksistadion yleisöineen, pölyineen ja nopeusviivoineen, heiluva vasarakursori sahanpurukipinöineen, liikkuvat hihnarullat ja valonheitin, skannausviivat konsolissa sekä glitchaavat CRT-ruudut.",
+        "Lisättiin piilotettu vain kehitykseen tarkoitettu Arcade QA -galleria osoitteeseen ?arcade=1, jolla voi vaihtaa oppiainetta ja luokkaa ja pelata jokaisen minipelin oikeassa selaimessa työpöytä- ja mobiilikoossa.",
+        "Kaikki 27 vuosivarianttia testattiin oikeassa Chromium-selaimessa (työpöytä 480x980 ja emuloitu mobiili 390x844), mukaan lukien oikeat klikkaukset, combo- ja pistepäivitykset sekä nolla konsolivirhettä. Kaikki 115 automaattista testiä menevät läpi."
+      ]
+    }
+  },
+  {
     "version": "2.7.1",
     "date": "2026-12-12",
     "en": {

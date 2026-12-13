@@ -4,6 +4,7 @@ import { translate } from '../engine/i18n';
 import { shuffleArray } from '../engine/prng';
 import type { GradeLevel } from '../engine/types';
 import { GameArtIcon } from '../components/GameArt';
+import { FxLayer, useArcadeFx } from './arcade/ArcadeFx';
 import styles from './ColorMixGame.module.css';
 import type { MiniGameProps } from './types';
 
@@ -129,6 +130,30 @@ export function isRecipeMatch(selected: readonly PigmentId[], recipe: ColorRecip
   return sortedSel.every((p, idx) => p === sortedTarget[idx]);
 }
 
+function hexToRgb(hex: string): [number, number, number] {
+  const clean = hex.replace('#', '');
+  return [
+    parseInt(clean.slice(0, 2), 16),
+    parseInt(clean.slice(2, 4), 16),
+    parseInt(clean.slice(4, 6), 16),
+  ];
+}
+
+/** Blend selected pigments into a cauldron colour. */
+export function blendPigments(ids: readonly PigmentId[]): string {
+  if (ids.length === 0) return '#8b5cf6';
+  let r = 0;
+  let g = 0;
+  let b = 0;
+  for (const id of ids) {
+    const [pr, pg, pb] = hexToRgb(PIGMENTS[id].hex);
+    r += pr;
+    g += pg;
+    b += pb;
+  }
+  return `rgb(${Math.round(r / ids.length)}, ${Math.round(g / ids.length)}, ${Math.round(b / ids.length)})`;
+}
+
 export function ColorMixGame({
   grade,
   language,
@@ -157,6 +182,7 @@ export function ColorMixGame({
   const [selected, setSelected] = useState<PigmentId[]>([]);
   const [flash, setFlash] = useState<'ok' | 'err' | null>(null);
   const [timeLeft, setTimeLeft] = useState(roundMs);
+  const { bursts, burst } = useArcadeFx();
   const prevCheatRef = useRef(cheatSignal);
   const flashTimerRef = useRef<number | null>(null);
 
@@ -207,16 +233,18 @@ export function ColorMixGame({
     if (modifiers.mistakeShields > 0) {
       onConsumeShield();
       soundFx.tap();
+      burst('gold', 50, 52);
       triggerFlash('ok');
       onActionFeedback?.('ok');
       advance(true);
     } else {
       soundFx.wrong();
+      burst('err', 50, 52);
       triggerFlash('err');
       onActionFeedback?.('err');
       advance(false);
     }
-  }, [paused, modifiers.mistakeShields, onConsumeShield, onActionFeedback, advance, triggerFlash]);
+  }, [paused, modifiers.mistakeShields, onConsumeShield, onActionFeedback, advance, triggerFlash, burst]);
 
   // Per-round rush timer
   useEffect(() => {
@@ -240,11 +268,12 @@ export function ColorMixGame({
     if (cheatSignal > prevCheatRef.current) {
       prevCheatRef.current = cheatSignal;
       soundFx.correct();
+      burst('gold', 50, 48);
       triggerFlash('ok');
       onActionFeedback?.('ok');
       advance(true);
     }
-  }, [cheatSignal, advance, triggerFlash, onActionFeedback]);
+  }, [cheatSignal, advance, triggerFlash, onActionFeedback, burst]);
 
   const handleRemoveSlot = (slotIdx: number) => {
     if (paused || mode === 'master') return;
@@ -274,38 +303,51 @@ export function ColorMixGame({
       const nextCombo = combo + 1;
       if (nextCombo >= 2) soundFx.streak(nextCombo);
       else soundFx.correct();
+      burst(nextCombo >= 3 ? 'perfect' : 'ok', 50, 48);
       triggerFlash('ok');
       onActionFeedback?.(recipe.ingredients.length === 3 ? 'perfect' : 'ok');
       advance(true);
     } else if (modifiers.mistakeShields > 0) {
       onConsumeShield();
       soundFx.tap();
+      burst('gold', 50, 48);
       triggerFlash('ok');
       advance(true);
     } else {
       soundFx.wrong();
+      burst('err', 50, 48);
       triggerFlash('err');
       onActionFeedback?.('err');
       advance(false);
     }
   };
 
+  const cauldronColor = blendPigments(selected.length > 0 ? selected : recipe.ingredients);
+  const hasSelection = selected.length > 0;
+
   return (
     <div className={styles.wrap}>
       <div className={styles.statusRow}>
-        <span>
+        <span className={styles.waveChip}>
           {translate(language, 'ui.waveLabel', {
             current: Math.min(target, roundIdx + 1),
             total: target,
           })}
         </span>
-        {combo >= 2 ? (
-          <span className={styles.comboPill}>
-            <GameArtIcon id="flame" className="game-art-inline" /> {translate(language, 'ui.comboLabel', { combo })}
+        <div className={styles.statusRight}>
+          {combo >= 2 ? (
+            <span className={`${styles.comboPill} ${combo >= 4 ? styles.comboHot : ''}`}>
+              <GameArtIcon id="flame" className="game-art-inline" /> {translate(language, 'ui.comboLabel', { combo })}
+            </span>
+          ) : (
+            <span className={styles.hintText}>{translate(language, `minigames.variants.${variantKey}.how`)}</span>
+          )}
+          <span className={styles.streakDots} aria-hidden="true">
+            {Array.from({ length: 5 }, (_, i) => (
+              <span key={i} className={i < Math.min(5, combo) ? styles.dotLit : ''} />
+            ))}
           </span>
-        ) : (
-          <span>{translate(language, `minigames.variants.${variantKey}.how`)}</span>
-        )}
+        </div>
       </div>
 
       <div
@@ -313,19 +355,25 @@ export function ColorMixGame({
           flash === 'ok' ? styles.flashOk : flash === 'err' ? styles.flashErr : ''
         }`}
       >
+        <span className={styles.labBackdrop} aria-hidden="true" />
+        <span className={styles.labShelfA} aria-hidden="true" />
+        <span className={styles.labShelfB} aria-hidden="true" />
+        <span className={styles.labWindow} aria-hidden="true" />
+        <span className={styles.modeRibbon}>{translate(language, `minigames.variants.${variantKey}.name`)}</span>
         <div className={styles.roundTimerTrack} aria-hidden="true">
           <div
             className={styles.roundTimerFill}
             style={{ width: `${Math.max(0, Math.min(100, (timeLeft / roundMs) * 100))}%` }}
           />
         </div>
-        <span className={styles.modeRibbon}>{translate(language, `minigames.variants.${variantKey}.name`)}</span>
+
         <div key={roundIdx} className={styles.targetRow}>
           <span
             className={`${styles.targetSwatch} ${roundIdx % 3 === 2 ? styles.goldenTarget : ''}`}
             style={{ backgroundColor: recipe.hex }}
             aria-hidden="true"
           >
+            <span className={styles.targetShine} />
             <GameArtIcon id={recipe.art} className={styles.targetArt} />
           </span>
           <div className={styles.targetMeta}>
@@ -344,6 +392,25 @@ export function ColorMixGame({
               })}
             </span>
           </div>
+        </div>
+
+        <div className={styles.cauldronScene} aria-hidden="true">
+          <span className={styles.cauldronSteamA} />
+          <span className={styles.cauldronSteamB} />
+          <span className={styles.cauldronFire} />
+          <div className={styles.cauldron}>
+            <span
+              className={styles.cauldronLiquid}
+              style={{ background: `radial-gradient(circle at 38% 30%, #ffffff55, transparent 42%), ${cauldronColor}` }}
+            />
+            <span className={styles.cauldronSurface} />
+            <span className={styles.bubbleA} />
+            <span className={styles.bubbleB} />
+            <span className={styles.bubbleC} />
+          </div>
+          <span className={styles.cauldronRim} />
+          <span className={styles.cauldronBase} />
+          <span className={`${styles.cauldronGlow} ${hasSelection ? styles.cauldronGlowOn : ''}`} />
         </div>
 
         <div className={styles.slotsRow}>
@@ -383,6 +450,7 @@ export function ColorMixGame({
             );
           })}
         </div>
+        <FxLayer bursts={bursts} />
       </div>
 
       <div
@@ -401,16 +469,20 @@ export function ColorMixGame({
               className={`${styles.tubeBtn} ${isSelected ? styles.tubeSelected : ''}`}
               onClick={() => handlePigmentTap(id, idx)}
             >
-              <span
-                className={styles.tubeDot}
-                style={{
-                  backgroundColor: def.hex,
-                  borderColor: def.borderHex,
-                }}
-                aria-hidden="true"
-              />
+              <span className={styles.bottle} aria-hidden="true">
+                <span className={styles.bottleCork} />
+                <span
+                  className={styles.tubeDot}
+                  style={{
+                    backgroundColor: def.hex,
+                    borderColor: def.borderHex,
+                  }}
+                />
+                <span className={styles.bottleShine} />
+                <span className={styles.bottleLabel} />
+              </span>
               {mode === 'mystery' ? null : (
-                <span>{translate(language, `minigames.colorMix.pigments.${id}`)}</span>
+                <span className={styles.tubeLabel}>{translate(language, `minigames.colorMix.pigments.${id}`)}</span>
               )}
             </button>
           );
