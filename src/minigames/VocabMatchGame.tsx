@@ -4,7 +4,9 @@ import { translate } from '../engine/i18n';
 import { shuffleArray } from '../engine/prng';
 import type { GradeLevel } from '../engine/types';
 import { GameArtIcon } from '../components/GameArt';
-import { FxLayer, useArcadeFx } from './arcade/ArcadeFx';
+import { FxLayer, useArcadeFx, useFever } from './arcade/ArcadeFx';
+import { BonusStar, StarTally } from './arcade/BonusStar';
+import feverStyles from './arcade/Fever.module.css';
 import styles from './VocabMatchGame.module.css';
 import type { MiniGameProps } from './types';
 
@@ -37,24 +39,24 @@ const VOCAB_TIER1: VocabPair[] = [
 ];
 
 const VOCAB_TIER2: VocabPair[] = [
-  { fi: 'seikkailu', en: 'adventure' },
-  { fi: 'kirjasto', en: 'library' },
-  { fi: 'sateenvarjo', en: 'umbrella' },
-  { fi: 'naapuri', en: 'neighbor' },
-  { fi: 'peili', en: 'mirror' },
-  { fi: 'lupaus', en: 'promise' },
-  { fi: 'muisto', en: 'memory' },
-  { fi: 'rohkeus', en: 'courage' },
+  { fi: 'seikkailu', en: 'adventure', art: 'vocab2_adventure' },
+  { fi: 'kirjasto', en: 'library', art: 'vocab2_library' },
+  { fi: 'sateenvarjo', en: 'umbrella', art: 'vocab2_umbrella' },
+  { fi: 'naapuri', en: 'neighbor', art: 'vocab2_neighbor' },
+  { fi: 'peili', en: 'mirror', art: 'vocab2_mirror' },
+  { fi: 'lupaus', en: 'promise', art: 'vocab2_promise' },
+  { fi: 'muisto', en: 'memory', art: 'vocab2_memory' },
+  { fi: 'rohkeus', en: 'courage', art: 'vocab2_courage' },
   { fi: 'varjo', en: 'shadow' },
-  { fi: 'matka', en: 'journey' },
-  { fi: 'vaara', en: 'danger' },
+  { fi: 'matka', en: 'journey', art: 'vocab2_journey' },
+  { fi: 'vaara', en: 'danger', art: 'vocab2_danger' },
   { fi: 'kuiskaus', en: 'whisper' },
   { fi: 'hiljaisuus', en: 'silence' },
-  { fi: 'salaisuus', en: 'secret' },
-  { fi: 'tarina', en: 'story' },
-  { fi: 'haaste', en: 'challenge' },
-  { fi: 'saari', en: 'island' },
-  { fi: 'kompassi', en: 'compass' },
+  { fi: 'salaisuus', en: 'secret', art: 'vocab2_secret' },
+  { fi: 'tarina', en: 'story', art: 'vocab2_story' },
+  { fi: 'haaste', en: 'challenge', art: 'vocab2_challenge' },
+  { fi: 'saari', en: 'island', art: 'vocab2_island' },
+  { fi: 'kompassi', en: 'compass', art: 'vocab2_compass' },
 ];
 
 const VOCAB_TIER3: VocabPair[] = [
@@ -161,8 +163,8 @@ export function VocabMatchGame({
       for (const item of pairs) {
         const promptWord = language === 'fi' ? item.en : item.fi;
         const answerWord = language === 'fi' ? item.fi : item.en;
-        if (cfg.tier === 1 && item.art) {
-          cards.push({ key: `pic-${item.fi}`, pairId: item.fi, kind: 'pic', art: item.art, word: item.art });
+        if (item.art) {
+          cards.push({ key: `pic-${item.fi}`, pairId: item.fi, kind: 'pic', art: item.art, word: promptWord });
         } else {
           cards.push({ key: `pic-${item.fi}`, pairId: item.fi, kind: 'pic', word: promptWord });
         }
@@ -170,7 +172,7 @@ export function VocabMatchGame({
       }
       return shuffleArray(cards);
     },
-    [bank, waveCounts, language, cfg.tier]
+    [bank, waveCounts, language]
   );
 
   const [wave, setWave] = useState(0);
@@ -192,7 +194,17 @@ export function VocabMatchGame({
   const flashTimerRef = useRef<number | null>(null);
   const lockTimerRef = useRef<number | null>(null);
   const doneRef = useRef(false);
-  const { bursts, burst } = useArcadeFx();
+  const [stars, setStars] = useState(0);
+  const { bursts, burst, callouts, callout } = useArcadeFx();
+  const feverOn = useFever(combo, translate(language, 'ui.calloutFever'), callout);
+  const handleStar = useCallback(
+    (x: number, y: number) => {
+      burst('gold', x, y);
+      callout(translate(language, 'ui.calloutStar'), 'gold', x, Math.max(14, y - 10));
+      setStars((s) => s + 1);
+    },
+    [burst, callout, language],
+  );
   const stateRef = useRef({ pairsFound: 0, mistakes: 0, wave: 0, matched: new Set<string>() });
   stateRef.current = { pairsFound, mistakes, wave, matched };
 
@@ -214,8 +226,8 @@ export function VocabMatchGame({
 
   const scoreFor = useCallback(
     (found: number, miss: number) =>
-      Math.max(0, Math.round((found / target) * 100 - miss * cfg.mistakePenalty)),
-    [target, cfg.mistakePenalty]
+      Math.min(100, Math.max(0, Math.round((found / target) * 100 - miss * cfg.mistakePenalty)) + stars * 2),
+    [target, cfg.mistakePenalty, stars]
   );
 
   const registerMatch = useCallback(() => {
@@ -230,12 +242,12 @@ export function VocabMatchGame({
       onComplete(score);
       return;
     }
-    // Wave cleared?
+    // Wave cleared? (`s.matched` already includes the pair that just matched.)
     const waveTotal = waveCounts[s.wave] ?? 0;
     const matchedInWave = [...s.matched].filter((id) =>
       cards.some((c) => c.pairId === id)
     ).length;
-    if (matchedInWave + 1 >= waveTotal && s.wave + 1 < waveCounts.length) {
+    if (matchedInWave >= waveTotal && s.wave + 1 < waveCounts.length) {
       const nextWave = s.wave + 1;
       setWave(nextWave);
       setCards(buildWave(nextWave));
@@ -263,6 +275,12 @@ export function VocabMatchGame({
       else soundFx.correct();
       setCombo(nextCombo);
       burst(nextCombo >= 3 ? 'perfect' : 'ok', 50, 46);
+      callout(
+        translate(language, nextCombo >= 3 ? 'ui.calloutPerfect' : 'ui.calloutNice'),
+        nextCombo >= 3 ? 'perfect' : 'ok',
+        50,
+        38,
+      );
       triggerFlash('ok');
       onActionFeedback?.('ok');
       const nextMatched = new Set(stateRef.current.matched);
@@ -313,6 +331,12 @@ export function VocabMatchGame({
       else soundFx.correct();
       setCombo(nextCombo);
       burst(nextCombo >= 3 ? 'perfect' : 'ok', 50, 46);
+      callout(
+        translate(language, nextCombo >= 3 ? 'ui.calloutPerfect' : 'ui.calloutNice'),
+        nextCombo >= 3 ? 'perfect' : 'ok',
+        50,
+        38,
+      );
       triggerFlash('ok');
       onActionFeedback?.('ok');
       const nextMatched = new Set(stateRef.current.matched);
@@ -371,6 +395,12 @@ export function VocabMatchGame({
       if (nextCombo >= 2) soundFx.streak(nextCombo);
       else soundFx.correct();
       burst(nextCombo >= 3 ? 'perfect' : 'ok', 50, 46);
+      callout(
+        translate(language, nextCombo >= 3 ? 'ui.calloutPerfect' : 'ui.calloutNice'),
+        nextCombo >= 3 ? 'perfect' : 'ok',
+        50,
+        34,
+      );
       triggerFlash('ok');
       onActionFeedback?.('ok');
       advanceQuiz(true);
@@ -450,6 +480,7 @@ export function VocabMatchGame({
             current: Math.min(target, (mode === 'quiz' ? quizIdx : pairsFound) + 1),
             total: target,
           })}
+          <StarTally count={stars} />
         </span>
         <div className={styles.statusRight}>
           {combo >= 2 ? (
@@ -468,7 +499,7 @@ export function VocabMatchGame({
       </div>
 
       {mode === 'quiz' ? (
-        <div className={`${styles.quizArena} ${flash === 'ok' ? styles.flashOk : flash === 'err' ? styles.flashErr : ''}`}>
+        <div className={`${styles.quizArena} ${flash === 'ok' ? styles.flashOk : flash === 'err' ? styles.flashErr : ''} ${feverOn ? feverStyles.feverGlow : ''}`}>
           <span className={styles.quizBackdrop} aria-hidden="true" />
           <span className={styles.modeRibbon}>{translate(language, `minigames.variants.${variantKey}.name`)}</span>
           <div className={styles.quizTimerTrack} aria-hidden="true">
@@ -500,10 +531,11 @@ export function VocabMatchGame({
               </button>
             ))}
           </div>
-          <FxLayer bursts={bursts} />
+          <BonusStar combo={combo} paused={paused} onCollect={handleStar} anchors={[{ x: 13, y: 9 }, { x: 87, y: 9 }]} />
+          <FxLayer bursts={bursts} callouts={callouts} />
         </div>
       ) : mode === 'pairs' ? (
-        <div className={`${styles.huntBoard} ${flash === 'ok' ? styles.flashOk : flash === 'err' ? styles.flashErr : ''}`}>
+        <div className={`${styles.huntBoard} ${flash === 'ok' ? styles.flashOk : flash === 'err' ? styles.flashErr : ''} ${feverOn ? feverStyles.feverGlow : ''}`}>
           <span className={styles.deskBackdrop} aria-hidden="true" />
           <span className={styles.modeRibbon}>{translate(language, `minigames.variants.${variantKey}.name`)}</span>
           <span className={styles.huntLabelLeft} aria-hidden="true">PICTURE</span>
@@ -555,11 +587,12 @@ export function VocabMatchGame({
                 })}
             </div>
           </div>
-          <FxLayer bursts={bursts} />
+          <BonusStar combo={combo} paused={paused} onCollect={handleStar} anchors={[{ x: 13, y: 9 }, { x: 87, y: 9 }]} />
+          <FxLayer bursts={bursts} callouts={callouts} />
         </div>
       ) : (
         <div
-          className={`${styles.snapGrid} ${flash === 'ok' ? styles.flashOk : flash === 'err' ? styles.flashErr : ''}`}
+          className={`${styles.snapGrid} ${flash === 'ok' ? styles.flashOk : flash === 'err' ? styles.flashErr : ''} ${feverOn ? feverStyles.feverGlow : ''}`}
         >
           <span className={styles.deskBackdrop} aria-hidden="true" />
           <span className={styles.modeRibbon}>{translate(language, `minigames.variants.${variantKey}.name`)}</span>
@@ -593,7 +626,8 @@ export function VocabMatchGame({
               </button>
             );
           })}
-          <FxLayer bursts={bursts} />
+          <BonusStar combo={combo} paused={paused} onCollect={handleStar} anchors={[{ x: 13, y: 9 }, { x: 87, y: 9 }]} />
+          <FxLayer bursts={bursts} callouts={callouts} />
         </div>
       )}
     </div>

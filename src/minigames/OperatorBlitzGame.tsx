@@ -3,7 +3,9 @@ import { soundFx } from '../engine/audio';
 import { translate } from '../engine/i18n';
 import type { GradeLevel } from '../engine/types';
 import { GameArtIcon } from '../components/GameArt';
-import { FxLayer, useArcadeFx } from './arcade/ArcadeFx';
+import { FxLayer, useArcadeFx, useFever } from './arcade/ArcadeFx';
+import { BonusStar, StarTally } from './arcade/BonusStar';
+import feverStyles from './arcade/Fever.module.css';
 import styles from './OperatorBlitzGame.module.css';
 import type { MiniGameProps } from './types';
 
@@ -204,7 +206,17 @@ export function OperatorBlitzGame({
   const [combo, setCombo] = useState(0);
   const [flash, setFlash] = useState<'ok' | 'err' | null>(null);
   const [timeLeft, setTimeLeft] = useState(questionMs);
-  const { bursts, burst } = useArcadeFx();
+  const [stars, setStars] = useState(0);
+  const { bursts, burst, callouts, callout } = useArcadeFx();
+  const feverOn = useFever(combo, translate(language, 'ui.calloutFever'), callout, 50, 30);
+  const handleStar = useCallback(
+    (x: number, y: number) => {
+      burst('gold', x, y);
+      callout(translate(language, 'ui.calloutStar'), 'gold', x, Math.max(14, y - 10));
+      setStars((s) => s + 1);
+    },
+    [burst, callout, language],
+  );
   const prevCheatRef = useRef(cheatSignal);
   const flashTimerRef = useRef<number | null>(null);
 
@@ -235,9 +247,12 @@ export function OperatorBlitzGame({
 
       const completion = Math.min(1, nextCorrect / target);
       const accuracy = nextAnswered > 0 ? nextCorrect / nextAnswered : 1;
-      const score = Math.max(
-        0,
-        Math.round(completion * 80 + accuracy * 20 * completion - nextMistakes * cfg.mistakePenalty)
+      const score = Math.min(
+        100,
+        Math.max(
+          0,
+          Math.round(completion * 80 + accuracy * 20 * completion - nextMistakes * cfg.mistakePenalty)
+        ) + stars * 2
       );
       onScoreChange(score);
 
@@ -249,7 +264,7 @@ export function OperatorBlitzGame({
       setChosenOp(null);
       setQuestion(generateBlitzQuestion(grade, mode));
     },
-    [answered, correct, mistakes, target, cfg.mistakePenalty, onScoreChange, onComplete, grade, mode]
+    [answered, correct, mistakes, target, cfg.mistakePenalty, onScoreChange, onComplete, grade, mode, stars]
   );
 
   const handleTimeout = useCallback(() => {
@@ -306,6 +321,12 @@ export function OperatorBlitzGame({
       if (nextCombo >= 2) soundFx.streak(nextCombo);
       else soundFx.correct();
       burst('ok', 50, 62);
+      callout(
+        translate(language, nextCombo >= 3 ? 'ui.calloutPerfect' : 'ui.calloutNice'),
+        nextCombo >= 3 ? 'perfect' : 'ok',
+        50,
+        26,
+      );
       triggerFlash('ok');
       onActionFeedback?.('ok');
       // Double Trouble (Grade 9): correct operator opens the number stage.
@@ -343,6 +364,12 @@ export function OperatorBlitzGame({
       if (nextCombo >= 2) soundFx.streak(nextCombo);
       else soundFx.correct();
       burst('ok', 50, 62);
+      callout(
+        translate(language, nextCombo >= 3 ? 'ui.calloutPerfect' : 'ui.calloutNice'),
+        nextCombo >= 3 ? 'perfect' : 'ok',
+        50,
+        26,
+      );
       triggerFlash('ok');
       onActionFeedback?.('ok');
       advance(true);
@@ -367,6 +394,12 @@ export function OperatorBlitzGame({
       if (nextCombo >= 2) soundFx.streak(nextCombo);
       else soundFx.correct();
       burst(nextCombo >= 3 ? 'perfect' : 'ok', 50, 62);
+      callout(
+        translate(language, nextCombo >= 3 ? 'ui.calloutPerfect' : 'ui.calloutNice'),
+        nextCombo >= 3 ? 'perfect' : 'ok',
+        50,
+        26,
+      );
       triggerFlash('ok');
       onActionFeedback?.('ok');
       advance(true);
@@ -397,6 +430,7 @@ export function OperatorBlitzGame({
             current: Math.min(target, correct + 1),
             total: target,
           })}
+          <StarTally count={stars} />
         </span>
         <div className={styles.statusRight}>
           {combo >= 2 ? (
@@ -417,7 +451,7 @@ export function OperatorBlitzGame({
       <div
         className={`${styles.promptBox} ${
           flash === 'ok' ? styles.flashOk : flash === 'err' ? styles.flashErr : ''
-        }`}
+        } ${feverOn ? feverStyles.feverGlow : ''}`}
       >
         <span className={styles.consoleGlow} aria-hidden="true" />
         <span className={styles.consoleRivets} aria-hidden="true" />
@@ -440,7 +474,8 @@ export function OperatorBlitzGame({
           />
           <span className={styles.timerGlow} />
         </div>
-        <FxLayer bursts={bursts} />
+        <BonusStar combo={combo} paused={paused} onCollect={handleStar} anchors={[{ x: 12, y: 52 }, { x: 88, y: 52 }]} />
+        <FxLayer bursts={bursts} callouts={callouts} />
       </div>
 
       {question.kind === 'truefalse' ? (

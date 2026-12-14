@@ -1,0 +1,131 @@
+.star {
+  position: absolute;
+  width: 46px;
+  height: 46px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  z-index: 4;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  animation:
+    starPop 320ms cubic-bezier(0.34, 1.56, 0.64, 1) both,
+    starFloat 1.5s ease-in-out 320ms infinite alternate;
+}
+
+.star:active {
+  transform: translate(-50%, -50%) scale(0.88);
+}
+
+.starArt {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 4px rgba(146, 64, 14, 0.55));
+  pointer-events: none;
+}
+
+.starGlow {
+  position: absolute;
+  inset: -26%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(253, 224, 71, 0.85) 0%, rgba(251, 191, 36, 0.35) 45%, transparent 70%);
+  animation: starGlowPulse 0.8s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+.spark {
+  position: absolute;
+  color: #fff7cc;
+  font-size: 0.72rem;
+  font-weight: 900;
+  text-shadow: 0 0 6px rgba(253, 224, 71, 0.95);
+  pointer-events: none;
+  animation: starSpark 0.7s ease-in-out infinite alternate;
+}
+
+.sparkA {
+  top: -16%;
+  right: -6%;
+}
+
+.sparkB {
+  bottom: -12%;
+  left: -10%;
+  animation-delay: 0.3s;
+}
+
+@keyframes starPop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.2) rotate(-30deg);
+  }
+  70% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.18) rotate(6deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1) rotate(0deg);
+  }
+}
+
+@keyframes starFloat {
+  from {
+    transform: translate(-50%, -50%) translateY(0) rotate(-4deg);
+  }
+  to {
+    transform: translate(-50%, -50%) translateY(-5px) rotate(4deg);
+  }
+}
+
+@keyframes starGlowPulse {
+  from {
+    opacity: 0.65;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes starSpark {
+  from {
+    opacity: 0.35;
+    transform: scale(0.7) rotate(0deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.15) rotate(20deg);
+  }
+}
+
+.tally {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(180deg, #fef9c3, #fde047);
+  border: 1.5px solid #eab308;
+  color: #854d0e;
+  font-weight: 900;
+  font-size: 0.72rem;
+  line-height: 1.2;
+  box-shadow: inset 0 1px 0 #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .star,
+  .starGlow,
+  .spark {
+    animation: none !important;
+  }
+}

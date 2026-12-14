@@ -4,7 +4,9 @@ import { translate } from '../engine/i18n';
 import { shuffleArray } from '../engine/prng';
 import type { GradeLevel } from '../engine/types';
 import { GameArtIcon } from '../components/GameArt';
-import { eventPosition, FxLayer, useArcadeFx } from './arcade/ArcadeFx';
+import { eventPosition, FxLayer, useArcadeFx, useFever } from './arcade/ArcadeFx';
+import { BonusStar, StarTally } from './arcade/BonusStar';
+import feverStyles from './arcade/Fever.module.css';
 import styles from './MathGame.module.css';
 import type { MiniGameProps } from './types';
 
@@ -264,7 +266,17 @@ export function MathGame({
   const [flash, setFlash] = useState<'ok' | 'err' | null>(null);
   const [shieldPop, setShieldPop] = useState(false);
   const [popId, setPopId] = useState<number | null>(null);
-  const { bursts, burst } = useArcadeFx();
+  const [stars, setStars] = useState(0);
+  const { bursts, burst, callouts, callout } = useArcadeFx();
+  const feverOn = useFever(combo, translate(language, 'ui.calloutFever'), callout);
+  const handleStar = useCallback(
+    (x: number, y: number) => {
+      burst('gold', x, y);
+      callout(translate(language, 'ui.calloutStar'), 'gold', x, Math.max(14, y - 10));
+      setStars((s) => s + 1);
+    },
+    [burst, callout, language],
+  );
   const arenaRef = useRef<HTMLDivElement | null>(null);
   const prevCheatRef = useRef(cheatSignal);
   const flashTimerRef = useRef<number | null>(null);
@@ -274,6 +286,7 @@ export function MathGame({
   const stateRef = useRef({ answered: 0, correct: 0, mistakes: 0, question, chain, stage });
   stateRef.current = { answered, correct, mistakes, question, chain, stage };
   const doneRef = useRef(false);
+  const pickingRef = useRef(false);
 
   const isBonusWave = answered === 3;
 
@@ -306,6 +319,7 @@ export function MathGame({
 
   const advance = useCallback(
     (wasCorrect: boolean, weight = 1) => {
+      pickingRef.current = false;
       if (doneRef.current) return;
       const s = stateRef.current;
       // Chain Quest (Grade 3): a correct step-1 answer only opens step 2.
@@ -325,7 +339,7 @@ export function MathGame({
       setCombo((c) => (wasCorrect ? c + 1 : 0));
       if (mode === 'chain') setStage(1);
 
-      const score = computeScore(nextCorrect, nextAnswered, nextMistakes);
+      const score = Math.min(100, computeScore(nextCorrect, nextAnswered, nextMistakes) + stars * 2);
       onScoreChange(score);
 
       if (nextCorrect >= target || nextAnswered >= target + 3) {
@@ -352,12 +366,13 @@ export function MathGame({
       setQuestion(nextQ);
       setBubbles(spawnBubbles(nextQ));
     },
-    [computeScore, onScoreChange, target, onComplete, grade, mode]
+    [computeScore, onScoreChange, target, onComplete, grade, mode, stars]
   );
 
   const handlePickValue = useCallback(
     (value: number, bubbleId?: number, point?: { x: number; y: number }) => {
-      if (paused || doneRef.current) return;
+      if (paused || doneRef.current || pickingRef.current) return;
+      pickingRef.current = true;
       const s = stateRef.current;
       const answerNow =
         mode === 'chain' ? (s.stage === 1 ? s.chain.stepAnswer : s.chain.answer) : s.question.answer;
@@ -368,6 +383,12 @@ export function MathGame({
         if (nextCombo >= 2) soundFx.streak(nextCombo);
         else soundFx.correct();
         burst(nextCombo >= 3 ? 'perfect' : 'ok', popPoint.x, popPoint.y);
+        callout(
+          translate(language, nextCombo >= 3 ? 'ui.calloutPerfect' : 'ui.calloutNice'),
+          nextCombo >= 3 ? 'perfect' : 'ok',
+          Math.min(86, Math.max(14, popPoint.x)),
+          Math.max(16, popPoint.y - 8),
+        );
         if (bubbleId !== undefined) setPopId(bubbleId);
         triggerFlash('ok');
         onActionFeedback?.(nextCombo >= 3 ? 'perfect' : 'ok');
@@ -389,7 +410,7 @@ export function MathGame({
         window.setTimeout(() => advance(false), 190);
       }
     },
-    [paused, combo, modifiers.mistakeShields, onConsumeShield, onActionFeedback, advance, isBonusWave, triggerFlash, mode, burst]
+    [paused, combo, modifiers.mistakeShields, onConsumeShield, onActionFeedback, advance, isBonusWave, triggerFlash, mode, burst, callout, language]
   );
 
   const handlePick = useCallback(
@@ -474,6 +495,7 @@ export function MathGame({
             current: Math.min(target, correct + 1),
             total: target,
           })}
+          <StarTally count={stars} />
         </span>
         <div className={styles.streakZone}>
           {shieldPop ? (
@@ -532,10 +554,18 @@ export function MathGame({
         <span className={styles.promptBolt} aria-hidden="true">
           <GameArtIcon id="bolt_icon" className={styles.promptBoltArt} />
         </span>
+        {mode === 'missing' && (
+          <BonusStar
+            combo={combo}
+            paused={paused}
+            onCollect={handleStar}
+            anchors={[{ x: 88, y: 27 }, { x: 12, y: 73 }]}
+          />
+        )}
       </div>
 
       {mode === 'missing' ? (
-        <div className={`${styles.codePad} ${styles.answerGrid} ${flash === 'err' ? styles.arenaErr : ''}`} aria-label={currentPrompt}>
+        <div className={`${styles.codePad} ${styles.answerGrid} ${flash === 'err' ? styles.arenaErr : ''} ${feverOn ? feverStyles.feverGlow : ''}`} aria-label={currentPrompt}>
           <span className={styles.keyPadGlow} aria-hidden="true" />
           {currentOptions.map((value, idx) => (
             <button
@@ -548,14 +578,14 @@ export function MathGame({
               {value}
             </button>
           ))}
-          <FxLayer bursts={bursts} />
+          <FxLayer bursts={bursts} callouts={callouts} />
         </div>
       ) : (
         <div
           ref={arenaRef}
           className={`${styles.bubbleArena} ${flash === 'err' ? styles.arenaErr : ''} ${
             combo >= 4 ? styles.arenaHot : ''
-          }`}
+          } ${feverOn ? feverStyles.feverGlow : ''}`}
           aria-label={currentPrompt}
         >
           <span className={styles.arenaSky} aria-hidden="true" />
@@ -591,7 +621,8 @@ export function MathGame({
               {b.value}
             </button>
           ))}
-          <FxLayer bursts={bursts} />
+          <BonusStar combo={combo} paused={paused} onCollect={handleStar} />
+          <FxLayer bursts={bursts} callouts={callouts} />
         </div>
       )}
     </div>

@@ -4,7 +4,9 @@ import { shuffleArray } from '../engine/prng';
 import { translate } from '../engine/i18n';
 import type { GradeLevel } from '../engine/types';
 import { GameArtIcon } from '../components/GameArt';
-import { FxLayer, useArcadeFx } from './arcade/ArcadeFx';
+import { FxLayer, useArcadeFx, useFever } from './arcade/ArcadeFx';
+import { BonusStar, StarTally } from './arcade/BonusStar';
+import feverStyles from './arcade/Fever.module.css';
 import styles from './CraftsHammerGame.module.css';
 import type { MiniGameProps } from './types';
 
@@ -85,7 +87,17 @@ export function CraftsHammerGame({
   const nailOrderRef = useRef<number[]>(initialBoard.order);
   const [slotFlash, setSlotFlash] = useState<{ idx: number; kind: 'ok' | 'err' | 'perfect' } | null>(null);
   const [swingTick, setSwingTick] = useState(0);
-  const { bursts, burst } = useArcadeFx();
+  const [stars, setStars] = useState(0);
+  const { bursts, burst, callouts, callout } = useArcadeFx();
+  const feverOn = useFever(combo, translate(language, 'ui.calloutFever'), callout, 50, 24);
+  const handleStar = useCallback(
+    (x: number, y: number) => {
+      burst('gold', x, y);
+      callout(translate(language, 'ui.calloutStar'), 'gold', x, Math.max(10, y - 10));
+      setStars((s) => s + 1);
+    },
+    [burst, callout, language],
+  );
 
   const slotsRef = useRef<SlotKind[]>(slots);
   const hitsRef = useRef(0);
@@ -109,13 +121,13 @@ export function CraftsHammerGame({
     (nextHits: number, nextMistakes: number) => {
       const progress = Math.min(1, nextHits / cfg.targetHits);
       const penalty = nextMistakes * cfg.mistakePenalty;
-      const score = Math.max(0, Math.min(100, Math.round(progress * 100 - penalty)));
+      const score = Math.max(0, Math.min(100, Math.round(progress * 100 - penalty) + stars * 2));
       onScoreChange(score);
       if (nextHits >= cfg.targetHits) {
         onComplete(score);
       }
     },
-    [cfg.targetHits, cfg.mistakePenalty, onScoreChange, onComplete]
+    [cfg.targetHits, cfg.mistakePenalty, onScoreChange, onComplete, stars]
   );
 
   const spawnRound = useCallback(
@@ -219,6 +231,15 @@ export function CraftsHammerGame({
         } else {
           soundFx.correct();
           burst('ok', px, py);
+          {
+            const nextC = combo + 1;
+            callout(
+              translate(language, nextC >= 3 ? 'ui.calloutPerfect' : 'ui.calloutNice'),
+              nextC >= 3 ? 'perfect' : 'ok',
+              px,
+              Math.max(12, py - 8),
+            );
+          }
           onActionFeedback?.('ok');
           setSlotFlash({ idx, kind: 'ok' });
           setCombo((c) => c + 1);
@@ -241,12 +262,19 @@ export function CraftsHammerGame({
         if (perfect) {
           soundFx.streak(2);
           burst('perfect', px, py);
+          callout(translate(language, 'ui.calloutPerfect'), 'perfect', px, Math.max(12, py - 8));
           onActionFeedback?.('perfect');
           setSlotFlash({ idx, kind: 'perfect' });
           setCombo((c) => c + 2);
         } else {
           soundFx.correct();
           burst('ok', px, py);
+          callout(
+            translate(language, combo + 1 >= 3 ? 'ui.calloutPerfect' : 'ui.calloutNice'),
+            combo + 1 >= 3 ? 'perfect' : 'ok',
+            px,
+            Math.max(12, py - 8),
+          );
           onActionFeedback?.('ok');
           setSlotFlash({ idx, kind: 'ok' });
           setCombo((c) => c + 1);
@@ -303,6 +331,7 @@ export function CraftsHammerGame({
             current: Math.min(cfg.targetHits, hits + 1),
             total: cfg.targetHits,
           })}
+          <StarTally count={stars} />
         </span>
         <div className={styles.statusRight}>
           {combo >= 2 ? (
@@ -321,7 +350,7 @@ export function CraftsHammerGame({
       </div>
 
       <div
-        className={styles.board}
+        className={`${styles.board} ${feverOn ? feverStyles.feverGlow : ''}`}
         onPointerMove={(e) => {
           const rect = e.currentTarget.getBoundingClientRect();
           setHammerPos({
@@ -410,7 +439,8 @@ export function CraftsHammerGame({
             </button>
           );
         })}
-        <FxLayer bursts={bursts} />
+        <BonusStar combo={combo} paused={paused} onCollect={handleStar} anchors={[{ x: 14, y: 7 }, { x: 86, y: 7 }]} />
+        <FxLayer bursts={bursts} callouts={callouts} />
       </div>
     </div>
   );

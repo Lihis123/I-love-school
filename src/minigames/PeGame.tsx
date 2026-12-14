@@ -12,7 +12,9 @@ import { clamp } from '../engine/grading';
 import { translate } from '../engine/i18n';
 import type { GradeLevel } from '../engine/types';
 import { GameArtIcon } from '../components/GameArt';
-import { FxLayer, useArcadeFx } from './arcade/ArcadeFx';
+import { FxLayer, useArcadeFx, useFever } from './arcade/ArcadeFx';
+import { BonusStar, StarTally } from './arcade/BonusStar';
+import feverStyles from './arcade/Fever.module.css';
 import styles from './PeGame.module.css';
 import type { MiniGameProps } from './types';
 
@@ -152,7 +154,19 @@ export function PeGame({
   const [steerDir, setSteerDir] = useState<-1 | 0 | 1>(0);
   const [flash, setFlash] = useState<'ok' | 'err' | null>(null);
   const [feedback, setFeedback] = useState<'gate' | 'miss' | 'crash' | 'air' | null>(null);
-  const { bursts, burst } = useArcadeFx();
+  const [stars, setStars] = useState(0);
+  const { bursts, burst, callouts, callout } = useArcadeFx();
+  const feverOn = useFever(combo, translate(language, 'ui.calloutFever'), callout, 50, 24);
+  const starsRef = useRef(0);
+  const handleStar = useCallback(
+    (x: number, y: number) => {
+      starsRef.current += 1;
+      setStars(starsRef.current);
+      burst('gold', x, y);
+      callout(translate(language, 'ui.calloutStar'), 'gold', x, Math.max(14, y - 10));
+    },
+    [burst, callout, language],
+  );
 
   const stageRef = useRef<HTMLDivElement | null>(null);
   const cfgRef = useRef(cfg);
@@ -246,7 +260,10 @@ export function PeGame({
       setCleared(c.cleared);
       setCombo(c.combo);
       markResolved(obs, outcome);
-      const score = Math.round((c.cleared / cfgRef.current.gates) * 100);
+      const score = Math.min(
+        100,
+        Math.round((c.cleared / cfgRef.current.gates) * 100) + starsRef.current * 2,
+      );
       propsRef.current.onScoreChange(score);
       const pos = screenPos(obs);
       if (outcome === 'cleared') {
@@ -254,6 +271,12 @@ export function PeGame({
         else soundFx.correct();
         soundFx.coin();
         burst('perfect', pos.xPct, Math.min(96, Math.max(4, pos.yPct)));
+        callout(
+          translate(language, c.combo >= 3 ? 'ui.calloutPerfect' : 'ui.calloutNice'),
+          c.combo >= 3 ? 'perfect' : 'ok',
+          pos.xPct,
+          Math.max(18, Math.min(90, pos.yPct - 10)),
+        );
         propsRef.current.onActionFeedback?.('perfect');
         triggerFlash('ok');
         showFeedback('gate');
@@ -272,7 +295,7 @@ export function PeGame({
       }
       if (c.done >= cfgRef.current.gates) finishLesson(score);
     },
-    [burst, finishLesson, markResolved, showFeedback, triggerFlash],
+    [burst, finishLesson, markResolved, showFeedback, triggerFlash, callout, language],
   );
   const completeGateRef = useRef(completeGate);
   completeGateRef.current = completeGate;
@@ -363,6 +386,12 @@ export function PeGame({
             soundFx.whistle();
             const pos = screenPos(obs);
             burst('perfect', pos.xPct, Math.min(96, Math.max(4, pos.yPct)));
+            callout(
+              translate(language, 'ui.calloutAir'),
+              'perfect',
+              pos.xPct,
+              Math.max(18, Math.min(90, pos.yPct - 10)),
+            );
             propsRef.current.onActionFeedback?.('perfect');
             showFeedback('air');
           }
@@ -380,7 +409,7 @@ export function PeGame({
       }
     }, 50);
     return () => window.clearInterval(timer);
-  }, [crashInto, markResolved, showFeedback, burst]);
+  }, [crashInto, markResolved, showFeedback, burst, callout, language]);
 
   // Cheat signal: auto-clear the next gate.
   useEffect(() => {
@@ -506,6 +535,7 @@ export function PeGame({
             current: Math.min(target, gatesDone + 1),
             total: target,
           })}
+          <StarTally count={stars} />
         </span>
         <div className={styles.statusRight}>
           {combo >= 2 ? (
@@ -549,7 +579,7 @@ export function PeGame({
         ref={stageRef}
         className={`${styles.slopeStage} ${
           flash === 'ok' ? styles.slopeOk : flash === 'err' ? styles.slopeErr : ''
-        } ${paused ? styles.slopePaused : ''}`}
+        } ${paused ? styles.slopePaused : ''} ${feverOn ? feverStyles.feverGlow : ''}`}
         data-slope="true"
         data-phase="ski"
         aria-label={translate(language, `minigames.variants.${variantKey}.how`)}
@@ -658,7 +688,8 @@ export function PeGame({
           </span>
         </span>
 
-        <FxLayer bursts={bursts} />
+        <BonusStar combo={combo} paused={paused} onCollect={handleStar} anchors={[{ x: 13, y: 16 }, { x: 87, y: 16 }]} />
+        <FxLayer bursts={bursts} callouts={callouts} />
       </div>
 
       <div

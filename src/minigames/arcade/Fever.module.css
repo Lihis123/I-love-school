@@ -1,0 +1,36 @@
+.feverGlow::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 5;
+  box-shadow:
+    inset 0 0 0 3px #fde047,
+    inset 0 0 22px rgba(253, 224, 71, 0.45);
+  animation: arcadeFeverPulse 0.85s ease-in-out infinite alternate;
+}
+
+@keyframes arcadeFeverPulse {
+  0% {
+    box-shadow:
+      inset 0 0 0 3px #fde047,
+      inset 0 0 22px rgba(253, 224, 71, 0.45);
+  }
+  50% {
+    box-shadow:
+      inset 0 0 0 3px #fb7185,
+      inset 0 0 24px rgba(251, 113, 133, 0.5);
+  }
+  100% {
+    box-shadow:
+      inset 0 0 0 3px #a78bfa,
+      inset 0 0 26px rgba(167, 139, 250, 0.55);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feverGlow::after {
+    animation: none !important;
+  }
+}

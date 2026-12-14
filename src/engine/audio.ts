@@ -138,6 +138,19 @@ export const soundFx = {
     playTone(174.61, 0.28, 'sawtooth', 0.075, 0.14);
     pulseVibrate([40, 30, 50]);
   },
+  fever(): void {
+    const notes = [523.25, 659.25, 783.99, 1046.5, 1318.51];
+    notes.forEach((freq, i) => {
+      playTone(freq, 0.11, 'triangle', 0.075, i * 0.055);
+      playTone(freq * 2, 0.08, 'sine', 0.035, i * 0.055);
+    });
+    pulseVibrate([15, 25, 35]);
+  },
+  starPickup(): void {
+    playTone(1174.66, 0.07, 'sine', 0.075, 0);
+    playTone(1567.98, 0.09, 'sine', 0.075, 0.055);
+    playTone(2093.0, 0.16, 'triangle', 0.065, 0.11);
+  },
   pigChomp(): void {
     // Beat 0: snort while charging -> Beat 1 (0.86s): 3 chomps + drop
     playTone(130, 0.12, 'sawtooth', 0.08, 0);

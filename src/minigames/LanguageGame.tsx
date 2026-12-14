@@ -4,7 +4,9 @@ import { getWordBank, translate, type WordBankEntry } from '../engine/i18n';
 import { shuffleArray } from '../engine/prng';
 import type { GradeLevel } from '../engine/types';
 import { GameArtIcon } from '../components/GameArt';
-import { FxLayer, useArcadeFx } from './arcade/ArcadeFx';
+import { FxLayer, useArcadeFx, useFever } from './arcade/ArcadeFx';
+import { BonusStar, StarTally } from './arcade/BonusStar';
+import feverStyles from './arcade/Fever.module.css';
 import styles from './LanguageGame.module.css';
 import type { MiniGameProps } from './types';
 
@@ -150,7 +152,17 @@ export function LanguageGame({
   const prevCheatRef = useRef(cheatSignal);
   const flashTimerRef = useRef<number | null>(null);
   const doneRef = useRef(false);
-  const { bursts, burst } = useArcadeFx();
+  const [stars, setStars] = useState(0);
+  const { bursts, burst, callouts, callout } = useArcadeFx();
+  const feverOn = useFever(combo, translate(language, 'ui.calloutFever'), callout);
+  const handleStar = useCallback(
+    (x: number, y: number) => {
+      burst('gold', x, y);
+      callout(translate(language, 'ui.calloutStar'), 'gold', x, Math.max(14, y - 10));
+      setStars((s) => s + 1);
+    },
+    [burst, callout, language],
+  );
 
   const triggerFlash = useCallback((kind: 'ok' | 'err') => {
     setFlash(kind);
@@ -183,9 +195,9 @@ export function LanguageGame({
       setCombo((c) => (wasCorrect ? c + 1 : 0));
       setFall(0);
 
-      const score = Math.max(
-        0,
-        Math.round((nextCorrect / target) * 100 - nextMistakes * cfg.mistakePenalty)
+      const score = Math.min(
+        100,
+        Math.max(0, Math.round((nextCorrect / target) * 100 - nextMistakes * cfg.mistakePenalty)) + stars * 2
       );
       onScoreChange(score);
 
@@ -194,7 +206,7 @@ export function LanguageGame({
         onComplete(score);
       }
     },
-    [index, correct, mistakes, target, cfg.mistakePenalty, onScoreChange, onComplete]
+    [index, correct, mistakes, target, cfg.mistakePenalty, onScoreChange, onComplete, stars]
   );
 
   const handleChoice = useCallback(
@@ -206,6 +218,12 @@ export function LanguageGame({
         if (nextCombo >= 2) soundFx.streak(nextCombo);
         else soundFx.correct();
         burst(nextCombo >= 3 ? 'perfect' : 'ok', 50, 38);
+        callout(
+          translate(language, nextCombo >= 3 ? 'ui.calloutPerfect' : 'ui.calloutNice'),
+          nextCombo >= 3 ? 'perfect' : 'ok',
+          50,
+          30,
+        );
         triggerFlash('ok');
         onActionFeedback?.('ok');
         advance(true);
@@ -224,7 +242,7 @@ export function LanguageGame({
         advance(false);
       }
     },
-    [paused, currentCard, combo, modifiers.mistakeShields, onConsumeShield, onActionFeedback, advance, triggerFlash, burst]
+    [paused, currentCard, combo, modifiers.mistakeShields, onConsumeShield, onActionFeedback, advance, triggerFlash, burst, callout, language]
   );
 
   const handleSpotPick = useCallback(
@@ -236,6 +254,12 @@ export function LanguageGame({
         if (nextCombo >= 2) soundFx.streak(nextCombo);
         else soundFx.correct();
         burst(nextCombo >= 3 ? 'perfect' : 'ok', 50, 44);
+        callout(
+          translate(language, nextCombo >= 3 ? 'ui.calloutPerfect' : 'ui.calloutNice'),
+          nextCombo >= 3 ? 'perfect' : 'ok',
+          50,
+          36,
+        );
         triggerFlash('ok');
         onActionFeedback?.('ok');
         advance(true);
@@ -254,7 +278,7 @@ export function LanguageGame({
         advance(false);
       }
     },
-    [paused, combo, modifiers.mistakeShields, onConsumeShield, onActionFeedback, advance, triggerFlash, burst],
+    [paused, combo, modifiers.mistakeShields, onConsumeShield, onActionFeedback, advance, triggerFlash, burst, callout, language],
   );
 
   const handleTimeout = useCallback(() => {
@@ -320,6 +344,7 @@ export function LanguageGame({
             current: Math.min(target, index + 1),
             total: target,
           })}
+          <StarTally count={stars} />
         </span>
         <div className={styles.statusRight}>
           {combo >= 2 ? (
@@ -341,7 +366,7 @@ export function LanguageGame({
         <div
           className={`${styles.spotArena} ${
             flash === 'ok' ? styles.flashOk : flash === 'err' ? styles.flashErr : ''
-          }`}
+          } ${feverOn ? feverStyles.feverGlow : ''}`}
         >
           <span className={styles.spotCork} aria-hidden="true" />
           <span className={styles.modeRibbon}>{translate(language, `minigames.variants.${variantKey}.name`)}</span>
@@ -369,14 +394,15 @@ export function LanguageGame({
           <div className={styles.fallTimerTrack} aria-hidden="true">
             <div className={styles.fallTimerFill} style={{ width: `${Math.round((1 - fall) * 100)}%` }} />
           </div>
-          <FxLayer bursts={bursts} />
+          <BonusStar combo={combo} paused={paused} onCollect={handleStar} anchors={[{ x: 87, y: 12 }, { x: 13, y: 12 }]} />
+          <FxLayer bursts={bursts} callouts={callouts} />
         </div>
       ) : (
         <>
           <div
             className={`${styles.fallArena} ${
               flash === 'ok' ? styles.flashOk : flash === 'err' ? styles.flashErr : ''
-            } ${mode === 'drag' ? styles.dragArena : ''}`}
+            } ${mode === 'drag' ? styles.dragArena : ''} ${feverOn ? feverStyles.feverGlow : ''}`}
           >
             <span className={styles.boardGlow} aria-hidden="true" />
             <span className={styles.modeRibbon}>{translate(language, `minigames.variants.${variantKey}.name`)}</span>
@@ -395,7 +421,7 @@ export function LanguageGame({
             <div
               className={`${styles.wordCard} ${styles.fallingWord} ${mode === 'drag' ? styles.rescueCard : ''} ${
                 isDragging ? styles.cardDragging : ''
-              }`}
+              } ${mode === 'fall' && fall > 0.68 && !flash ? styles.wordDanger : ''}`}
               style={{
                 top: mode === 'drag' ? '22%' : `${fall * 62}%`,
                 ...(dragStyle ?? {}),
@@ -471,7 +497,8 @@ export function LanguageGame({
             <div className={styles.fallTimerTrack} aria-hidden="true">
               <div className={styles.fallTimerFill} style={{ width: `${Math.round((1 - fall) * 100)}%` }} />
             </div>
-            <FxLayer bursts={bursts} />
+            <BonusStar combo={combo} paused={paused} onCollect={handleStar} anchors={[{ x: 13, y: 85 }, { x: 87, y: 85 }]} />
+            <FxLayer bursts={bursts} callouts={callouts} />
           </div>
 
           <div className={`${styles.btnRow} ${mode === 'drag' ? styles.binRow : ''}`}>

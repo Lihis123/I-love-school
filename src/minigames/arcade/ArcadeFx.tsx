@@ -1,13 +1,30 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { soundFx } from '../../engine/audio';
 import styles from './ArcadeFx.module.css';
 
 export type FxKind = 'ok' | 'perfect' | 'err' | 'gold';
+
+export type CalloutTone = 'ok' | 'perfect' | 'gold' | 'err' | 'fever';
+
+/** Floating praise text hook signature: `callout('NICE!', 'ok', 50, 40)`. */
+export type CalloutFn = (text: string, tone?: CalloutTone, x?: number, y?: number) => void;
+
+/** Streak length at which a game enters FEVER mode. */
+export const FEVER_COMBO = 4;
 
 interface BurstData {
   id: number;
   x: number;
   y: number;
   kind: FxKind;
+}
+
+interface CalloutData {
+  id: number;
+  text: string;
+  tone: CalloutTone;
+  x: number;
+  y: number;
 }
 
 interface Particle {
@@ -68,20 +85,39 @@ function Burst({ id, x, y, kind }: BurstData) {
   );
 }
 
+function Callout({ text, tone, x, y }: Omit<CalloutData, 'id'>) {
+  return (
+    <span
+      className={styles.callout}
+      data-tone={tone}
+      style={{ left: `${x}%`, top: `${y}%` }}
+      data-callout={tone}
+    >
+      {text}
+    </span>
+  );
+}
+
 /**
- * Tiny deterministic particle system for the minigames. Call `burst` whenever
- * something satisfying happens, then render `<FxLayer bursts={bursts} />`
- * inside a `position: relative` stage.
+ * Tiny deterministic particle + callout system for the minigames. Call `burst`
+ * when something satisfying happens and `callout` to float praise text, then
+ * render `<FxLayer bursts={bursts} callouts={callouts} />` inside a
+ * `position: relative` stage.
  */
 export function useArcadeFx() {
   const [bursts, setBursts] = useState<BurstData[]>([]);
+  const [callouts, setCallouts] = useState<CalloutData[]>([]);
   const seq = useRef(0);
+  const calloutSeq = useRef(0);
   const timers = useRef<number[]>([]);
+  const calloutTimers = useRef<number[]>([]);
 
   useEffect(() => {
     return () => {
       for (const t of timers.current) window.clearTimeout(t);
       timers.current = [];
+      for (const t of calloutTimers.current) window.clearTimeout(t);
+      calloutTimers.current = [];
     };
   }, []);
 
@@ -94,14 +130,45 @@ export function useArcadeFx() {
     timers.current.push(timer);
   }, []);
 
-  return { bursts, burst };
+  const callout = useCallback<CalloutFn>((text, tone = 'ok', x = 50, y = 40) => {
+    const id = ++calloutSeq.current;
+    // Keep praise text fully inside the stage so it never clips at the edges.
+    const cx = Math.min(76, Math.max(24, x));
+    const cy = Math.min(84, Math.max(16, y));
+    setCallouts((prev) => [...prev.slice(-3), { id, text, tone, x: cx, y: cy }]);
+    const timer = window.setTimeout(() => {
+      setCallouts((prev) => prev.filter((c) => c.id !== id));
+    }, 1050);
+    calloutTimers.current.push(timer);
+  }, []);
+
+  return { bursts, burst, callouts, callout };
 }
 
-export function FxLayer({ bursts }: { bursts: BurstData[] }) {
+/**
+ * Fires a one-time FEVER callout + jingle whenever the combo streak crosses
+ * FEVER_COMBO. Returns whether fever is currently active.
+ */
+export function useFever(combo: number, feverText: string, callout: CalloutFn, x = 50, y = 34): boolean {
+  const prevRef = useRef(0);
+  useEffect(() => {
+    if (combo >= FEVER_COMBO && prevRef.current < FEVER_COMBO) {
+      callout(feverText, 'fever', x, y);
+      soundFx.fever();
+    }
+    prevRef.current = combo;
+  }, [combo, feverText, callout, x, y]);
+  return combo >= FEVER_COMBO;
+}
+
+export function FxLayer({ bursts, callouts = [] }: { bursts: BurstData[]; callouts?: CalloutData[] }) {
   return (
     <span className={styles.layer} aria-hidden="true">
       {bursts.map((b) => (
         <Burst key={b.id} {...b} />
+      ))}
+      {callouts.map((c) => (
+        <Callout key={c.id} text={c.text} tone={c.tone} x={c.x} y={c.y} />
       ))}
     </span>
   );

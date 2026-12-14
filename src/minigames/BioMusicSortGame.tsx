@@ -4,7 +4,9 @@ import { soundFx } from '../engine/audio';
 import { translate } from '../engine/i18n';
 import type { GradeLevel } from '../engine/types';
 import { GameArtIcon } from '../components/GameArt';
-import { FxLayer, useArcadeFx } from './arcade/ArcadeFx';
+import { FxLayer, useArcadeFx, useFever } from './arcade/ArcadeFx';
+import { BonusStar, StarTally } from './arcade/BonusStar';
+import feverStyles from './arcade/Fever.module.css';
 import styles from './BioMusicSortGame.module.css';
 import type { MiniGameProps } from './types';
 
@@ -83,12 +85,22 @@ export function BioMusicSortGame({
   const [dragX, setDragX] = useState(0);
   const [itemMsLeft, setItemMsLeft] = useState(effectiveItemMs);
   const [flash, setFlash] = useState<'ok' | 'err' | null>(null);
+  const [stars, setStars] = useState(0);
 
   const itemMsRef = useRef(effectiveItemMs);
   const touchStartX = useRef<number | null>(null);
   const prevCheatRef = useRef(cheatSignal);
   const flashTimerRef = useRef<number | null>(null);
-  const { bursts, burst } = useArcadeFx();
+  const { bursts, burst, callouts, callout } = useArcadeFx();
+  const feverOn = useFever(combo, translate(language, 'ui.calloutFever'), callout);
+  const handleStar = useCallback(
+    (x: number, y: number) => {
+      burst('gold', x, y);
+      callout(translate(language, 'ui.calloutStar'), 'gold', x, Math.max(14, y - 10));
+      setStars((s) => s + 1);
+    },
+    [burst, callout, language],
+  );
 
   const triggerFlash = useCallback((kind: 'ok' | 'err', chaos?: string) => {
     setFlash(kind);
@@ -127,7 +139,7 @@ export function BioMusicSortGame({
         0,
         Math.min(
           100,
-          Math.round(basePct + (wasCorrect ? comboBonus : 0) - nextMistakes * cfg.mistakePenalty)
+          Math.round(basePct + (wasCorrect ? comboBonus : 0) - nextMistakes * cfg.mistakePenalty) + stars * 2
         )
       );
       onScoreChange(score);
@@ -157,6 +169,7 @@ export function BioMusicSortGame({
       onScoreChange,
       onComplete,
       nextItem,
+      stars,
     ]
   );
 
@@ -219,6 +232,16 @@ export function BioMusicSortGame({
       if (nextCombo >= 2) soundFx.streak(nextCombo);
       else soundFx.correct();
       burst(isGolden ? 'perfect' : nextCombo >= 3 ? 'perfect' : 'ok', 50, 44);
+      if (isGolden) {
+        callout(translate(language, 'ui.calloutGolden'), 'gold', 50, 34);
+      } else {
+        callout(
+          translate(language, nextCombo >= 3 ? 'ui.calloutPerfect' : 'ui.calloutNice'),
+          nextCombo >= 3 ? 'perfect' : 'ok',
+          50,
+          34,
+        );
+      }
       triggerFlash('ok');
       onActionFeedback?.(isGolden ? 'perfect' : 'ok');
       advance(true, isGolden ? 3 : 1);
@@ -254,6 +277,7 @@ export function BioMusicSortGame({
             current: Math.min(cfg.totalItems, count + 1),
             total: cfg.totalItems,
           })}
+          <StarTally count={stars} />
         </span>
         <div className={styles.statusRight}>
           {combo >= 2 ? (
@@ -279,7 +303,7 @@ export function BioMusicSortGame({
       <div
         className={`${styles.itemStage} ${
           flash === 'ok' ? styles.flashOk : flash === 'err' ? styles.flashErr : ''
-        } ${combo >= 3 ? styles.onFire : ''}`}
+        } ${combo >= 3 ? styles.onFire : ''} ${feverOn ? feverStyles.feverGlow : ''}`}
         style={dragStyle}
         onTouchStart={(e) => {
           touchStartX.current = e.touches[0]?.clientX ?? null;
@@ -330,7 +354,8 @@ export function BioMusicSortGame({
           <div className={styles.itemTimerFill} style={{ width: `${itemPct}%` }} />
           <span className={styles.timerCap} aria-hidden="true" />
         </div>
-        <FxLayer bursts={bursts} />
+        <BonusStar combo={combo} paused={paused} onCollect={handleStar} anchors={[{ x: 14, y: 17 }, { x: 86, y: 17 }]} />
+        <FxLayer bursts={bursts} callouts={callouts} />
       </div>
 
       {cfg.bins === 3 ? (

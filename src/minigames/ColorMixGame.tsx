@@ -4,7 +4,9 @@ import { translate } from '../engine/i18n';
 import { shuffleArray } from '../engine/prng';
 import type { GradeLevel } from '../engine/types';
 import { GameArtIcon } from '../components/GameArt';
-import { FxLayer, useArcadeFx } from './arcade/ArcadeFx';
+import { FxLayer, useArcadeFx, useFever } from './arcade/ArcadeFx';
+import { BonusStar, StarTally } from './arcade/BonusStar';
+import feverStyles from './arcade/Fever.module.css';
 import styles from './ColorMixGame.module.css';
 import type { MiniGameProps } from './types';
 
@@ -182,7 +184,17 @@ export function ColorMixGame({
   const [selected, setSelected] = useState<PigmentId[]>([]);
   const [flash, setFlash] = useState<'ok' | 'err' | null>(null);
   const [timeLeft, setTimeLeft] = useState(roundMs);
-  const { bursts, burst } = useArcadeFx();
+  const [stars, setStars] = useState(0);
+  const { bursts, burst, callouts, callout } = useArcadeFx();
+  const feverOn = useFever(combo, translate(language, 'ui.calloutFever'), callout);
+  const handleStar = useCallback(
+    (x: number, y: number) => {
+      burst('gold', x, y);
+      callout(translate(language, 'ui.calloutStar'), 'gold', x, Math.max(14, y - 10));
+      setStars((s) => s + 1);
+    },
+    [burst, callout, language],
+  );
   const prevCheatRef = useRef(cheatSignal);
   const flashTimerRef = useRef<number | null>(null);
 
@@ -215,9 +227,9 @@ export function ColorMixGame({
       setCombo((c) => (wasCorrect ? c + 1 : 0));
       setSelected([]);
 
-      const score = Math.max(
-        0,
-        Math.round((nextCorrect / target) * 100 - nextMistakes * cfg.mistakePenalty)
+      const score = Math.min(
+        100,
+        Math.max(0, Math.round((nextCorrect / target) * 100 - nextMistakes * cfg.mistakePenalty)) + stars * 2
       );
       onScoreChange(score);
 
@@ -225,7 +237,7 @@ export function ColorMixGame({
         onComplete(score);
       }
     },
-    [roundIdx, correct, mistakes, target, cfg.mistakePenalty, onScoreChange, onComplete]
+    [roundIdx, correct, mistakes, target, cfg.mistakePenalty, onScoreChange, onComplete, stars]
   );
 
   const handleTimeout = useCallback(() => {
@@ -304,6 +316,12 @@ export function ColorMixGame({
       if (nextCombo >= 2) soundFx.streak(nextCombo);
       else soundFx.correct();
       burst(nextCombo >= 3 ? 'perfect' : 'ok', 50, 48);
+      callout(
+        translate(language, nextCombo >= 3 || recipe.ingredients.length === 3 ? 'ui.calloutPerfect' : 'ui.calloutNice'),
+        nextCombo >= 3 || recipe.ingredients.length === 3 ? 'perfect' : 'ok',
+        50,
+        42,
+      );
       triggerFlash('ok');
       onActionFeedback?.(recipe.ingredients.length === 3 ? 'perfect' : 'ok');
       advance(true);
@@ -333,6 +351,7 @@ export function ColorMixGame({
             current: Math.min(target, roundIdx + 1),
             total: target,
           })}
+          <StarTally count={stars} />
         </span>
         <div className={styles.statusRight}>
           {combo >= 2 ? (
@@ -353,7 +372,7 @@ export function ColorMixGame({
       <div
         className={`${styles.mixStage} ${
           flash === 'ok' ? styles.flashOk : flash === 'err' ? styles.flashErr : ''
-        }`}
+        } ${feverOn ? feverStyles.feverGlow : ''}`}
       >
         <span className={styles.labBackdrop} aria-hidden="true" />
         <span className={styles.labShelfA} aria-hidden="true" />
@@ -450,7 +469,8 @@ export function ColorMixGame({
             );
           })}
         </div>
-        <FxLayer bursts={bursts} />
+        <BonusStar combo={combo} paused={paused} onCollect={handleStar} anchors={[{ x: 87, y: 14 }, { x: 13, y: 86 }]} />
+        <FxLayer bursts={bursts} callouts={callouts} />
       </div>
 
       <div

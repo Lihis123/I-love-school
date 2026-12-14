@@ -1,0 +1,44 @@
+# AssetGen batch job — arcade juice assets for I Love School.
+# Run: C:\Antigravity\ComfyUI\assetgen.cmd run .\arcade-assets.yaml --json
+# Outputs land in src/assets/generated/<name>.png (GameArtIcon loads them by basename).
+project: i-love-school
+out_dir: ./src/assets/generated
+defaults:
+  preset: arcade-icon
+presets:
+  arcade-icon:
+    extends: icon
+    prompt_template: "{prompt}, cute children's mobile game art, bold clean outlines, soft cel shading, vibrant saturated colors, single centered object, front view, plain solid pure white background, no text"
+assets:
+  - name: bonus_star
+    prompt: "shiny golden bonus star, chunky five-point star with bright white sparkle highlight and warm orange glow, glossy toy look"
+  - name: vocab2_adventure
+    prompt: "rolled treasure map with a dotted trail and small red compass rose"
+  - name: vocab2_library
+    prompt: "cozy stack of three colorful books with a red bookmark ribbon"
+  - name: vocab2_umbrella
+    prompt: "open red umbrella with yellow polka dots and a curved handle"
+  - name: vocab2_neighbor
+    prompt: "two cozy little houses side by side with a small wooden fence between them"
+  - name: vocab2_mirror
+    prompt: "ornate oval hand mirror with a golden frame and a light blue reflective glass"
+  - name: vocab2_promise
+    prompt: "friendly handshake between two hands with a small golden heart above"
+  - name: vocab2_memory
+    prompt: "framed photograph showing a smiling sun over green hills with a small heart sticker"
+  - name: vocab2_courage
+    prompt: "brave friendly lion face with a big golden mane"
+  - name: vocab2_journey
+    prompt: "brown travel suitcase with a colorful sticker and a small airplane ticket"
+  - name: vocab2_danger
+    prompt: "bright yellow triangular warning sign with a bold black exclamation mark"
+  - name: vocab2_secret
+    prompt: "locked treasure chest with a golden padlock and a keyhole"
+  - name: vocab2_story
+    prompt: "open storybook with a tiny fairy tale castle popping out of the pages"
+  - name: vocab2_challenge
+    prompt: "tall snow capped mountain peak with a red flag planted on top"
+  - name: vocab2_island
+    prompt: "small tropical island with a palm tree and golden sand surrounded by blue water"
+  - name: vocab2_compass
+    prompt: "round brass compass with a red and white needle on a light blue face"

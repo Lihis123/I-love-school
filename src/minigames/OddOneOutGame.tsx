@@ -3,7 +3,9 @@ import { soundFx } from '../engine/audio';
 import { translate } from '../engine/i18n';
 import type { GradeLevel } from '../engine/types';
 import { GameArtIcon } from '../components/GameArt';
-import { FxLayer, useArcadeFx } from './arcade/ArcadeFx';
+import { FxLayer, useArcadeFx, useFever } from './arcade/ArcadeFx';
+import { BonusStar, StarTally } from './arcade/BonusStar';
+import feverStyles from './arcade/Fever.module.css';
 import styles from './OddOneOutGame.module.css';
 import type { MiniGameProps } from './types';
 
@@ -162,7 +164,17 @@ export function OddOneOutGame({
   const foundOddsRef = useRef<Set<number>>(new Set());
   const wrongsThisRoundRef = useRef(0);
   const [timeLeft, setTimeLeft] = useState(roundMs);
-  const { bursts, burst } = useArcadeFx();
+  const [stars, setStars] = useState(0);
+  const { bursts, burst, callouts, callout } = useArcadeFx();
+  const feverOn = useFever(combo, translate(language, 'ui.calloutFever'), callout, 50, 20);
+  const handleStar = useCallback(
+    (x: number, y: number) => {
+      burst('gold', x, y);
+      callout(translate(language, 'ui.calloutStar'), 'gold', x, Math.max(14, y - 10));
+      setStars((s) => s + 1);
+    },
+    [burst, callout, language],
+  );
   const prevCheatRef = useRef(cheatSignal);
   const flashTimerRef = useRef<number | null>(null);
 
@@ -182,9 +194,12 @@ export function OddOneOutGame({
       setMistakes(nextMistakes);
       setCombo((c) => (wasCorrect ? c + 1 : 0));
 
-      const score = Math.max(
-        0,
-        Math.round((nextCorrect / cfg.rounds) * 100 - nextMistakes * cfg.mistakePenalty)
+      const score = Math.min(
+        100,
+        Math.max(
+          0,
+          Math.round((nextCorrect / cfg.rounds) * 100 - nextMistakes * cfg.mistakePenalty)
+        ) + stars * 2
       );
       onScoreChange(score);
 
@@ -197,7 +212,7 @@ export function OddOneOutGame({
       wrongsThisRoundRef.current = 0;
       setRound(makeRound(grade));
     },
-    [roundIdx, correct, mistakes, cfg.rounds, cfg.mistakePenalty, onScoreChange, onComplete, grade]
+    [roundIdx, correct, mistakes, cfg.rounds, cfg.mistakePenalty, onScoreChange, onComplete, grade, stars]
   );
 
   const handleTimeout = useCallback(() => {
@@ -261,6 +276,12 @@ export function OddOneOutGame({
         if (nextCombo >= 2) soundFx.streak(nextCombo);
         else soundFx.correct();
         burst('ok', px, py);
+        callout(
+          translate(language, nextCombo >= 3 ? 'ui.calloutPerfect' : 'ui.calloutNice'),
+          nextCombo >= 3 ? 'perfect' : 'ok',
+          px,
+          Math.max(14, py - 8),
+        );
         onActionFeedback?.('ok');
         if (flashTimerRef.current !== null) window.clearTimeout(flashTimerRef.current);
         flashTimerRef.current = window.setTimeout(() => setCellFlash(null), 200);
@@ -281,7 +302,11 @@ export function OddOneOutGame({
         setMistakes(nextMistakes);
         setCombo(0);
         onScoreChange(
-          Math.max(0, Math.round((correct / cfg.rounds) * 100 - nextMistakes * cfg.mistakePenalty)),
+          Math.min(
+            100,
+            Math.max(0, Math.round((correct / cfg.rounds) * 100 - nextMistakes * cfg.mistakePenalty)) +
+              stars * 2,
+          ),
         );
       }
       if (flashTimerRef.current !== null) window.clearTimeout(flashTimerRef.current);
@@ -294,6 +319,12 @@ export function OddOneOutGame({
       if (nextCombo >= 2) soundFx.streak(nextCombo);
       else soundFx.correct();
       burst(nextCombo >= 3 ? 'perfect' : 'ok', px, py);
+      callout(
+        translate(language, nextCombo >= 3 ? 'ui.calloutPerfect' : 'ui.calloutNice'),
+        nextCombo >= 3 ? 'perfect' : 'ok',
+        px,
+        Math.max(14, py - 8),
+      );
       onActionFeedback?.('ok');
       setCellFlash({ idx, kind: 'ok' });
       advance(true);
@@ -326,6 +357,7 @@ export function OddOneOutGame({
             current: Math.min(cfg.rounds, roundIdx + 1),
             total: cfg.rounds,
           })}
+          <StarTally count={stars} />
         </span>
         <div className={styles.statusRight}>
           {combo >= 2 ? (
@@ -356,12 +388,13 @@ export function OddOneOutGame({
         </span>
       </div>
 
-      <div className={styles.monitor}>
+      <div className={`${styles.monitor} ${feverOn ? feverStyles.feverGlow : ''}`}>
         <span className={styles.monitorBackdrop} aria-hidden="true" />
         <span className={styles.crtScan} aria-hidden="true" />
         <span className={styles.crtNoise} aria-hidden="true" />
         <span className={styles.monitorLed} aria-hidden="true" />
         <span className={styles.modeRibbon}>{translate(language, `minigames.variants.${variantKey}.name`)}</span>
+        <BonusStar combo={combo} paused={paused} onCollect={handleStar} anchors={[{ x: 12, y: 6 }, { x: 88, y: 6 }]} />
         <div key={roundIdx} className={`${gridClass} ${styles.gridPop}`}>
           {Array.from({ length: round.gridSize }, (_, idx) => {
             const isFlashed = cellFlash?.idx === idx;
@@ -402,7 +435,7 @@ export function OddOneOutGame({
               </button>
             );
           })}
-          <FxLayer bursts={bursts} />
+          <FxLayer bursts={bursts} callouts={callouts} />
         </div>
       </div>
       <div className={styles.monitorFooter} aria-hidden="true">

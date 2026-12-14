@@ -213,6 +213,53 @@ describe('Per-year minigame variants (different game each school year)', () => {
     expect(onScoreChange).toHaveBeenCalled();
   });
 
+  it('Grade 5 Pair Hunt completes both waves at 100% without stalling', () => {
+    const FI_TO_EN: Record<string, string> = {
+      seikkailu: 'adventure',
+      kirjasto: 'library',
+      sateenvarjo: 'umbrella',
+      naapuri: 'neighbor',
+      peili: 'mirror',
+      lupaus: 'promise',
+      muisto: 'memory',
+      rohkeus: 'courage',
+      varjo: 'shadow',
+      matka: 'journey',
+      vaara: 'danger',
+      kuiskaus: 'whisper',
+      hiljaisuus: 'silence',
+      salaisuus: 'secret',
+      tarina: 'story',
+      haaste: 'challenge',
+      saari: 'island',
+      kompassi: 'compass',
+    };
+    const onComplete = vi.fn();
+    const { container } = render(createElement(VocabMatchGame, props(5, { onComplete })));
+
+    for (let step = 0; step < 30 && onComplete.mock.calls.length === 0; step++) {
+      const cols = container.querySelectorAll('[class*="huntCol_"]');
+      expect(cols).toHaveLength(2);
+      const leftBtns = [...cols[0].querySelectorAll('button')];
+      const rightBtns = [...cols[1].querySelectorAll('button')];
+      const left = leftBtns.find((b) => !b.className.includes('matched'));
+      if (!left) break;
+      const en = FI_TO_EN[left.getAttribute('aria-label') ?? ''];
+      expect(en, 'fi label should map to an English translation').toBeTruthy();
+      const right = rightBtns.find(
+        (b) => b.getAttribute('aria-label') === en || b.textContent?.trim() === en,
+      );
+      expect(right).toBeTruthy();
+      fireEvent.click(left);
+      fireEvent.click(right!);
+    }
+
+    expect(onComplete).toHaveBeenCalledTimes(1);
+    expect(onComplete).toHaveBeenCalledWith(100);
+    // All 15 tier-2 picture cards have generated art ids wired up.
+    expect(screen.queryByText(/^vocab2_/)).toBeNull();
+  });
+
   it('quiz round builder always includes the correct translation among 4 options', () => {
     const bank = [
       { fi: 'omena', en: 'apple' },

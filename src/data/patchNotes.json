@@ -1,5 +1,31 @@
 [
   {
+    "version": "2.11.0",
+    "date": "2026-12-14",
+    "en": {
+      "title": "Arcade Juice Upgrade — Golden Bonus Stars, FEVER Mode & 16 New Assets",
+      "items": [
+        "Golden Bonus Stars now pop into every minigame stage on every 3-combo milestone — tap one fast for +2 bonus score; the star freezes while paused and fades away after a few seconds. A ★ tally next to the wave counter tracks your collected stars.",
+        "Hit a 4-streak and the arena ignites into FEVER mode: a pulsing rainbow glow frame, a one-time FEVER! banner and arpeggio jingle, plus floating praise callouts (NICE! / PERFECT! / GOLDEN! / AIR TIME! / STAR! +2) that pop up from every hit.",
+        "Grade 5 English Pair Hunt got 15 new picture cards — adventure, library, umbrella, neighbor, mirror, promise, memory, courage, journey, danger, secret, story, challenge, island and compass — all generated with the local ComfyUI AssetGen factory, plus the glossy bonus star used across all nine minigames.",
+        "Feel & fairness polish: falling words now pulse red when they are about to drop, Math blocks rapid double-taps from skipping questions, and bonus stars collect on first press so they work on touch screens and in the ski slope's drag stage.",
+        "Fixed a real bug found by playtesting: English Memory Snap / Pair Hunt could clear a wave one pair early and leave the lesson stuck at 90% — waves now advance only when every pair is matched.",
+        "Play-tested all 27 variants in a real browser with autopilot runs (100% clears in Math, PE, English, Crafts, Sorting, Algebra and IT) and verified the full menu-to-result lesson flow with zero console errors."
+      ]
+    },
+    "fi": {
+      "title": "Arcade-mehustus — Kultaiset tähtibooot, HUIKEAA-tila & 16 uutta grafiikkaa",
+      "items": [
+        "Kultaiset tähtibooot ponnahtavat nyt jokaiseen minipeliin joka kolmannen putken virstanpylväällä — napauta nopeasti saadaksesi +2 lisäpistettä; tähti jäätyy tauon ajaksi ja katoaa muutaman sekunnin kuluttua. Kierroslaskurin vieressä oleva ★-laskuri näyttää kerätyt tähdet.",
+        "Neljän putki sytyttää areenan HUIKEAA-tilaan: sykkivä sateenkaaren värinen kehys, kertaluonteinen HUIKEAA!-banneri ja arpeggio-fanfaari sekä jokaisesta osumasta nousevat ylistyshuudot (HIENOA! / TÄYDELLINEN! / KULTAA! / ILMALENTO! / TÄHTI! +2).",
+        "5. luokan englannin Näkyvät parit -peli sai 15 uutta kuvakorttia — seikkailu, kirjasto, sateenvarjo, naapuri, peili, lupaus, muisto, rohkeus, matka, vaara, salaisuus, tarina, haaste, saari ja kompassi — kaikki tuotettu paikallisella ComfyUI AssetGen -tehtaalla, sekä kaikissa yhdeksässä minipelissä käytetty kiiltävä tähtiboot.",
+        "Tuntumaa ja reiluutta: putoavat sanat sykkivät nyt punaisina juuri ennen putoamista, matematiikka estää tuplanapautukset kysymyksen ohittamiseksi, ja tähtibooot kerätään ensimmäisestä painalluksesta, joten ne toimivat kosketusnäytöillä ja laskettelurinteen vetovaiheessa.",
+        "Korjattiin pelitestauksessa löytynyt oikea bugi: englannin Muistikortit / Näkyvät parit saattoi tyhjentää aallon yhtä paria liian aikaisin ja jättää tunnin jumiin 90 prosenttiin — aallot vaihtuvat nyt vasta, kun kaikki parit on yhdistetty.",
+        "Pelitestattu kaikki 27 versiota oikeassa selaimessa autopilottiajoilla (100 % läpäisyt matematiikassa, liikunnassa, englannissa, puutöissä, lajittelussa, algebrassa ja ATK:ssa) ja varmennettu koko valikosta tulokseen -tuntivirtaus ilman konsolivirheitä."
+      ]
+    }
+  },
+  {
     "version": "2.10.0",
     "date": "2026-12-14",
     "en": {
