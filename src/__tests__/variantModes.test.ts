@@ -7,7 +7,7 @@ import type { MiniGameProps as MiniGamePropsLike } from '../minigames/types';
 import { MathGame, generateChainQuestion, getMathConfig } from '../minigames/MathGame';
 import { LanguageGame, buildSpotDeck } from '../minigames/LanguageGame';
 import { ColorMixGame, COLOR_RECIPES, getColorMixConfig } from '../minigames/ColorMixGame';
-import { PeGame } from '../minigames/PeGame';
+import { PeGame, buildCourse, getPeConfig } from '../minigames/PeGame';
 import { VocabMatchGame, buildQuizRound, getVocabConfig } from '../minigames/VocabMatchGame';
 import { CraftsHammerGame, buildCraftsBoard } from '../minigames/CraftsHammerGame';
 import { BioMusicSortGame, getSortConfig } from '../minigames/BioMusicSortGame';
@@ -139,34 +139,57 @@ describe('Per-year minigame variants (different game each school year)', () => {
     expect(getColorMixConfig(2).mode).toBe('mystery');
   });
 
-  it('PE Grade 5 moves the hoop and Grade 6 adds wind to the shot', () => {
+  it('PE Grade 5 is a forest run and Grade 6 adds jumps', () => {
     const { container, unmount } = render(createElement(PeGame, props(5)));
-    expect(screen.getByText('Moving Hoop')).toBeTruthy();
-    expect(container.querySelector('[data-court]')).toBeTruthy();
-    expect(container.querySelector('[data-ball]')).toBeTruthy();
-    expect(container.querySelector('[data-wind]')).toBeNull();
+    expect(screen.getByText('Forest Run')).toBeTruthy();
+    expect(container.querySelector('[data-slope]')).toBeTruthy();
+    expect(container.querySelector('[data-skier]')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Left' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Right' })).toBeTruthy();
     unmount();
 
     const { container: c6 } = render(createElement(PeGame, props(6)));
-    expect(screen.getByText('Windy All-Star')).toBeTruthy();
-    expect(c6.querySelector('[data-wind]')).toBeTruthy();
-    expect(c6.querySelector('[data-ball]')).toBeTruthy();
+    expect(screen.getByText('Jump Ridge')).toBeTruthy();
+    expect(c6.querySelector('[data-slope]')).toBeTruthy();
+    expect(c6.querySelector('[data-skier]')).toBeTruthy();
   });
 
-  it('PE supports drag-to-shoot aiming with a live trajectory preview', () => {
+  it('PE courses: gates per grade, trees from Grade 5, ramps only in Grade 6', () => {
+    const c4 = buildCourse(getPeConfig(4));
+    expect(c4.filter((o) => o.kind === 'gate')).toHaveLength(6);
+    expect(c4.filter((o) => o.kind === 'tree' || o.kind === 'rock')).toHaveLength(0);
+    expect(c4.filter((o) => o.kind === 'ramp')).toHaveLength(0);
+
+    const c5 = buildCourse(getPeConfig(5));
+    expect(c5.filter((o) => o.kind === 'gate')).toHaveLength(7);
+    expect(c5.filter((o) => o.kind === 'tree')).toHaveLength(7);
+    expect(c5.filter((o) => o.kind === 'ramp')).toHaveLength(0);
+
+    const c6 = buildCourse(getPeConfig(6));
+    expect(c6.filter((o) => o.kind === 'gate')).toHaveLength(8);
+    expect(c6.filter((o) => o.kind === 'ramp')).toHaveLength(4);
+    expect(c6.filter((o) => o.kind === 'tree' || o.kind === 'rock').length).toBeGreaterThan(0);
+    // Gates are ordered by distance and the course is sorted overall.
+    const dists = c6.map((o) => o.dist);
+    expect(dists).toEqual([...dists].sort((a, b) => a - b));
+  });
+
+  it('PE steering buttons engage and release', () => {
     const { container } = render(createElement(PeGame, props(4)));
-    const court = container.querySelector('[data-court]') as HTMLElement;
-    expect(court.getAttribute('data-phase')).toBe('aim');
+    const slope = container.querySelector('[data-slope]') as HTMLElement;
+    expect(slope.getAttribute('data-phase')).toBe('ski');
 
-    fireEvent.mouseDown(court, { clientX: 120, clientY: 220 });
-    fireEvent.mouseMove(court, { clientX: 220, clientY: 140 });
-    expect(court.getAttribute('data-aim')).toBe('true');
-    expect(court.getAttribute('data-preview')).toBe('true');
-    expect(container.querySelector('[data-power]')).toBeTruthy();
+    const leftBtn = screen.getByRole('button', { name: 'Left' });
+    fireEvent.pointerDown(leftBtn);
+    expect(leftBtn.className).toContain('steerActive');
+    fireEvent.pointerUp(leftBtn);
+    expect(leftBtn.className).not.toContain('steerActive');
 
-    fireEvent.mouseUp(court, { clientX: 220, clientY: 140 });
-    expect(court.getAttribute('data-phase')).toBe('flight');
-    expect(court.getAttribute('data-aim')).toBeNull();
+    const rightBtn = screen.getByRole('button', { name: 'Right' });
+    fireEvent.pointerDown(rightBtn);
+    expect(rightBtn.className).toContain('steerActive');
+    fireEvent.pointerUp(rightBtn);
+    expect(rightBtn.className).not.toContain('steerActive');
   });
 
   it('Vocab Grade 5 is face-up pair hunt and Grade 6 is a speed quiz', () => {

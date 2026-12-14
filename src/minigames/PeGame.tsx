@@ -16,121 +16,114 @@ import { FxLayer, useArcadeFx } from './arcade/ArcadeFx';
 import styles from './PeGame.module.css';
 import type { MiniGameProps } from './types';
 
-export type PeMode = 'rookie' | 'moving' | 'wind';
+export type PeMode = 'easy-slope' | 'forest-run' | 'jump-ridge';
 
 export interface PeConfig {
-  /** Total shot attempts in the lesson. */
-  reps: number;
-  /** Half-width of the scoring window around the rim centre. */
-  rimHalfWidth: number;
-  /** Vertical glide speed of the hoop (0 = static). */
-  hoopSpeed: number;
-  /** Vertical glide distance of the hoop. */
-  hoopRange: number;
-  /** Seconds allowed per shot before it is a miss. */
-  shotClockMs: number;
-  /** Maximum horizontal wind acceleration in field units/s². */
-  windStrength: number;
+  /** Number of slalom gates to clear in the lesson. */
+  gates: number;
+  /** Downhill scroll speed in field units per second. */
+  speed: number;
+  /** Half-width of the scoring opening of each gate. */
+  gateHalfWidth: number;
+  /** Distance between consecutive gates along the course. */
+  gateSpacing: number;
+  /** Obstacles (pine trees / rocks) placed between gates. */
+  treesPerSegment: number;
+  /** Whether snow jumps (ramps) launch the skier airborne. */
+  jumps: boolean;
   mode: PeMode;
 }
 
 export function getPeConfig(grade: GradeLevel): PeConfig {
   if (grade <= 4) {
     return {
-      reps: 4,
-      rimHalfWidth: 24,
-      hoopSpeed: 0,
-      hoopRange: 0,
-      shotClockMs: 7000,
-      windStrength: 0,
-      mode: 'rookie',
+      gates: 6,
+      speed: 112,
+      gateHalfWidth: 64,
+      gateSpacing: 250,
+      treesPerSegment: 0,
+      jumps: false,
+      mode: 'easy-slope',
     };
   }
   if (grade === 5) {
     return {
-      reps: 5,
-      rimHalfWidth: 20,
-      hoopSpeed: 1.15,
-      hoopRange: 16,
-      shotClockMs: 6400,
-      windStrength: 0,
-      mode: 'moving',
+      gates: 7,
+      speed: 138,
+      gateHalfWidth: 56,
+      gateSpacing: 235,
+      treesPerSegment: 1,
+      jumps: false,
+      mode: 'forest-run',
     };
   }
   return {
-    reps: 6,
-    rimHalfWidth: 17,
-    hoopSpeed: 1.65,
-    hoopRange: 23,
-    shotClockMs: 5800,
-    windStrength: 46,
-    mode: 'wind',
+    gates: 8,
+    speed: 166,
+    gateHalfWidth: 50,
+    gateSpacing: 220,
+    treesPerSegment: 1,
+    jumps: true,
+    mode: 'jump-ridge',
   };
+}
+
+export type ObstacleKind = 'gate' | 'tree' | 'rock' | 'ramp';
+
+export interface CourseObstacle {
+  id: number;
+  kind: ObstacleKind;
+  /** Distance along the course (field units). */
+  dist: number;
+  /** Horizontal centre position in field units. */
+  x: number;
+  gateIndex?: number;
+  resolved?: boolean;
+  outcome?: 'cleared' | 'missed' | 'shield';
 }
 
 const FIELD_W = 480;
 const FIELD_H = 270;
-const BALL_START = { x: 88, y: 212 };
-const HOOP_X = 398;
-const HOOP_BASE_Y = 78;
-const BACKBOARD_X = 438;
-const GRAVITY = 780;
-const MAX_DRAG_PX = 150;
-const MIN_DRAG_PX = 14;
+const SKIER_Y = 196;
+const SKIER_MIN_X = 36;
+const SKIER_MAX_X = 444;
+const FIRST_GATE_DIST = 300;
+const AIRBORNE_MS = 900;
 
-interface Vec {
-  x: number;
-  y: number;
-}
+export function buildCourse(cfg: PeConfig, rng: () => number = Math.random): CourseObstacle[] {
+  const obstacles: CourseObstacle[] = [];
+  let id = 0;
+  let prevGateX = FIELD_W / 2;
+  let prevGateDist = FIRST_GATE_DIST - cfg.gateSpacing;
 
-interface AimState {
-  power: number;
-  vx: number;
-  vy: number;
-  dxPx: number;
-  dyPx: number;
-}
+  for (let i = 0; i < cfg.gates; i++) {
+    const gateDist = FIRST_GATE_DIST + i * cfg.gateSpacing;
+    const delta = (rng() * 2 - 1) * 165;
+    const gateX = clamp(prevGateX + delta, 84, FIELD_W - 84);
+    let rampX: number | null = null;
+    if (cfg.jumps && i % 2 === 1) {
+      rampX = gateX;
+      obstacles.push({ id: id++, kind: 'ramp', dist: gateDist - 150, x: rampX });
+    }
+    obstacles.push({ id: id++, kind: 'gate', dist: gateDist, x: gateX, gateIndex: i });
 
-function shotVelocity(dxField: number, dyField: number, dragPx: number): Vec {
-  // Clamp to a sensible basketball arc so a swipe toward the hoop still
-  // produces an upward shot. Power still decides whether it reaches.
-  const rawAngle = Math.atan2(-dyField, Math.max(1, dxField));
-  const angle = clamp(rawAngle, (38 * Math.PI) / 180, (62 * Math.PI) / 180);
-  const power = clamp((dragPx - 8) / MAX_DRAG_PX, 0, 1);
-  const speed = 380 + power * 470;
-  return {
-    x: Math.cos(angle) * speed,
-    y: -Math.sin(angle) * speed,
-  };
-}
+    for (let t = 0; t < cfg.treesPerSegment; t++) {
+      const treeDist = prevGateDist + cfg.gateSpacing * 0.52;
+      let treeX = 50 + rng() * (FIELD_W - 100);
+      for (let attempt = 0; attempt < 8; attempt++) {
+        if (Math.abs(treeX - gateX) >= 95 && (rampX === null || Math.abs(treeX - rampX) >= 70)) break;
+        treeX = 50 + rng() * (FIELD_W - 100);
+      }
+      const kind: ObstacleKind = cfg.jumps && rng() < 0.35 ? 'rock' : 'tree';
+      obstacles.push({ id: id++, kind, dist: treeDist, x: treeX });
+    }
 
-function aimIsValid(dxField: number, dyField: number): boolean {
-  return dxField > 8 && dyField < -8;
-}
-
-function simulateArc(vx: number, vy: number, windAccel: number): Vec[] {
-  let x = BALL_START.x;
-  let y = BALL_START.y;
-  let vX = vx;
-  let vY = vy;
-  const points: Vec[] = [{ x, y }];
-  for (let i = 0; i < 38; i++) {
-    const dt = 0.032;
-    vX += windAccel * dt;
-    vY += GRAVITY * dt;
-    x += vX * dt;
-    y += vY * dt;
-    points.push({ x, y });
-    if (y > FIELD_H - 6 || x > FIELD_W + 20 || x < -20) break;
+    prevGateX = gateX;
+    prevGateDist = gateDist;
   }
-  return points;
-}
 
-function courtPoint(points: Vec[]): string {
-  return points.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+  return obstacles.sort((a, b) => a.dist - b.dist);
 }
-
-const CROWD_COLORS = ['#fbbf24', '#f472b6', '#60a5fa', '#34d399', '#a78bfa', '#fb923c'];
 
 export function PeGame({
   grade,
@@ -144,43 +137,45 @@ export function PeGame({
   onComplete,
 }: MiniGameProps) {
   const cfg = useMemo(() => getPeConfig(grade), [grade]);
-  const target = cfg.reps;
+  const target = cfg.gates;
   const variantKey = `peG${Math.min(6, Math.max(4, grade))}` as const;
 
-  const [shots, setShots] = useState(0);
-  const [made, setMade] = useState(0);
+  const [obstacles, setObstacles] = useState<CourseObstacle[]>(() => buildCourse(cfg));
+  const [dist, setDist] = useState(0);
+  const [skierX, setSkierX] = useState(FIELD_W / 2);
+  const [lean, setLean] = useState(0);
+  const [airborne, setAirborne] = useState(false);
+  const [crashKey, setCrashKey] = useState(0);
+  const [gatesDone, setGatesDone] = useState(0);
+  const [cleared, setCleared] = useState(0);
   const [combo, setCombo] = useState(0);
-  const [phase, setPhase] = useState<'aim' | 'flight' | 'result'>('aim');
-  const [ball, setBall] = useState<Vec>({ ...BALL_START });
-  const [hoopY, setHoopY] = useState(HOOP_BASE_Y);
-  const [aim, setAim] = useState<AimState | null>(null);
-  const [preview, setPreview] = useState<Vec[]>([]);
-  const [result, setResult] = useState<'score' | 'miss' | null>(null);
-  const [netKey, setNetKey] = useState(0);
-  const [shotMsLeft, setShotMsLeft] = useState(cfg.shotClockMs);
-  const [wind, setWind] = useState(() =>
-    cfg.windStrength > 0 ? Math.random() * 2 - 1 : 0
-  );
+  const [steerDir, setSteerDir] = useState<-1 | 0 | 1>(0);
   const [flash, setFlash] = useState<'ok' | 'err' | null>(null);
+  const [feedback, setFeedback] = useState<'gate' | 'miss' | 'crash' | 'air' | null>(null);
   const { bursts, burst } = useArcadeFx();
 
   const stageRef = useRef<HTMLDivElement | null>(null);
-  const ballRef = useRef({ x: BALL_START.x, y: BALL_START.y, vx: 0, vy: 0 });
-  const hoopYRef = useRef(HOOP_BASE_Y);
-  const hoopTimeRef = useRef(0);
-  const windRef = useRef((cfg.windStrength > 0 ? wind : 0) * cfg.windStrength);
-  const shotsRef = useRef(0);
-  const madeRef = useRef(0);
-  const comboRef = useRef(0);
-  const phaseRef = useRef<'aim' | 'flight' | 'result'>('aim');
+  const cfgRef = useRef(cfg);
+  cfgRef.current = cfg;
+  const obstaclesRef = useRef(obstacles);
+  const distRef = useRef(0);
+  const skierXRef = useRef(FIELD_W / 2);
+  const targetXRef = useRef(FIELD_W / 2);
+  const steerDirRef = useRef<-1 | 0 | 1>(0);
+  const keysDownRef = useRef<Set<string>>(new Set());
+  const airUntilRef = useRef(0);
+  const airborneRef = useRef(false);
+  const slowUntilRef = useRef(0);
+  const pointerActiveRef = useRef(false);
   const pausedRef = useRef(paused);
-  const shotClockRef = useRef(cfg.shotClockMs);
-  const resolvedRef = useRef(false);
   const doneRef = useRef(false);
-  const pointerStartRef = useRef<{ x: number; y: number } | null>(null);
+  const countersRef = useRef({ done: 0, cleared: 0, combo: 0 });
   const prevCheatRef = useRef(cheatSignal);
   const flashTimerRef = useRef<number | null>(null);
+  const feedbackTimerRef = useRef<number | null>(null);
   const timeoutsRef = useRef<number[]>([]);
+  const propsRef = useRef({ onConsumeShield, onActionFeedback, onScoreChange, onComplete, modifiers });
+  propsRef.current = { onConsumeShield, onActionFeedback, onScoreChange, onComplete, modifiers };
 
   useEffect(() => {
     pausedRef.current = paused;
@@ -191,6 +186,7 @@ export function PeGame({
       for (const t of timeoutsRef.current) window.clearTimeout(t);
       timeoutsRef.current = [];
       if (flashTimerRef.current !== null) window.clearTimeout(flashTimerRef.current);
+      if (feedbackTimerRef.current !== null) window.clearTimeout(feedbackTimerRef.current);
     };
   }, []);
 
@@ -209,333 +205,305 @@ export function PeGame({
     }, 380);
   }, []);
 
-  const pickWind = useCallback(() => {
-    const value = cfg.windStrength > 0 ? Math.random() * 2 - 1 : 0;
-    setWind(value);
-    windRef.current = value * cfg.windStrength;
-    return windRef.current;
-  }, [cfg.windStrength]);
-
-  const startNextShot = useCallback(() => {
-    if (doneRef.current) return;
-    resolvedRef.current = false;
-    pointerStartRef.current = null;
-    phaseRef.current = 'aim';
-    setPhase('aim');
-    setResult(null);
-    setAim(null);
-    setPreview([]);
-    ballRef.current = { x: BALL_START.x, y: BALL_START.y, vx: 0, vy: 0 };
-    setBall({ x: BALL_START.x, y: BALL_START.y });
-    shotClockRef.current = cfg.shotClockMs;
-    setShotMsLeft(cfg.shotClockMs);
-    pickWind();
-  }, [cfg.shotClockMs, pickWind]);
-
-  const resolveShot = (scored: boolean) => {
-    if (resolvedRef.current || doneRef.current) return;
-    resolvedRef.current = true;
-
-    const savedByShield = !scored && modifiers.mistakeShields > 0;
-    if (savedByShield) onConsumeShield();
-    const madeShot = scored || savedByShield;
-
-    const nextShots = shotsRef.current + 1;
-    const nextMade = madeRef.current + (madeShot ? 1 : 0);
-    shotsRef.current = nextShots;
-    madeRef.current = nextMade;
-    setShots(nextShots);
-    setMade(nextMade);
-
-    const nextCombo = madeShot ? comboRef.current + 1 : 0;
-    comboRef.current = nextCombo;
-    setCombo(nextCombo);
-
-    phaseRef.current = 'result';
-    setPhase('result');
-    setResult(madeShot ? 'score' : 'miss');
-
-    const score = Math.round((nextMade / target) * 100);
-    onScoreChange(score);
-
-    if (madeShot) {
-      if (savedByShield) {
-        soundFx.correct();
-        burst('gold', (HOOP_X / FIELD_W) * 100, (hoopYRef.current / FIELD_H) * 100);
-        onActionFeedback?.('shield');
-      } else {
-        soundFx.whistle();
-        soundFx.coin();
-        if (nextCombo >= 2) soundFx.streak(nextCombo);
-        burst('perfect', (HOOP_X / FIELD_W) * 100, (hoopYRef.current / FIELD_H) * 100);
-        onActionFeedback?.('perfect');
-      }
-      setNetKey((key) => key + 1);
-      ballRef.current = { ...ballRef.current, x: HOOP_X, y: hoopYRef.current + 8 };
-      setBall({ x: HOOP_X, y: hoopYRef.current + 8 });
-      triggerFlash('ok');
-    } else {
-      soundFx.wrong();
-      burst('err', (ballRef.current.x / FIELD_W) * 100, (ballRef.current.y / FIELD_H) * 100);
-      onActionFeedback?.('err');
-      triggerFlash('err');
-    }
-
-    if (nextShots >= target) {
-      doneRef.current = true;
-      later(() => onComplete(score), 1000);
-    } else {
-      later(startNextShot, 1050);
-    }
-  };
-  const resolveRef = useRef(resolveShot);
-  resolveRef.current = resolveShot;
-
-  // Hoop glide (frozen while paused).
-  useEffect(() => {
-    if (cfg.hoopSpeed === 0) {
-      hoopYRef.current = HOOP_BASE_Y;
-      setHoopY(HOOP_BASE_Y);
-      return;
-    }
-    let last = performance.now();
-    const timer = window.setInterval(() => {
-      const now = performance.now();
-      const dt = Math.min(0.08, (now - last) / 1000);
-      last = now;
-      if (!pausedRef.current) hoopTimeRef.current += dt;
-      const nextY =
-        HOOP_BASE_Y + Math.sin(hoopTimeRef.current * cfg.hoopSpeed) * cfg.hoopRange;
-      hoopYRef.current = nextY;
-      setHoopY(nextY);
-    }, 40);
-    return () => window.clearInterval(timer);
-  }, [cfg.hoopSpeed, cfg.hoopRange]);
-
-  // Per-shot clock freezes on pause and during flight/result.
-  useEffect(() => {
-    let last = performance.now();
-    const timer = window.setInterval(() => {
-      const now = performance.now();
-      const dt = now - last;
-      last = now;
-      if (pausedRef.current || phaseRef.current !== 'aim' || doneRef.current) return;
-      const next = shotClockRef.current - dt;
-      if (next <= 0) {
-        shotClockRef.current = 0;
-        setShotMsLeft(0);
-        resolveRef.current(false);
-      } else {
-        shotClockRef.current = next;
-        setShotMsLeft(next);
-      }
-    }, 80);
-    return () => window.clearInterval(timer);
+  const showFeedback = useCallback((kind: 'gate' | 'miss' | 'crash' | 'air') => {
+    setFeedback(kind);
+    if (feedbackTimerRef.current !== null) window.clearTimeout(feedbackTimerRef.current);
+    feedbackTimerRef.current = window.setTimeout(() => {
+      setFeedback(null);
+      feedbackTimerRef.current = null;
+    }, 800);
   }, []);
 
-  // Ball physics.
+  const screenPos = (obs: CourseObstacle) => ({
+    xPct: (obs.x / FIELD_W) * 100,
+    yPct: ((SKIER_Y - (obs.dist - distRef.current)) / FIELD_H) * 100,
+  });
+
+  const markResolved = useCallback((obs: CourseObstacle, outcome?: CourseObstacle['outcome']) => {
+    const next = obstaclesRef.current.map((o) =>
+      o.id === obs.id ? { ...o, resolved: true, outcome: outcome ?? o.outcome } : o,
+    );
+    obstaclesRef.current = next;
+    setObstacles(next);
+  }, []);
+
+  const finishLesson = useCallback(
+    (score: number) => {
+      if (doneRef.current) return;
+      doneRef.current = true;
+      later(() => propsRef.current.onComplete(score), 750);
+    },
+    [later],
+  );
+
+  const completeGate = useCallback(
+    (obs: CourseObstacle, outcome: 'cleared' | 'missed' | 'shield') => {
+      const c = countersRef.current;
+      c.done += 1;
+      if (outcome !== 'missed') c.cleared += 1;
+      c.combo = outcome === 'missed' ? 0 : c.combo + 1;
+      setGatesDone(c.done);
+      setCleared(c.cleared);
+      setCombo(c.combo);
+      markResolved(obs, outcome);
+      const score = Math.round((c.cleared / cfgRef.current.gates) * 100);
+      propsRef.current.onScoreChange(score);
+      const pos = screenPos(obs);
+      if (outcome === 'cleared') {
+        if (c.combo >= 2) soundFx.streak(c.combo);
+        else soundFx.correct();
+        soundFx.coin();
+        burst('perfect', pos.xPct, Math.min(96, Math.max(4, pos.yPct)));
+        propsRef.current.onActionFeedback?.('perfect');
+        triggerFlash('ok');
+        showFeedback('gate');
+      } else if (outcome === 'shield') {
+        soundFx.correct();
+        burst('gold', pos.xPct, Math.min(96, Math.max(4, pos.yPct)));
+        propsRef.current.onActionFeedback?.('shield');
+        triggerFlash('ok');
+        showFeedback('gate');
+      } else {
+        soundFx.wrong();
+        burst('err', pos.xPct, Math.min(96, Math.max(4, pos.yPct)));
+        propsRef.current.onActionFeedback?.('err');
+        triggerFlash('err');
+        showFeedback('miss');
+      }
+      if (c.done >= cfgRef.current.gates) finishLesson(score);
+    },
+    [burst, finishLesson, markResolved, showFeedback, triggerFlash],
+  );
+  const completeGateRef = useRef(completeGate);
+  completeGateRef.current = completeGate;
+
+  const crashInto = useCallback(
+    (obs: CourseObstacle) => {
+      const now = performance.now();
+      markResolved(obs);
+      const skierPct = (skierXRef.current / FIELD_W) * 100;
+      const skierYPct = (SKIER_Y / FIELD_H) * 100;
+      if (propsRef.current.modifiers.mistakeShields > 0) {
+        propsRef.current.onConsumeShield();
+        soundFx.tap();
+        burst('gold', skierPct, skierYPct);
+        propsRef.current.onActionFeedback?.('shield');
+        triggerFlash('ok');
+        slowUntilRef.current = now + 600;
+        return;
+      }
+      countersRef.current.combo = 0;
+      setCombo(0);
+      setCrashKey(now);
+      soundFx.wrong();
+      burst('err', skierPct, skierYPct);
+      propsRef.current.onActionFeedback?.('err');
+      triggerFlash('err');
+      showFeedback('crash');
+      slowUntilRef.current = now + 900;
+    },
+    [burst, markResolved, showFeedback, triggerFlash],
+  );
+
+  // Main downhill loop (interval, not rAF, so it survives background tabs).
   useEffect(() => {
-    if (paused || phase !== 'flight') return;
     let last = performance.now();
     const timer = window.setInterval(() => {
       const now = performance.now();
-      const dt = Math.min(0.045, (now - last) / 1000);
+      const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
-      const b = ballRef.current;
-      b.vy += GRAVITY * dt;
-      b.vx += windRef.current * dt;
-      b.x += b.vx * dt;
-      b.y += b.vy * dt;
+      if (pausedRef.current || doneRef.current) return;
+      const c = cfgRef.current;
+      const slowed = now < slowUntilRef.current;
+      distRef.current += c.speed * (slowed ? 0.45 : 1) * dt;
+      setDist(Math.round(distRef.current));
 
-      // Backboard bank shots.
-      if (
-        b.x + 9 >= BACKBOARD_X &&
-        b.x < BACKBOARD_X + 22 &&
-        b.y > 18 &&
-        b.y < 138 &&
-        b.vx > 0
-      ) {
-        b.x = BACKBOARD_X - 9;
-        b.vx = -Math.abs(b.vx) * 0.52;
-        b.vy *= 0.92;
-        soundFx.tap();
+      const isAir = now < airUntilRef.current;
+      if (isAir !== airborneRef.current) {
+        airborneRef.current = isAir;
+        setAirborne(isAir);
       }
-
-      // Descending near the rim counts as a basket (arcade-forgiving).
-      if (b.vy > 0) {
-        const rimDist = Math.hypot(b.x - HOOP_X, b.y - hoopYRef.current);
-        if (rimDist <= cfg.rimHalfWidth) {
-          setBall({ x: b.x, y: b.y });
-          resolveRef.current(true);
-          return;
+      if (isAir) {
+        targetXRef.current = skierXRef.current;
+      } else {
+        if (steerDirRef.current !== 0) {
+          targetXRef.current = clamp(
+            targetXRef.current + steerDirRef.current * 330 * dt,
+            SKIER_MIN_X,
+            SKIER_MAX_X,
+          );
         }
+        const prevX = skierXRef.current;
+        skierXRef.current += (targetXRef.current - skierXRef.current) * Math.min(1, dt * 16);
+        skierXRef.current = clamp(skierXRef.current, SKIER_MIN_X, SKIER_MAX_X);
+        setSkierX(skierXRef.current);
+        const velocity = dt > 0 ? (skierXRef.current - prevX) / dt : 0;
+        const nextLean = Math.round(clamp(velocity / 260, -1, 1) * 14);
+        setLean((prev) => (prev === nextLean ? prev : nextLean));
       }
 
-      if (b.y > FIELD_H - 6) {
-        setBall({ x: b.x, y: b.y });
-        resolveRef.current(false);
-        return;
+      for (const obs of [...obstaclesRef.current]) {
+        if (obs.resolved || distRef.current < obs.dist) continue;
+        if (obs.kind === 'gate') {
+          const within = Math.abs(skierXRef.current - obs.x) <= c.gateHalfWidth;
+          if (within) {
+            completeGateRef.current(obs, 'cleared');
+          } else if (propsRef.current.modifiers.mistakeShields > 0) {
+            propsRef.current.onConsumeShield();
+            completeGateRef.current(obs, 'shield');
+          } else {
+            completeGateRef.current(obs, 'missed');
+          }
+        } else if (obs.kind === 'ramp') {
+          markResolved(obs);
+          if (Math.abs(skierXRef.current - obs.x) <= 38 && !airborneRef.current) {
+            airUntilRef.current = now + AIRBORNE_MS;
+            airborneRef.current = true;
+            setAirborne(true);
+            soundFx.whistle();
+            const pos = screenPos(obs);
+            burst('perfect', pos.xPct, Math.min(96, Math.max(4, pos.yPct)));
+            propsRef.current.onActionFeedback?.('perfect');
+            showFeedback('air');
+          }
+        } else {
+          // tree / rock
+          if (airborneRef.current) {
+            markResolved(obs);
+          } else if (Math.abs(skierXRef.current - obs.x) < 30) {
+            crashInto(obs);
+          } else {
+            markResolved(obs);
+          }
+        }
+        if (doneRef.current) break;
       }
-      if (b.x > FIELD_W + 24 || b.x < -24) {
-        resolveRef.current(false);
-        return;
-      }
-      setBall({ x: b.x, y: b.y });
-    }, 30);
+    }, 50);
     return () => window.clearInterval(timer);
-  }, [paused, phase, cfg.rimHalfWidth]);
+  }, [crashInto, markResolved, showFeedback, burst]);
 
+  // Cheat signal: auto-clear the next gate.
   useEffect(() => {
     if (cheatSignal > prevCheatRef.current) {
       prevCheatRef.current = cheatSignal;
-      if (!doneRef.current && phaseRef.current !== 'result') {
-        resolveRef.current(true);
-      }
+      if (doneRef.current) return;
+      const next = obstaclesRef.current.find((o) => o.kind === 'gate' && !o.resolved);
+      if (next) completeGateRef.current(next, 'cleared');
     }
   }, [cheatSignal]);
 
+  // Keyboard steering.
+  useEffect(() => {
+    const applyKeys = () => {
+      const left = keysDownRef.current.has('left');
+      const right = keysDownRef.current.has('right');
+      const dir = left && !right ? -1 : right && !left ? 1 : 0;
+      steerDirRef.current = dir as -1 | 0 | 1;
+      setSteerDir(dir as -1 | 0 | 1);
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keysDownRef.current.add('left');
+      else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keysDownRef.current.add('right');
+      else return;
+      applyKeys();
+    };
+    const onKeyUp = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keysDownRef.current.delete('left');
+      else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keysDownRef.current.delete('right');
+      else return;
+      applyKeys();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+    };
+  }, []);
+
+  const setTargetFromClientX = useCallback((clientX: number) => {
+    const rect = stageRef.current?.getBoundingClientRect();
+    if (!rect || rect.width <= 0) return;
+    targetXRef.current = clamp(
+      ((clientX - rect.left) / rect.width) * FIELD_W,
+      SKIER_MIN_X,
+      SKIER_MAX_X,
+    );
+  }, []);
+
   const pointerSupported =
     typeof window !== 'undefined' && 'PointerEvent' in window;
-
-  const toFieldDelta = (clientX: number, clientY: number, start: { x: number; y: number }) => {
-    const rect = stageRef.current?.getBoundingClientRect();
-    const scaleX = rect && rect.width > 0 ? FIELD_W / rect.width : 1;
-    const scaleY = rect && rect.height > 0 ? FIELD_H / rect.height : 1;
-    const dxPx = clientX - start.x;
-    const dyPx = clientY - start.y;
-    return { dxPx, dyPx, dx: dxPx * scaleX, dy: dyPx * scaleY };
-  };
-
-  const beginAim = (clientX: number, clientY: number) => {
-    if (paused || phase !== 'aim' || doneRef.current) return;
-    pointerStartRef.current = { x: clientX, y: clientY };
-    setAim({ power: 0, vx: 0, vy: 0, dxPx: 0, dyPx: 0 });
-    setPreview([]);
-  };
-
-  const moveAim = (clientX: number, clientY: number) => {
-    const start = pointerStartRef.current;
-    if (!start || paused || phase !== 'aim') return;
-    const { dxPx, dyPx, dx, dy } = toFieldDelta(clientX, clientY, start);
-    const dragPx = Math.hypot(dxPx, dyPx);
-    const power = clamp((dragPx - 8) / MAX_DRAG_PX, 0, 1);
-    if (!aimIsValid(dx, dy)) {
-      setAim({ power, vx: 0, vy: 0, dxPx, dyPx });
-      setPreview([]);
-      return;
-    }
-    const velocity = shotVelocity(dx, dy, dragPx);
-    setAim({ power, vx: velocity.x, vy: velocity.y, dxPx, dyPx });
-    setPreview(simulateArc(velocity.x, velocity.y, windRef.current));
-  };
-
-  const endAim = (clientX: number, clientY: number) => {
-    const start = pointerStartRef.current;
-    if (!start) return;
-    pointerStartRef.current = null;
-    if (paused || phase !== 'aim') {
-      setAim(null);
-      setPreview([]);
-      return;
-    }
-    const { dxPx, dyPx, dx, dy } = toFieldDelta(clientX, clientY, start);
-    const dragPx = Math.hypot(dxPx, dyPx);
-    if (dragPx < MIN_DRAG_PX || !aimIsValid(dx, dy)) {
-      setAim(null);
-      setPreview([]);
-      return;
-    }
-    const velocity = shotVelocity(dx, dy, dragPx);
-    setAim(null);
-    setPreview([]);
-    resolvedRef.current = false;
-    ballRef.current = { x: BALL_START.x, y: BALL_START.y, vx: velocity.x, vy: velocity.y };
-    setBall({ x: BALL_START.x, y: BALL_START.y });
-    shotClockRef.current = cfg.shotClockMs;
-    setShotMsLeft(cfg.shotClockMs);
-    phaseRef.current = 'flight';
-    setPhase('flight');
-    soundFx.whistle();
-  };
-
-  const cancelAim = () => {
-    pointerStartRef.current = null;
-    setAim(null);
-    setPreview([]);
-  };
 
   const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     try {
       event.currentTarget.setPointerCapture?.(event.pointerId);
     } catch {
-      // Synthetic pointers (and some browsers) may reject capture.
+      // Synthetic pointers may reject capture.
     }
-    beginAim(event.clientX, event.clientY);
+    if (paused || doneRef.current) return;
+    pointerActiveRef.current = true;
+    setTargetFromClientX(event.clientX);
   };
-
   const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
-    moveAim(event.clientX, event.clientY);
+    if (!pointerActiveRef.current || paused) return;
+    setTargetFromClientX(event.clientX);
   };
-
   const handlePointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
-    endAim(event.clientX, event.clientY);
+    pointerActiveRef.current = false;
+    if (!paused) setTargetFromClientX(event.clientX);
   };
-
   const handleMouseDown = (event: ReactMouseEvent<HTMLDivElement>) => {
-    beginAim(event.clientX, event.clientY);
+    if (paused || doneRef.current) return;
+    pointerActiveRef.current = true;
+    setTargetFromClientX(event.clientX);
   };
-
   const handleMouseMove = (event: ReactMouseEvent<HTMLDivElement>) => {
-    moveAim(event.clientX, event.clientY);
+    if (!pointerActiveRef.current || paused) return;
+    setTargetFromClientX(event.clientX);
   };
-
   const handleMouseUp = (event: ReactMouseEvent<HTMLDivElement>) => {
-    endAim(event.clientX, event.clientY);
+    pointerActiveRef.current = false;
+    if (!paused) setTargetFromClientX(event.clientX);
   };
 
-  const clockSeconds = Math.max(0, Math.ceil(shotMsLeft / 1000));
-  const clockUrgent = clockSeconds <= 2;
-  const ballLeft = (ball.x / FIELD_W) * 100;
-  const ballTop = (ball.y / FIELD_H) * 100;
-  const ballSpin = ball.x * 4;
-  const showHint = phase === 'aim' && shots === 0 && !aim;
-  const windBars = Math.min(3, Math.ceil(Math.abs(wind) * 3));
-  const scoreNow = target > 0 ? Math.round((made / target) * 100) : 0;
-
-  let previewDist: number | null = null;
-  if (preview.length > 1) {
-    let nearestIdx = 0;
-    for (let i = 1; i < preview.length; i++) {
-      if (Math.abs(preview[i].x - HOOP_X) < Math.abs(preview[nearestIdx].x - HOOP_X)) {
-        nearestIdx = i;
-      }
+  const pressSteer = (dir: -1 | 1) => {
+    steerDirRef.current = dir;
+    setSteerDir(dir);
+    soundFx.tap();
+  };
+  const releaseSteer = (dir: -1 | 1) => {
+    if (steerDirRef.current === dir) {
+      steerDirRef.current = 0;
+      setSteerDir(0);
     }
-    const timeToHoop = nearestIdx * 0.032;
-    const predictedHoopY =
-      cfg.hoopSpeed === 0
-        ? HOOP_BASE_Y
-        : HOOP_BASE_Y +
-          Math.sin((hoopTimeRef.current + timeToHoop) * cfg.hoopSpeed) * cfg.hoopRange;
-    previewDist = Math.hypot(
-      preview[nearestIdx].x - HOOP_X,
-      preview[nearestIdx].y - predictedHoopY
-    );
-  }
-  const previewOnTarget = previewDist !== null && previewDist <= cfg.rimHalfWidth;
-  const previewNear = previewDist !== null && previewDist <= cfg.rimHalfWidth + 16;
-  const previewColor = previewOnTarget
-    ? '#4ade80'
-    : previewNear
-      ? '#fde047'
-      : 'rgba(248, 113, 113, 0.9)';
-  const previewQuality = previewOnTarget ? 'on' : previewNear ? 'near' : 'off';
+  };
+
+  const scoreNow = target > 0 ? Math.round((cleared / target) * 100) : 0;
+  const skierLeft = (skierX / FIELD_W) * 100;
+  const skierTop = (SKIER_Y / FIELD_H) * 100;
+  const finishDist = FIRST_GATE_DIST + (cfg.gates - 1) * cfg.gateSpacing + 190;
+  const finishY = SKIER_Y - (finishDist - dist);
+
+  const visibleObstacles = obstacles.filter((obs) => {
+    const y = SKIER_Y - (obs.dist - dist);
+    return y > -50 && y < FIELD_H + 40 && !doneRef.current;
+  });
+
+  const feedbackText =
+    feedback === 'gate'
+      ? translate(language, 'ui.correctBtn')
+      : feedback === 'miss' || feedback === 'crash'
+        ? translate(language, 'ui.wrongBtn')
+        : feedback === 'air'
+          ? translate(language, 'ui.perfectHit')
+          : '';
 
   return (
     <div className={styles.wrap}>
       <div className={styles.statusRow}>
         <span className={styles.waveChip}>
           {translate(language, 'ui.waveLabel', {
-            current: Math.min(target, shots + 1),
+            current: Math.min(target, gatesDone + 1),
             total: target,
           })}
         </span>
@@ -564,7 +532,7 @@ export function PeGame({
             <span
               key={i}
               className={`${styles.shotPip} ${
-                i < made ? styles.shotMade : i < shots ? styles.shotMissed : ''
+                i < cleared ? styles.shotMade : i < gatesDone ? styles.shotMissed : ''
               }`}
             >
               <span className={styles.pipSeamA} />
@@ -573,242 +541,170 @@ export function PeGame({
           ))}
         </div>
         <span className={styles.scoreText} aria-hidden="true">
-          {made}/{target} · {scoreNow}%
+          {cleared}/{target} · {scoreNow}%
         </span>
       </div>
 
       <div
         ref={stageRef}
-        className={`${styles.court} ${
-          flash === 'ok' ? styles.courtOk : flash === 'err' ? styles.courtErr : ''
-        } ${paused ? styles.courtPaused : ''}`}
-        data-court="true"
-        data-phase={phase}
-        data-aim={aim ? 'true' : undefined}
-        data-preview={preview.length > 1 ? 'true' : undefined}
-        data-quality={preview.length > 1 ? previewQuality : undefined}
+        className={`${styles.slopeStage} ${
+          flash === 'ok' ? styles.slopeOk : flash === 'err' ? styles.slopeErr : ''
+        } ${paused ? styles.slopePaused : ''}`}
+        data-slope="true"
+        data-phase="ski"
         aria-label={translate(language, `minigames.variants.${variantKey}.how`)}
         role="application"
         onPointerDown={pointerSupported ? handlePointerDown : undefined}
         onPointerMove={pointerSupported ? handlePointerMove : undefined}
         onPointerUp={pointerSupported ? handlePointerUp : undefined}
-        onPointerCancel={pointerSupported ? cancelAim : undefined}
+        onPointerCancel={() => {
+          pointerActiveRef.current = false;
+        }}
         onMouseDown={!pointerSupported ? handleMouseDown : undefined}
         onMouseMove={!pointerSupported ? handleMouseMove : undefined}
         onMouseUp={!pointerSupported ? handleMouseUp : undefined}
-        onMouseLeave={!pointerSupported ? cancelAim : undefined}
+        onMouseLeave={!pointerSupported ? () => (pointerActiveRef.current = false) : undefined}
       >
         <span className={styles.modeRibbon}>
           {translate(language, `minigames.variants.${variantKey}.name`)}
         </span>
-        <svg className={styles.scene} viewBox={`0 0 ${FIELD_W} ${FIELD_H}`} aria-hidden="true">          <defs>
-            <linearGradient id="peWall" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#0f172a" />
-              <stop offset="45%" stopColor="#172554" />
-              <stop offset="100%" stopColor="#1e3a8a" />
-            </linearGradient>
-            <linearGradient id="peFloor" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#f59e0b" />
-              <stop offset="55%" stopColor="#b45309" />
-              <stop offset="100%" stopColor="#7c2d12" />
-            </linearGradient>
-            <linearGradient id="pePole" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#cbd5e1" />
-              <stop offset="55%" stopColor="#64748b" />
-              <stop offset="100%" stopColor="#334155" />
-            </linearGradient>
-            <linearGradient id="peBoard" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#ffffff" />
-              <stop offset="100%" stopColor="#cbd5e1" />
-            </linearGradient>
-            <radialGradient id="peSpot" cx="50%" cy="0%" r="80%">
-              <stop offset="0%" stopColor="#fbbf24" stopOpacity="0.45" />
-              <stop offset="100%" stopColor="#fbbf24" stopOpacity="0" />
-            </radialGradient>
-          </defs>
-
-          <rect width={FIELD_W} height={FIELD_H} fill="url(#peWall)" />
-          <rect y="0" width={FIELD_W} height="206" fill="url(#peSpot)" opacity="0.55" />
-
-          {Array.from({ length: 18 }, (_, i) => (
-            <circle
-              key={i}
-              cx={12 + i * 26}
-              cy={34 + (i % 3) * 12}
-              r={7}
-              fill={CROWD_COLORS[i % CROWD_COLORS.length]}
-              opacity="0.75"
-              className={i % 3 === 0 ? styles.crowdBounce : undefined}
-              style={{ animationDelay: `${(i % 6) * 0.16}s` }}
-            />
-          ))}
-          {Array.from({ length: 14 }, (_, i) => (
-            <circle
-              key={`b-${i}`}
-              cx={26 + i * 33}
-              cy={72 + ((i + 1) % 2) * 10}
-              r={5}
-              fill={CROWD_COLORS[(i + 2) % CROWD_COLORS.length]}
-              opacity="0.45"
-            />
-          ))}
-
-          <rect y="196" width={FIELD_W} height={FIELD_H - 196} fill="url(#peFloor)" />
-          <line x1="0" y1="196" x2={FIELD_W} y2="196" stroke="#fde68a" strokeWidth="3" />
-          <line x1="0" y1="232" x2={FIELD_W} y2="232" stroke="rgba(255,255,255,0.35)" strokeWidth="2" />
-          <line x1="0" y1="256" x2={FIELD_W} y2="256" stroke="rgba(255,255,255,0.22)" strokeWidth="2" />
-          <path d="M120 270 Q170 210 260 210 Q350 210 400 270" fill="none" stroke="rgba(255,255,255,0.35)" strokeWidth="2" />
-          <rect x="242" y="210" width="116" height="60" fill="none" stroke="rgba(255,255,255,0.28)" strokeWidth="2" />
-
-          <rect x="454" y="20" width="10" height="186" rx="5" fill="url(#pePole)" />
-          <rect x="446" y="198" width="26" height="10" rx="4" fill="#334155" />
-
-          <g data-hoop="true" transform={`translate(0 ${hoopY - HOOP_BASE_Y})`}>
-            <rect x="438" y={HOOP_BASE_Y - 6} width="22" height="9" rx="4" fill="#64748b" />
-            <rect
-              x="436"
-              y={HOOP_BASE_Y - 54}
-              width="10"
-              height="108"
-              rx="3"
-              fill="url(#peBoard)"
-              stroke="#475569"
-              strokeWidth="2.5"
-            />
-            <rect x="437" y={HOOP_BASE_Y - 14} width="8" height="28" rx="2" fill="#ef4444" opacity="0.9" />
-            <line
-              x1={HOOP_X}
-              y1={HOOP_BASE_Y}
-              x2="440"
-              y2={HOOP_BASE_Y}
-              stroke="#ef4444"
-              strokeWidth="6"
-              strokeLinecap="round"
-            />
-            <circle cx={HOOP_X} cy={HOOP_BASE_Y} r="4" fill="#fca5a5" />
-            <g key={netKey} className={netKey > 0 ? styles.netSwish : undefined}>
-              <path
-                d={`M400 ${HOOP_BASE_Y + 2} L437 ${HOOP_BASE_Y + 2} L424 ${HOOP_BASE_Y + 40} L412 ${HOOP_BASE_Y + 40} Z`}
-                fill="rgba(255,255,255,0.16)"
-                stroke="rgba(255,255,255,0.75)"
-                strokeWidth="1.2"
-              />
-              <path
-                d={`M406 ${HOOP_BASE_Y + 4} L416 ${HOOP_BASE_Y + 38} M414 ${HOOP_BASE_Y + 4} L420 ${HOOP_BASE_Y + 38} M422 ${HOOP_BASE_Y + 4} L424 ${HOOP_BASE_Y + 38} M430 ${HOOP_BASE_Y + 4} L428 ${HOOP_BASE_Y + 38}`}
-                stroke="rgba(255,255,255,0.55)"
-                strokeWidth="1"
-                fill="none"
-              />
-              <path
-                d={`M403 ${HOOP_BASE_Y + 18} Q418 ${HOOP_BASE_Y + 24} 434 ${HOOP_BASE_Y + 18} M408 ${HOOP_BASE_Y + 31} Q418 ${HOOP_BASE_Y + 36} 428 ${HOOP_BASE_Y + 31}`}
-                stroke="rgba(255,255,255,0.45)"
-                strokeWidth="1"
-                fill="none"
-              />
-            </g>
-          </g>
-
-          {showHint && (
-            <path
-              d="M92 208 Q210 34 396 78"
-              fill="none"
-              stroke="rgba(253,224,71,0.75)"
-              strokeWidth="2.5"
-              strokeDasharray="6 9"
-              strokeLinecap="round"
-              className={styles.hintArc}
-            />
-          )}
-        </svg>
-
-        <span className={styles.shooter} aria-hidden="true">
-          <GameArtIcon id="pe_runner" className={styles.shooterArt} />
+        <span className={styles.slopeBg} aria-hidden="true">
+          <GameArtIcon id="pe_slope_bg" className={styles.slopeBgImg} />
         </span>
+        <span
+          className={styles.snowScroll}
+          aria-hidden="true"
+          style={{ backgroundPositionY: `${-dist}px` }}
+        />
+        <span className={styles.slopeShade} aria-hidden="true" />
 
-        {preview.length > 1 && (
-          <svg className={styles.previewLayer} viewBox={`0 0 ${FIELD_W} ${FIELD_H}`} aria-hidden="true">
-            <polyline
-              points={courtPoint(preview)}
-              fill="none"
-              stroke={previewColor}
-              strokeWidth="2.8"
-              strokeDasharray="4 7"
-              strokeLinecap="round"
-            />
-            {preview
-              .filter((_, i) => i % 5 === 0)
-              .map((p, i) => (
-                <circle key={i} cx={p.x} cy={p.y} r="3.2" fill={previewColor} opacity="0.9" />
-              ))}
-            <circle
-              cx={preview[preview.length - 1].x}
-              cy={preview[preview.length - 1].y}
-              r="5"
-              fill="none"
-              stroke={previewColor}
-              strokeWidth="2"
-            />
-          </svg>
+        {finishY > -30 && finishY < FIELD_H + 20 && (
+          <span
+            className={styles.finishStrip}
+            style={{ top: `${(finishY / FIELD_H) * 100}%` }}
+            aria-hidden="true"
+          >
+            <GameArtIcon id="pe_gate_flag" className={styles.finishFlag} />
+            <GameArtIcon id="pe_gate_flag" className={`${styles.finishFlag} ${styles.finishFlagRight}`} />
+          </span>
         )}
+
+        {visibleObstacles.map((obs) => {
+          const y = SKIER_Y - (obs.dist - dist);
+          const top = `${(y / FIELD_H) * 100}%`;
+          if (obs.kind === 'gate') {
+            const left = ((obs.x - cfg.gateHalfWidth) / FIELD_W) * 100;
+            const width = ((cfg.gateHalfWidth * 2) / FIELD_W) * 100;
+            return (
+              <span
+                key={obs.id}
+                data-gate={obs.gateIndex}
+                className={`${styles.gate} ${obs.resolved ? (obs.outcome === 'missed' ? styles.gateMissed : styles.gatePassed) : ''}`}
+                style={{ left: `${left}%`, width: `${width}%`, top }}
+                aria-hidden="true"
+              >
+                <span className={styles.gatePole} />
+                <span className={styles.gateBanner} />
+                <span className={styles.gatePole} />
+              </span>
+            );
+          }
+          if (obs.kind === 'ramp') {
+            return (
+              <span
+                key={obs.id}
+                className={styles.obstacleRamp}
+                style={{ left: `${(obs.x / FIELD_W) * 100}%`, top }}
+                aria-hidden="true"
+              >
+                <GameArtIcon id="pe_ramp" className={styles.obstacleArt} />
+              </span>
+            );
+          }
+          return (
+            <span
+              key={obs.id}
+              className={styles.obstacle}
+              style={{ left: `${(obs.x / FIELD_W) * 100}%`, top }}
+              aria-hidden="true"
+            >
+              <GameArtIcon id={obs.kind === 'rock' ? 'pe_rock' : 'pe_pine'} className={styles.obstacleArt} />
+            </span>
+          );
+        })}
 
         <span
-          className={`${styles.ballWrap} ${phase === 'flight' ? styles.ballFlight : ''}`}
-          style={{ left: `${ballLeft}%`, top: `${ballTop}%` }}
-          data-ball="true"
+          className={styles.skierShadow}
+          style={{
+            left: `${skierLeft}%`,
+            top: `${skierTop + 4.5}%`,
+            transform: `translateX(-50%) scale(${airborne ? 0.6 : 1})`,
+            opacity: airborne ? 0.22 : 0.4,
+          }}
+          aria-hidden="true"
+        />
+        <span
+          className={styles.skier}
+          style={{
+            left: `${skierLeft}%`,
+            top: `${skierTop}%`,
+            transform: `translate(-50%, -88%) rotate(${lean}deg) scale(${airborne ? 1.16 : 1})`,
+          }}
+          data-skier="true"
           aria-hidden="true"
         >
-          <span className={styles.ball} style={{ rotate: `${ballSpin}deg` }}>
-            <span className={styles.ballSeamA} />
-            <span className={styles.ballSeamB} />
-            <span className={styles.ballCurve} />
+          <span key={crashKey} className={crashKey ? styles.skierCrash : undefined}>
+            <GameArtIcon id="pe_skier" className={styles.skierArt} />
           </span>
         </span>
-
-        <span className={`${styles.shotClock} ${clockUrgent ? styles.shotClockUrgent : ''}`}>
-          <GameArtIcon id="item_stopwatch" className={styles.clockIcon} />
-          <span>{clockSeconds}s</span>
-        </span>
-
-        {cfg.windStrength > 0 && (
-          <span className={styles.windIndicator} data-wind="true">
-            <span className={styles.windLabel}>WIND</span>
-            <span className={`${styles.windArrow} ${wind >= 0 ? styles.windRight : styles.windLeft}`}>
-              {wind >= 0 ? '➜' : '➜'}
-            </span>
-            <span className={styles.windBars} aria-hidden="true">
-              {Array.from({ length: 3 }, (_, i) => (
-                <span key={i} className={i < windBars ? styles.windBarOn : ''} />
-              ))}
-            </span>
-          </span>
-        )}
-
-        {aim && (
-          <span className={styles.powerMeter} data-power>
-            <span className={styles.powerFill} style={{ width: `${Math.round(aim.power * 100)}%` }} />
-            <span className={styles.powerLabel}>{Math.round(aim.power * 100)}%</span>
-          </span>
-        )}
-
-        {result && (
-          <span
-            key={`${shots}-${result}`}
-            className={`${styles.resultPop} ${result === 'score' ? styles.resultScore : styles.resultMiss}`}
-            aria-live="polite"
-          >
-            {result === 'score' ? translate(language, 'ui.swish') : translate(language, 'ui.missLabel')}
-            {result === 'score' && combo >= 2 ? <span className={styles.comboX}>×{combo}</span> : null}
-          </span>
-        )}
-
-        {showHint && (
-          <span className={styles.dragHint}>
-            <span className={styles.dragHintBall} aria-hidden="true" />
-            {translate(language, 'ui.dragShootHint')}
-          </span>
-        )}
 
         <FxLayer bursts={bursts} />
+      </div>
+
+      <div
+        className={`${styles.feedback} ${
+          feedback === 'gate' || feedback === 'air'
+            ? styles.feedbackOk
+            : feedback
+              ? styles.feedbackErr
+              : ''
+        }`}
+        aria-live="polite"
+      >
+        {feedbackText}
+      </div>
+
+      <div className={styles.steerRow}>
+        <button
+          type="button"
+          className={`${styles.steerBtn} ${styles.steerLeftBtn} ${steerDir === -1 ? styles.steerActive : ''}`}
+          aria-label={translate(language, 'ui.steerLeftBtn')}
+          onPointerDown={() => pressSteer(-1)}
+          onPointerUp={() => releaseSteer(-1)}
+          onPointerLeave={() => releaseSteer(-1)}
+          onPointerCancel={() => releaseSteer(-1)}
+          onMouseDown={() => pressSteer(-1)}
+          onMouseUp={() => releaseSteer(-1)}
+          onMouseLeave={() => releaseSteer(-1)}
+        >
+          <span aria-hidden="true"> ◀ </span>
+          {translate(language, 'ui.steerLeftBtn')}
+        </button>
+        <button
+          type="button"
+          className={`${styles.steerBtn} ${styles.steerRightBtn} ${steerDir === 1 ? styles.steerActive : ''}`}
+          aria-label={translate(language, 'ui.steerRightBtn')}
+          onPointerDown={() => pressSteer(1)}
+          onPointerUp={() => releaseSteer(1)}
+          onPointerLeave={() => releaseSteer(1)}
+          onPointerCancel={() => releaseSteer(1)}
+          onMouseDown={() => pressSteer(1)}
+          onMouseUp={() => releaseSteer(1)}
+          onMouseLeave={() => releaseSteer(1)}
+        >
+          {translate(language, 'ui.steerRightBtn')}
+          <span aria-hidden="true"> ▶ </span>
+        </button>
       </div>
     </div>
   );

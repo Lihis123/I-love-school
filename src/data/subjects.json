@@ -40,7 +40,7 @@
     "category": "action",
     "minGrade": 4,
     "maxGrade": 6,
-    "baseDurationSeconds": 30,
+    "baseDurationSeconds": 24,
     "tierAssets": {
       "1": "subject_pe_t2",
       "2": "subject_pe_t2",

@@ -18,14 +18,14 @@
 .waveChip {
   flex-shrink: 0;
   white-space: nowrap;
-  background: linear-gradient(180deg, #dcfce7, #bbf7d0);
-  border: 2px solid #4ade80;
-  color: #14532d;
+  background: linear-gradient(180deg, #e0f2fe, #bae6fd);
+  border: 2px solid #38bdf8;
+  color: #075985;
   padding: 3px 10px;
   border-radius: var(--radius-pill);
   font-weight: 900;
   font-size: 0.76rem;
-  box-shadow: inset 0 1px 0 #fff;
+  box-shadow: inset 0 1px 0 #fff, 0 2px 0 #075985;
 }
 
 .statusRight {
@@ -80,11 +80,11 @@
 }
 
 .streakDots > .dotLit {
-  background: linear-gradient(90deg, #fbbf24, #f97316);
-  box-shadow: 0 0 6px rgba(249, 115, 22, 0.75);
+  background: linear-gradient(90deg, #38bdf8, #2563eb);
+  box-shadow: 0 0 6px rgba(56, 189, 248, 0.75);
 }
 
-/* ---------- Shot progress ---------- */
+/* ---------- Gate progress ---------- */
 
 .trackArea {
   display: flex;
@@ -104,27 +104,20 @@
 
 .shotPip {
   position: relative;
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
-  background: radial-gradient(circle at 34% 28%, #fdba74, #f97316 58%, #9a3412 100%);
-  border: 2px solid #7c2d12;
+  background: radial-gradient(circle at 34% 28%, #fda4af, #e11d48 60%, #881337 100%);
+  border: 2px solid #881337;
   box-shadow: inset -2px -2px 4px rgba(0, 0, 0, 0.25);
-  opacity: 0.28;
+  opacity: 0.3;
   transition: opacity 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
-}
-
-.shotPip:nth-child(even) {
-  transform: rotate(16deg);
-}
-
-.shotPip:nth-child(odd) {
-  transform: rotate(-12deg);
 }
 
 .shotMade {
   opacity: 1;
   border-color: #15803d;
+  background: radial-gradient(circle at 34% 28%, #86efac, #16a34a 60%, #14532d 100%);
   box-shadow:
     0 0 0 2px rgba(74, 222, 128, 0.45),
     0 0 10px rgba(74, 222, 128, 0.6),
@@ -132,7 +125,7 @@
 }
 
 .shotMissed {
-  opacity: 0.65;
+  opacity: 0.55;
   background: radial-gradient(circle at 34% 28%, #94a3b8, #475569 60%, #1e293b 100%);
   border-color: #334155;
 }
@@ -140,7 +133,7 @@
 .pipSeamA,
 .pipSeamB {
   position: absolute;
-  background: rgba(60, 30, 8, 0.7);
+  background: rgba(255, 255, 255, 0.55);
   pointer-events: none;
 }
 
@@ -164,96 +157,101 @@
   font-family: var(--font-mono);
   font-size: 0.7rem;
   font-weight: 900;
-  color: #475569;
-  background: linear-gradient(180deg, #f8fafc, #e2e8f0);
-  border: 1px solid #cbd5e1;
+  color: #075985;
+  background: linear-gradient(180deg, #f0f9ff, #e0f2fe);
+  border: 1px solid #7dd3fc;
   border-radius: var(--radius-pill);
   padding: 3px 9px;
   white-space: nowrap;
 }
 
-/* ---------- Court ---------- */
+/* ---------- Slope stage ---------- */
 
-.court {
+.slopeStage {
   position: relative;
   width: 100%;
   aspect-ratio: 480 / 270;
   border-radius: 22px;
-  border: 3px solid #f59e0b;
-  background: #0f172a;
+  border: 3px solid #38bdf8;
+  background: linear-gradient(180deg, #bae6fd, #e0f2fe 55%, #ffffff);
   overflow: hidden;
   isolation: isolate;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
-  cursor: crosshair;
+  cursor: grab;
   box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.18),
-    0 10px 22px rgba(15, 23, 42, 0.34);
+    inset 0 2px 0 rgba(255, 255, 255, 0.6),
+    inset 0 -18px 28px rgba(56, 189, 248, 0.18),
+    0 10px 22px rgba(2, 132, 199, 0.22);
   transition: box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
-.courtOk {
+.slopeStage:active {
+  cursor: grabbing;
+}
+
+.slopeOk {
   border-color: #4ade80;
   box-shadow:
     inset 0 0 0 3px rgba(74, 222, 128, 0.45),
-    0 0 24px rgba(74, 222, 128, 0.55),
-    0 10px 22px rgba(15, 23, 42, 0.34);
+    0 0 24px rgba(74, 222, 128, 0.5),
+    0 10px 22px rgba(2, 132, 199, 0.22);
 }
 
-.courtErr {
+.slopeErr {
   border-color: #f87171;
   box-shadow:
     inset 0 0 0 3px rgba(248, 113, 113, 0.4),
-    0 0 20px rgba(239, 68, 68, 0.5),
-    0 10px 22px rgba(15, 23, 42, 0.34);
+    0 0 20px rgba(239, 68, 68, 0.45),
+    0 10px 22px rgba(2, 132, 199, 0.22);
 }
 
-.courtPaused {
+.slopePaused {
   filter: saturate(0.75);
 }
 
-.scene {
+.slopeBg {
   position: absolute;
   inset: 0;
+  pointer-events: none;
+}
+
+.slopeBgImg {
   width: 100%;
   height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
   display: block;
-  pointer-events: none;
 }
 
-.crowdBounce {
-  transform-box: fill-box;
-  transform-origin: center bottom;
-  animation: crowdJump 2.2s ease-in-out infinite;
-}
-
-@keyframes crowdJump {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-3px); }
-}
-
-.shooter {
+.snowScroll {
   position: absolute;
-  left: 4%;
-  bottom: 1%;
-  width: 17%;
-  z-index: 3;
+  inset: 0;
   pointer-events: none;
-  filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.35));
-  animation: shooterIdle 1.8s ease-in-out infinite;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      transparent 0 46px,
+      rgba(125, 211, 252, 0.22) 46px 52px,
+      transparent 52px 96px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 118px,
+      rgba(255, 255, 255, 0.35) 118px 122px,
+      transparent 122px 240px
+    );
+  opacity: 0.9;
 }
 
-.shooterArt {
-  width: 100%;
-  height: auto;
-  display: block;
-  object-fit: contain;
-}
-
-@keyframes shooterIdle {
-  0%, 100% { transform: translateY(0) rotate(-1deg); }
-  50% { transform: translateY(-3px) rotate(1.5deg); }
+.slopeShade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(12, 74, 110, 0.28), transparent 14%, transparent 86%, rgba(12, 74, 110, 0.28)),
+    linear-gradient(180deg, transparent 62%, rgba(255, 255, 255, 0.35));
 }
 
 .modeRibbon {
@@ -261,372 +259,240 @@
   top: 0;
   left: 50%;
   transform: translateX(-50%);
-  background: linear-gradient(180deg, #fef08a, #f59e0b);
-  color: #422006;
-  font-size: 0.62rem;
-  font-weight: 900;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  padding: 5px 16px 6px;
-  border-radius: 0 0 12px 12px;
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
-  white-space: nowrap;
-  z-index: 8;
-  pointer-events: none;
-}
-
-.previewLayer {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 4;
-}
-
-.hintArc {
-  animation: hintDash 1.4s linear infinite;
-}
-
-@keyframes hintDash {
-  0% { stroke-dashoffset: 0; }
-  100% { stroke-dashoffset: -30; }
-}
-
-/* ---------- Ball ---------- */
-
-.ballWrap {
-  position: absolute;
-  width: 5.6%;
-  aspect-ratio: 1;
-  transform: translate(-50%, -50%);
-  z-index: 5;
-  pointer-events: none;
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
-}
-
-.court[data-phase='aim']:not([data-aim='true']) .ballWrap::before {
-  content: '';
-  position: absolute;
-  inset: -8px;
-  border-radius: 50%;
-  border: 2px dashed rgba(253, 224, 71, 0.85);
-  box-shadow: 0 0 12px rgba(253, 224, 71, 0.45);
-  animation: ballHalo 1.5s ease-in-out infinite;
-}
-
-@keyframes ballHalo {
-  0%, 100% { transform: scale(0.92); opacity: 0.45; }
-  50% { transform: scale(1.12); opacity: 0.95; }
-}
-
-.court[data-phase='aim'] {
-  cursor: grab;
-}
-
-.court[data-aim='true'] {
-  cursor: grabbing;
-}
-
-.ballFlight {
-  filter: drop-shadow(0 0 9px rgba(251, 191, 36, 0.8)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
-}
-
-.ball {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 32% 26%, #fdba74 0%, #f97316 44%, #c2410c 82%, #7c2d12 100%);
-  border: 2px solid #7c2d12;
-  box-shadow:
-    inset -3px -4px 6px rgba(0, 0, 0, 0.3),
-    inset 2px 2px 4px rgba(255, 255, 255, 0.45);
-  transition: rotate 0.08s linear;
-}
-
-.ballSeamA,
-.ballSeamB {
-  position: absolute;
-  background: rgba(60, 30, 8, 0.8);
-}
-
-.ballSeamA {
-  left: 50%;
-  top: 1px;
-  bottom: 1px;
-  width: 1.5px;
-  transform: translateX(-50%);
-}
-
-.ballSeamB {
-  top: 50%;
-  left: 1px;
-  right: 1px;
-  height: 1.5px;
-  transform: translateY(-50%);
-}
-
-.ballCurve {
-  position: absolute;
-  left: 26%;
-  right: 26%;
-  top: 3%;
-  bottom: 3%;
-  border-radius: 50%;
-  border: 1.5px solid rgba(60, 30, 8, 0.7);
-}
-
-/* ---------- HUD ---------- */
-
-.shotClock {
-  position: absolute;
-  top: 9px;
-  left: 9px;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 8px 3px 4px;
-  border-radius: var(--radius-pill);
-  background: rgba(2, 6, 23, 0.75);
-  border: 1px solid rgba(148, 163, 184, 0.45);
-  color: #e2e8f0;
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  font-weight: 900;
-  z-index: 7;
-  pointer-events: none;
-}
-
-.shotClockUrgent {
-  color: #fecaca;
-  border-color: #ef4444;
-  background: rgba(69, 10, 10, 0.82);
-  animation: clockPulse 0.7s ease-in-out infinite;
-}
-
-@keyframes clockPulse {
-  0%, 100% { box-shadow: 0 0 0 rgba(239, 68, 68, 0); }
-  50% { box-shadow: 0 0 12px rgba(239, 68, 68, 0.8); }
-}
-
-.clockIcon {
-  width: 17px;
-  height: 17px;
-  display: block;
-}
-
-.windIndicator {
-  position: absolute;
-  bottom: 9px;
-  right: 9px;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 8px;
-  border-radius: var(--radius-pill);
-  background: rgba(2, 6, 23, 0.72);
-  border: 1px solid rgba(125, 211, 252, 0.45);
-  color: #bae6fd;
-  font-family: var(--font-mono);
-  font-size: 0.6rem;
+  background: linear-gradient(180deg, #38bdf8, #0284c7);
+  color: #fff;
+  font-size: 0.68rem;
   font-weight: 900;
   letter-spacing: 0.08em;
-  z-index: 7;
-  pointer-events: none;
+  text-transform: uppercase;
+  padding: 5px 16px 6px;
+  border-radius: 0 0 14px 14px;
+  box-shadow: 0 3px 8px rgba(2, 132, 199, 0.45);
+  white-space: nowrap;
+  z-index: 6;
+  text-shadow: 0 1px 1px rgba(3, 105, 161, 0.5);
 }
 
-.windLabel {
+/* ---------- Obstacles & gates ---------- */
+
+.gate {
+  position: absolute;
+  height: 26%;
+  transform: translateY(-62%);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.gatePole {
+  width: 7px;
+  min-width: 5px;
+  align-self: stretch;
+  border-radius: 5px;
+  background: linear-gradient(180deg, #f87171, #dc2626 60%, #991b1b);
+  border: 1.5px solid #7f1d1d;
+  box-shadow: 0 3px 5px rgba(12, 74, 110, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+.gateBanner {
+  flex: 1;
+  margin-top: 7%;
+  height: 13%;
+  border-radius: 4px;
+  background: repeating-linear-gradient(90deg, #ef4444 0 8px, #ffffff 8px 16px);
+  border: 1.5px solid rgba(136, 19, 55, 0.7);
+  box-shadow: 0 2px 5px rgba(12, 74, 110, 0.3);
+}
+
+.gatePassed .gateBanner {
+  background: repeating-linear-gradient(90deg, #22c55e 0 8px, #ffffff 8px 16px);
+  border-color: rgba(20, 83, 45, 0.7);
+}
+
+.gatePassed {
   opacity: 0.75;
 }
 
-.windArrow {
-  display: inline-block;
-  font-size: 0.9rem;
-  line-height: 1;
-  color: #7dd3fc;
-  transition: transform 0.2s ease;
+.gateMissed {
+  opacity: 0.45;
+  filter: grayscale(0.7);
 }
 
-.windLeft {
+.obstacle {
+  position: absolute;
+  width: 13.5%;
+  transform: translate(-50%, -72%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.obstacleRamp {
+  position: absolute;
+  width: 21%;
+  transform: translate(-50%, -78%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.obstacleArt {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 4px 4px rgba(12, 74, 110, 0.35));
+}
+
+.finishStrip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 12px;
+  transform: translateY(-50%);
+  background: repeating-linear-gradient(90deg, #0f172a 0 14px, #ffffff 14px 28px);
+  border-top: 2px solid #0f172a;
+  border-bottom: 2px solid #0f172a;
+  opacity: 0.9;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.finishFlag {
+  position: absolute;
+  bottom: 100%;
+  left: 6px;
+  width: 34px;
+  height: 44px;
+  object-fit: contain;
+  object-position: bottom left;
+}
+
+.finishFlagRight {
+  left: auto;
+  right: 6px;
   transform: scaleX(-1);
 }
 
-.windBars {
-  display: inline-flex;
-  align-items: flex-end;
-  gap: 2px;
-}
+/* ---------- Skier ---------- */
 
-.windBars > span {
-  width: 3px;
-  height: 6px;
-  border-radius: 1px;
-  background: rgba(125, 211, 252, 0.25);
-}
-
-.windBars > span:nth-child(2) { height: 9px; }
-.windBars > span:nth-child(3) { height: 12px; }
-
-.windBars > .windBarOn {
-  background: #7dd3fc;
-  box-shadow: 0 0 5px rgba(125, 211, 252, 0.8);
-}
-
-.powerMeter {
+.skierShadow {
   position: absolute;
-  left: 9px;
-  bottom: 9px;
-  width: 130px;
-  height: 17px;
-  border-radius: 9px;
-  background: rgba(2, 6, 23, 0.72);
-  border: 1px solid rgba(148, 163, 184, 0.45);
-  overflow: hidden;
-  z-index: 7;
-  pointer-events: none;
-}
-
-.powerFill {
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  border-radius: 9px;
-  background: linear-gradient(90deg, #22c55e, #facc15 58%, #f97316);
-  box-shadow: 0 0 8px rgba(250, 204, 21, 0.75);
-  transition: width 0.04s linear;
-}
-
-.powerLabel {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-mono);
-  font-size: 0.58rem;
-  font-weight: 900;
-  color: #fff;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
-}
-
-.dragHint {
-  position: absolute;
-  left: 50%;
-  bottom: 9px;
-  transform: translateX(-50%);
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 11px;
-  border-radius: var(--radius-pill);
-  background: rgba(2, 6, 23, 0.72);
-  border: 1px solid rgba(253, 224, 71, 0.45);
-  color: #fef3c7;
-  font-size: 0.66rem;
-  font-weight: 800;
-  white-space: nowrap;
-  z-index: 7;
-  pointer-events: none;
-  animation: hintPulse 1.5s ease-in-out infinite;
-}
-
-@keyframes hintPulse {
-  0%, 100% { opacity: 0.72; transform: translateX(-50%) translateY(0); }
-  50% { opacity: 1; transform: translateX(-50%) translateY(-2px); }
-}
-
-.dragHintBall {
-  width: 12px;
-  height: 12px;
+  width: 13%;
+  height: 3.2%;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fdba74, #f97316 60%, #9a3412);
-  border: 1px solid #7c2d12;
-  flex-shrink: 0;
-}
-
-.resultPop {
-  position: absolute;
-  left: 50%;
-  top: 42%;
-  transform: translate(-50%, -50%);
-  padding: 5px 14px;
-  border-radius: var(--radius-pill);
-  font-size: 1.25rem;
-  font-weight: 900;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
-  z-index: 8;
+  background: radial-gradient(ellipse at center, rgba(12, 74, 110, 0.55), transparent 70%);
   pointer-events: none;
-  animation: resultPopIn 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
+  z-index: 3;
+  transition: opacity 0.15s ease;
 }
 
-.resultScore {
-  background: linear-gradient(180deg, #fef08a, #f59e0b);
-  color: #422006;
-  border: 2px solid #fde68a;
-  box-shadow: 0 0 22px rgba(251, 191, 36, 0.95);
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+.skier {
+  position: absolute;
+  width: 19%;
+  z-index: 4;
+  pointer-events: none;
+  filter: drop-shadow(0 5px 5px rgba(12, 74, 110, 0.35));
+  transition: transform 0.08s linear;
 }
 
-.resultMiss {
-  background: linear-gradient(180deg, #fca5a5, #dc2626);
+.skierArt {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: contain;
+  animation: skierBob 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes skierBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2.5%); }
+}
+
+.skierCrash {
+  display: block;
+  animation: skierCrashSpin 420ms ease-out both;
+}
+
+@keyframes skierCrashSpin {
+  0% { transform: rotate(0deg); }
+  30% { transform: rotate(-24deg) translateY(2px); }
+  60% { transform: rotate(14deg); }
+  100% { transform: rotate(0deg); }
+}
+
+/* ---------- Feedback + steering ---------- */
+
+.feedback {
+  text-align: center;
+  font-weight: 900;
+  min-height: 20px;
+  font-size: 0.95rem;
+  color: transparent;
+}
+
+.feedbackOk {
+  color: var(--accent-success);
+}
+
+.feedbackErr {
+  color: var(--accent-danger);
+}
+
+.steerRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.steerBtn {
+  min-height: 58px;
+  border-radius: 20px;
+  font-size: 1.08rem;
+  font-weight: 900;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+}
+
+.steerLeftBtn {
+  background: linear-gradient(180deg, #38bdf8, #0284c7);
   color: #fff;
-  border: 2px solid #fecaca;
-  box-shadow: 0 0 16px rgba(239, 68, 68, 0.8);
+  border: 3px solid #075985;
+  box-shadow: 0 6px 0 #075985, 0 12px 20px rgba(2, 132, 199, 0.3);
+  text-shadow: 0 1px 2px rgba(3, 105, 161, 0.6);
 }
 
-.comboX {
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  background: rgba(67, 20, 7, 0.25);
-  border-radius: 5px;
-  padding: 0 4px;
+.steerRightBtn {
+  background: linear-gradient(180deg, #fb923c, #ea580c);
+  color: #fff;
+  border: 3px solid #9a3412;
+  box-shadow: 0 6px 0 #9a3412, 0 12px 20px rgba(154, 52, 18, 0.3);
+  text-shadow: 0 1px 2px rgba(154, 52, 18, 0.6);
 }
 
-@keyframes resultPopIn {
-  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.65); }
-  55% { opacity: 1; transform: translate(-50%, -50%) scale(1.12); }
-  100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.steerBtn:active,
+.steerActive {
+  transform: translateY(4px);
+  filter: brightness(1.12);
 }
 
-.netSwish {
-  transform-box: fill-box;
-  transform-origin: top center;
-  animation: netSwish 520ms cubic-bezier(0.22, 1, 0.36, 1);
+.steerLeftBtn:active,
+.steerLeftBtn.steerActive {
+  box-shadow: 0 2px 0 #075985, 0 6px 12px rgba(2, 132, 199, 0.3);
 }
 
-@keyframes netSwish {
-  0% { transform: scaleY(1) skewX(0deg); }
-  35% { transform: scaleY(1.22) skewX(4deg); }
-  70% { transform: scaleY(0.92) skewX(-3deg); }
-  100% { transform: scaleY(1) skewX(0deg); }
-}
-
-@media (max-width: 400px) {
-  .shotPip { width: 18px; height: 18px; }
-  .scoreText { font-size: 0.62rem; padding: 2px 7px; }
-  .dragHint { font-size: 0.58rem; padding: 4px 8px; }
-  .powerMeter { width: 104px; height: 15px; }
-  .windIndicator { font-size: 0.52rem; }
-  .shotClock { font-size: 0.66rem; }
-  .resultPop { font-size: 1.05rem; }
+.steerRightBtn:active,
+.steerRightBtn.steerActive {
+  box-shadow: 0 2px 0 #9a3412, 0 6px 12px rgba(154, 52, 18, 0.3);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hintArc,
-  .dragHint,
-  .shotClockUrgent,
-  .netSwish,
-  .resultPop,
+  .skierArt,
   .comboPill,
-  .ballWrap::before,
-  .shooter,
-  .crowdBounce {
+  .skierCrash {
     animation: none !important;
   }
 }

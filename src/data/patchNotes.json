@@ -1,5 +1,29 @@
 [
   {
+    "version": "2.10.0",
+    "date": "2026-12-14",
+    "en": {
+      "title": "Basketball Out, Ski Slalom In — PE Is Now a Downhill Slalom",
+      "items": [
+        "Removed the basketball shootout entirely and replaced PE with a ski slalom: steer the little skier left and right (drag, on-screen buttons, or arrow keys) through every slalom gate before the finish line.",
+        "Each grade is a different course: Easy Slope (Grade 4) is gates only at a gentle pace, Forest Run (Grade 5) adds pine trees to dodge, and Jump Ridge (Grade 6) adds rocks and snow jumps that launch you airborne over obstacles.",
+        "All-new artwork generated locally with the ComfyUI AssetGen factory (see pe-ski-assets.yaml): the skier kid, snowy pine, boulder, wooden jump ramp, gate flags, and the sunny slope backdrop — in the same cute style as the rest of the game's art.",
+        "Crashing into a tree stumbles you and breaks your streak (mistake shields soften the landing), missing a gate breaks the streak too, and clean gate runs build combo streaks with particle bursts.",
+        "Play-tested live in Chromium across all three courses; an autopilot steering script completed Grade 6 at 100% (8/8 gates), and all automated tests pass."
+      ]
+    },
+    "fi": {
+      "title": "Koripallo ulos, laskettelu sisään — Liikunta on nyt pujottelurinteessä",
+      "items": [
+        "Poistettiin koripallopeli kokonaan ja korvattiin liikunta laskettelupujottelulla: ohjaa pientä laskijaa vasemmalle ja oikealle (raahaa, näytön napit tai nuolinäppäimet) jokaisen pujotteluportin läpi maaliviivalle asti.",
+        "Joka luokka on erilainen rata: Helppo rinne (4. luokka) on vain portteja rauhalliseen tahtiin, Metsälenkki (5. luokka) lisää vältettävät männyt, ja Hyppyharjanne (6. luokka) lisää kivet ja lumihyppyrrit, jotka laukaisevat sinut ilmaan esteiden yli.",
+        "Kaikki uusi grafiikka generoitiin paikallisesti ComfyUI AssetGen -tehtaalla (katso pe-ski-assets.yaml): laskijalapsi, luminen mänty, kivi, puinen hyppyrri, porttien liput ja aurinkoinen rinnetaustakuva — samalla söpöllä tyylillä kuin muukin pelin grafiikka.",
+        "Pöngän mäntyyn törmääminen horjuttaa sinua ja katkaisee putken (virhesuojat pehmentävät laskua), portin ohittaminen katkaisee putken myös, ja puhtaat porttisuoritukset rakentavat putkibonuusta partikkelipurkauksineen.",
+        "Pelitestattu elävänä Chromiumissa kaikilla kolmella radalla; autopilottiohjaus läpäisi 6. luokan 100 prosentin tuloksella (8/8 porttia), ja kaikki automaattitestit menevät läpi."
+      ]
+    }
+  },
+  {
     "version": "2.9.0",
     "date": "2026-12-13",
     "en": {

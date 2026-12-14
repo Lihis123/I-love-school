@@ -113,6 +113,8 @@
     "tapInZone": "Tap inside the green zone!",
     "jumpBtn": "JUMP!",
     "duckBtn": "DUCK!",
+    "steerLeftBtn": "Left",
+    "steerRightBtn": "Right",
     "shotClock": "Shot clock",
     "dragShootHint": "Drag up toward the hoop & release",
     "swish": "SWISH!",
@@ -521,7 +523,7 @@
     },
     "pe_mid": {
       "name": "Physical Education",
-      "hint": "Tap at the exact moment the marker hits the target zone!"
+      "hint": "Steer through the ski gates!"
     },
     "english_mid": {
       "name": "English Vocabulary",
@@ -1138,9 +1140,9 @@
       "colorG1": { "name": "Color Workshop", "how": "Mix the colors to match the swatch!" },
       "colorG2": { "name": "Mystery Mix", "how": "Identify the colors with no names!" },
       "colorG3": { "name": "Master Mix", "how": "Picks lock in — think first!" },
-      "peG4": { "name": "Rookie Shots", "how": "Drag from the ball, aim for the hoop and release!" },
-      "peG5": { "name": "Moving Hoop", "how": "The hoop glides up and down — time your shot!" },
-      "peG6": { "name": "Windy All-Star", "how": "The hoop moves and the wind bends your shot!" },
+      "peG4": { "name": "Easy Slope", "how": "Drag left and right to steer through the gates!" },
+      "peG5": { "name": "Forest Run", "how": "Steer through the gates — dodge the pine trees!" },
+      "peG6": { "name": "Jump Ridge", "how": "Steer, dodge the rocks, and fly off the jumps!" },
       "vocabG4": { "name": "Memory Snap", "how": "Flip cards to find the pairs!" },
       "vocabG5": { "name": "Pair Hunt", "how": "Match each word to its pair!" },
       "vocabG6": { "name": "Speed Quiz", "how": "Pick the right translation, fast!" },

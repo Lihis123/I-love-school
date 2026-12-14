@@ -1,0 +1,36 @@
+# AssetGen batch job — PE ski slalom assets (generated for I Love School).
+# Run: C:\Antigravity\ComfyUI\assetgen.cmd run .\pe-ski-assets.yaml --json
+# Outputs land in src/assets/generated/<name>.png (GameArtIcon loads them by basename).
+project: i-love-school
+out_dir: ./src/assets/generated
+defaults:
+  preset: pe-ski-icon
+presets:
+  pe-ski-icon:
+    extends: icon
+    prompt_template: "{prompt}, cute children's mobile game art, bold clean outlines, soft cel shading, vibrant saturated colors, single centered object, front view, plain solid pure white background, no text"
+  pe-ski-sprite:
+    extends: sprite
+    prompt_template: "{prompt}, cute children's mobile game character illustration, bold clean outlines, soft cel shading, vibrant saturated colors, full body head to toe visible, plain solid pure white background, no text"
+  pe-ski-bg:
+    extends: background
+    prompt_template: "{prompt}, cute children's mobile game environment illustration, bold clean shapes, soft cel shading, vibrant saturated colors, no characters, no people, no text"
+assets:
+  - name: pe_skier
+    prompt: "cheerful kid skier wearing a bright orange ski jacket, blue ski pants, red helmet and ski goggles, holding two ski poles, standing on a pair of skis in a dynamic ready-to-ski pose leaning slightly forward"
+    preset: pe-ski-sprite
+  - name: pe_pine
+    prompt: "single snow-covered pine tree with dark green needles and white snow on its branches, brown trunk"
+    preset: pe-ski-icon
+  - name: pe_rock
+    prompt: "single grey boulder rock covered with a thick cap of white snow on top"
+    preset: pe-ski-icon
+  - name: pe_ramp
+    prompt: "wooden ski jump ramp with a curved snow-covered surface and wooden supports, side view"
+    preset: pe-ski-icon
+  - name: pe_gate_flag
+    prompt: "single red slalom ski gate pole with a bright red triangular flag at the top and a round base"
+    preset: pe-ski-icon
+  - name: pe_slope_bg
+    prompt: "wide snowy ski slope landscape on a sunny winter day, smooth white snow hill running downhill, distant blue mountains, a few pine trees at the edges, light blue sky with fluffy clouds, empty ski slope ready for skiing"
+    preset: pe-ski-bg

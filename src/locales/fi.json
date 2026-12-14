@@ -113,6 +113,8 @@
     "tapInZone": "Napauta vihreällä alueella!",
     "jumpBtn": "HYPÄ!",
     "duckBtn": "KYYKKYY!",
+    "steerLeftBtn": "Vasen",
+    "steerRightBtn": "Oikea",
     "shotClock": "Heittokello",
     "dragShootHint": "Raahaa ylös koria kohti ja päästä irti",
     "swish": "PUHDAS HEITTO!",
@@ -521,7 +523,7 @@
     },
     "pe_mid": {
       "name": "Liikunta",
-      "hint": "Napauta oikealla hetkellä tavoitealueen sisällä!"
+      "hint": "Pujottele lasketteluporteista!"
     },
     "english_mid": {
       "name": "Englannin sanasto",
@@ -1138,9 +1140,9 @@
       "colorG1": { "name": "Väripaja", "how": "Sekoita väri, joka vastaa mallia!" },
       "colorG2": { "name": "Mysteerisekoitus", "how": "Tunnista värit ilman nimiä!" },
       "colorG3": { "name": "Mestarisekoitus", "how": "Valinnat lukittuvat — mieti ensin!" },
-      "peG4": { "name": "Aloittelijan heitot", "how": "Raahaa pallosta, tähtää koriin ja päästä irti!" },
-      "peG5": { "name": "Liikkuva kori", "how": "Kori liukuu ylös ja alas – ajoita heittosi!" },
-      "peG6": { "name": "Tuulitähti", "how": "Kori liikkuu ja tuuli taivuttaa heittoa!" },
+      "peG4": { "name": "Helppo rinne", "how": "Raahaa vasemmalle ja oikealle porteista läpi!" },
+      "peG5": { "name": "Metsälenkki", "how": "Pujottele porteista — vältä mäntyjä!" },
+      "peG6": { "name": "Hyppyharjanne", "how": "Ohjaa, vältä kivet ja lennä hyppyreistä!" },
       "vocabG4": { "name": "Muistikortit", "how": "Käännä kortit ja löydä parit!" },
       "vocabG5": { "name": "Näkyvät parit", "how": "Yhdistä sanat toisiinsa!" },
       "vocabG6": { "name": "Pikasana", "how": "Mikä käännös on oikein?" },

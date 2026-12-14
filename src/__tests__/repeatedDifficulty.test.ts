@@ -94,18 +94,18 @@ describe('Repeated minigame difficulty progression across each 3-grade band', ()
     const p4 = getPeConfig(4);
     const p5 = getPeConfig(5);
     const p6 = getPeConfig(6);
-    expect(p4.reps).toBe(4);
-    expect(p5.reps).toBe(5);
-    expect(p6.reps).toBe(6);
-    expect(p6.rimHalfWidth).toBeLessThan(p5.rimHalfWidth);
-    expect(p5.rimHalfWidth).toBeLessThan(p4.rimHalfWidth);
-    expect(p6.hoopSpeed).toBeGreaterThan(p5.hoopSpeed);
-    expect(p5.hoopSpeed).toBeGreaterThan(p4.hoopSpeed);
-    expect(p4.shotClockMs).toBeGreaterThan(p5.shotClockMs);
-    expect(p5.shotClockMs).toBeGreaterThan(p6.shotClockMs);
-    expect(p4.windStrength).toBe(0);
-    expect(p5.windStrength).toBe(0);
-    expect(p6.windStrength).toBeGreaterThan(0);
+    expect(p4.gates).toBe(6);
+    expect(p5.gates).toBe(7);
+    expect(p6.gates).toBe(8);
+    expect(p6.gateHalfWidth).toBeLessThan(p5.gateHalfWidth);
+    expect(p5.gateHalfWidth).toBeLessThan(p4.gateHalfWidth);
+    expect(p6.speed).toBeGreaterThan(p5.speed);
+    expect(p5.speed).toBeGreaterThan(p4.speed);
+    expect(p4.treesPerSegment).toBe(0);
+    expect(p5.treesPerSegment).toBeGreaterThan(0);
+    expect(p4.jumps).toBe(false);
+    expect(p5.jumps).toBe(false);
+    expect(p6.jumps).toBe(true);
 
     const v4 = getVocabConfig(4);
     const v5 = getVocabConfig(5);
@@ -128,7 +128,7 @@ describe('Repeated minigame difficulty progression across each 3-grade band', ()
     expect(c5.maxHazards).toBeGreaterThan(c4.maxHazards);
     expect(c6.mistakePenalty).toBeGreaterThan(c5.mistakePenalty);
 
-    expect(new Set([p4.mode, p5.mode, p6.mode])).toEqual(new Set(['rookie', 'moving', 'wind']));
+    expect(new Set([p4.mode, p5.mode, p6.mode])).toEqual(new Set(['easy-slope', 'forest-run', 'jump-ridge']));
     expect(new Set([v4.mode, v5.mode, v6.mode])).toEqual(new Set(['memory', 'pairs', 'quiz']));
     expect(new Set([c4.mode, c5.mode, c6.mode])).toEqual(new Set(['single', 'double', 'order']));
     expect(c4.nailsPerRound).toBe(1);
@@ -255,8 +255,8 @@ describe('Repeated minigame difficulty progression across each 3-grade band', ()
       u();
     }
 
-    // Verify PE (basketball shootout): drag aiming is disabled while paused,
-    // and the cheat signal sinks one automatic basket (1/6 of Grade 6).
+    // Verify PE (ski slalom): steering input is inert while paused,
+    // and the cheat signal auto-clears one gate (1/8 of Grade 6).
     const onConsumeShield = vi.fn();
     const onScoreChange = vi.fn();
     const { rerender, container: peContainer } = render(
@@ -271,11 +271,14 @@ describe('Repeated minigame difficulty progression across each 3-grade band', ()
         onComplete: vi.fn(),
       })
     );
-    const court = peContainer.querySelector('[data-court]') as HTMLElement;
-    fireEvent.mouseDown(court, { clientX: 100, clientY: 180 });
-    fireEvent.mouseMove(court, { clientX: 180, clientY: 110 });
-    expect(court.getAttribute('data-aim')).toBeNull();
+    const slope = peContainer.querySelector('[data-slope]') as HTMLElement;
+    expect(slope).toBeTruthy();
+    fireEvent.mouseDown(slope, { clientX: 100, clientY: 180 });
+    fireEvent.mouseMove(slope, { clientX: 180, clientY: 110 });
+    fireEvent.pointerDown(slope, { clientX: 100, clientY: 180 });
+    fireEvent.pointerMove(slope, { clientX: 180, clientY: 110 });
     expect(onConsumeShield).not.toHaveBeenCalled();
+    expect(onScoreChange).not.toHaveBeenCalled();
     rerender(
       createElement(PeGame, {
         grade: 6,
@@ -288,6 +291,6 @@ describe('Repeated minigame difficulty progression across each 3-grade band', ()
         onComplete: vi.fn(),
       })
     );
-    expect(onScoreChange).toHaveBeenLastCalledWith(Math.round((1 / 6) * 100));
+    expect(onScoreChange).toHaveBeenLastCalledWith(Math.round((1 / 8) * 100));
   });
 });
