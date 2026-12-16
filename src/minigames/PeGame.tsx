@@ -13,7 +13,7 @@ import { translate } from '../engine/i18n';
 import type { GradeLevel } from '../engine/types';
 import { GameArtIcon } from '../components/GameArt';
 import { FxLayer, useArcadeFx, useFever } from './arcade/ArcadeFx';
-import { BonusStar, StarTally } from './arcade/BonusStar';
+import { BonusStar, StarTally, starPointsFor } from './arcade/BonusStar';
 import feverStyles from './arcade/Fever.module.css';
 import styles from './PeGame.module.css';
 import type { MiniGameProps } from './types';
@@ -158,14 +158,21 @@ export function PeGame({
   const { bursts, burst, callouts, callout } = useArcadeFx();
   const feverOn = useFever(combo, translate(language, 'ui.calloutFever'), callout, 50, 24);
   const starsRef = useRef(0);
+  const starBonusRef = useRef(0);
   const handleStar = useCallback(
     (x: number, y: number) => {
       starsRef.current += 1;
       setStars(starsRef.current);
-      burst('gold', x, y);
-      callout(translate(language, 'ui.calloutStar'), 'gold', x, Math.max(14, y - 10));
+      starBonusRef.current += starPointsFor(feverOn);
+      burst(feverOn ? 'perfect' : 'gold', x, y);
+      callout(
+        translate(language, feverOn ? 'ui.calloutFeverStar' : 'ui.calloutStar'),
+        feverOn ? 'fever' : 'gold',
+        x,
+        Math.max(14, y - 10),
+      );
     },
-    [burst, callout, language],
+    [burst, callout, language, feverOn],
   );
 
   const stageRef = useRef<HTMLDivElement | null>(null);
@@ -262,7 +269,7 @@ export function PeGame({
       markResolved(obs, outcome);
       const score = Math.min(
         100,
-        Math.round((c.cleared / cfgRef.current.gates) * 100) + starsRef.current * 2,
+        Math.round((c.cleared / cfgRef.current.gates) * 100) + starBonusRef.current,
       );
       propsRef.current.onScoreChange(score);
       const pos = screenPos(obs);

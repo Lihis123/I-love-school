@@ -4,7 +4,7 @@ import { translate } from '../engine/i18n';
 import type { GradeLevel } from '../engine/types';
 import { GameArtIcon } from '../components/GameArt';
 import { FxLayer, useArcadeFx, useFever } from './arcade/ArcadeFx';
-import { BonusStar, StarTally } from './arcade/BonusStar';
+import { BonusStar, StarTally, starPointsFor } from './arcade/BonusStar';
 import feverStyles from './arcade/Fever.module.css';
 import styles from './OddOneOutGame.module.css';
 import type { MiniGameProps } from './types';
@@ -165,15 +165,22 @@ export function OddOneOutGame({
   const wrongsThisRoundRef = useRef(0);
   const [timeLeft, setTimeLeft] = useState(roundMs);
   const [stars, setStars] = useState(0);
+  const [starBonus, setStarBonus] = useState(0);
   const { bursts, burst, callouts, callout } = useArcadeFx();
   const feverOn = useFever(combo, translate(language, 'ui.calloutFever'), callout, 50, 20);
   const handleStar = useCallback(
     (x: number, y: number) => {
-      burst('gold', x, y);
-      callout(translate(language, 'ui.calloutStar'), 'gold', x, Math.max(14, y - 10));
+      burst(feverOn ? 'perfect' : 'gold', x, y);
+      callout(
+        translate(language, feverOn ? 'ui.calloutFeverStar' : 'ui.calloutStar'),
+        feverOn ? 'fever' : 'gold',
+        x,
+        Math.max(14, y - 10),
+      );
       setStars((s) => s + 1);
+      setStarBonus((b) => b + starPointsFor(feverOn));
     },
-    [burst, callout, language],
+    [burst, callout, language, feverOn],
   );
   const prevCheatRef = useRef(cheatSignal);
   const flashTimerRef = useRef<number | null>(null);
@@ -199,7 +206,7 @@ export function OddOneOutGame({
         Math.max(
           0,
           Math.round((nextCorrect / cfg.rounds) * 100 - nextMistakes * cfg.mistakePenalty)
-        ) + stars * 2
+        ) + starBonus
       );
       onScoreChange(score);
 
@@ -212,7 +219,7 @@ export function OddOneOutGame({
       wrongsThisRoundRef.current = 0;
       setRound(makeRound(grade));
     },
-    [roundIdx, correct, mistakes, cfg.rounds, cfg.mistakePenalty, onScoreChange, onComplete, grade, stars]
+    [roundIdx, correct, mistakes, cfg.rounds, cfg.mistakePenalty, onScoreChange, onComplete, grade, starBonus]
   );
 
   const handleTimeout = useCallback(() => {
@@ -305,7 +312,7 @@ export function OddOneOutGame({
           Math.min(
             100,
             Math.max(0, Math.round((correct / cfg.rounds) * 100 - nextMistakes * cfg.mistakePenalty)) +
-              stars * 2,
+              starBonus,
           ),
         );
       }

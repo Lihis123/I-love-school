@@ -5,7 +5,7 @@ import { shuffleArray } from '../engine/prng';
 import type { GradeLevel } from '../engine/types';
 import { GameArtIcon } from '../components/GameArt';
 import { eventPosition, FxLayer, useArcadeFx, useFever } from './arcade/ArcadeFx';
-import { BonusStar, StarTally } from './arcade/BonusStar';
+import { BonusStar, StarTally, starPointsFor } from './arcade/BonusStar';
 import feverStyles from './arcade/Fever.module.css';
 import styles from './MathGame.module.css';
 import type { MiniGameProps } from './types';
@@ -267,15 +267,22 @@ export function MathGame({
   const [shieldPop, setShieldPop] = useState(false);
   const [popId, setPopId] = useState<number | null>(null);
   const [stars, setStars] = useState(0);
+  const [starBonus, setStarBonus] = useState(0);
   const { bursts, burst, callouts, callout } = useArcadeFx();
   const feverOn = useFever(combo, translate(language, 'ui.calloutFever'), callout);
   const handleStar = useCallback(
     (x: number, y: number) => {
-      burst('gold', x, y);
-      callout(translate(language, 'ui.calloutStar'), 'gold', x, Math.max(14, y - 10));
+      burst(feverOn ? 'perfect' : 'gold', x, y);
+      callout(
+        translate(language, feverOn ? 'ui.calloutFeverStar' : 'ui.calloutStar'),
+        feverOn ? 'fever' : 'gold',
+        x,
+        Math.max(14, y - 10),
+      );
       setStars((s) => s + 1);
+      setStarBonus((b) => b + starPointsFor(feverOn));
     },
-    [burst, callout, language],
+    [burst, callout, language, feverOn],
   );
   const arenaRef = useRef<HTMLDivElement | null>(null);
   const prevCheatRef = useRef(cheatSignal);
@@ -339,7 +346,7 @@ export function MathGame({
       setCombo((c) => (wasCorrect ? c + 1 : 0));
       if (mode === 'chain') setStage(1);
 
-      const score = Math.min(100, computeScore(nextCorrect, nextAnswered, nextMistakes) + stars * 2);
+      const score = Math.min(100, computeScore(nextCorrect, nextAnswered, nextMistakes) + starBonus);
       onScoreChange(score);
 
       if (nextCorrect >= target || nextAnswered >= target + 3) {
@@ -366,7 +373,7 @@ export function MathGame({
       setQuestion(nextQ);
       setBubbles(spawnBubbles(nextQ));
     },
-    [computeScore, onScoreChange, target, onComplete, grade, mode, stars]
+    [computeScore, onScoreChange, target, onComplete, grade, mode, starBonus]
   );
 
   const handlePickValue = useCallback(

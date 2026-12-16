@@ -5,7 +5,7 @@ import { shuffleArray } from '../engine/prng';
 import type { GradeLevel } from '../engine/types';
 import { GameArtIcon } from '../components/GameArt';
 import { FxLayer, useArcadeFx, useFever } from './arcade/ArcadeFx';
-import { BonusStar, StarTally } from './arcade/BonusStar';
+import { BonusStar, StarTally, starPointsFor } from './arcade/BonusStar';
 import feverStyles from './arcade/Fever.module.css';
 import styles from './ColorMixGame.module.css';
 import type { MiniGameProps } from './types';
@@ -185,15 +185,22 @@ export function ColorMixGame({
   const [flash, setFlash] = useState<'ok' | 'err' | null>(null);
   const [timeLeft, setTimeLeft] = useState(roundMs);
   const [stars, setStars] = useState(0);
+  const [starBonus, setStarBonus] = useState(0);
   const { bursts, burst, callouts, callout } = useArcadeFx();
   const feverOn = useFever(combo, translate(language, 'ui.calloutFever'), callout);
   const handleStar = useCallback(
     (x: number, y: number) => {
-      burst('gold', x, y);
-      callout(translate(language, 'ui.calloutStar'), 'gold', x, Math.max(14, y - 10));
+      burst(feverOn ? 'perfect' : 'gold', x, y);
+      callout(
+        translate(language, feverOn ? 'ui.calloutFeverStar' : 'ui.calloutStar'),
+        feverOn ? 'fever' : 'gold',
+        x,
+        Math.max(14, y - 10),
+      );
       setStars((s) => s + 1);
+      setStarBonus((b) => b + starPointsFor(feverOn));
     },
-    [burst, callout, language],
+    [burst, callout, language, feverOn],
   );
   const prevCheatRef = useRef(cheatSignal);
   const flashTimerRef = useRef<number | null>(null);
@@ -229,7 +236,7 @@ export function ColorMixGame({
 
       const score = Math.min(
         100,
-        Math.max(0, Math.round((nextCorrect / target) * 100 - nextMistakes * cfg.mistakePenalty)) + stars * 2
+        Math.max(0, Math.round((nextCorrect / target) * 100 - nextMistakes * cfg.mistakePenalty)) + starBonus
       );
       onScoreChange(score);
 
@@ -237,7 +244,7 @@ export function ColorMixGame({
         onComplete(score);
       }
     },
-    [roundIdx, correct, mistakes, target, cfg.mistakePenalty, onScoreChange, onComplete, stars]
+    [roundIdx, correct, mistakes, target, cfg.mistakePenalty, onScoreChange, onComplete, starBonus]
   );
 
   const handleTimeout = useCallback(() => {

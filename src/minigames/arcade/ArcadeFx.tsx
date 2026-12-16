@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { soundFx } from '../../engine/audio';
+import { gameMusic, soundFx } from '../../engine/audio';
+import { GameArtIcon } from '../../components/GameArt';
 import styles from './ArcadeFx.module.css';
 
 export type FxKind = 'ok' | 'perfect' | 'err' | 'gold';
@@ -60,6 +61,7 @@ function makeParticles(id: number, kind: FxKind): Particle[] {
 function Burst({ id, x, y, kind }: BurstData) {
   const colors = COLORS[kind];
   const particles = makeParticles(id, kind);
+  const showSparkleArt = kind === 'perfect' || kind === 'gold';
   return (
     <span
       className={styles.burst}
@@ -67,6 +69,12 @@ function Burst({ id, x, y, kind }: BurstData) {
       data-kind={kind}
     >
       <span className={styles.ring} />
+      {showSparkleArt && (
+        <GameArtIcon
+          id="fx_sparkle"
+          className={`${styles.burstSparkle} ${kind === 'perfect' ? styles.burstSparkleBig : ''}`}
+        />
+      )}
       {particles.map((p, i) => (
         <span
           key={i}
@@ -151,14 +159,19 @@ export function useArcadeFx() {
  */
 export function useFever(combo: number, feverText: string, callout: CalloutFn, x = 50, y = 34): boolean {
   const prevRef = useRef(0);
+  const fever = combo >= FEVER_COMBO;
   useEffect(() => {
-    if (combo >= FEVER_COMBO && prevRef.current < FEVER_COMBO) {
+    if (fever && prevRef.current < FEVER_COMBO) {
       callout(feverText, 'fever', x, y);
       soundFx.fever();
     }
     prevRef.current = combo;
-  }, [combo, feverText, callout, x, y]);
-  return combo >= FEVER_COMBO;
+  }, [combo, fever, feverText, callout, x, y]);
+  useEffect(() => {
+    gameMusic.setFever(fever);
+    return () => gameMusic.setFever(false);
+  }, [fever]);
+  return fever;
 }
 
 export function FxLayer({ bursts, callouts = [] }: { bursts: BurstData[]; callouts?: CalloutData[] }) {

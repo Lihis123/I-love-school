@@ -5,7 +5,7 @@ import { translate } from '../engine/i18n';
 import type { GradeLevel } from '../engine/types';
 import { GameArtIcon } from '../components/GameArt';
 import { FxLayer, useArcadeFx, useFever } from './arcade/ArcadeFx';
-import { BonusStar, StarTally } from './arcade/BonusStar';
+import { BonusStar, StarTally, starPointsFor } from './arcade/BonusStar';
 import feverStyles from './arcade/Fever.module.css';
 import styles from './BioMusicSortGame.module.css';
 import type { MiniGameProps } from './types';
@@ -86,6 +86,7 @@ export function BioMusicSortGame({
   const [itemMsLeft, setItemMsLeft] = useState(effectiveItemMs);
   const [flash, setFlash] = useState<'ok' | 'err' | null>(null);
   const [stars, setStars] = useState(0);
+  const [starBonus, setStarBonus] = useState(0);
 
   const itemMsRef = useRef(effectiveItemMs);
   const touchStartX = useRef<number | null>(null);
@@ -95,11 +96,17 @@ export function BioMusicSortGame({
   const feverOn = useFever(combo, translate(language, 'ui.calloutFever'), callout);
   const handleStar = useCallback(
     (x: number, y: number) => {
-      burst('gold', x, y);
-      callout(translate(language, 'ui.calloutStar'), 'gold', x, Math.max(14, y - 10));
+      burst(feverOn ? 'perfect' : 'gold', x, y);
+      callout(
+        translate(language, feverOn ? 'ui.calloutFeverStar' : 'ui.calloutStar'),
+        feverOn ? 'fever' : 'gold',
+        x,
+        Math.max(14, y - 10),
+      );
       setStars((s) => s + 1);
+      setStarBonus((b) => b + starPointsFor(feverOn));
     },
-    [burst, callout, language],
+    [burst, callout, language, feverOn],
   );
 
   const triggerFlash = useCallback((kind: 'ok' | 'err', chaos?: string) => {
@@ -139,7 +146,7 @@ export function BioMusicSortGame({
         0,
         Math.min(
           100,
-          Math.round(basePct + (wasCorrect ? comboBonus : 0) - nextMistakes * cfg.mistakePenalty) + stars * 2
+          Math.round(basePct + (wasCorrect ? comboBonus : 0) - nextMistakes * cfg.mistakePenalty) + starBonus
         )
       );
       onScoreChange(score);
@@ -169,7 +176,7 @@ export function BioMusicSortGame({
       onScoreChange,
       onComplete,
       nextItem,
-      stars,
+      starBonus,
     ]
   );
 

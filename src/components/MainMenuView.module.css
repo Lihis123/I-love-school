@@ -15,15 +15,137 @@
   padding: 14px 14px 18px;
 }
 
-.heroImg {
+.heroMedia {
+  position: relative;
   width: 100%;
   height: 168px;
-  object-fit: cover;
-  object-position: center 62%;
   border-radius: calc(var(--radius-lg) - 6px);
   border: 2px solid var(--border-color);
-  display: block;
   box-shadow: var(--shadow-sm);
+  background: #dbeafe;
+}
+
+.heroImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 62%;
+  border-radius: calc(var(--radius-lg) - 8px);
+  display: block;
+}
+
+.heroShine {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  overflow: hidden;
+  background: linear-gradient(
+    115deg,
+    transparent 36%,
+    rgba(255, 255, 255, 0.6) 50%,
+    transparent 64%
+  );
+  background-size: 260% 100%;
+  mix-blend-mode: screen;
+  animation: menuHeroShine 4.4s ease-in-out infinite;
+}
+
+.heroOwl {
+  position: absolute;
+  right: 8px;
+  bottom: -6px;
+  width: 78px;
+  height: 78px;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 5px rgba(15, 23, 42, 0.35));
+  animation: menuOwlBob 2.4s ease-in-out infinite;
+}
+
+.heroStar {
+  position: absolute;
+  left: 8px;
+  bottom: -4px;
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 5px rgba(146, 64, 14, 0.4));
+  animation: menuStarFloat 3.1s ease-in-out infinite;
+}
+
+.heroSparkle {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 0 4px rgba(253, 224, 71, 0.9));
+  animation: menuSparkleTwinkle 1.7s ease-in-out infinite alternate;
+}
+
+.heroSparkleA {
+  top: 10px;
+  left: 12px;
+}
+
+.heroSparkleB {
+  top: 14px;
+  right: 88px;
+  width: 22px;
+  height: 22px;
+  animation-duration: 2.1s;
+  animation-delay: -0.8s;
+}
+
+@keyframes menuHeroShine {
+  0% {
+    background-position: 190% 0;
+    opacity: 0;
+  }
+  14% {
+    opacity: 0.95;
+  }
+  55% {
+    background-position: -190% 0;
+    opacity: 0.7;
+  }
+  100% {
+    background-position: -190% 0;
+    opacity: 0;
+  }
+}
+
+@keyframes menuOwlBob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-5px) rotate(3deg);
+  }
+}
+
+@keyframes menuStarFloat {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-8deg) scale(1);
+  }
+  50% {
+    transform: translateY(-4px) rotate(8deg) scale(1.06);
+  }
+}
+
+@keyframes menuSparkleTwinkle {
+  from {
+    transform: scale(0.72) rotate(-14deg);
+    opacity: 0.65;
+  }
+  to {
+    transform: scale(1.18) rotate(14deg);
+    opacity: 1;
+  }
 }
 
 .title {
@@ -70,4 +192,13 @@
   margin: 0;
   font-size: 0.92rem;
   font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heroShine,
+  .heroOwl,
+  .heroStar,
+  .heroSparkle {
+    animation: none !important;
+  }
 }

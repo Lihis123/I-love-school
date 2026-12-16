@@ -45,7 +45,14 @@ export function MainMenuView({
   return (
     <div className={styles.menu}>
       <div className={`card card-rise ${styles.hero}`}>
-        <img className={styles.heroImg} src={menuHeroUrl} alt="" draggable={false} />
+        <div className={styles.heroMedia}>
+          <img className={styles.heroImg} src={menuHeroUrl} alt="" draggable={false} />
+          <span className={styles.heroShine} aria-hidden="true" />
+          <GameArtIcon id="mascot_owl" className={styles.heroOwl} />
+          <GameArtIcon id="mascot_star" className={styles.heroStar} />
+          <GameArtIcon id="fx_sparkle" className={`${styles.heroSparkle} ${styles.heroSparkleA}`} />
+          <GameArtIcon id="fx_sparkle" className={`${styles.heroSparkle} ${styles.heroSparkleB}`} />
+        </div>
         <h1 className={styles.title}>{translate(language, 'ui.appTitle')}</h1>
         <p className={styles.subtitle}>{translate(language, 'ui.appSubtitle')}</p>
       </div>

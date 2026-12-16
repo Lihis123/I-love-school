@@ -1,8 +1,17 @@
+import { degreeToFreq, MUSIC_TRACKS, type MusicTheme, type MusicTrack } from './musicTracks';
+
 let audioCtx: AudioContext | null = null;
 let soundEnabled = true;
+const MUSIC_MASTER_VOLUME = 0.62;
 
 export function setSoundEnabled(enabled: boolean): void {
+  if (soundEnabled === enabled) return;
   soundEnabled = enabled;
+  if (enabled) {
+    resumeMusicAfterUnmute();
+  } else {
+    muteMusicForDisabledSound();
+  }
 }
 
 export function isSoundEnabled(): boolean {
@@ -52,6 +61,244 @@ function pulseVibrate(ms: number | number[]): void {
     }
   }
 }
+
+interface MusicRuntime {
+  theme: MusicTheme | null;
+  fever: boolean;
+  sprint: boolean;
+  paused: boolean;
+  timer: number | null;
+  step: number;
+  nextNoteTime: number;
+  master: GainNode | null;
+  noise: AudioBuffer | null;
+}
+
+const musicState: MusicRuntime = {
+  theme: null,
+  fever: false,
+  sprint: false,
+  paused: false,
+  timer: null,
+  step: 0,
+  nextNoteTime: 0,
+  master: null,
+  noise: null,
+};
+
+function clearMusicTimer(): void {
+  if (musicState.timer !== null) {
+    window.clearInterval(musicState.timer);
+    musicState.timer = null;
+  }
+}
+
+function getNoiseBuffer(ctx: AudioContext): AudioBuffer {
+  if (!musicState.noise) {
+    const length = Math.max(1, Math.floor(ctx.sampleRate * 0.05));
+    const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    let seed = 123456789;
+    for (let i = 0; i < length; i++) {
+      seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+      data[i] = (seed / 0x7fffffff) * 2 - 1;
+    }
+    musicState.noise = buffer;
+  }
+  return musicState.noise;
+}
+
+function scheduleMusicTone(
+  ctx: AudioContext,
+  dest: AudioNode,
+  freq: number,
+  when: number,
+  duration: number,
+  type: OscillatorType,
+  volume: number
+): void {
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, when);
+  const end = when + Math.max(0.04, duration);
+  gain.gain.setValueAtTime(0.0001, when);
+  gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, volume), when + 0.014);
+  gain.gain.exponentialRampToValueAtTime(0.0001, end);
+  osc.connect(gain);
+  gain.connect(dest);
+  osc.start(when);
+  osc.stop(end + 0.03);
+}
+
+function scheduleMusicHat(ctx: AudioContext, dest: AudioNode, when: number, volume: number): void {
+  const src = ctx.createBufferSource();
+  src.buffer = getNoiseBuffer(ctx);
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'highpass';
+  filter.frequency.setValueAtTime(6000, when);
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(Math.max(0.0002, volume), when);
+  gain.gain.exponentialRampToValueAtTime(0.0001, when + 0.04);
+  src.connect(filter);
+  filter.connect(gain);
+  gain.connect(dest);
+  src.start(when);
+  src.stop(when + 0.06);
+}
+
+function scheduleMusicStep(
+  ctx: AudioContext,
+  track: MusicTrack,
+  step: number,
+  when: number,
+  stepDur: number
+): void {
+  const dest = musicState.master;
+  if (!dest) return;
+  const energetic = musicState.fever || musicState.sprint;
+
+  const bassDeg = track.bass[step % track.bass.length];
+  if (bassDeg !== null && bassDeg !== undefined) {
+    const freq = degreeToFreq(track.root / 2, track.scale, bassDeg);
+    scheduleMusicTone(ctx, dest, freq, when, stepDur * 1.7, track.bassWave ?? 'triangle', 0.06);
+  }
+
+  const leadDeg = track.lead[step % track.lead.length];
+  if (leadDeg !== null && leadDeg !== undefined) {
+    const freq = degreeToFreq(track.root, track.scale, leadDeg);
+    const leadVol = track.leadWave === 'square' ? 0.024 : 0.045;
+    scheduleMusicTone(ctx, dest, freq, when, stepDur * 1.45, track.leadWave ?? 'triangle', leadVol);
+    if (energetic) {
+      // FEVER / final-sprint sparkle: an octave echo on every lead note.
+      scheduleMusicTone(ctx, dest, freq * 2, when + stepDur * 0.25, stepDur * 0.85, 'sine', 0.016);
+    }
+  }
+
+  if (step % 2 === 0) {
+    scheduleMusicHat(ctx, dest, when, 0.03);
+  } else if (energetic) {
+    scheduleMusicHat(ctx, dest, when, 0.016);
+  }
+  if (musicState.sprint && step % 2 === 1) {
+    scheduleMusicHat(ctx, dest, when + stepDur / 2, 0.014);
+  }
+}
+
+function musicTick(): void {
+  const ctx = audioCtx;
+  if (!ctx || !soundEnabled || musicState.paused || !musicState.theme || !musicState.master) return;
+  const track = MUSIC_TRACKS[musicState.theme];
+  const stepDur = (60 / track.bpm / 2) * (musicState.sprint ? 0.88 : 1);
+  const patternLen = Math.max(track.lead.length, track.bass.length);
+  if (musicState.nextNoteTime < ctx.currentTime - 0.2) {
+    musicState.nextNoteTime = ctx.currentTime + 0.05;
+  }
+  const horizon = ctx.currentTime + 0.16;
+  let guard = 0;
+  while (musicState.nextNoteTime < horizon && guard < 8) {
+    scheduleMusicStep(ctx, track, musicState.step % patternLen, musicState.nextNoteTime, stepDur);
+    musicState.nextNoteTime += stepDur;
+    musicState.step = (musicState.step + 1) % patternLen;
+    guard += 1;
+  }
+}
+
+function ensureMusicRunning(): void {
+  if (musicState.timer !== null || !musicState.theme || musicState.paused || !soundEnabled) return;
+  const ctx = getContext();
+  if (!ctx) return;
+  if (!musicState.master) {
+    const master = ctx.createGain();
+    master.gain.setValueAtTime(MUSIC_MASTER_VOLUME, ctx.currentTime);
+    master.connect(ctx.destination);
+    musicState.master = master;
+  }
+  musicState.nextNoteTime = ctx.currentTime + 0.06;
+  musicState.timer = window.setInterval(musicTick, 60);
+}
+
+function fadeOutAndDiscardMaster(): void {
+  const master = musicState.master;
+  const ctx = audioCtx;
+  musicState.master = null;
+  if (!master || !ctx) return;
+  try {
+    const t = ctx.currentTime;
+    const current = Math.max(0.0001, master.gain.value);
+    master.gain.cancelScheduledValues(t);
+    master.gain.setValueAtTime(current, t);
+    master.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+    window.setTimeout(() => {
+      try {
+        master.disconnect();
+      } catch {
+        // Node already disconnected.
+      }
+    }, 180);
+  } catch {
+    // Ignore nodes from torn-down contexts.
+  }
+}
+
+function muteMusicForDisabledSound(): void {
+  clearMusicTimer();
+  fadeOutAndDiscardMaster();
+}
+
+function resumeMusicAfterUnmute(): void {
+  if (musicState.theme && !musicState.paused) {
+    ensureMusicRunning();
+  }
+}
+
+export const gameMusic = {
+  /** Start the adaptive soundtrack for the active subject theme. */
+  start(theme: MusicTheme): void {
+    if (musicState.theme === theme && musicState.timer !== null) return;
+    clearMusicTimer();
+    fadeOutAndDiscardMaster();
+    musicState.theme = theme;
+    musicState.fever = false;
+    musicState.sprint = false;
+    musicState.paused = false;
+    musicState.step = 0;
+    ensureMusicRunning();
+  },
+  /** Stop the soundtrack and forget the active theme. */
+  stop(): void {
+    clearMusicTimer();
+    fadeOutAndDiscardMaster();
+    musicState.theme = null;
+    musicState.fever = false;
+    musicState.sprint = false;
+    musicState.paused = false;
+    musicState.step = 0;
+  },
+  /** Pause/resume following the minigame pause state. */
+  setPaused(paused: boolean): void {
+    if (musicState.paused === paused) return;
+    musicState.paused = paused;
+    if (paused) {
+      clearMusicTimer();
+      fadeOutAndDiscardMaster();
+    } else {
+      ensureMusicRunning();
+    }
+  },
+  /** Raise the arrangement while the player is in FEVER mode. */
+  setFever(fever: boolean): void {
+    musicState.fever = fever;
+  },
+  /** Push tempo and percussion for the final five seconds. */
+  setSprint(sprint: boolean): void {
+    musicState.sprint = sprint;
+  },
+  /** Current theme (used by tests and debugging). */
+  currentTheme(): MusicTheme | null {
+    return musicState.theme;
+  },
+};
 
 export const soundFx = {
   tap(): void {

@@ -65,8 +65,23 @@ export function MiniGameResultView({
       style={{ display: 'flex', flexDirection: 'column', gap: 14, cursor: 'pointer' }}
       onClick={onContinue}
     >
-      <div className={`card ${styles.card} ${isFail ? 'shake-x' : ''}`}>
+      <div className={`card ${styles.card} ${isAce ? styles.cardAce : ''} ${isFail ? 'shake-x' : ''}`}>
         {isAce && <ConfettiBurst />}
+        {!isFail && (
+          <GameArtIcon id={isAce ? 'mascot_star' : 'mascot_owl'} className={styles.cornerMascot} />
+        )}
+        {isAce && (
+          <>
+            <GameArtIcon
+              id="fx_sparkle"
+              className={`${styles.resultSparkle} ${styles.resultSparkleA}`}
+            />
+            <GameArtIcon
+              id="fx_sparkle"
+              className={`${styles.resultSparkle} ${styles.resultSparkleB}`}
+            />
+          </>
+        )}
         <div className={`${styles.banner} ${bannerClass}`}>
           <GameArtIcon id={bannerIcon} className="game-art-icon-md" />
           <span>{translate(language, bannerKey)}</span>

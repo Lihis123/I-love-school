@@ -5,7 +5,7 @@ import { shuffleArray } from '../engine/prng';
 import type { GradeLevel } from '../engine/types';
 import { GameArtIcon } from '../components/GameArt';
 import { FxLayer, useArcadeFx, useFever } from './arcade/ArcadeFx';
-import { BonusStar, StarTally } from './arcade/BonusStar';
+import { BonusStar, StarTally, starPointsFor } from './arcade/BonusStar';
 import feverStyles from './arcade/Fever.module.css';
 import styles from './VocabMatchGame.module.css';
 import type { MiniGameProps } from './types';
@@ -195,15 +195,22 @@ export function VocabMatchGame({
   const lockTimerRef = useRef<number | null>(null);
   const doneRef = useRef(false);
   const [stars, setStars] = useState(0);
+  const [starBonus, setStarBonus] = useState(0);
   const { bursts, burst, callouts, callout } = useArcadeFx();
   const feverOn = useFever(combo, translate(language, 'ui.calloutFever'), callout);
   const handleStar = useCallback(
     (x: number, y: number) => {
-      burst('gold', x, y);
-      callout(translate(language, 'ui.calloutStar'), 'gold', x, Math.max(14, y - 10));
+      burst(feverOn ? 'perfect' : 'gold', x, y);
+      callout(
+        translate(language, feverOn ? 'ui.calloutFeverStar' : 'ui.calloutStar'),
+        feverOn ? 'fever' : 'gold',
+        x,
+        Math.max(14, y - 10),
+      );
       setStars((s) => s + 1);
+      setStarBonus((b) => b + starPointsFor(feverOn));
     },
-    [burst, callout, language],
+    [burst, callout, language, feverOn],
   );
   const stateRef = useRef({ pairsFound: 0, mistakes: 0, wave: 0, matched: new Set<string>() });
   stateRef.current = { pairsFound, mistakes, wave, matched };
@@ -226,8 +233,8 @@ export function VocabMatchGame({
 
   const scoreFor = useCallback(
     (found: number, miss: number) =>
-      Math.min(100, Math.max(0, Math.round((found / target) * 100 - miss * cfg.mistakePenalty)) + stars * 2),
-    [target, cfg.mistakePenalty, stars]
+      Math.min(100, Math.max(0, Math.round((found / target) * 100 - miss * cfg.mistakePenalty)) + starBonus),
+    [target, cfg.mistakePenalty, starBonus]
   );
 
   const registerMatch = useCallback(() => {

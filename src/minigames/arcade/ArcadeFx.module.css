@@ -31,8 +31,43 @@
 }
 
 .spark {
-  border-radius: 2px;
+  border-radius: 0;
+  clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
   transform: rotate(var(--r));
+}
+
+.burstSparkle {
+  position: absolute;
+  left: -27px;
+  top: -27px;
+  width: 54px;
+  height: 54px;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 0 8px rgba(253, 224, 71, 0.85));
+  animation: fxSparkleArt 560ms cubic-bezier(0.16, 0.84, 0.32, 1) both;
+}
+
+.burstSparkleBig {
+  left: -34px;
+  top: -34px;
+  width: 68px;
+  height: 68px;
+}
+
+@keyframes fxSparkleArt {
+  0% {
+    opacity: 0;
+    transform: scale(0.2) rotate(-40deg);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.18) rotate(10deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.55) rotate(36deg);
+  }
 }
 
 .burst[data-kind='perfect'] .dot,
@@ -155,7 +190,8 @@
 @media (prefers-reduced-motion: reduce) {
   .dot,
   .spark,
-  .ring {
+  .ring,
+  .burstSparkle {
     animation-duration: 1ms !important;
   }
   .callout {

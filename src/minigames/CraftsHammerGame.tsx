@@ -5,7 +5,7 @@ import { translate } from '../engine/i18n';
 import type { GradeLevel } from '../engine/types';
 import { GameArtIcon } from '../components/GameArt';
 import { FxLayer, useArcadeFx, useFever } from './arcade/ArcadeFx';
-import { BonusStar, StarTally } from './arcade/BonusStar';
+import { BonusStar, StarTally, starPointsFor } from './arcade/BonusStar';
 import feverStyles from './arcade/Fever.module.css';
 import styles from './CraftsHammerGame.module.css';
 import type { MiniGameProps } from './types';
@@ -88,15 +88,22 @@ export function CraftsHammerGame({
   const [slotFlash, setSlotFlash] = useState<{ idx: number; kind: 'ok' | 'err' | 'perfect' } | null>(null);
   const [swingTick, setSwingTick] = useState(0);
   const [stars, setStars] = useState(0);
+  const [starBonus, setStarBonus] = useState(0);
   const { bursts, burst, callouts, callout } = useArcadeFx();
   const feverOn = useFever(combo, translate(language, 'ui.calloutFever'), callout, 50, 24);
   const handleStar = useCallback(
     (x: number, y: number) => {
-      burst('gold', x, y);
-      callout(translate(language, 'ui.calloutStar'), 'gold', x, Math.max(10, y - 10));
+      burst(feverOn ? 'perfect' : 'gold', x, y);
+      callout(
+        translate(language, feverOn ? 'ui.calloutFeverStar' : 'ui.calloutStar'),
+        feverOn ? 'fever' : 'gold',
+        x,
+        Math.max(10, y - 10),
+      );
       setStars((s) => s + 1);
+      setStarBonus((b) => b + starPointsFor(feverOn));
     },
-    [burst, callout, language],
+    [burst, callout, language, feverOn],
   );
 
   const slotsRef = useRef<SlotKind[]>(slots);
@@ -121,13 +128,13 @@ export function CraftsHammerGame({
     (nextHits: number, nextMistakes: number) => {
       const progress = Math.min(1, nextHits / cfg.targetHits);
       const penalty = nextMistakes * cfg.mistakePenalty;
-      const score = Math.max(0, Math.min(100, Math.round(progress * 100 - penalty) + stars * 2));
+      const score = Math.max(0, Math.min(100, Math.round(progress * 100 - penalty) + starBonus));
       onScoreChange(score);
       if (nextHits >= cfg.targetHits) {
         onComplete(score);
       }
     },
-    [cfg.targetHits, cfg.mistakePenalty, onScoreChange, onComplete, stars]
+    [cfg.targetHits, cfg.mistakePenalty, onScoreChange, onComplete, starBonus]
   );
 
   const spawnRound = useCallback(

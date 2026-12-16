@@ -1,0 +1,27 @@
+# AssetGen batch job — v2.12.0 "Arcade Pulse" artwork for I Love School.
+# Run: C:\Antigravity\ComfyUI\assetgen.cmd run .\v212-assets.yaml --json
+# Outputs land in src/assets/generated/<name>.png (GameArtIcon loads them by basename).
+project: i-love-school
+out_dir: ./src/assets/generated
+defaults:
+  preset: v212-icon
+presets:
+  v212-icon:
+    extends: icon
+    prompt_template: "{prompt}, cute children's mobile game art, bold clean outlines, soft cel shading, vibrant saturated colors, single centered object, front view, plain solid pure white background, no text"
+  v212-sprite:
+    extends: sprite
+    prompt_template: "{prompt}, cute children's mobile game character illustration, bold clean outlines, soft cel shading, vibrant saturated colors, full body visible, plain solid pure white background, no text"
+assets:
+  - name: bonus_star_fever
+    prompt: "super shiny rainbow-gold FEVER star, chunky five-point star with iridescent pink, orange, yellow and cyan glow, tiny flames and sparkles around it, glossy toy look, extra energetic"
+  - name: fx_sparkle
+    prompt: "cluster of three bright golden four-point sparkle stars with tiny white glints and a soft warm glow, magical twinkle"
+  - name: badge_sprint
+    prompt: "golden winged stopwatch with a bright red lightning bolt and speed lines, energetic racing badge, dynamic"
+  - name: mascot_star
+    prompt: "cheerful smiling golden star mascot wearing a blue graduation cap, arms raised in celebration, tiny colorful confetti around, full body"
+    preset: v212-sprite
+  - name: mascot_owl
+    prompt: "cheerful round brown school owl mascot wearing a blue graduation cap and round glasses, waving one wing and holding a tiny golden star, full body"
+    preset: v212-sprite

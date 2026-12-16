@@ -169,4 +169,48 @@ describe('MiniGameHost pause preservation', () => {
     expect(arena?.contains(announcementEl)).toBe(false);
     expect(announcementEl.parentElement?.className).toContain('interruptPassive');
   });
+
+  it('enters FINAL SPRINT during the last five seconds and hides the banner while paused', () => {
+    vi.useFakeTimers();
+    vi.spyOn(performance, 'now').mockImplementation(() => Date.now());
+
+    const { container, unmount } = render(
+      createElement(MiniGameHost, {
+        subject: 'language_early',
+        grade: 1,
+        language: 'en',
+        modifiers: {
+          timeMultiplier: 1,
+          zoneMultiplier: 1,
+          mistakeShields: 0,
+          scoreBonus: 0,
+          sugarCrashActive: false,
+        },
+        cheatSheetsOwned: 0,
+        cheatSuccessCount: 0,
+        caughtCheatingThisLesson: false,
+        onUseCheatSheet: vi.fn(),
+        onComplete: vi.fn(),
+      })
+    );
+
+    // Subject theme is exposed for the adaptive soundtrack.
+    expect(container.querySelector('[data-music-theme="bounce"]')).toBeTruthy();
+    expect(screen.queryByText('FINAL SPRINT!')).toBeNull();
+
+    // The 21-second Grade 1 lesson enters its final 5 seconds at 16s.
+    act(() => {
+      vi.advanceTimersByTime(16200);
+    });
+
+    expect(container.querySelector('[data-final-sprint="true"]')).toBeTruthy();
+    expect(screen.getByText('FINAL SPRINT!')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Pause' }));
+    expect(screen.queryByText('FINAL SPRINT!')).toBeNull();
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Resume' })[0]);
+    expect(screen.getByText('FINAL SPRINT!')).toBeTruthy();
+    unmount();
+  });
 });

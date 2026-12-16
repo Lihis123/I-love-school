@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AssetIcon } from '../components/AssetIcon';
 import { FunnyScene } from '../components/FunnyScene';
 import { usePresence } from '../components/ViewTransition';
-import { soundFx } from '../engine/audio';
+import { gameMusic, soundFx } from '../engine/audio';
+import { SUBJECT_MUSIC_THEME } from '../engine/musicTracks';
 import type { SeasonId } from '../engine/environments';
 import { clamp, getSubjectAssetId, scoreToGrade } from '../engine/grading';
 import { translate } from '../engine/i18n';
@@ -79,6 +80,8 @@ export function MiniGameHost({
   const [interrupt, setInterrupt] = useState<'note' | 'announcement' | null>(null);
   const [rushBonus, setRushBonus] = useState(0);
   const [actionFeedback, setActionFeedback] = useState<ActionFeedbackKind | null>(null);
+  const secondsLeft = Math.ceil(remainingMs / 1000);
+  const isFinalSprint = remainingMs > 0 && secondsLeft <= 5;
 
   const remainingMsRef = useRef(totalMs);
   const latestScoreRef = useRef(0);
@@ -148,10 +151,36 @@ export function MiniGameHost({
     (score: number) => {
       if (completedRef.current) return;
       completedRef.current = true;
+      gameMusic.stop();
       onComplete(clamp(score + rushBonusRef.current, 0, 100));
     },
     [onComplete]
   );
+
+  // Adaptive soundtrack: starts with the subject theme, follows pause and
+  // switches intensity during FEVER and the final five seconds.
+  useEffect(() => {
+    gameMusic.start(SUBJECT_MUSIC_THEME[subject]);
+    return () => gameMusic.stop();
+  }, [subject]);
+
+  useEffect(() => {
+    gameMusic.setPaused(paused);
+  }, [paused]);
+
+  useEffect(() => {
+    gameMusic.setSprint(isFinalSprint);
+  }, [isFinalSprint]);
+
+  const finalSprintSoundRef = useRef(false);
+  useEffect(() => {
+    if (isFinalSprint && !finalSprintSoundRef.current) {
+      finalSprintSoundRef.current = true;
+      if (!paused) soundFx.whistle();
+    } else if (!isFinalSprint) {
+      finalSprintSoundRef.current = false;
+    }
+  }, [isFinalSprint, paused]);
 
   // Main countdown timer + final-5s heartbeat + mid-lesson micro-interruption
   useEffect(() => {
@@ -227,7 +256,6 @@ export function MiniGameHost({
     onUseCheatSheet(teacherLookingRef.current, primaryActionItem.id);
   };
 
-  const secondsLeft = Math.ceil(remainingMs / 1000);
   const pct = Math.max(0, Math.min(100, (remainingMs / totalMs) * 100));
   const liveGrade = scoreToGrade(clamp(liveScore + rushBonus, 0, 100));
 
@@ -289,7 +317,11 @@ export function MiniGameHost({
   const displayedInterrupt = interrupt ?? lastInterruptRef.current;
 
   return (
-    <div className={`${styles.host} no-select`}>
+    <div
+      className={`${styles.host} no-select`}
+      data-music-theme={SUBJECT_MUSIC_THEME[subject]}
+      data-final-sprint={isFinalSprint ? 'true' : undefined}
+    >
       {interruptPresence.shouldRender && displayedInterrupt && (
         <div
           className={`${styles.interruptBanner} ${
@@ -356,14 +388,24 @@ export function MiniGameHost({
               />
             </span>
           )}
-          <div className={`${styles.timerPill} ${secondsLeft <= 5 ? styles.timerUrgent : ''}`}>
-            {secondsLeft}s
+          <div
+            className={`${styles.timerPill} ${secondsLeft <= 5 ? styles.timerUrgent : ''} ${
+              isFinalSprint ? styles.timerSprint : ''
+            }`}
+          >
+            <span key={secondsLeft} className={styles.timerTick}>
+              {secondsLeft}
+            </span>
+            s
           </div>
         </div>
       </div>
 
       <div className={styles.progressTrack}>
-        <div className={styles.progressFill} style={{ width: `${pct}%` }} />
+        <div
+          className={`${styles.progressFill} ${isFinalSprint ? styles.progressSprint : ''}`}
+          style={{ width: `${pct}%` }}
+        />
       </div>
 
       <div className={styles.thermometer} aria-label={translate(language, 'ui.gradeThermometer')}>
@@ -428,8 +470,18 @@ export function MiniGameHost({
       <div
         className={`card ${styles.arena} ${isEnergyBoost ? styles.arenaBoosted : ''} ${
           modifiers.sugarCrashActive ? styles.arenaCrashed : ''
-        } ${arenaFeedbackClass}`}
+        } ${arenaFeedbackClass} ${isFinalSprint ? styles.arenaSprint : ''}`}
       >
+        {isFinalSprint && !paused && (
+          <>
+            <span className={styles.sprintLines} aria-hidden="true" />
+            <div className={styles.finalSprint} role="status" data-final-sprint="true">
+              <GameArtIcon id="badge_sprint" className={styles.finalSprintBadge} />
+              <span className={styles.finalSprintLabel}>{translate(language, 'ui.finalSprint')}</span>
+              <GameArtIcon id="fx_sparkle" className={styles.finalSprintSparkle} />
+            </div>
+          </>
+        )}
         {actionFeedback && !paused && (
           <div
             className={`${styles.feedbackBadge} ${

@@ -1,5 +1,31 @@
 [
   {
+    "version": "2.12.0",
+    "date": "2026-12-16",
+    "en": {
+      "title": "Arcade Pulse — Adaptive Subject Music, FEVER Stars ×2 & FINAL SPRINT",
+      "items": [
+        "Every subject now has its own adaptive soundtrack: nine original pentatonic melodies (one per subject) play live during lessons. Building a FEVER streak adds a sparkling octave layer and double-time high hats, and the music speeds up during the final five seconds.",
+        "Hitting a 4-combo turns every newly spawned bonus star into a rainbow-glowing FEVER STAR worth ×2 points (+4 instead of +2). FEVER stars show a ×2 badge, burst into rainbow confetti and call out FEVER STAR! +4 when collected.",
+        "The last five seconds of every lesson become FINAL SPRINT: the timer pill turns pulsing red, the progress bar becomes animated hazard stripes, the arena glows red-hot, a FINAL SPRINT! ribbon pops in and a whistle kicks off the rush — hidden automatically while paused.",
+        "Music follows your Sound Effects setting: muting silences the soundtrack, pausing freezes it, and resuming picks up right where it left off. Reduced-motion players keep the clean static layout.",
+        "New artwork and animation pass: 5 brand-new illustrated assets (a blazing rainbow FEVER star, golden sparkle burst, winged sprint stopwatch, cheerful star mascot and graduation owl) plus animated menu hero shine, bouncing mascots, twinkling sparkles, timer tick pops, final-sprint speed lines and a richer confetti party on ace results.",
+        "Play-tested all nine subjects in real Chromium: verified unique music themes, FEVER stars and the FINAL SPRINT ribbon, with zero console errors and all automated tests passing."
+      ]
+    },
+    "fi": {
+      "title": "Arcade Pulse — Mukautuva oppiainemusiikki, HUIKEAT tähdet ×2 & LOPPUKIRI",
+      "items": [
+        "Jokaisella oppiaineella on nyt oma mukautuva taustamusiikki: yhdeksän omaperäistä pentatonista melodiaa (yksi per oppiaine) soi elävänä tuntien aikana. HUIKEAA-putki lisää kimaltavan oktaavikerroksen ja tuplatahtiset hihat, ja musiikki kiihtyy viimeisten viiden sekunnin ajaksi.",
+        "Neljän putki muuttaa jokaisen uuden tähtibootin sateenkaarena hohtavaksi HUIKEAKSI TÄHDEKSI, joka on arvoltaan ×2 (+4 kahden sijaan). Huikeissa tähdissä on ×2-merkki, ne räjähtävät sateenkaarikonfettiin ja huutavat HUIKEA TÄHTI! +4 kerättäessä.",
+        "Jokaisen tunnin viimeiset viisi sekuntia ovat LOPPUKIRI: ajastin muuttuu sykkivän punaiseksi, edistymispalkista tulee liikkuva vaaranauha, areena hehkuu punaisena, LOPPUKIRI!-nauha ponnahtaa esiin ja vihellys käynnistää kirin — piilotetaan automaattisesti tauon ajaksi.",
+        "Musiikki noudattaa Äänitehosteet-asetusta: mykistys vaientaa taustamusiikin, tauko jäädyttää sen ja jatkaminen jatkuu siitä mihin jäätiin. Liikkeen vähentämisen asetuksella säilyy rauhallinen staattinen asettelu.",
+        "Uutta grafiikkaa ja animaatioita: 5 upouutta kuvitettua elementtiä (hehkuva sateenkaarinen HUIKEA-tähti, kultainen kimalluspurkaus, siivellinen pikastoppari, iloinen tähtimaskotti ja valmistuva pöllö) sekä animoitu valikkoheron kiilto, pomppivat maskotit, tuikkivat kimalteet, ajastimen pop-efekti, loppukirin vauhtiviivat ja runsaampi konfettijuhla huipputuloksilla.",
+        "Pelitestattu kaikki yhdeksän oppiainetta oikeassa Chromiumissa: varmennettu uniikit musiikkiteemat, HUIKEAT tähdet ja LOPPUKIRI-nauha, ilman konsolivirheitä ja kaikkien automaattitestien mennessä läpi."
+      ]
+    }
+  },
+  {
     "version": "2.11.0",
     "date": "2026-12-14",
     "en": {

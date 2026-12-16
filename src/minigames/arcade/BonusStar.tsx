@@ -1,7 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { soundFx } from '../../engine/audio';
 import { GameArtIcon } from '../../components/GameArt';
+import { FEVER_COMBO } from './ArcadeFx';
 import styles from './BonusStar.module.css';
+
+/** Base score awarded by an ordinary bonus star. */
+export const STAR_BASE_POINTS = 2;
+/** Bonus star score multiplier while FEVER mode is active. */
+export const FEVER_STAR_MULTIPLIER = 2;
+
+/** Score value of a bonus star collected right now. */
+export function starPointsFor(feverOn: boolean): number {
+  return STAR_BASE_POINTS * (feverOn ? FEVER_STAR_MULTIPLIER : 1);
+}
 
 export interface StarAnchor {
   x: number;
@@ -94,14 +105,16 @@ export function BonusStar({
   }, [star, paused, lifetimeMs, onCollect]);
 
   if (!star) return null;
+  const boosted = combo >= FEVER_COMBO;
 
   return (
     <button
       key={star.id}
       type="button"
-      className={styles.star}
+      className={`${styles.star} ${boosted ? styles.feverStar : ''}`}
       style={{ left: `${star.x}%`, top: `${star.y}%` }}
       data-bonus-star="true"
+      data-fever-star={boosted ? 'true' : undefined}
       aria-label="Bonus star"
       onPointerDown={(e) => {
         // Collect immediately on press so parent pointer-capture games (ski slope)
@@ -115,7 +128,15 @@ export function BonusStar({
       }}
     >
       <span className={styles.starGlow} aria-hidden="true" />
-      <GameArtIcon id="bonus_star" className={styles.starArt} />
+      <GameArtIcon id={boosted ? 'bonus_star_fever' : 'bonus_star'} className={styles.starArt} />
+      {boosted && (
+        <>
+          <GameArtIcon id="fx_sparkle" className={styles.starSparkle} />
+          <span className={styles.feverTag} aria-hidden="true">
+            ×{FEVER_STAR_MULTIPLIER}
+          </span>
+        </>
+      )}
       <span className={`${styles.spark} ${styles.sparkA}`} aria-hidden="true">
         ✦
       </span>
